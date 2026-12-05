@@ -14,6 +14,7 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#include "BoardPage.h"
 #include "FanManager.h"
 #include "FansPage.h"
 #include "Icons.h"
@@ -119,6 +120,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   memory_ = new MemoryPage(profile_, sampler_->chips());
   addPage({QStringLiteral("memory"), tr("Memory"), tr("Usage, modules, swap and compression"), QStringLiteral("memory"),
            tr("Hardware"), memory_});
+  board_ = new BoardPage(profile_, sampler_->chips());
+  addPage({QStringLiteral("board"), tr("Motherboard"), tr("Board, firmware, boot and security"),
+           QStringLiteral("board"), tr("Hardware"), board_});
   // Settings follow the machine: a copied profile must not drive another board's fans.
   const auto& dmi = profile_.dmi;
   QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
@@ -284,8 +288,8 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("memory"),
-          QStringLiteral("fans")};
+  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor"),
+          QStringLiteral("memory"),  QStringLiteral("board"),   QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -312,6 +316,7 @@ void MainWindow::setExpert(bool expert) {
   sensors_->setExpert(expert);
   processor_->setExpert(expert);
   memory_->setExpert(expert);
+  board_->setExpert(expert);
   fans_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }

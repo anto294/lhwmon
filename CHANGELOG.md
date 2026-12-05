@@ -15,7 +15,21 @@ Notable changes to lhwmon, release by release. Format loosely follows
   (DDR4 including XMP profiles, DDR5 JEDEC data and XMP / EXPO presence),
   read without administrator access, and a Details tab with the
   `/proc/meminfo` breakdown, swap devices, zram and zswap.
+- **Motherboard** page. Overview: the board, the firmware version with its
+  date and age, Secure Boot state, the TPM, the firmware startup time, and
+  the motherboard, firmware and system details (vendor placeholders such
+  as "To be filled by O.E.M." are hidden). Expert mode adds a Boot tab
+  (UEFI boot entries in boot order with the one that started this boot,
+  their partition and file, the boot loader, firmware and boot loader
+  times, resume time, Secure Boot mode) and a Platform tab (Super I/O
+  sensor chip with its driver and port, TPM interface and hash banks, ACPI
+  power profile, real-time clock and watchdog, ACPI tables, every
+  readable SMBIOS field). All of it without administrator access.
 - Summary: the Memory row names the modules ("4 × 16 GB DDR4").
+
+### Fixed
+
+- Summary: the chassis type is now translated.
 
 ## [v0.2.0] - 2026-12-05
 

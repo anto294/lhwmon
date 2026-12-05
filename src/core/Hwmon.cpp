@@ -139,14 +139,10 @@ std::string displayNameFor(const SysFs& fs, const std::string& name, const std::
   if (name == "nouveau") return "NVIDIA GPU";
   if (name == "i915" || name == "xe") return "Intel GPU";
   if (name == "acpitz") return "ACPI thermal zone";
+  if (std::string sio = superIoModel(name); !sio.empty()) return sio;
   if (classify(name) == ChipClass::Motherboard && name.find('_') == std::string::npos && name != "asus") {
-    // Super I/O: "nct6798" -> "Nuvoton NCT6798".
     std::string upper = name;
     std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c) { return std::toupper(c); });
-    if (startsWith(name, "nct")) return "Nuvoton " + upper;
-    if (startsWith(name, "it8")) return "ITE " + upper;
-    if (startsWith(name, "f71") || startsWith(name, "f81")) return "Fintek " + upper;
-    if (startsWith(name, "w83")) return "Winbond " + upper;
     return upper;
   }
   return upperFirst(name);
@@ -159,6 +155,23 @@ std::optional<double> readLimit(const SysFs& fs, const std::string& base, const 
 }
 
 }  // namespace
+
+std::string superIoModel(const std::string& name) {
+  if (name.find('_') != std::string::npos) return {};
+  struct Family {
+    const char* prefix;
+    const char* vendor;
+  };
+  static const Family kFamilies[] = {{"nct6", "Nuvoton"}, {"nct7", "Nuvoton"}, {"it8", "ITE"},  {"f71", "Fintek"},
+                                     {"f81", "Fintek"},   {"w83", "Winbond"},  {"sch5", "SMSC"}};
+  for (const auto& f : kFamilies) {
+    if (!startsWith(name, f.prefix)) continue;
+    std::string upper = name;
+    std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c) { return std::toupper(c); });
+    return std::string(f.vendor) + " " + upper;
+  }
+  return {};
+}
 
 const char* unitOf(SensorKind kind) {
   switch (kind) {

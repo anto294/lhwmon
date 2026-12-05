@@ -113,6 +113,7 @@ DmiInfo readDmi(const SysFs& fs) {
   i.productName = readTrim(fs, d + "product_name");
   i.productVersion = readTrim(fs, d + "product_version");
   i.productFamily = readTrim(fs, d + "product_family");
+  i.productSku = readTrim(fs, d + "product_sku");
   i.boardVendor = readTrim(fs, d + "board_vendor");
   i.boardName = readTrim(fs, d + "board_name");
   i.boardVersion = readTrim(fs, d + "board_version");
@@ -121,6 +122,7 @@ DmiInfo readDmi(const SysFs& fs) {
   i.biosDate = readTrim(fs, d + "bios_date");
   i.biosRelease = readTrim(fs, d + "bios_release");
   i.chassisVendor = readTrim(fs, d + "chassis_vendor");
+  i.chassisVersion = readTrim(fs, d + "chassis_version");
   i.chassisType = toInt(readTrim(fs, d + "chassis_type"), 0);
   return i;
 }
@@ -201,6 +203,7 @@ bool isPlaceholder(const std::string& value) {
                                       "0123456789",
                                       "x.x",
                                       "type1productconfigid",
+                                      "sku",
                                       "unknown"};
   if (std::find(std::begin(kJunk), std::end(kJunk), v) != std::end(kJunk)) return true;
   // Unfilled revision templates: "Rev X.0x", "Rev 1.xx", "x.x".

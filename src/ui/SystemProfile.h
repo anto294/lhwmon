@@ -1,10 +1,12 @@
 #pragma once
 
 #include <QString>
+#include <optional>
 #include <vector>
 
 #include "CpuDetails.h"
 #include "Devices.h"
+#include "Firmware.h"
 #include "Memory.h"
 #include "PciIds.h"
 #include "SysFs.h"
@@ -16,6 +18,11 @@ struct SystemProfile {
   lhw::OsRelease os;
   lhw::KernelInfo kernel;
   lhw::DmiInfo dmi;
+  std::vector<std::pair<std::string, std::string>> dmiFields;  // every readable SMBIOS field
+  lhw::FirmwareInfo firmware;
+  std::optional<lhw::TpmInfo> tpm;
+  std::vector<lhw::SuperIoChip> superIo;
+  lhw::PlatformInfo platform;
   lhw::CpuInfo cpu;
   lhw::CpuPower cpuPower;
   std::vector<lhw::LogicalCpu> cpus;  // online, same order as the sampler's per-CPU arrays

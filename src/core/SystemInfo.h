@@ -28,10 +28,10 @@ KernelInfo readKernelInfo(const SysFs& fs);
 // SMBIOS data the kernel exposes without root (/sys/class/dmi/id). Serial
 // numbers and the UUID are root-only and deliberately not read.
 struct DmiInfo {
-  std::string sysVendor, productName, productVersion, productFamily;
+  std::string sysVendor, productName, productVersion, productFamily, productSku;
   std::string boardVendor, boardName, boardVersion;
   std::string biosVendor, biosVersion, biosDate, biosRelease;
-  std::string chassisVendor;
+  std::string chassisVendor, chassisVersion;
   int chassisType = 0;  // SMBIOS chassis type code
 };
 DmiInfo readDmi(const SysFs& fs);

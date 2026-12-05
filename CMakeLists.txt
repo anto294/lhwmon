@@ -30,6 +30,7 @@ add_library(lhwcore STATIC
     src/core/Privileged.cpp
     src/core/FanControl.cpp
     src/core/Memory.cpp
+    src/core/Firmware.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 
@@ -63,6 +64,7 @@ add_executable(lhwmon
     src/ui/SensorsPage.cpp
     src/ui/ProcessorPage.cpp
     src/ui/MemoryPage.cpp
+    src/ui/BoardPage.cpp
     src/ui/Privileges.cpp
     src/ui/FanManager.cpp
     src/ui/FansPage.cpp

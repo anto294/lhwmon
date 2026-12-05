@@ -5,6 +5,7 @@
 #include <QVBoxLayout>
 #include <cmath>
 
+#include "BoardPage.h"
 #include "Format.h"
 #include "Sampler.h"
 #include "Theme.h"
@@ -56,7 +57,7 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
   QString system = joinReal({p.dmi.sysVendor, p.dmi.productName, p.dmi.productVersion});
   if (system.isEmpty()) system = q(p.cpu.machine);  // ARM boards have no DMI
   addRow(comp, tr("System"), system);
-  if (const char* ch = lhw::chassisTypeName(p.dmi.chassisType); ch && *ch) addRow(comp, tr("Chassis"), tr(ch));
+  addRow(comp, tr("Chassis"), BoardPage::chassisName(p.dmi.chassisType));
   out << comp;
 
   InfoSection board{tr("Motherboard"), QStringLiteral("board"), {}};

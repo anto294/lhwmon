@@ -57,6 +57,10 @@ double scaleRaw(SensorKind kind, long long raw);
 // at startup (the UI can show them again).
 bool looksConnected(SensorKind kind, double value);
 
+// "Nuvoton NCT6798" for the hwmon name of a Super I/O chip ("nct6798",
+// "it8686", "f71882fg", ...), "" for anything else.
+std::string superIoModel(const std::string& name);
+
 // The chip+sensor best describing the CPU package temperature (k10temp Tctl
 // / Tdie, coretemp "Package id 0", zenpower, ...). nullopt if none.
 struct SensorRef {

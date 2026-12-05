@@ -35,6 +35,10 @@ back to how it was when lhwmon exits, crashes or stops answering.
   mode adds each module's SPD data (manufacturer, part number, organisation,
   JEDEC timings and XMP profiles; DDR4 and DDR5), the full `/proc/meminfo`
   breakdown, swap devices, zram and zswap.
+- **Motherboard**: board, firmware version and age, Secure Boot, TPM and
+  firmware startup time. Expert mode adds the UEFI boot entries, boot loader
+  and boot times, the Super I/O sensor chip, TPM details, ACPI tables and
+  every readable SMBIOS field.
 - **Fans**: every fan header live (speed, duty, what drives it) and one-click
   profiles (Firmware, Silent, Balanced, Performance, Full speed). Expert
   mode adds per-fan tuning: fixed duty or a temperature curve with a
@@ -103,7 +107,7 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `memory`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `memory`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |

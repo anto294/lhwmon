@@ -68,10 +68,16 @@ Guiding rules for every step:
    EXPO presence) read without root from the `ee1004` / `spd5118` drivers,
    the `/proc/meminfo` breakdown, swap devices, zram and zswap.
 
+8. **Motherboard & firmware page.** Board, firmware version and age,
+   Secure Boot, TPM, firmware startup time, system and chassis. Expert:
+   UEFI boot entries (order, the one that started, partition and file),
+   boot loader, firmware / boot loader / resume times from the FPDT,
+   Secure Boot mode, Super I/O chip with driver and port, TPM interface
+   and hash banks, ACPI power profile, tables, RTC and watchdog, every
+   readable SMBIOS field. No root needed.
+
 ## Next
 
-8. **Motherboard & firmware page.** All unprivileged DMI fields, UEFI vs
-   legacy boot, Secure Boot state, Super I/O chip, chassis.
 9. **Graphics page.** Per GPU: name, board, driver and version, VRAM,
    PCIe link (current vs maximum), clocks, load, temperatures, power, fan.
    amdgpu and i915/xe from sysfs; NVIDIA through NVML loaded at runtime.
