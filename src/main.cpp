@@ -7,7 +7,11 @@
 #include <QScreen>
 #include <QTimer>
 #include <QTranslator>
+#include <cstdio>
+#include <cstring>
 #include <memory>
+#include <string>
+#include <unistd.h>
 
 #include "Hwmon.h"
 #include "PciIds.h"
@@ -17,6 +21,23 @@
 #include "ui/MainWindow.h"
 
 int main(int argc, char* argv[]) {
+  // "pkexec lhwmon.AppImage --helper": root cannot enter the user's FUSE
+  // mount, so pkexec runs the AppImage itself, which mounts its own copy
+  // and lands here. Hand over to lhwmon-helper next to this binary, before
+  // anything else starts.
+  if (argc == 2 && std::strcmp(argv[1], "--helper") == 0) {
+    char self[4096];
+    const ssize_t n = ::readlink("/proc/self/exe", self, sizeof self - 1);
+    if (n <= 0) return 127;
+    self[n] = '\0';
+    std::string helper(self);
+    helper = helper.substr(0, helper.rfind('/') + 1) + "lhwmon-helper";
+    char* args[] = {helper.data(), nullptr};
+    ::execv(helper.c_str(), args);
+    std::perror("lhwmon-helper");
+    return 127;
+  }
+
   QApplication app(argc, argv);
   QApplication::setApplicationName(QStringLiteral("lhwmon"));
   QApplication::setApplicationDisplayName(QStringLiteral("lhwmon"));

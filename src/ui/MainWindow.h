@@ -16,6 +16,8 @@ class QLabel;
 class SummaryPage;
 class SensorsPage;
 class ProcessorPage;
+class Privileges;
+class QToolButton;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
@@ -35,6 +37,7 @@ class MainWindow : public QMainWindow {
   void addPage(const Page& page);
   void onSnapshot(const Snapshot& s);
   QWidget* buildSidebar();
+  void updateAccess();
 
   SystemProfile profile_;
   std::unique_ptr<Sampler> sampler_;
@@ -47,4 +50,6 @@ class MainWindow : public QMainWindow {
   SummaryPage* summary_ = nullptr;
   SensorsPage* sensors_ = nullptr;
   ProcessorPage* processor_ = nullptr;
+  Privileges* privileges_ = nullptr;
+  QToolButton* access_ = nullptr;
 };

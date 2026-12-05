@@ -1,0 +1,463 @@
+#include "Privileged.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cerrno>
+#include <cstdio>
+#include <chrono>
+#include <cstring>
+#include <fcntl.h>
+#include <poll.h>
+#include <signal.h>
+#include <spawn.h>
+#include <sstream>
+#include <sys/wait.h>
+#include <unistd.h>
+
+extern char** environ;
+
+namespace lhw::priv {
+
+namespace {
+
+std::vector<std::string> words(const std::string& line) {
+  std::vector<std::string> out;
+  std::istringstream in(line);
+  for (std::string w; in >> w;) out.push_back(w);
+  return out;
+}
+
+// Strict non-negative integer (decimal, or 0x hex when `hex`), no sign, no junk.
+std::optional<uint64_t> number(const std::string& s, bool hex = false) {
+  if (s.empty() || s.size() > 18) return std::nullopt;
+  size_t start = 0;
+  int base = 10;
+  if (hex && s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) {
+    start = 2;
+    base = 16;
+  }
+  uint64_t v = 0;
+  for (size_t i = start; i < s.size(); i++) {
+    const char c = s[i];
+    int d;
+    if (c >= '0' && c <= '9')
+      d = c - '0';
+    else if (base == 16 && c >= 'a' && c <= 'f')
+      d = c - 'a' + 10;
+    else if (base == 16 && c >= 'A' && c <= 'F')
+      d = c - 'A' + 10;
+    else
+      return std::nullopt;
+    v = v * static_cast<uint64_t>(base) + static_cast<uint64_t>(d);
+  }
+  return start == s.size() ? std::nullopt : std::optional<uint64_t>(v);
+}
+
+std::string err(const std::string& message) { return "err " + message; }
+
+bool writeAll(int fd, const std::string& data) {
+  size_t done = 0;
+  while (done < data.size()) {
+    const ssize_t n = ::write(fd, data.data() + done, data.size() - done);
+    if (n < 0 && errno == EINTR) continue;
+    if (n <= 0) return false;
+    done += static_cast<size_t>(n);
+  }
+  return true;
+}
+
+int64_t nowMs() {
+  using namespace std::chrono;
+  return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
+}
+
+}  // namespace
+
+bool validHwmonName(const std::string& name) {
+  if (name.size() < 6 || name.size() > 10 || name.compare(0, 5, "hwmon") != 0) return false;
+  return std::all_of(name.begin() + 5, name.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+bool msrAllowed(uint32_t reg) {
+  static const uint32_t allowed[] = {
+      0x198,  // IA32_PERF_STATUS
+      0x19c,  // IA32_THERM_STATUS
+      0x1a2,  // MSR_TEMPERATURE_TARGET (TjMax)
+      0x1b1,  // IA32_PACKAGE_THERM_STATUS
+      0x606,  // MSR_RAPL_POWER_UNIT
+      0x611,  // MSR_PKG_ENERGY_STATUS
+      0x619,  // MSR_DRAM_ENERGY_STATUS
+      0x639,  // MSR_PP0_ENERGY_STATUS
+      0x641,  // MSR_PP1_ENERGY_STATUS
+      0x64d,  // MSR_PLATFORM_ENERGY_STATUS
+      0xc0010063,  // AMD P-state status
+      0xc0010064, 0xc0010065, 0xc0010066, 0xc0010067,  // AMD P-state definitions 0..7
+      0xc0010068, 0xc0010069, 0xc001006a, 0xc001006b,
+      0xc0010293,  // AMD hardware P-state status
+      0xc0010299,  // AMD RAPL power unit
+      0xc001029a,  // AMD core energy
+      0xc001029b,  // AMD package energy
+  };
+  return std::find(std::begin(allowed), std::end(allowed), reg) != std::end(allowed);
+}
+
+bool writeAttribute(const SysFs& fs, const std::string& path, const std::string& text, std::string* error) {
+  const int fd = ::open(fs.resolve(path).c_str(), O_WRONLY | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0) {
+    if (error) *error = std::strerror(errno);
+    return false;
+  }
+  // Regular files in the test trees keep old bytes past the new value.
+  (void)::ftruncate(fd, 0);
+  const bool ok = writeAll(fd, text + "\n");
+  const int savedErrno = errno;
+  ::close(fd);
+  if (!ok && error) *error = std::strerror(savedErrno);
+  return ok;
+}
+
+// ---- Executor ----------------------------------------------------------
+
+Executor::Executor(SysFs fs) : fs_(std::move(fs)) {}
+
+Executor::~Executor() { restoreAll(); }
+
+std::string Executor::pwmPath(const std::string& hwmon, int channel, bool enable) const {
+  return "/sys/class/hwmon/" + hwmon + "/pwm" + std::to_string(channel) + (enable ? "_enable" : "");
+}
+
+bool Executor::save(const std::string& hwmon, int channel, std::string* error) {
+  for (const auto& s : saved_)
+    if (s.hwmon == hwmon && s.channel == channel) return true;
+  Saved s{hwmon, channel, fs_.readInt(pwmPath(hwmon, channel, true)), fs_.readInt(pwmPath(hwmon, channel, false))};
+  if (!s.enable && !s.duty) {
+    if (error) *error = "cannot read the channel's current state";
+    return false;
+  }
+  saved_.push_back(s);
+  return true;
+}
+
+bool Executor::restore(const Saved& s) {
+  bool ok = true;
+  // Manual mode before: put the duty back first, so the fan never sits at
+  // a stale duty once the mode is manual again. Automatic: the mode alone.
+  if (s.duty && (!s.enable || *s.enable == 1))
+    ok = writeAttribute(fs_, pwmPath(s.hwmon, s.channel, false), std::to_string(*s.duty), nullptr) && ok;
+  if (s.enable) ok = writeAttribute(fs_, pwmPath(s.hwmon, s.channel, true), std::to_string(*s.enable), nullptr) && ok;
+  return ok;
+}
+
+int Executor::restoreAll() {
+  int n = 0;
+  for (const auto& s : saved_) n += restore(s) ? 1 : 0;
+  saved_.clear();
+  return n;
+}
+
+std::string Executor::readRapl() const {
+  std::string out = "ok";
+  for (const auto& zone : fs_.list("/sys/class/powercap")) {
+    // Package zones ("intel-rapl:0", also used by AMD) and their
+    // subzones; the bare control type "intel-rapl" has no counter.
+    if (zone.find(':') == std::string::npos) continue;
+    if (!std::all_of(zone.begin(), zone.end(), [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == ':'; }))
+      continue;
+    if (auto uj = fs_.readInt("/sys/class/powercap/" + zone + "/energy_uj"); uj && *uj >= 0)
+      out += " " + zone + "=" + std::to_string(*uj);
+  }
+  return out;
+}
+
+std::string Executor::readMsr(int cpu, uint32_t reg) const {
+  const std::string path = fs_.resolve("/dev/cpu/" + std::to_string(cpu) + "/msr");
+  const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
+  if (fd < 0) return err(errno == ENOENT ? "no msr device (load the msr module)" : std::strerror(errno));
+  uint64_t value = 0;
+  const ssize_t n = ::pread(fd, &value, sizeof value, static_cast<off_t>(reg));
+  const int savedErrno = errno;
+  ::close(fd);
+  if (n != static_cast<ssize_t>(sizeof value)) return err(n < 0 ? std::strerror(savedErrno) : "short read");
+  char buf[32];
+  std::snprintf(buf, sizeof buf, "ok 0x%llx", static_cast<unsigned long long>(value));
+  return buf;
+}
+
+std::string Executor::handle(const std::string& line) {
+  const auto w = words(line);
+  if (w.empty()) return err("empty request");
+  const std::string& op = w[0];
+
+  if (op == "hello" && w.size() == 2) {
+    const auto v = number(w[1]);
+    if (!v || *v != static_cast<uint64_t>(kProtocolVersion))
+      return err("protocol version " + std::to_string(kProtocolVersion) + " expected");
+    return "ok lhwmon-helper " + std::to_string(kProtocolVersion);
+  }
+  if (op == "ping" && w.size() == 1) return "ok";
+  if (op == "quit" && w.size() == 1) {
+    quit_ = true;
+    return "ok";
+  }
+  if (op == "restore-all" && w.size() == 1) {
+    restoreAll();
+    return "ok";
+  }
+  if (op == "rapl" && w.size() == 1) return readRapl();
+  if (op == "msr" && w.size() == 3) {
+    const auto cpu = number(w[1]);
+    const auto reg = number(w[2], true);
+    if (!cpu || *cpu > 8191) return err("bad cpu");
+    if (!reg || *reg > 0xffffffffULL || !msrAllowed(static_cast<uint32_t>(*reg))) return err("register not allowed");
+    return readMsr(static_cast<int>(*cpu), static_cast<uint32_t>(*reg));
+  }
+
+  if ((op == "pwm" || op == "pwm-mode") && w.size() == 4) {
+    const std::string& hwmon = w[1];
+    const auto ch = number(w[2]);
+    const auto value = number(w[3]);
+    if (!validHwmonName(hwmon)) return err("bad hwmon name");
+    if (!ch || *ch < 1 || *ch > 32) return err("bad channel");
+    const int channel = static_cast<int>(*ch);
+    const bool mode = op == "pwm-mode";
+    if (!value || *value > (mode ? 7u : 255u)) return err(mode ? "bad mode" : "bad duty");
+    const std::string path = pwmPath(hwmon, channel, mode);
+    if (!fs_.exists(path)) return err("no such channel");
+    std::string e;
+    if (!save(hwmon, channel, &e)) return err(e);
+    if (!writeAttribute(fs_, path, std::to_string(*value), &e)) return err(e);
+    return "ok";
+  }
+  if (op == "restore" && w.size() == 3) {
+    const auto ch = number(w[2]);
+    if (!validHwmonName(w[1]) || !ch) return err("bad channel");
+    for (auto it = saved_.begin(); it != saved_.end(); ++it) {
+      if (it->hwmon == w[1] && it->channel == static_cast<int>(*ch)) {
+        const bool ok = restore(*it);
+        saved_.erase(it);
+        return ok ? "ok" : err("restore failed");
+      }
+    }
+    return "ok";  // never touched: nothing to restore
+  }
+  return err("unknown request");
+}
+
+// ---- serve -------------------------------------------------------------
+
+void serve(int inFd, int outFd, Executor& executor, const ServeOptions& options) {
+  std::string buffer;
+  int64_t lastRequest = nowMs();
+  bool discarding = false;  // inside an over-long line
+  while (!executor.quitRequested() && !(options.stop && *options.stop)) {
+    pollfd p{inFd, POLLIN, 0};
+    const int r = ::poll(&p, 1, 500);
+    if (r < 0 && errno != EINTR) break;
+    if (r > 0) {
+      char chunk[512];
+      const ssize_t n = ::read(inFd, chunk, sizeof chunk);
+      if (n < 0 && errno == EINTR) continue;
+      if (n <= 0) break;  // client gone: exit and restore
+      buffer.append(chunk, static_cast<size_t>(n));
+      size_t pos;
+      while ((pos = buffer.find('\n')) != std::string::npos) {
+        std::string line = buffer.substr(0, pos);
+        buffer.erase(0, pos + 1);
+        lastRequest = nowMs();
+        if (discarding) {
+          discarding = false;
+          continue;
+        }
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (!writeAll(outFd, executor.handle(line) + "\n")) {
+          executor.restoreAll();
+          return;
+        }
+        if (executor.quitRequested()) break;
+      }
+      if (buffer.size() > kMaxLine) {
+        buffer.clear();
+        discarding = true;
+        if (!writeAll(outFd, err("request too long") + "\n")) break;
+      }
+    }
+    if (executor.controlling() && nowMs() - lastRequest > options.watchdogMs) executor.restoreAll();
+  }
+  executor.restoreAll();
+}
+
+// ---- HelperClient ------------------------------------------------------
+
+HelperClient::~HelperClient() { stop(); }
+
+bool HelperClient::running() const {
+  std::lock_guard<std::mutex> lock(mutex_);
+  return pid_ > 0;
+}
+
+void HelperClient::stop() {
+  std::lock_guard<std::mutex> lock(mutex_);
+  stopLocked();
+}
+
+void HelperClient::stopLocked() {
+  if (toHelper_ >= 0) ::close(toHelper_);  // EOF: the helper restores and exits
+  if (fromHelper_ >= 0) ::close(fromHelper_);
+  toHelper_ = fromHelper_ = -1;
+  buffer_.clear();
+  if (pid_ > 0) {
+    // Give it a moment to restore the fans; SIGTERM does the same, later.
+    for (int i = 0; i < 100; i++) {
+      if (::waitpid(pid_, nullptr, WNOHANG) != 0) {
+        pid_ = -1;
+        return;
+      }
+      ::usleep(10 * 1000);
+    }
+    ::kill(pid_, SIGTERM);
+    ::waitpid(pid_, nullptr, 0);
+    pid_ = -1;
+  }
+}
+
+std::optional<std::string> HelperClient::readLine(int timeoutMs, std::string* error) {
+  const int64_t deadline = nowMs() + timeoutMs;
+  for (;;) {
+    if (const size_t pos = buffer_.find('\n'); pos != std::string::npos) {
+      std::string line = buffer_.substr(0, pos);
+      buffer_.erase(0, pos + 1);
+      return line;
+    }
+    const int64_t left = deadline - nowMs();
+    if (left <= 0) {
+      if (error) *error = "the helper did not answer";
+      return std::nullopt;
+    }
+    pollfd p{fromHelper_, POLLIN, 0};
+    const int r = ::poll(&p, 1, static_cast<int>(std::min<int64_t>(left, 1000)));
+    if (r < 0 && errno != EINTR) {
+      if (error) *error = std::strerror(errno);
+      return std::nullopt;
+    }
+    if (r <= 0) continue;
+    char chunk[1024];
+    const ssize_t n = ::read(fromHelper_, chunk, sizeof chunk);
+    if (n < 0 && errno == EINTR) continue;
+    if (n <= 0) {
+      if (error) *error = "the helper exited";
+      return std::nullopt;
+    }
+    buffer_.append(chunk, static_cast<size_t>(n));
+    if (buffer_.size() > 64 * 1024) {
+      if (error) *error = "the helper sent garbage";
+      return std::nullopt;
+    }
+  }
+}
+
+bool HelperClient::start(const std::vector<std::string>& argv, int timeoutMs, std::string* error) {
+  std::lock_guard<std::mutex> lock(mutex_);
+  stopLocked();
+  if (argv.empty()) {
+    if (error) *error = "no helper command";
+    return false;
+  }
+  int in[2], out[2];
+  if (::pipe2(in, O_CLOEXEC) != 0) {
+    if (error) *error = std::strerror(errno);
+    return false;
+  }
+  if (::pipe2(out, O_CLOEXEC) != 0) {
+    if (error) *error = std::strerror(errno);
+    ::close(in[0]);
+    ::close(in[1]);
+    return false;
+  }
+  posix_spawn_file_actions_t actions;
+  posix_spawn_file_actions_init(&actions);
+  posix_spawn_file_actions_adddup2(&actions, in[0], STDIN_FILENO);
+  posix_spawn_file_actions_adddup2(&actions, out[1], STDOUT_FILENO);
+  std::vector<char*> args;
+  for (const auto& a : argv) args.push_back(const_cast<char*>(a.c_str()));
+  args.push_back(nullptr);
+  pid_t pid = -1;
+  const int rc = ::posix_spawn(&pid, args[0], &actions, nullptr, args.data(), environ);
+  posix_spawn_file_actions_destroy(&actions);
+  ::close(in[0]);
+  ::close(out[1]);
+  if (rc != 0) {
+    ::close(in[1]);
+    ::close(out[0]);
+    if (error) *error = argv[0] + ": " + std::strerror(rc);
+    return false;
+  }
+  pid_ = pid;
+  toHelper_ = in[1];
+  fromHelper_ = out[0];
+
+  std::string e;
+  if (!writeAll(toHelper_, "hello " + std::to_string(kProtocolVersion) + "\n")) e = "the helper exited";
+  std::optional<std::string> answer;
+  if (e.empty()) answer = readLine(timeoutMs, &e);
+  if (answer && answer->rfind("ok lhwmon-helper ", 0) == 0) return true;
+  if (answer) e = *answer;
+
+  // pkexec's exit codes tell a dismissed prompt from a failed one.
+  ::close(toHelper_);
+  toHelper_ = -1;
+  int status = 0;
+  pid_t waited = 0;
+  for (int i = 0; i < 50 && waited == 0; i++) {
+    waited = ::waitpid(pid_, &status, WNOHANG);
+    if (waited == 0) ::usleep(10 * 1000);
+  }
+  if (waited == pid_ && WIFEXITED(status)) {
+    if (WEXITSTATUS(status) == 126) e = "authorization was dismissed";
+    else if (WEXITSTATUS(status) == 127) e = "not authorized (wrong password, or no polkit authentication agent)";
+    pid_ = -1;
+  }
+  stopLocked();
+  if (error) *error = e;
+  return false;
+}
+
+std::optional<std::string> HelperClient::request(const std::string& line, int timeoutMs, std::string* error) {
+  std::lock_guard<std::mutex> lock(mutex_);
+  if (pid_ <= 0) {
+    if (error) *error = "the helper is not running";
+    return std::nullopt;
+  }
+  std::string e;
+  if (!writeAll(toHelper_, line + "\n")) e = "the helper exited";
+  std::optional<std::string> answer;
+  if (e.empty()) answer = readLine(timeoutMs, &e);
+  if (!answer) {
+    // Lost or stuck: drop it, so the caller sees "not running" from now on.
+    stopLocked();
+    if (error) *error = e;
+    return std::nullopt;
+  }
+  if (*answer == "ok") return std::string();
+  if (answer->rfind("ok ", 0) == 0) return answer->substr(3);
+  if (error) *error = answer->rfind("err ", 0) == 0 ? answer->substr(4) : *answer;
+  return std::nullopt;
+}
+
+std::vector<std::string> helperCommand(const std::string& helperPath, const std::string& appImage, bool isRoot,
+                                       const std::string& pkexec) {
+  if (isRoot) return {helperPath};
+  if (!appImage.empty()) return {pkexec, appImage, "--helper"};
+  return {pkexec, helperPath};
+}
+
+std::map<std::string, uint64_t> parseRapl(const std::string& payload) {
+  std::map<std::string, uint64_t> out;
+  for (const auto& w : words(payload)) {
+    const size_t eq = w.find('=');
+    if (eq == std::string::npos || eq == 0) continue;
+    if (auto v = number(w.substr(eq + 1))) out[w.substr(0, eq)] = *v;
+  }
+  return out;
+}
+
+}  // namespace lhw::priv

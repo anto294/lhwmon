@@ -339,8 +339,7 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   v->setSpacing(16);
 
   // Live tiles.
-  auto* tiles = new QGridLayout;
-  tiles->setSpacing(14);
+  auto* tiles = new ResponsiveGrid(170, 5);
   const auto chart = [](lhw::Series* s, const QColor& col) {
     auto* ch = new LiveChart;
     ch->setShowScale(false);
@@ -364,6 +363,12 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   tempCard_->body()->addWidget(tempChart_);
   if (!cpuTempIndex_) tempCard_->setDetail(tr("No CPU temperature sensor found"));
 
+  powerCard_ = new StatCard(QStringLiteral("bolt"), c.pink, tr("Package power"));
+  powerChart_ = chart(&power_, c.pink);
+  powerChart_->setAutoRange(5);
+  powerCard_->body()->addWidget(powerChart_);
+  powerCard_->setDetail(tr("Not reported by this processor"));
+
   auto* topoCard = new StatCard(QStringLiteral("chip"), c.violet, tr("Topology"));
   const lhw::CpuInfo& cpu = profile_.cpu;
   topoCard->setValue(cpu.cores > 0 ? QString::number(cpu.cores) : QStringLiteral("—"),
@@ -380,12 +385,10 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   topoCard->body()->addStretch(1);
   topoCard->body()->addWidget(modelLabel);
 
-  tiles->addWidget(loadCard_, 0, 0);
-  tiles->addWidget(clockCard_, 0, 1);
-  tiles->addWidget(tempCard_, 0, 2);
-  tiles->addWidget(topoCard, 0, 3);
-  for (int i = 0; i < 4; i++) tiles->setColumnStretch(i, 1);
-  v->addLayout(tiles);
+  for (QWidget* t : {static_cast<QWidget*>(loadCard_), static_cast<QWidget*>(clockCard_),
+                    static_cast<QWidget*>(tempCard_), static_cast<QWidget*>(powerCard_), static_cast<QWidget*>(topoCard)})
+    tiles->addWidget(t);
+  v->addWidget(tiles);
 
   // Per-core grid.
   auto* coresCard = new SectionCard(QStringLiteral("cpu"), tr("Cores"));
@@ -600,8 +603,18 @@ void ProcessorPage::onSnapshot(const Snapshot& s) {
     }
   }
 
+  power_.push(s.cpuPowerW);
+  if (std::isfinite(s.cpuPowerW)) {
+    powerCard_->setValue(fmt::number(s.cpuPowerW, 1), QStringLiteral("W"));
+    powerCard_->setDetail(tr("Min %1 · Max %2 W").arg(fmt::number(power_.min(), 1), fmt::number(power_.max(), 1)));
+  } else if (s.cpuPowerLocked) {
+    powerCard_->setValue(QStringLiteral("—"));
+    powerCard_->setDetail(tr("Needs administrator access"));
+  }
+
   cores_->setValues(s.cpuCores, s.cpuMhz);
   loadChart_->update();
   clockChart_->update();
   tempChart_->update();
+  powerChart_->update();
 }

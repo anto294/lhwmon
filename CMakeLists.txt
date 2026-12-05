@@ -26,8 +26,14 @@ add_library(lhwcore STATIC
     src/core/Format.cpp
     src/core/Series.cpp
     src/core/CpuDetails.cpp
+    src/core/Rapl.cpp
+    src/core/Privileged.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
+
+# The only part that runs as root (through pkexec): lhwcore and libc, no Qt.
+add_executable(lhwmon-helper src/helper/main.cpp)
+target_link_libraries(lhwmon-helper PRIVATE lhwcore)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
@@ -54,6 +60,7 @@ add_executable(lhwmon
     src/ui/SummaryPage.cpp
     src/ui/SensorsPage.cpp
     src/ui/ProcessorPage.cpp
+    src/ui/Privileges.cpp
     src/ui/MainWindow.cpp
     resources/resources.qrc
 )
@@ -61,6 +68,7 @@ target_include_directories(lhwmon PRIVATE src src/ui)
 target_link_libraries(lhwmon PRIVATE lhwcore Qt6::Widgets Qt6::Svg)
 # Single source of the version number (project() above).
 target_compile_definitions(lhwmon PRIVATE LHWMON_VERSION="${PROJECT_VERSION}")
+add_dependencies(lhwmon lhwmon-helper)
 
 # UI language: English is written directly in the code (tr() calls);
 # Italian is the one extra translation, compiled at build time and embedded
@@ -74,6 +82,11 @@ qt_add_translations(lhwmon
 include(GNUInstallDirs)
 set(LHWMON_APP_ID io.github.anto294.lhwmon)
 install(TARGETS lhwmon RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+# System packages: the helper in libexec plus a polkit action naming it, so
+# the password prompt says what it is for and is remembered for a while.
+install(TARGETS lhwmon-helper RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+configure_file(packaging/linux/${LHWMON_APP_ID}.policy.in ${CMAKE_CURRENT_BINARY_DIR}/${LHWMON_APP_ID}.policy @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${LHWMON_APP_ID}.policy DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
 install(FILES packaging/linux/${LHWMON_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES packaging/linux/${LHWMON_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES resources/icons/app.svg

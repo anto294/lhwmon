@@ -38,16 +38,17 @@ Guiding rules for every step:
    driver, governor, EPP, boost, idle states; caches; instruction-set grid;
    CPU vulnerabilities and mitigations.
 
+5. **Privileged operations.** `lhwmon-helper`, the only code that runs as
+   root: started through pkexec (directly when lhwmon is already root),
+   it serves a fixed set of validated requests on a pipe (fan mode and duty
+   under `/sys/class/hwmon`, RAPL counters, allow-listed MSRs) and no paths
+   or commands. Fail-safe restore of every touched fan on exit, crash,
+   signal or a 10 s watchdog. Works from the AppImage (`--helper`); system
+   packages install a polkit action. First user: CPU package power. SMART
+   and SPD requests arrive with the Storage and Memory pages.
+
 ## Next
 
-5. **Privileged operations.** One interface in the core for everything
-   that needs root, with two backends: direct access when lhwmon runs as
-   root (`sudo -E`, headless service), and a small helper started through
-   polkit (`pkexec`) when it runs as a normal user. The helper accepts only
-   a fixed list of validated requests (write `pwmN`/`pwmN_enable` under
-   `/sys/class/hwmon`, read MSRs, SMART and SPD, read RAPL) and no paths or
-   commands from the client. Works from the AppImage; the polkit policy is
-   installed on demand.
 6. **Fan control.** Per fan: firmware/automatic, fixed duty, or a curve
    (temperature source, points, hysteresis, minimum duty, spin-up boost,
    step limits). Calibration wizard (start/stop duty and RPM per PWM step),

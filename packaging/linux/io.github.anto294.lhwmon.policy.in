@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>lhwmon</vendor>
+  <vendor_url>https://github.com/anto294/lhwmon</vendor_url>
+  <action id="io.github.anto294.lhwmon.helper">
+    <description>Hardware access for lhwmon</description>
+    <description xml:lang="it">Accesso all'hardware per lhwmon</description>
+    <message>Authentication is required to let lhwmon control fans and read protected sensors</message>
+    <message xml:lang="it">È richiesta l'autenticazione per permettere a lhwmon di controllare le ventole e leggere i sensori protetti</message>
+    <icon_name>io.github.anto294.lhwmon</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@CMAKE_INSTALL_FULL_LIBEXECDIR@/lhwmon-helper</annotate>
+  </action>
+</policyconfig>

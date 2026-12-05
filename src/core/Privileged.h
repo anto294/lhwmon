@@ -1,0 +1,132 @@
+#pragma once
+
+#include <csignal>
+#include <cstdint>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <sys/types.h>
+#include <vector>
+
+#include "SysFs.h"
+
+// Privileged operations: everything lhwmon needs root for goes through one
+// small, line-based protocol served by lhwmon-helper. The UI never runs as
+// root itself; it starts the helper through pkexec (or directly when it is
+// already root) and talks to it over a pipe.
+//
+// The helper accepts a fixed set of requests whose arguments are validated
+// names and numbers, never paths or commands:
+//
+//   hello <version>                  -> ok lhwmon-helper <version>
+//   ping                             -> ok                (watchdog keep-alive)
+//   pwm-mode <hwmonN> <ch> <mode>    -> ok                (pwmCH_enable = mode, 0..7)
+//   pwm <hwmonN> <ch> <duty>         -> ok                (pwmCH = duty, 0..255)
+//   restore <hwmonN> <ch>            -> ok                (back to the saved state)
+//   restore-all                      -> ok
+//   rapl                             -> ok <zone>=<uj> ...  (powercap energy counters)
+//   msr <cpu> <register>             -> ok 0x<value>      (allow-listed registers only)
+//   quit                             -> ok, then exit
+//
+// Errors come back as "err <message>". Fans fail safe: the first time a
+// channel is touched its pwmN_enable and pwmN are saved, and every channel
+// goes back to that state when the client says so, when the client goes
+// away (pipe closed: exit or crash), on SIGTERM/SIGINT/SIGHUP, and when the
+// watchdog sees no request for a while.
+namespace lhw::priv {
+
+constexpr int kProtocolVersion = 1;
+constexpr size_t kMaxLine = 256;
+
+// "hwmon0".."hwmon99999"; nothing else names a hwmon device.
+bool validHwmonName(const std::string& name);
+// Registers the helper will read: thermal, RAPL and P-state status MSRs
+// of Intel and AMD CPUs. Everything else is refused.
+bool msrAllowed(uint32_t reg);
+
+// Runs the requests against the real system (root "") or a test tree.
+class Executor {
+ public:
+  explicit Executor(SysFs fs);
+  ~Executor();  // restores every touched fan channel
+  Executor(const Executor&) = delete;
+  Executor& operator=(const Executor&) = delete;
+
+  // One request line (no newline) -> one response line (no newline).
+  std::string handle(const std::string& line);
+  // Puts every touched channel back; returns how many were restored.
+  int restoreAll();
+  // True while some fan channel is away from its saved state.
+  bool controlling() const { return !saved_.empty(); }
+  bool quitRequested() const { return quit_; }
+
+ private:
+  struct Saved {
+    std::string hwmon;
+    int channel = 0;
+    std::optional<int64_t> enable;
+    std::optional<int64_t> duty;
+  };
+  std::string pwmPath(const std::string& hwmon, int channel, bool enable) const;
+  bool save(const std::string& hwmon, int channel, std::string* error);
+  bool restore(const Saved& s);
+  std::string readRapl() const;
+  std::string readMsr(int cpu, uint32_t reg) const;
+
+  SysFs fs_;
+  std::vector<Saved> saved_;
+  bool quit_ = false;
+};
+
+// Writes `text` to a sysfs attribute (root-prefixed through `fs`).
+bool writeAttribute(const SysFs& fs, const std::string& path, const std::string& text, std::string* error);
+
+struct ServeOptions {
+  int watchdogMs = 10000;  // restore fans after this long without a request
+  // Set from a signal handler to stop the loop (SIGTERM, ...); may be null.
+  const volatile std::sig_atomic_t* stop = nullptr;
+};
+// The helper's main loop: reads requests from `inFd`, answers on `outFd`,
+// until EOF, "quit" or *stop. Restores all fans before returning.
+void serve(int inFd, int outFd, Executor& executor, const ServeOptions& options);
+
+// Client side: one helper process and the pipes to it. Thread-safe: the
+// sampler thread and the UI thread may both send requests.
+class HelperClient {
+ public:
+  HelperClient() = default;
+  ~HelperClient();  // closes the pipe: the helper restores fans and exits
+  HelperClient(const HelperClient&) = delete;
+  HelperClient& operator=(const HelperClient&) = delete;
+
+  // Spawns `argv` and waits (up to `timeoutMs`, which must cover a polkit
+  // password prompt) for the hello answer.
+  bool start(const std::vector<std::string>& argv, int timeoutMs, std::string* error);
+  // Sends one request; on "ok" returns the rest of the answer line.
+  std::optional<std::string> request(const std::string& line, int timeoutMs = 3000, std::string* error = nullptr);
+  bool running() const;
+  void stop();
+
+ private:
+  void stopLocked();
+  std::optional<std::string> readLine(int timeoutMs, std::string* error);
+
+  mutable std::mutex mutex_;
+  pid_t pid_ = -1;
+  int toHelper_ = -1;
+  int fromHelper_ = -1;
+  std::string buffer_;
+};
+
+// How to start the helper. `helperPath` is lhwmon-helper next to the app
+// (or in libexec); `appImage` is $APPIMAGE when running from one: root
+// cannot enter the user's FUSE mount, so pkexec runs the AppImage itself
+// with --helper, and it mounts its own copy. Already root: no pkexec.
+std::vector<std::string> helperCommand(const std::string& helperPath, const std::string& appImage, bool isRoot,
+                                       const std::string& pkexec = "/usr/bin/pkexec");
+
+// "intel-rapl:0=123 intel-rapl:0:0=45" -> {zone: microjoules}.
+std::map<std::string, uint64_t> parseRapl(const std::string& payload);
+
+}  // namespace lhw::priv

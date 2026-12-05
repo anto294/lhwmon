@@ -411,3 +411,73 @@ bool BadgeFlow::event(QEvent* e) {
   }
   return QWidget::event(e);
 }
+
+// ---- ResponsiveGrid ----------------------------------------------------
+
+ResponsiveGrid::ResponsiveGrid(int minColumnWidth, int maxColumns, QWidget* parent)
+    : QWidget(parent), minColumnWidth_(minColumnWidth), maxColumns_(qMax(1, maxColumns)) {
+  grid_ = new QGridLayout(this);
+  grid_->setContentsMargins(0, 0, 0, 0);
+  grid_->setSpacing(14);
+  // The grid's own minimum would pin the widget to its current column
+  // count; the column count follows the width instead.
+  grid_->setSizeConstraint(QLayout::SetNoConstraint);
+  setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+  QSizePolicy sp = sizePolicy();
+  sp.setHeightForWidth(true);
+  setSizePolicy(sp);
+}
+
+void ResponsiveGrid::addWidget(QWidget* w) {
+  items_.push_back(w);
+  w->setMinimumWidth(0);
+  relayout(columnsFor(width() > 0 ? width() : 1200));
+}
+
+int ResponsiveGrid::columnsFor(int width) const {
+  const int n = qMax(1, static_cast<int>(items_.size()));
+  const int sp = grid_->horizontalSpacing();
+  int cols = qBound(1, (width + sp) / (minColumnWidth_ + sp), qMin(maxColumns_, n));
+  const int rows = (n + cols - 1) / cols;
+  return (n + rows - 1) / rows;  // balanced: 5 in 2 rows -> 3 columns, not 4
+}
+
+void ResponsiveGrid::relayout(int columns) {
+  if (columns == columns_) return;
+  columns_ = columns;
+  for (QWidget* w : items_) grid_->removeWidget(w);
+  for (int c = 0; c < grid_->columnCount(); c++) grid_->setColumnStretch(c, 0);
+  for (int i = 0; i < items_.size(); i++) grid_->addWidget(items_[i], i / columns, i % columns);
+  for (int c = 0; c < columns; c++) grid_->setColumnStretch(c, 1);
+  updateGeometry();
+}
+
+int ResponsiveGrid::heightForWidth(int width) const {
+  const int cols = columnsFor(width);
+  const int sp = grid_->horizontalSpacing();
+  const int colWidth = (width - sp * (cols - 1)) / cols;
+  int total = 0, rowHeight = 0;
+  for (int i = 0; i < items_.size(); i++) {
+    const QWidget* w = items_[i];
+    const int h = w->hasHeightForWidth() ? w->heightForWidth(colWidth) : w->sizeHint().height();
+    rowHeight = qMax(rowHeight, qMax(h, w->minimumSizeHint().height()));
+    if (i % cols == cols - 1 || i == items_.size() - 1) {
+      total += rowHeight + (total > 0 ? grid_->verticalSpacing() : 0);
+      rowHeight = 0;
+    }
+  }
+  return total;
+}
+
+QSize ResponsiveGrid::sizeHint() const { return {800, heightForWidth(800)}; }
+
+QSize ResponsiveGrid::minimumSizeHint() const { return {minColumnWidth_, heightForWidth(minColumnWidth_)}; }
+
+void ResponsiveGrid::resizeEvent(QResizeEvent* e) {
+  QWidget::resizeEvent(e);
+  const int cols = columnsFor(width());
+  if (cols != columns_) {
+    relayout(cols);
+    setMinimumHeight(heightForWidth(width()));
+  }
+}

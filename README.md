@@ -9,9 +9,14 @@ one modern desktop app, built with C++17 and Qt 6.
 
 It reads what the kernel already exposes to a normal user (`/sys`, `/proc`),
 so monitoring needs **no root access, no daemon and no extra system
-packages**, and the same AppImage runs on any recent distribution. Features
-that change the hardware, such as fan control, are planned through a small
-polkit helper, or directly when lhwmon runs as root.
+packages**, and the same AppImage runs on any recent distribution.
+
+What does need root (CPU package power on most distributions, fan control
+next) goes through `lhwmon-helper`, a small program started with pkexec when
+you click **Standard access** in the top-right corner, or directly when
+lhwmon already runs as root. The helper accepts only a fixed list of
+validated requests (no paths, no commands), and every fan it touched goes
+back to how it was when lhwmon exits, crashes or stops answering.
 
 ## Features
 
@@ -24,7 +29,8 @@ polkit helper, or directly when lhwmon runs as root.
   history. Unconnected inputs are hidden by default.
 - **Processor**: per-core load and clock, preferred cores, frequency driver,
   governor, energy preference and boost, idle states, caches, instruction-set
-  extensions and x86-64 level, CPU vulnerabilities and mitigations.
+  extensions and x86-64 level, CPU vulnerabilities and mitigations, package
+  power (RAPL).
 - English and Italian UI.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
@@ -97,6 +103,11 @@ the CI does.
 - `src/ui/`: the Qt application. A `Sampler` reads every live value on its
   own thread once per interval (some sensor drivers take milliseconds per
   read) and hands a snapshot to the pages.
+- `src/helper/` (`lhwmon-helper`): the only code that runs as root, a line
+  protocol on stdin/stdout over `lhw::priv::Executor` (see
+  `src/core/Privileged.h`). System packages install it in `libexec` with a
+  polkit action (`packaging/linux/*.policy.in`); the AppImage runs itself
+  through pkexec with `--helper`.
 
 ## License
 

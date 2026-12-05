@@ -22,6 +22,32 @@ void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, con
 
 // Live line chart with a faint grid: one or more series sharing one scale.
 // Fixed range (e.g. 0..100 %) or auto range from the visible history.
+// Tiles that reflow with the window: as many equal columns as fit (each at
+// least `minColumnWidth`, at most `maxColumns`), rows balanced so a narrow
+// window shows 3 + 2 rather than 4 + 1, and never a horizontal scroll bar.
+class ResponsiveGrid : public QWidget {
+  Q_OBJECT
+ public:
+  ResponsiveGrid(int minColumnWidth, int maxColumns, QWidget* parent = nullptr);
+  void addWidget(QWidget* w);
+
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int width) const override;
+  QSize sizeHint() const override;
+  QSize minimumSizeHint() const override;
+
+ protected:
+  void resizeEvent(QResizeEvent* e) override;
+
+ private:
+  int columnsFor(int width) const;
+  void relayout(int columns);
+
+  int minColumnWidth_, maxColumns_, columns_ = 0;
+  QGridLayout* grid_;
+  QList<QWidget*> items_;
+};
+
 class LiveChart : public QWidget {
   Q_OBJECT
  public:

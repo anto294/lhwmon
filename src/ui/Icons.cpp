@@ -43,6 +43,8 @@ const QHash<QString, QString>& shapes() {
       {"shield",
        R"(<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>)"},
       {"layers", R"(<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>)"},
+      {"lock", R"(<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>)"},
+      {"unlock", R"(<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/>)"},
       {"chip", R"(<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/>)"},
   };
   return s;

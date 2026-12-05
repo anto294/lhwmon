@@ -52,65 +52,128 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="77"/>
-        <source>LIVE</source>
-        <translation>LIVE</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="79"/>
-        <source>Values refresh every second</source>
-        <translation>I valori si aggiornano ogni secondo</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="90"/>
+        <location filename="../src/ui/MainWindow.cpp" line="108"/>
         <source>Summary</source>
         <translation>Riepilogo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="90"/>
+        <location filename="../src/ui/MainWindow.cpp" line="108"/>
         <source>Your machine at a glance</source>
         <translation>Il tuo computer in un colpo d&apos;occhio</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="91"/>
-        <location filename="../src/ui/MainWindow.cpp" line="93"/>
+        <location filename="../src/ui/MainWindow.cpp" line="109"/>
+        <location filename="../src/ui/MainWindow.cpp" line="111"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="92"/>
+        <location filename="../src/ui/MainWindow.cpp" line="110"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="92"/>
+        <location filename="../src/ui/MainWindow.cpp" line="110"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="95"/>
+        <location filename="../src/ui/MainWindow.cpp" line="113"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="95"/>
+        <location filename="../src/ui/MainWindow.cpp" line="113"/>
         <source>Cores, clocks, caches and security</source>
         <translation>Core, frequenze, cache e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="96"/>
+        <location filename="../src/ui/MainWindow.cpp" line="114"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="128"/>
+        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <source>Waiting for authorisation…</source>
+        <translation>In attesa di autorizzazione…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="135"/>
+        <source>Enter the administrator password in the system dialog.</source>
+        <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="137"/>
+        <source>Running as root</source>
+        <translation>In esecuzione come root</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="137"/>
+        <source>Administrator</source>
+        <translation>Amministratore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="139"/>
+        <source>lhwmon runs as root: protected sensors and fan control are available.</source>
+        <translation>lhwmon è in esecuzione come root: sensori protetti e controllo ventole sono disponibili.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="140"/>
+        <source>Protected sensors and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
+        <translation>Sensori protetti e controllo ventole sono disponibili. Fai clic per rinunciare all&apos;accesso da amministratore; le ventole tornano com&apos;erano.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="143"/>
+        <source>Standard access</source>
+        <translation>Accesso standard</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="144"/>
+        <source>Some readings (CPU package power) and fan control need administrator access. Click to authorise.</source>
+        <translation>Alcune letture (potenza del package CPU) e il controllo ventole richiedono l&apos;accesso da amministratore. Fai clic per autorizzare.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="173"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="213"/>
+        <location filename="../src/ui/MainWindow.cpp" line="258"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
+    </message>
+</context>
+<context>
+    <name>Privileges</name>
+    <message>
+        <location filename="../src/ui/Privileges.cpp" line="62"/>
+        <source>lhwmon-helper is missing from this installation.</source>
+        <translation>In questa installazione manca lhwmon-helper.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Privileges.cpp" line="67"/>
+        <source>pkexec (polkit) is not installed: start lhwmon as root for administrator access.</source>
+        <translation>pkexec (polkit) non è installato: avvia lhwmon come root per l&apos;accesso da amministratore.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Privileges.cpp" line="94"/>
+        <source>the request was dismissed</source>
+        <translation>la richiesta è stata annullata</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Privileges.cpp" line="96"/>
+        <source>wrong password, or no polkit authentication agent is running</source>
+        <translation>password errata, oppure nessun agente di autenticazione polkit è attivo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Privileges.cpp" line="97"/>
+        <source>Administrator access not granted: %1</source>
+        <translation>Accesso da amministratore non concesso: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Privileges.cpp" line="111"/>
+        <source>The administrator helper stopped.</source>
+        <translation>L&apos;helper di amministrazione si è fermato.</translation>
     </message>
 </context>
 <context>
@@ -162,7 +225,7 @@
     </message>
     <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="250"/>
-        <location filename="../src/ui/ProcessorPage.cpp" line="367"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="372"/>
         <source>Topology</source>
         <translation>Topologia</translation>
     </message>
@@ -317,118 +380,128 @@
     </message>
     <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="327"/>
-        <location filename="../src/ui/ProcessorPage.cpp" line="400"/>
-        <location filename="../src/ui/ProcessorPage.cpp" line="428"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="403"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="431"/>
         <source>Not available on this system</source>
         <translation>Non disponibile su questo sistema</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="351"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="350"/>
         <source>Utilisation</source>
         <translation>Utilizzo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="356"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="355"/>
         <source>Average clock</source>
         <translation>Frequenza media</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="361"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="360"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="365"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="364"/>
         <source>No CPU temperature sensor found</source>
         <translation>Nessun sensore di temperatura CPU trovato</translation>
     </message>
     <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="366"/>
+        <source>Package power</source>
+        <translation>Potenza package</translation>
+    </message>
+    <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="370"/>
+        <source>Not reported by this processor</source>
+        <translation>Non fornita da questo processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="375"/>
         <source>cores</source>
         <translation>core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="372"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="377"/>
         <source>%1 threads</source>
         <translation>%1 thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="373"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="378"/>
         <source>%1 sockets</source>
         <translation>%1 socket</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="391"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="394"/>
         <source>Cores</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="395"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="398"/>
         <source>load per thread · core clock</source>
         <translation>carico per thread · frequenza del core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="397"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="400"/>
         <source>preferred core</source>
         <translation>core preferito</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="425"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="428"/>
         <source>Instruction sets</source>
         <translation>Set di istruzioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="438"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="441"/>
         <source>%1: supported</source>
         <translation>%1: supportato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="438"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="441"/>
         <source>%1: not supported</source>
         <translation>%1: non supportato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="440"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="443"/>
         <source>%1 of %2 supported</source>
         <translation>%1 su %2 supportati</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="444"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="447"/>
         <source>Highlighted extensions are supported by this processor; dimmed ones are not.</source>
         <translation>Le estensioni evidenziate sono supportate da questo processore, quelle attenuate no.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="454"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="457"/>
         <source>Security</source>
         <translation>Sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="457"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="460"/>
         <source>The kernel does not report CPU vulnerabilities on this system.</source>
         <translation>Su questo sistema il kernel non riporta le vulnerabilità della CPU.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="481"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="484"/>
         <source>Not affected</source>
         <translation>Non interessato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="483"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="486"/>
         <source>Mitigated</source>
         <translation>Mitigato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="485"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="488"/>
         <source>Vulnerable</source>
         <translation>Vulnerabile</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="489"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="492"/>
         <source>Unknown</source>
         <translation>Sconosciuto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="500"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="503"/>
         <source>%n vulnerable</source>
         <translation>
             <numerusform>%n vulnerabile</numerusform>
@@ -436,7 +509,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="503"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="506"/>
         <source>%n unknown</source>
         <translation>
             <numerusform>%n sconosciuta</numerusform>
@@ -444,7 +517,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="506"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="509"/>
         <source>%n mitigated</source>
         <translation>
             <numerusform>%n mitigata</numerusform>
@@ -452,7 +525,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="509"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="512"/>
         <source>%n not affected</source>
         <translation>
             <numerusform>%n non interessata</numerusform>
@@ -460,29 +533,39 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="552"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="555"/>
         <source>As reported by the running kernel (/sys/devices/system/cpu/vulnerabilities).</source>
         <translation>Secondo il kernel in esecuzione (/sys/devices/system/cpu/vulnerabilities).</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="571"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="574"/>
         <source>Busiest thread: CPU %1 at %2%</source>
         <translation>Thread più carico: CPU %1 al %2%</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="587"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="590"/>
         <source>Peak %1</source>
         <translation>Picco %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="589"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="592"/>
         <source>base %1</source>
         <translation>base %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="599"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="602"/>
         <source>Min %1 · Max %2 °C</source>
         <translation>Min %1 · Max %2 °C</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="609"/>
+        <source>Min %1 · Max %2 W</source>
+        <translation>Min %1 · Max %2 W</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="612"/>
+        <source>Needs administrator access</source>
+        <translation>Richiede l&apos;accesso da amministratore</translation>
     </message>
 </context>
 <context>
@@ -941,32 +1024,32 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="39"/>
+        <location filename="../src/main.cpp" line="60"/>
         <source>Linux hardware monitor</source>
         <translation>Monitor hardware per Linux</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="44"/>
+        <location filename="../src/main.cpp" line="65"/>
         <source>Page to open: %1.</source>
         <translation>Pagina da aprire: %1.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="48"/>
+        <location filename="../src/main.cpp" line="69"/>
         <source>Save a PNG of the window after a few samples, then quit.</source>
         <translation>Salva un PNG della finestra dopo alcuni campioni, poi esce.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="51"/>
+        <location filename="../src/main.cpp" line="72"/>
         <source>Read /sys and /proc under this directory (testing).</source>
         <translation>Legge /sys e /proc sotto questa cartella (per i test).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="54"/>
+        <location filename="../src/main.cpp" line="75"/>
         <source>Refresh interval in milliseconds (default 1000).</source>
         <translation>Intervallo di aggiornamento in millisecondi (predefinito 1000).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="57"/>
+        <location filename="../src/main.cpp" line="78"/>
         <source>Initial window size, e.g. 1320x860.</source>
         <translation>Dimensione iniziale della finestra, ad es. 1320x860.</translation>
     </message>

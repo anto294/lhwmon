@@ -5,6 +5,21 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- **Administrator access**: the button in the top-right corner (in place of
+  the old "LIVE" label) starts `lhwmon-helper` through polkit; when lhwmon
+  runs as root it is used directly. The helper only accepts a fixed set of
+  validated requests and puts every fan it touched back to its previous
+  state when lhwmon exits, crashes or stops answering for 10 seconds.
+- **Processor** page: CPU package power from RAPL, read directly where the
+  distribution allows it and through the helper otherwise.
+
+### Changed
+
+- The Processor page tiles reflow to the window width instead of needing a
+  horizontal scroll bar on narrow windows.
+
 ## [v0.1.0] - 2026-12-05
 
 ### Added

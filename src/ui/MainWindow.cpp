@@ -8,10 +8,13 @@
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QStatusBar>
+#include <QStyle>
+#include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
 #include "Icons.h"
+#include "Privileges.h"
 #include "ProcessorPage.h"
 #include "Sampler.h"
 #include "SensorsPage.h"
@@ -74,10 +77,25 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   titles->addWidget(title_);
   titles->addWidget(subtitle_);
   hl->addLayout(titles, 1);
-  auto* live = new QLabel(QStringLiteral("●  %1").arg(tr("LIVE")));
-  live->setObjectName(QStringLiteral("LivePill"));
-  live->setToolTip(tr("Values refresh every second"));
-  hl->addWidget(live, 0, Qt::AlignTop);
+  // Access level: standard user, or administrator through lhwmon-helper.
+  privileges_ = new Privileges(this);
+  access_ = new QToolButton;
+  access_->setObjectName(QStringLiteral("AccessPill"));
+  access_->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  access_->setIconSize(QSize(15, 15));
+  access_->setCursor(Qt::PointingHandCursor);
+  connect(access_, &QToolButton::clicked, this, [this] {
+    if (privileges_->state() == Privileges::State::Standard) {
+      privileges_->unlock();
+    } else if (privileges_->state() == Privileges::State::Elevated && !privileges_->runningAsRoot()) {
+      privileges_->lock();
+    }
+  });
+  connect(privileges_, &Privileges::stateChanged, this, &MainWindow::updateAccess);
+  connect(privileges_, &Privileges::failed, this,
+          [this](const QString& message) { statusBar()->showMessage(message, 8000); });
+  hl->addWidget(access_, 0, Qt::AlignTop);
+  updateAccess();
   cv->addWidget(header);
 
   stack_ = new QStackedWidget;
@@ -101,11 +119,38 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   statusLeft_->setContentsMargins(12, 0, 0, 0);
   statusLeft_->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
 
+  sampler_->setHelper(privileges_->client());
   connect(sampler_.get(), &Sampler::sampled, this, &MainWindow::onSnapshot);
   nav_->setCurrentItem(nav_->topLevelItem(0)->child(0));
 }
 
 MainWindow::~MainWindow() = default;
+
+void MainWindow::updateAccess() {
+  const auto& c = theme::colors();
+  const auto state = privileges_->state();
+  const bool elevated = state == Privileges::State::Elevated;
+  if (state == Privileges::State::Starting) {
+    access_->setText(tr("Waiting for authorisation…"));
+    access_->setToolTip(tr("Enter the administrator password in the system dialog."));
+  } else if (elevated) {
+    access_->setText(privileges_->runningAsRoot() ? tr("Running as root") : tr("Administrator"));
+    access_->setToolTip(privileges_->runningAsRoot()
+                            ? tr("lhwmon runs as root: protected sensors and fan control are available.")
+                            : tr("Protected sensors and fan control are available. Click to drop administrator "
+                                 "access; fans go back to how they were."));
+  } else {
+    access_->setText(tr("Standard access"));
+    access_->setToolTip(tr("Some readings (CPU package power) and fan control need administrator access. "
+                           "Click to authorise."));
+  }
+  access_->setIcon(icons::icon(elevated ? QStringLiteral("unlock") : QStringLiteral("lock"),
+                               elevated ? c.accent : c.muted, c.text));
+  access_->setEnabled(state != Privileges::State::Starting);
+  access_->setProperty("elevated", elevated);
+  access_->style()->unpolish(access_);
+  access_->style()->polish(access_);
+}
 
 QWidget* MainWindow::buildSidebar() {
   const auto& c = theme::colors();

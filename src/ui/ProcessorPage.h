@@ -65,10 +65,12 @@ class ProcessorPage : public QWidget {
 
   const SystemProfile& profile_;
   std::optional<int> cpuTempIndex_;
-  lhw::Series load_{90}, clock_{90}, temp_{90};
+  lhw::Series load_{90}, clock_{90}, temp_{90}, power_{90};
   StatCard* loadCard_;
   StatCard* clockCard_;
   StatCard* tempCard_;
+  StatCard* powerCard_;
+  LiveChart* powerChart_;
   LiveChart* loadChart_;
   LiveChart* clockChart_;
   LiveChart* tempChart_;

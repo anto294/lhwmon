@@ -4,6 +4,8 @@
 #include <QThread>
 #include <QTimer>
 
+#include "Privileged.h"
+
 std::optional<int> cpuTemperatureIndex(const std::vector<lhw::Chip>& chips) {
   auto ref = lhw::findCpuTemperature(chips);
   if (!ref) return std::nullopt;
@@ -53,6 +55,11 @@ void Sampler::setInterval(int intervalMs) {
   });
 }
 
+void Sampler::setHelper(std::shared_ptr<lhw::priv::HelperClient> helper) {
+  std::lock_guard<std::mutex> lock(helperMutex_);
+  helper_ = std::move(helper);
+}
+
 void Sampler::tick() {
   Snapshot s;
   s.msecsSinceEpoch = QDateTime::currentMSecsSinceEpoch();
@@ -75,6 +82,33 @@ void Sampler::tick() {
   s.mem = lhw::readMemInfo(fs_);
   s.load = lhw::readLoadAvg(fs_);
   if (auto up = lhw::readUptime(fs_)) s.uptime = *up;
+
+  // RAPL: straight from sysfs where the distro allows it, else through the helper.
+  const auto zones = lhw::readRaplZones(fs_);
+  std::map<std::string, uint64_t> energy;
+  bool locked = false;
+  for (const auto& z : zones) {
+    if (!z.isPackage()) continue;
+    if (z.energyUj)
+      energy[z.id] = *z.energyUj;
+    else
+      locked = true;
+  }
+  if (locked) {
+    std::shared_ptr<lhw::priv::HelperClient> helper;
+    {
+      std::lock_guard<std::mutex> lock(helperMutex_);
+      helper = helper_;
+    }
+    if (helper && helper->running()) {
+      if (auto payload = helper->request("rapl", 1000)) {
+        energy = lhw::priv::parseRapl(*payload);
+        locked = false;
+      }
+    }
+  }
+  if (auto w = rapl_.packageWatts(zones, energy, static_cast<double>(s.msecsSinceEpoch) / 1000.0)) s.cpuPowerW = *w;
+  s.cpuPowerLocked = locked;
 
   s.sensors.reserve(sensorCount_);
   for (const auto& chip : chips_) {

@@ -73,7 +73,10 @@ void apply(QApplication& app) {
 
     #PageTitle { color: %6; font-size: 18pt; font-weight: 700; }
     #PageSubtitle { color: %7; }
-    #LivePill { color: %8; background: %10; border-radius: 10px; padding: 3px 10px; font-weight: 600; }
+    #AccessPill { color: %7; background: %4; border: 1px solid %5; border-radius: 14px; padding: 4px 12px 4px 9px;
+                  font-weight: 600; }
+    #AccessPill:hover { background: %12; color: %6; }
+    #AccessPill[elevated="true"] { color: %8; background: %10; border-color: transparent; }
 
     QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
     QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }

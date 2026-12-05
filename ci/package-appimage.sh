@@ -21,6 +21,10 @@ appdir="$workdir/AppDir"
 mkdir -p "$appdir/usr/bin" "$appdir/usr/share/lhwmon" dist
 
 cp "$exe" "$appdir/usr/bin/"
+# The privileged helper sits next to the app: pkexec runs "<AppImage>
+# --helper", which mounts its own copy and execs usr/bin/lhwmon-helper.
+helper="$(dirname "$exe")/lhwmon-helper"
+cp "$helper" "$appdir/usr/bin/"
 
 # The same desktop entry and AppStream metadata the system packages install.
 app_id="io.github.anto294.lhwmon"
@@ -114,6 +118,7 @@ cd "$workdir"
 PATH="$tools_dir:$PATH" "$tools_dir/linuxdeploy" \
   --appdir "$appdir" \
   --executable "$appdir/usr/bin/$(basename "$exe")" \
+  --executable "$appdir/usr/bin/lhwmon-helper" \
   --desktop-file "$repo_root/packaging/linux/$app_id.desktop" \
   --icon-file "$workdir/$app_id.png" \
   --plugin qt \

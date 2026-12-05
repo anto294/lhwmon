@@ -4,14 +4,19 @@
 #include <QObject>
 #include <QVector>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <vector>
 
 #include "Hwmon.h"
 #include "ProcStats.h"
+#include "Rapl.h"
 #include "SysFs.h"
 
 class QTimer;
+namespace lhw::priv {
+class HelperClient;
+}
 
 // One round of live readings. Sensor values are flat, in the order of
 // Sampler::chips() (chip by chip, sensor by sensor); NaN = read failed.
@@ -23,6 +28,10 @@ struct Snapshot {
   std::optional<lhw::MemInfo> mem;
   std::optional<lhw::LoadAvg> load;
   double uptime = qQNaN();
+  // CPU package power from RAPL; NaN when unknown. powerLocked: the
+  // counters exist but need administrator access to read.
+  double cpuPowerW = qQNaN();
+  bool cpuPowerLocked = false;
   QVector<double> sensors;
 };
 Q_DECLARE_METATYPE(Snapshot)
@@ -51,6 +60,8 @@ class Sampler : public QObject {
   void start(int intervalMs);
   // Thread-safe: takes effect on the next tick.
   void setInterval(int intervalMs);
+  // Thread-safe: the helper used for root-only readings (RAPL), or null.
+  void setHelper(std::shared_ptr<lhw::priv::HelperClient> helper);
 
  signals:
   void sampled(const Snapshot& snapshot);
@@ -64,4 +75,7 @@ class Sampler : public QObject {
   std::unique_ptr<QThread> thread_;
   QTimer* timer_ = nullptr;  // lives on the worker thread
   std::optional<lhw::ProcStat> prevStat_;
+  lhw::RaplMeter rapl_;
+  std::mutex helperMutex_;
+  std::shared_ptr<lhw::priv::HelperClient> helper_;
 };
