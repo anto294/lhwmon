@@ -29,6 +29,7 @@ add_library(lhwcore STATIC
     src/core/Rapl.cpp
     src/core/Privileged.cpp
     src/core/FanControl.cpp
+    src/core/Memory.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 
@@ -61,6 +62,7 @@ add_executable(lhwmon
     src/ui/SummaryPage.cpp
     src/ui/SensorsPage.cpp
     src/ui/ProcessorPage.cpp
+    src/ui/MemoryPage.cpp
     src/ui/Privileges.cpp
     src/ui/FanManager.cpp
     src/ui/FansPage.cpp

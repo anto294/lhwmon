@@ -64,7 +64,22 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
   if (!lhw::isPlaceholder(p.dmi.boardVersion)) addRow(board, tr("Revision"), q(p.dmi.boardVersion));
   addRow(board, tr("BIOS"), joinReal({p.dmi.biosVendor, p.dmi.biosVersion}));
   addRow(board, tr("BIOS date"), q(p.dmi.biosDate));
-  addRow(board, tr("Memory"), p.memTotal ? fmt::bytes(p.memTotal) : QString());
+  QString memory = p.memTotal ? fmt::bytes(p.memTotal) : QString();
+  if (!p.modules.empty() && !memory.isEmpty()) {
+    // "62.7 GiB · 4 × 16 GB DDR4" when the modules match, else just the count.
+    constexpr uint64_t kGB = 1024ull * 1024 * 1024;
+    const auto& first = p.modules.front();
+    bool same = true;
+    for (const auto& m : p.modules) same = same && m.sizeBytes == first.sizeBytes && m.type == first.type;
+    if (same && first.sizeBytes >= kGB)
+      memory += QStringLiteral(" · %1 × %2 GB %3")
+                    .arg(p.modules.size())
+                    .arg(first.sizeBytes / kGB)
+                    .arg(QString::fromStdString(first.type));
+    else
+      memory += QStringLiteral(" · ") + tr("%1 modules").arg(p.modules.size());
+  }
+  addRow(board, tr("Memory"), memory);
   out << board;
 
   InfoSection cpu{tr("Processor"), QStringLiteral("cpu"), {}};

@@ -333,6 +333,107 @@ SectionCard::SectionCard(const QString& icon, const QString& title, QWidget* par
 
 void SectionCard::setNote(const QString& note) { note_->setText(note); }
 
+// ---- LiveInfoCard ----------------------------------------------------------------
+
+LiveInfoCard::LiveInfoCard(const QString& icon, const QString& title, QWidget* parent)
+    : SectionCard(icon, title, parent) {
+  grid_ = new QGridLayout;
+  grid_->setHorizontalSpacing(18);
+  grid_->setVerticalSpacing(7);
+  grid_->setColumnStretch(1, 1);
+  body()->addLayout(grid_);
+  body()->addStretch(1);
+}
+
+void LiveInfoCard::setRow(const QString& key, const QString& field, const QString& value, const QString& tooltip) {
+  const auto& c = theme::colors();
+  marked_.insert(key);
+  auto it = rows_.find(key);
+  if (it == rows_.end()) {
+    Row r;
+    r.field = new QLabel(field);
+    r.field->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
+    r.field->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    r.value = new QLabel;
+    r.value->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
+    r.value->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    r.value->setWordWrap(true);
+    const int row = grid_->rowCount();
+    grid_->addWidget(r.field, row, 0);
+    grid_->addWidget(r.value, row, 1);
+    it = rows_.insert(key, r);
+  }
+  it->field->setText(field);
+  it->field->setToolTip(tooltip);
+  if (it->value->text() != value) it->value->setText(value);
+  it->field->setVisible(true);
+  it->value->setVisible(true);
+}
+
+void LiveInfoCard::hideUnmarked() {
+  for (auto it = rows_.begin(); it != rows_.end(); ++it) {
+    const bool show = marked_.contains(it.key());
+    it->field->setVisible(show);
+    it->value->setVisible(show);
+  }
+}
+
+// ---- SegmentBar ------------------------------------------------------------------
+
+SegmentBar::SegmentBar(QWidget* parent) : QWidget(parent) {
+  setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+  setFixedHeight(52);
+}
+
+void SegmentBar::setSegments(const QList<Segment>& segments, double total) {
+  segments_ = segments;
+  total_ = total;
+  update();
+}
+
+void SegmentBar::paintEvent(QPaintEvent*) {
+  const auto& c = theme::colors();
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  const QRectF bar(0.5, 0.5, width() - 1.0, 14);
+  QPainterPath clip;
+  clip.addRoundedRect(bar, 7, 7);
+  p.setClipPath(clip);
+  p.fillRect(bar, c.grid);
+  if (total_ > 0) {
+    qreal x = bar.left();
+    for (const Segment& s : segments_) {
+      const qreal w = bar.width() * std::clamp(s.value / total_, 0.0, 1.0);
+      if (w <= 0) continue;
+      // A hairline gap between parts keeps them apart.
+      p.fillRect(QRectF(x, bar.top(), std::max<qreal>(0, w - 1.5), bar.height()), s.color);
+      x += w;
+    }
+  }
+  p.setClipping(false);
+
+  // Legend.
+  QFont bold = font();
+  bold.setWeight(QFont::DemiBold);
+  const QFontMetricsF fm(font()), fmb(bold);
+  qreal x = 0;
+  const qreal y = bar.bottom() + 14;
+  for (const Segment& s : segments_) {
+    p.setPen(Qt::NoPen);
+    p.setBrush(s.color);
+    p.drawEllipse(QRectF(x, y + 5, 9, 9));
+    x += 15;
+    p.setFont(font());
+    p.setPen(c.muted);
+    p.drawText(QPointF(x, y + 13), s.label);
+    x += fm.horizontalAdvance(s.label) + 6;
+    p.setFont(bold);
+    p.setPen(c.text);
+    p.drawText(QPointF(x, y + 13), s.amount);
+    x += fmb.horizontalAdvance(s.amount) + 26;
+  }
+}
+
 // ---- BadgeFlow ------------------------------------------------------------------
 
 namespace {

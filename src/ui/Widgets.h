@@ -2,8 +2,10 @@
 
 #include <QColor>
 #include <QFrame>
+#include <QHash>
 #include <QList>
 #include <QPair>
+#include <QSet>
 #include <QString>
 #include <QWidget>
 
@@ -183,6 +185,51 @@ class SectionCard : public Card {
  private:
   QLabel* note_;
   QVBoxLayout* body_;
+};
+
+// SectionCard whose "field: value" rows change live. Rows are keyed, so a
+// refresh only swaps texts; rows not set since clearMarks() can be hidden.
+class LiveInfoCard : public SectionCard {
+  Q_OBJECT
+ public:
+  LiveInfoCard(const QString& icon, const QString& title, QWidget* parent = nullptr);
+  void setRow(const QString& key, const QString& field, const QString& value, const QString& tooltip = {});
+  // Start of a refresh; hideUnmarked() then hides the rows it did not set.
+  void clearMarks() { marked_.clear(); }
+  void hideUnmarked();
+
+ private:
+  struct Row {
+    QLabel* field;
+    QLabel* value;
+  };
+  class QGridLayout* grid_;
+  QHash<QString, Row> rows_;
+  QSet<QString> marked_;
+};
+
+// A bar split into coloured parts that add up to a whole, with a legend
+// (dot, label, amount) underneath.
+class SegmentBar : public QWidget {
+  Q_OBJECT
+ public:
+  struct Segment {
+    QString label;
+    double value = 0;
+    QColor color;
+    QString amount;  // shown next to the label
+  };
+  explicit SegmentBar(QWidget* parent = nullptr);
+  void setSegments(const QList<Segment>& segments, double total);
+  QSize sizeHint() const override { return {400, 52}; }
+  QSize minimumSizeHint() const override { return {200, 52}; }
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+
+ private:
+  QList<Segment> segments_;
+  double total_ = 0;
 };
 
 // Wrapping row of rounded badges, e.g. instruction-set extensions: "on"

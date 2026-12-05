@@ -79,7 +79,14 @@ void Sampler::tick() {
     prevStat_ = std::move(st);
   }
   for (double mhz : lhw::readCpuFrequencies(fs_)) s.cpuMhz.push_back(mhz);
-  s.mem = lhw::readMemInfo(fs_);
+  if (auto text = fs_.readText("/proc/meminfo")) {
+    const lhw::MemInfo m = lhw::parseMemInfo(*text);
+    if (m.total > 0) s.mem = m;
+    s.memFields = lhw::parseMemInfoFields(*text);
+  }
+  s.swaps = lhw::readSwaps(fs_);
+  s.zram = lhw::readZram(fs_);
+  s.zswap = lhw::readZswap(fs_);
   s.load = lhw::readLoadAvg(fs_);
   if (auto up = lhw::readUptime(fs_)) s.uptime = *up;
 

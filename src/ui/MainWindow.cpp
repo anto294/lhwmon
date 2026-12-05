@@ -17,6 +17,7 @@
 #include "FanManager.h"
 #include "FansPage.h"
 #include "Icons.h"
+#include "MemoryPage.h"
 #include "Privileges.h"
 #include "ProcessorPage.h"
 #include "Sampler.h"
@@ -115,6 +116,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
+  memory_ = new MemoryPage(profile_, sampler_->chips());
+  addPage({QStringLiteral("memory"), tr("Memory"), tr("Usage, modules, swap and compression"), QStringLiteral("memory"),
+           tr("Hardware"), memory_});
   // Settings follow the machine: a copied profile must not drive another board's fans.
   const auto& dmi = profile_.dmi;
   QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
@@ -280,7 +284,8 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("fans")};
+  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("memory"),
+          QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -306,6 +311,7 @@ void MainWindow::setExpert(bool expert) {
   (expert ? expertButton_ : basicButton_)->setChecked(true);
   sensors_->setExpert(expert);
   processor_->setExpert(expert);
+  memory_->setExpert(expert);
   fans_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
@@ -314,6 +320,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   summary_->onSnapshot(s);
   sensors_->onSnapshot(s);
   processor_->onSnapshot(s);
+  memory_->onSnapshot(s);
   fanManager_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")

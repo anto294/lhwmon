@@ -48,7 +48,7 @@ Guiding rules for every step:
    or commands. Fail-safe restore of every touched fan on exit, crash,
    signal or a 10 s watchdog. Works from the AppImage (`--helper`); system
    packages install a polkit action. First user: CPU package power. SMART
-   and SPD requests arrive with the Storage and Memory pages.
+   requests arrive with the Storage page.
    Alongside: Basic / Expert modes, tabs at the top of long pages, the
    access button in the header.
 
@@ -61,11 +61,15 @@ Guiding rules for every step:
    machine; 90 °C emergency full speed; lost sensor and exit restore the
    firmware mode.
 
+7. **Memory page.** Overview: used / available / swap / module
+   temperature, what fills the RAM (applications, cache, free), memory and
+   swap history, the installed modules with their live temperature. Expert:
+   every module's SPD (DDR4 with XMP profiles, DDR5 JEDEC data and XMP /
+   EXPO presence) read without root from the `ee1004` / `spd5118` drivers,
+   the `/proc/meminfo` breakdown, swap devices, zram and zswap.
+
 ## Next
 
-7. **Memory page.** RAM and swap usage over time, `/proc/meminfo` breakdown,
-   zram/zswap, DIMM temperatures; DIMM modules (size, speed, part number)
-   from `spd5118`/`ee1004` EEPROMs when readable.
 8. **Motherboard & firmware page.** All unprivileged DMI fields, UEFI vs
    legacy boot, Secure Boot state, Super I/O chip, chassis.
 9. **Graphics page.** Per GPU: name, board, driver and version, VRAM,

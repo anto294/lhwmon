@@ -16,6 +16,7 @@ class QLabel;
 class SummaryPage;
 class SensorsPage;
 class ProcessorPage;
+class MemoryPage;
 class FansPage;
 class FanManager;
 class Privileges;
@@ -57,6 +58,7 @@ class MainWindow : public QMainWindow {
   SummaryPage* summary_ = nullptr;
   SensorsPage* sensors_ = nullptr;
   ProcessorPage* processor_ = nullptr;
+  MemoryPage* memory_ = nullptr;
   FanManager* fanManager_ = nullptr;
   FansPage* fans_ = nullptr;
   Privileges* privileges_ = nullptr;

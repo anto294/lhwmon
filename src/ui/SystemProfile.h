@@ -5,6 +5,7 @@
 
 #include "CpuDetails.h"
 #include "Devices.h"
+#include "Memory.h"
 #include "PciIds.h"
 #include "SysFs.h"
 #include "SystemInfo.h"
@@ -23,9 +24,10 @@ struct SystemProfile {
   std::vector<lhw::DiskInfo> disks;
   std::vector<lhw::NetInterface> nics;
   uint64_t memTotal = 0;
-  QString arch;     // "x86_64"
-  QString desktop;  // "KDE", "GNOME", ...
-  QString session;  // "wayland" / "x11"
+  std::vector<lhw::MemoryModule> modules;  // from the SPD EEPROMs, when readable
+  QString arch;                            // "x86_64"
+  QString desktop;                         // "KDE", "GNOME", ...
+  QString session;                         // "wayland" / "x11"
 
   static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds);
 };

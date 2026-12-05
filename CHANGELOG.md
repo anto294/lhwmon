@@ -5,6 +5,18 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- **Memory** page. Overview: memory in use, available, swap and module
+  temperature tiles; what fills the RAM (applications and system, cache,
+  free); memory and swap history; the installed modules (size, type,
+  maker and part number, rated speed and XMP) with their live temperature.
+  Expert mode adds a Modules tab with everything each module's SPD says
+  (DDR4 including XMP profiles, DDR5 JEDEC data and XMP / EXPO presence),
+  read without administrator access, and a Details tab with the
+  `/proc/meminfo` breakdown, swap devices, zram and zswap.
+- Summary: the Memory row names the modules ("4 × 16 GB DDR4").
+
 ## [v0.2.0] - 2026-12-05
 
 ### Added

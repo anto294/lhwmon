@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "Hwmon.h"
+#include "Memory.h"
 #include "ProcStats.h"
 #include "Rapl.h"
 #include "SysFs.h"
@@ -26,6 +27,10 @@ struct Snapshot {
   QVector<double> cpuCores;  // per logical CPU, 0..100
   QVector<double> cpuMhz;    // per logical CPU
   std::optional<lhw::MemInfo> mem;
+  std::vector<std::pair<std::string, uint64_t>> memFields;  // all of /proc/meminfo
+  std::vector<lhw::SwapDevice> swaps;
+  std::vector<lhw::ZramDevice> zram;
+  std::optional<lhw::ZswapInfo> zswap;
   std::optional<lhw::LoadAvg> load;
   double uptime = qQNaN();
   // CPU package power from RAPL; NaN when unknown. powerLocked: the
