@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-05
+
 ### Added
 
 - **Fans** page. Overview: every fan header live with its speed, duty and
