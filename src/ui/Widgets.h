@@ -48,6 +48,37 @@ class ResponsiveGrid : public QWidget {
   QList<QWidget*> items_;
 };
 
+// A page split into tabs: a row of pill buttons that stays put at the top
+// and one scrolling area per tab below it, switched with a short fade.
+// With a single visible tab the row is hidden (nothing to choose).
+class TabbedPage : public QWidget {
+  Q_OBJECT
+ public:
+  explicit TabbedPage(QWidget* parent = nullptr);
+  // `id` names the tab on the command line ("details" in --page processor/details).
+  int addTab(const QString& id, const QString& title, QWidget* content);
+  void setTabVisible(int index, bool visible);
+  bool showTab(const QString& id);
+  void setCurrent(int index, bool animate = true);
+  int current() const;
+  QStringList tabIds() const { return ids_; }
+
+ protected:
+  void keyPressEvent(QKeyEvent* e) override;
+
+ private:
+  void updateBar();
+
+  QWidget* bar_;
+  QHBoxLayout* barLayout_;
+  class QStackedWidget* stack_;
+  QList<class QToolButton*> buttons_;
+  QStringList ids_;
+};
+
+// Short fade-in, for page and tab switches.
+void fadeIn(QWidget* w);
+
 class LiveChart : public QWidget {
   Q_OBJECT
  public:

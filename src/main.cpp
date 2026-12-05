@@ -62,7 +62,7 @@ int main(int argc, char* argv[]) {
   cli.addVersionOption();
   QCommandLineOption pageOpt(
       QStringLiteral("page"),
-      QApplication::translate("main", "Page to open: %1.").arg(MainWindow::pageIds().join(QStringLiteral(", "))),
+      QApplication::translate("main", "Page to open: %1; a tab too, e.g. processor/details.").arg(MainWindow::pageIds().join(QStringLiteral(", "))),
       QStringLiteral("id"));
   QCommandLineOption shotOpt(
       QStringLiteral("screenshot"),
@@ -77,7 +77,10 @@ int main(int argc, char* argv[]) {
   QCommandLineOption sizeOpt(QStringLiteral("window-size"),
                              QApplication::translate("main", "Initial window size, e.g. 1320x860."),
                              QStringLiteral("WxH"));
-  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt});
+  QCommandLineOption modeOpt(QStringLiteral("mode"),
+                             QApplication::translate("main", "Interface mode: basic or expert (saved)."),
+                             QStringLiteral("mode"));
+  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt});
   cli.process(app);
 
   theme::apply(app);
@@ -103,6 +106,13 @@ int main(int argc, char* argv[]) {
   const int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), 60000);
 
   MainWindow w(std::move(profile), std::move(sampler));
+  if (cli.isSet(modeOpt)) {
+    const QString m = cli.value(modeOpt);
+    if (m == QLatin1String("basic") || m == QLatin1String("expert"))
+      w.setExpert(m == QLatin1String("expert"));
+    else
+      qWarning("Unknown --mode '%s', expected basic or expert", qPrintable(m));
+  }
   if (cli.isSet(pageOpt) && !w.showPage(cli.value(pageOpt))) {
     qWarning("Unknown page '%s'", qPrintable(cli.value(pageOpt)));
   }

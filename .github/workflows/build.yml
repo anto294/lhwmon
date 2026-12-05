@@ -108,9 +108,11 @@ jobs:
       # with few or no hwmon sensors, no DMI, no GPU.
       - name: Smoke test
         run: |
-          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --page sensors --screenshot smoke-sensors.png
-          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --screenshot smoke-summary.png
-          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --page processor --window-size 1320x2000 --screenshot smoke-processor.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page sensors --screenshot smoke-sensors.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode basic --screenshot smoke-summary.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page processor --screenshot smoke-processor.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page processor/details --screenshot smoke-processor-details.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page processor/security --screenshot smoke-processor-security.png
 
       - name: Package AppImage
         run: bash ci/package-appimage.sh build/lhwmon ${{ matrix.appimage_arch }} lhwmon-linux-${{ matrix.arch }}

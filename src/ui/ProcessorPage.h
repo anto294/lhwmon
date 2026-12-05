@@ -47,14 +47,15 @@ class CoreGrid : public QWidget {
   QVector<double> load_, mhz_;
 };
 
-// Processor page: live tiles (load, clock, temperature, topology), the
-// per-core grid, identification, clocks & power, caches, instruction sets
-// and the kernel's vulnerability report.
-class ProcessorPage : public QWidget {
+// Processor page, in tabs: Overview (live tiles and the per-core grid),
+// Details (identification, clocks & power, caches, instruction sets) and
+// Security (the kernel's vulnerability report). Basic mode keeps Overview.
+class ProcessorPage : public TabbedPage {
   Q_OBJECT
  public:
   ProcessorPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent = nullptr);
   void onSnapshot(const Snapshot& s);
+  void setExpert(bool expert);
 
   // Static parts (identification, clocks & power, caches), for the report too.
   static QList<InfoSection> sections(const SystemProfile& p);
@@ -64,6 +65,7 @@ class ProcessorPage : public QWidget {
   QWidget* buildVulnerabilityCard();
 
   const SystemProfile& profile_;
+  int detailsTab_ = -1, securityTab_ = -1;
   std::optional<int> cpuTempIndex_;
   lhw::Series load_{90}, clock_{90}, temp_{90}, power_{90};
   StatCard* loadCard_;

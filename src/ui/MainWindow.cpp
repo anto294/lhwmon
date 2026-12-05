@@ -6,6 +6,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QScrollArea>
+#include <QSettings>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QStyle>
@@ -111,7 +112,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
            QStringLiteral("sensors"), tr("Overview"), padded(sensors_)});
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
-           QStringLiteral("cpu"), tr("Hardware"), scrolled(processor_)});
+           QStringLiteral("cpu"), tr("Hardware"), processor_});
 
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);
@@ -119,6 +120,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   statusLeft_->setContentsMargins(12, 0, 0, 0);
   statusLeft_->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
 
+  setExpert(QSettings().value(QStringLiteral("ui/expert"), false).toBool());
   sampler_->setHelper(privileges_->client());
   connect(sampler_.get(), &Sampler::sampled, this, &MainWindow::onSnapshot);
   nav_->setCurrentItem(nav_->topLevelItem(0)->child(0));
@@ -194,12 +196,43 @@ QWidget* MainWindow::buildSidebar() {
     }
     for (const Page& p : pages_) {
       if (p.id != id) continue;
-      stack_->setCurrentWidget(p.widget);
+      if (stack_->currentWidget() != p.widget) {
+        stack_->setCurrentWidget(p.widget);
+        fadeIn(p.widget);
+      }
       title_->setText(p.title);
       subtitle_->setText(p.subtitle);
     }
   });
   v->addWidget(nav_, 1);
+
+  // Basic / Expert switch.
+  auto* mode = new QWidget;
+  mode->setObjectName(QStringLiteral("ModeSwitch"));
+  mode->setAttribute(Qt::WA_StyledBackground, true);
+  auto* ml = new QHBoxLayout(mode);
+  ml->setContentsMargins(3, 3, 3, 3);
+  ml->setSpacing(2);
+  const auto modeButton = [&](const QString& text, const QString& tip) {
+    auto* b = new QToolButton;
+    b->setObjectName(QStringLiteral("ModeButton"));
+    b->setText(text);
+    b->setToolTip(tip);
+    b->setCheckable(true);
+    b->setAutoExclusive(true);
+    b->setCursor(Qt::PointingHandCursor);
+    b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    ml->addWidget(b);
+    return b;
+  };
+  basicButton_ = modeButton(tr("Basic"), tr("The essentials: live overview, temperatures and fans"));
+  expertButton_ = modeButton(tr("Expert"), tr("Everything: all tabs, every sensor channel, technical details"));
+  connect(basicButton_, &QToolButton::clicked, this, [this] { setExpert(false); });
+  connect(expertButton_, &QToolButton::clicked, this, [this] { setExpert(true); });
+  auto* modeRow = new QHBoxLayout;
+  modeRow->setContentsMargins(4, 0, 12, 0);
+  modeRow->addWidget(mode);
+  v->addLayout(modeRow);
 
   auto* foot = new QLabel(QStringLiteral("v%1").arg(QApplication::applicationVersion()));
   foot->setStyleSheet(QStringLiteral("color: %1; padding-left: 6px;").arg(c.faint.name()));
@@ -238,16 +271,29 @@ QStringList MainWindow::pageIds() {
 }
 
 bool MainWindow::showPage(const QString& id) {
+  const QString page = id.section(QLatin1Char('/'), 0, 0);
+  const QString tab = id.section(QLatin1Char('/'), 1);
   for (int g = 0; g < nav_->topLevelItemCount(); g++) {
     QTreeWidgetItem* group = nav_->topLevelItem(g);
     for (int i = 0; i < group->childCount(); i++) {
-      if (group->child(i)->data(0, Qt::UserRole).toString() == id) {
-        nav_->setCurrentItem(group->child(i));
-        return true;
+      if (group->child(i)->data(0, Qt::UserRole).toString() != page) continue;
+      nav_->setCurrentItem(group->child(i));
+      if (tab.isEmpty()) return true;
+      for (const Page& p : pages_) {
+        if (auto* tabbed = qobject_cast<TabbedPage*>(p.widget); tabbed && p.id == page) return tabbed->showTab(tab);
       }
+      return false;
     }
   }
   return false;
+}
+
+void MainWindow::setExpert(bool expert) {
+  expert_ = expert;
+  (expert ? expertButton_ : basicButton_)->setChecked(true);
+  sensors_->setExpert(expert);
+  processor_->setExpert(expert);
+  QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 
 void MainWindow::onSnapshot(const Snapshot& s) {

@@ -18,6 +18,9 @@ Guiding rules for every step:
   directly; `dlopen` optional vendor libraries (NVML) at runtime; look up
   database files (`pci.ids`, `usb.ids`) in every known location with a
   bundled fallback.
+- **Basic and Expert.** Every page shows its essentials in Basic mode and
+  everything in Expert mode; a page with more than one screen of content is
+  split into tabs at the top instead of one long scroll.
 - **Missing hardware is normal.** Every reader returns "unknown" instead of
   failing; every page has a sensible empty state.
 
@@ -46,6 +49,8 @@ Guiding rules for every step:
    signal or a 10 s watchdog. Works from the AppImage (`--helper`); system
    packages install a polkit action. First user: CPU package power. SMART
    and SPD requests arrive with the Storage and Memory pages.
+   Alongside: Basic / Expert modes, tabs at the top of long pages, the
+   access button in the header.
 
 ## Next
 

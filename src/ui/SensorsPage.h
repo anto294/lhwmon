@@ -61,6 +61,8 @@ class SensorFilter : public QSortFilterProxyModel {
   using QSortFilterProxyModel::QSortFilterProxyModel;
   void setShowUnused(bool show);
   void setText(const QString& text);
+  // Basic mode: temperatures and fans only.
+  void setEssentialOnly(bool on);
 
  protected:
   bool filterAcceptsRow(int row, const QModelIndex& parent) const override;
@@ -69,6 +71,7 @@ class SensorFilter : public QSortFilterProxyModel {
   template <typename F>
   void changeFilter(F&& apply);
   bool showUnused_ = false;
+  bool essentialOnly_ = false;
   QString text_;
 };
 
@@ -87,6 +90,8 @@ class SensorsPage : public QWidget {
   explicit SensorsPage(const std::vector<lhw::Chip>& chips, QWidget* parent = nullptr);
   void onSnapshot(const Snapshot& s);
   int visibleSensorCount() const;
+  // Basic mode: temperatures and fans, no unused channels, no average column.
+  void setExpert(bool expert);
 
  private:
   void expandAll();

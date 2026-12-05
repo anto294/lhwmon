@@ -31,6 +31,10 @@ back to how it was when lhwmon exits, crashes or stops answering.
   governor, energy preference and boost, idle states, caches, instruction-set
   extensions and x86-64 level, CPU vulnerabilities and mitigations, package
   power (RAPL).
+- **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
+  keeps the essentials (live overviews, temperatures and fans), Expert shows
+  every tab and channel. Pages with more to show are split into tabs at the
+  top (Ctrl+PgUp / Ctrl+PgDown).
 - English and Italian UI.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
@@ -86,7 +90,8 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `processor`) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `processor`), or a tab of it (`processor/details`, `processor/security`) |
+| `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |

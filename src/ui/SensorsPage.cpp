@@ -287,6 +287,10 @@ void SensorFilter::setShowUnused(bool show) {
   changeFilter([&] { showUnused_ = show; });
 }
 
+void SensorFilter::setEssentialOnly(bool on) {
+  changeFilter([&] { essentialOnly_ = on; });
+}
+
 void SensorFilter::setText(const QString& text) {
   changeFilter([&] { text_ = text.trimmed(); });
 }
@@ -296,6 +300,10 @@ bool SensorFilter::filterAcceptsRow(int row, const QModelIndex& parent) const {
   // Chip rows are shown when any child is (recursive filtering), never on their own.
   if (idx.data(SensorModel::IsChipRole).toBool()) return false;
   if (!showUnused_ && !idx.data(SensorModel::ActiveRole).toBool()) return false;
+  if (essentialOnly_) {
+    const auto kind = static_cast<lhw::SensorKind>(idx.data(SensorModel::KindRole).toInt());
+    if (kind != lhw::SensorKind::Temperature && kind != lhw::SensorKind::Fan) return false;
+  }
   if (text_.isEmpty()) return true;
   return idx.data(Qt::DisplayRole).toString().contains(text_, Qt::CaseInsensitive) ||
          idx.data(SensorModel::ChipNameRole).toString().contains(text_, Qt::CaseInsensitive);
@@ -474,6 +482,14 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, QWidget* parent) :
     filter_->invalidate();
     expandAll();
   });
+  expandAll();
+}
+
+void SensorsPage::setExpert(bool expert) {
+  showUnused_->setVisible(expert);
+  if (!expert) showUnused_->setChecked(false);
+  view_->setColumnHidden(SensorModel::Average, !expert);
+  filter_->setEssentialOnly(!expert);
   expandAll();
 }
 

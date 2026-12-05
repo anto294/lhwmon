@@ -12,6 +12,13 @@ Notable changes to lhwmon, release by release. Format loosely follows
   runs as root it is used directly. The helper only accepts a fixed set of
   validated requests and puts every fan it touched back to its previous
   state when lhwmon exits, crashes or stops answering for 10 seconds.
+- **Basic and Expert modes**, switched at the bottom of the sidebar and
+  remembered: Basic shows the live overviews, temperatures and fans; Expert
+  every tab and every sensor channel. `--mode basic|expert` on the command
+  line.
+- Pages with a lot to show are split into **tabs at the top** (Processor:
+  Overview, Details, Security), with a short fade when switching pages or
+  tabs. `--page processor/details` opens a tab directly.
 - **Processor** page: CPU package power from RAPL, read directly where the
   distribution allows it and through the helper otherwise.
 

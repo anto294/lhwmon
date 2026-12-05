@@ -1,6 +1,12 @@
 #include "Widgets.h"
 
+#include <QGraphicsOpacityEffect>
 #include <QGridLayout>
+#include <QKeyEvent>
+#include <QPropertyAnimation>
+#include <QScrollArea>
+#include <QStackedWidget>
+#include <QToolButton>
 #include <QHBoxLayout>
 #include <QHelpEvent>
 #include <QLabel>
@@ -480,4 +486,113 @@ void ResponsiveGrid::resizeEvent(QResizeEvent* e) {
     relayout(cols);
     setMinimumHeight(heightForWidth(width()));
   }
+}
+
+// ---- TabbedPage --------------------------------------------------------
+
+void fadeIn(QWidget* w) {
+  auto* effect = new QGraphicsOpacityEffect(w);
+  w->setGraphicsEffect(effect);
+  auto* anim = new QPropertyAnimation(effect, "opacity", w);
+  anim->setDuration(160);
+  anim->setStartValue(0.0);
+  anim->setEndValue(1.0);
+  anim->setEasingCurve(QEasingCurve::OutCubic);
+  // Drop the effect afterwards: it would render the page offscreen forever.
+  QObject::connect(anim, &QPropertyAnimation::finished, w, [w] { w->setGraphicsEffect(nullptr); });
+  anim->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+TabbedPage::TabbedPage(QWidget* parent) : QWidget(parent) {
+  auto* v = new QVBoxLayout(this);
+  v->setContentsMargins(0, 0, 0, 0);
+  v->setSpacing(0);
+  bar_ = new QWidget;
+  barLayout_ = new QHBoxLayout(bar_);
+  barLayout_->setContentsMargins(28, 0, 28, 14);
+  barLayout_->setSpacing(6);
+  barLayout_->addStretch(1);
+  v->addWidget(bar_);
+  stack_ = new QStackedWidget;
+  v->addWidget(stack_, 1);
+  setFocusPolicy(Qt::StrongFocus);
+}
+
+int TabbedPage::addTab(const QString& id, const QString& title, QWidget* content) {
+  auto* area = new QScrollArea;
+  area->setWidgetResizable(true);
+  area->setFrameShape(QFrame::NoFrame);
+  auto* holder = new QWidget;
+  auto* l = new QVBoxLayout(holder);
+  l->setContentsMargins(28, 4, 28, 24);
+  l->addWidget(content);
+  l->addStretch(1);
+  area->setWidget(holder);
+  const int index = stack_->addWidget(area);
+
+  auto* b = new QToolButton;
+  b->setObjectName(QStringLiteral("PageTab"));
+  b->setText(title);
+  b->setCheckable(true);
+  b->setAutoExclusive(true);
+  b->setCursor(Qt::PointingHandCursor);
+  b->setChecked(index == 0);
+  connect(b, &QToolButton::clicked, this, [this, index] { setCurrent(index); });
+  barLayout_->insertWidget(index, b);
+  buttons_.push_back(b);
+  ids_.push_back(id);
+  updateBar();
+  return index;
+}
+
+void TabbedPage::setTabVisible(int index, bool visible) {
+  if (index < 0 || index >= buttons_.size()) return;
+  buttons_[index]->setVisible(visible);
+  if (!visible && current() == index) {
+    for (int i = 0; i < buttons_.size(); i++) {
+      if (!buttons_[i]->isHidden()) {
+        setCurrent(i, false);
+        break;
+      }
+    }
+  }
+  updateBar();
+}
+
+void TabbedPage::updateBar() {
+  int shown = 0;
+  for (auto* b : buttons_) shown += b->isHidden() ? 0 : 1;
+  bar_->setVisible(shown > 1);
+}
+
+bool TabbedPage::showTab(const QString& id) {
+  const int i = ids_.indexOf(id);
+  if (i < 0 || buttons_[i]->isHidden()) return false;
+  setCurrent(i, false);
+  return true;
+}
+
+int TabbedPage::current() const { return stack_->currentIndex(); }
+
+void TabbedPage::setCurrent(int index, bool animate) {
+  if (index < 0 || index >= buttons_.size()) return;
+  buttons_[index]->setChecked(true);
+  if (index == stack_->currentIndex()) return;
+  stack_->setCurrentIndex(index);
+  if (animate) fadeIn(stack_->currentWidget());
+}
+
+void TabbedPage::keyPressEvent(QKeyEvent* e) {
+  // Ctrl+PgUp / Ctrl+PgDown, like browser tabs.
+  if (e->modifiers() & Qt::ControlModifier && (e->key() == Qt::Key_PageDown || e->key() == Qt::Key_PageUp)) {
+    const int step = e->key() == Qt::Key_PageDown ? 1 : -1;
+    for (int i = current() + step; i >= 0 && i < buttons_.size(); i += step) {
+      if (!buttons_[i]->isHidden()) {
+        setCurrent(i);
+        return;
+      }
+    }
+    return;
+  }
+  QWidget::keyPressEvent(e);
 }

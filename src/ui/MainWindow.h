@@ -27,7 +27,12 @@ class MainWindow : public QMainWindow {
 
   // Page ids, also accepted by --page / --screenshot on the command line.
   static QStringList pageIds();
+  // "processor" or "processor/details" (page/tab).
   bool showPage(const QString& id);
+  // Basic: the essentials (overview tabs, temperatures and fans). Expert:
+  // every tab and channel. Saved in the settings.
+  void setExpert(bool expert);
+  bool expert() const { return expert_; }
 
  private:
   struct Page {
@@ -52,4 +57,7 @@ class MainWindow : public QMainWindow {
   ProcessorPage* processor_ = nullptr;
   Privileges* privileges_ = nullptr;
   QToolButton* access_ = nullptr;
+  QToolButton* basicButton_ = nullptr;
+  QToolButton* expertButton_ = nullptr;
+  bool expert_ = false;
 };

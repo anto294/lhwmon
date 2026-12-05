@@ -73,6 +73,15 @@ void apply(QApplication& app) {
 
     #PageTitle { color: %6; font-size: 18pt; font-weight: 700; }
     #PageSubtitle { color: %7; }
+    #PageTab { color: %7; background: transparent; border: 1px solid transparent; border-radius: 15px;
+               padding: 5px 14px; font-weight: 600; }
+    #PageTab:hover { color: %6; background: %4; }
+    #PageTab:checked { color: %6; background: %9; border-color: transparent; }
+    #ModeSwitch { background: %3; border: 1px solid %5; border-radius: 10px; }
+    #ModeButton { color: %7; background: transparent; border: none; border-radius: 8px; padding: 5px 8px;
+                  font-weight: 600; }
+    #ModeButton:hover { color: %6; }
+    #ModeButton:checked { color: %6; background: %9; }
     #AccessPill { color: %7; background: %4; border: 1px solid %5; border-radius: 14px; padding: 4px 12px 4px 9px;
                   font-weight: 600; }
     #AccessPill:hover { background: %12; color: %6; }

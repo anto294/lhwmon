@@ -330,11 +330,12 @@ QList<InfoSection> ProcessorPage::sections(const SystemProfile& p) {
 }
 
 ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent)
-    : QWidget(parent), profile_(profile) {
+    : TabbedPage(parent), profile_(profile) {
   const auto& c = theme::colors();
   cpuTempIndex_ = cpuTemperatureIndex(chips);
 
-  auto* v = new QVBoxLayout(this);
+  auto* overview = new QWidget;
+  auto* v = new QVBoxLayout(overview);
   v->setContentsMargins(0, 0, 0, 0);
   v->setSpacing(16);
 
@@ -407,9 +408,12 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
     coresCard->body()->addWidget(cores_);
   }
   v->addWidget(coresCard);
+  addTab(QStringLiteral("overview"), tr("Overview"), overview);
 
   // Static information.
-  auto* grid = new QGridLayout;
+  auto* details = new QWidget;
+  auto* grid = new QGridLayout(details);
+  grid->setContentsMargins(0, 0, 0, 0);
   grid->setSpacing(14);
   const QList<InfoSection> secs = sections(profile_);
   grid->addWidget(new InfoCard(secs[0]), 0, 0);
@@ -418,9 +422,13 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   grid->addWidget(buildIsaCard(), 1, 1);
   grid->setColumnStretch(0, 1);
   grid->setColumnStretch(1, 1);
-  v->addLayout(grid);
-  v->addWidget(buildVulnerabilityCard());
-  v->addStretch(1);
+  detailsTab_ = addTab(QStringLiteral("details"), tr("Details"), details);
+  securityTab_ = addTab(QStringLiteral("security"), tr("Security"), buildVulnerabilityCard());
+}
+
+void ProcessorPage::setExpert(bool expert) {
+  setTabVisible(detailsTab_, expert);
+  setTabVisible(securityTab_, expert);
 }
 
 QWidget* ProcessorPage::buildIsaCard() {
