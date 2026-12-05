@@ -1,0 +1,210 @@
+#include "MainWindow.h"
+
+#include <QApplication>
+#include <QDateTime>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QScrollArea>
+#include <QStackedWidget>
+#include <QStatusBar>
+#include <QTreeWidget>
+#include <QVBoxLayout>
+
+#include "Icons.h"
+#include "Sampler.h"
+#include "SensorsPage.h"
+#include "SummaryPage.h"
+#include "Theme.h"
+
+namespace {
+
+// Wraps a page in a scroll area with the content margins every page shares.
+QWidget* scrolled(QWidget* page) {
+  auto* area = new QScrollArea;
+  area->setWidgetResizable(true);
+  area->setFrameShape(QFrame::NoFrame);
+  auto* holder = new QWidget;
+  auto* l = new QVBoxLayout(holder);
+  l->setContentsMargins(28, 4, 28, 24);
+  l->addWidget(page);
+  area->setWidget(holder);
+  return area;
+}
+
+QWidget* padded(QWidget* page) {
+  auto* holder = new QWidget;
+  auto* l = new QVBoxLayout(holder);
+  l->setContentsMargins(28, 4, 28, 24);
+  l->addWidget(page);
+  return holder;
+}
+
+}  // namespace
+
+MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, QWidget* parent)
+    : QMainWindow(parent), profile_(std::move(profile)), sampler_(std::move(sampler)) {
+  const auto& c = theme::colors();
+  setWindowTitle(QStringLiteral("lhwmon"));
+  resize(1320, 860);
+  setMinimumSize(980, 640);
+
+  auto* central = new QWidget;
+  auto* h = new QHBoxLayout(central);
+  h->setContentsMargins(0, 0, 0, 0);
+  h->setSpacing(0);
+  h->addWidget(buildSidebar());
+
+  auto* content = new QWidget;
+  content->setObjectName(QStringLiteral("Content"));
+  auto* cv = new QVBoxLayout(content);
+  cv->setContentsMargins(0, 0, 0, 0);
+  cv->setSpacing(0);
+
+  auto* header = new QWidget;
+  auto* hl = new QHBoxLayout(header);
+  hl->setContentsMargins(28, 22, 28, 14);
+  auto* titles = new QVBoxLayout;
+  titles->setSpacing(2);
+  title_ = new QLabel;
+  title_->setObjectName(QStringLiteral("PageTitle"));
+  subtitle_ = new QLabel;
+  subtitle_->setObjectName(QStringLiteral("PageSubtitle"));
+  titles->addWidget(title_);
+  titles->addWidget(subtitle_);
+  hl->addLayout(titles, 1);
+  auto* live = new QLabel(QStringLiteral("●  %1").arg(tr("LIVE")));
+  live->setObjectName(QStringLiteral("LivePill"));
+  live->setToolTip(tr("Values refresh every second"));
+  hl->addWidget(live, 0, Qt::AlignTop);
+  cv->addWidget(header);
+
+  stack_ = new QStackedWidget;
+  cv->addWidget(stack_, 1);
+  h->addWidget(content, 1);
+  setCentralWidget(central);
+
+  summary_ = new SummaryPage(profile_, sampler_->chips());
+  sensors_ = new SensorsPage(sampler_->chips());
+  addPage({QStringLiteral("summary"), tr("Summary"), tr("Your machine at a glance"), QStringLiteral("summary"),
+           tr("Overview"), scrolled(summary_)});
+  addPage({QStringLiteral("sensors"), tr("Sensors"), tr("Every hardware monitoring channel, live"),
+           QStringLiteral("sensors"), tr("Overview"), padded(sensors_)});
+
+  statusLeft_ = new QLabel;
+  statusBar()->addWidget(statusLeft_, 1);
+  statusBar()->setSizeGripEnabled(false);
+  statusLeft_->setContentsMargins(12, 0, 0, 0);
+  statusLeft_->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
+
+  connect(sampler_.get(), &Sampler::sampled, this, &MainWindow::onSnapshot);
+  nav_->setCurrentItem(nav_->topLevelItem(0)->child(0));
+}
+
+MainWindow::~MainWindow() = default;
+
+QWidget* MainWindow::buildSidebar() {
+  const auto& c = theme::colors();
+  auto* side = new QWidget;
+  side->setObjectName(QStringLiteral("Sidebar"));
+  side->setAttribute(Qt::WA_StyledBackground, true);
+  side->setFixedWidth(250);
+  auto* v = new QVBoxLayout(side);
+  v->setContentsMargins(14, 20, 6, 14);
+  v->setSpacing(14);
+
+  auto* brand = new QHBoxLayout;
+  brand->setSpacing(10);
+  auto* logo = new QLabel;
+  logo->setPixmap(QIcon(QStringLiteral(":/icons/app.svg")).pixmap(36, 36));
+  auto* names = new QVBoxLayout;
+  names->setSpacing(0);
+  auto* name = new QLabel(QStringLiteral("lhwmon"));
+  name->setObjectName(QStringLiteral("Brand"));
+  auto* sub = new QLabel(tr("LINUX HARDWARE MONITOR"));
+  sub->setObjectName(QStringLiteral("BrandSub"));
+  names->addWidget(name);
+  names->addWidget(sub);
+  brand->addWidget(logo);
+  brand->addLayout(names, 1);
+  v->addLayout(brand);
+
+  nav_ = new QTreeWidget;
+  nav_->setObjectName(QStringLiteral("NavTree"));
+  nav_->setHeaderHidden(true);
+  nav_->setRootIsDecorated(false);
+  nav_->setIndentation(0);
+  nav_->setIconSize(QSize(18, 18));
+  nav_->setFocusPolicy(Qt::NoFocus);
+  connect(nav_, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem* item) {
+    if (!item) return;
+    const QString id = item->data(0, Qt::UserRole).toString();
+    if (id.isEmpty()) {  // group header: jump to its first page
+      if (item->childCount() > 0) nav_->setCurrentItem(item->child(0));
+      return;
+    }
+    for (const Page& p : pages_) {
+      if (p.id != id) continue;
+      stack_->setCurrentWidget(p.widget);
+      title_->setText(p.title);
+      subtitle_->setText(p.subtitle);
+    }
+  });
+  v->addWidget(nav_, 1);
+
+  auto* foot = new QLabel(QStringLiteral("v%1").arg(QApplication::applicationVersion()));
+  foot->setStyleSheet(QStringLiteral("color: %1; padding-left: 6px;").arg(c.faint.name()));
+  v->addWidget(foot);
+  return side;
+}
+
+void MainWindow::addPage(const Page& page) {
+  const auto& c = theme::colors();
+  pages_.push_back(page);
+  stack_->addWidget(page.widget);
+
+  QTreeWidgetItem* group = nullptr;
+  for (int i = 0; i < nav_->topLevelItemCount(); i++) {
+    if (nav_->topLevelItem(i)->text(0) == page.group.toUpper()) group = nav_->topLevelItem(i);
+  }
+  if (!group) {
+    group = new QTreeWidgetItem(nav_, {page.group.toUpper()});
+    group->setFlags(Qt::ItemIsEnabled);
+    QFont f = group->font(0);
+    f.setPointSizeF(f.pointSizeF() * 0.8);
+    f.setBold(true);
+    f.setLetterSpacing(QFont::AbsoluteSpacing, 1);
+    group->setFont(0, f);
+    group->setForeground(0, c.faint);
+    group->setExpanded(true);
+  }
+  auto* item = new QTreeWidgetItem(group, {page.title});
+  item->setData(0, Qt::UserRole, page.id);
+  item->setIcon(0, icons::icon(page.icon, c.muted, c.accent));
+  group->setExpanded(true);
+}
+
+QStringList MainWindow::pageIds() { return {QStringLiteral("summary"), QStringLiteral("sensors")}; }
+
+bool MainWindow::showPage(const QString& id) {
+  for (int g = 0; g < nav_->topLevelItemCount(); g++) {
+    QTreeWidgetItem* group = nav_->topLevelItem(g);
+    for (int i = 0; i < group->childCount(); i++) {
+      if (group->child(i)->data(0, Qt::UserRole).toString() == id) {
+        nav_->setCurrentItem(group->child(i));
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+void MainWindow::onSnapshot(const Snapshot& s) {
+  summary_->onSnapshot(s);
+  sensors_->onSnapshot(s);
+  statusLeft_->setText(
+      tr("%1 sensors on %2 chips  ·  updated %3")
+          .arg(sampler_->sensorCount())
+          .arg(sampler_->chips().size())
+          .arg(QDateTime::fromMSecsSinceEpoch(s.msecsSinceEpoch).toString(QStringLiteral("HH:mm:ss"))));
+}

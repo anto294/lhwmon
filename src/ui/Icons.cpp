@@ -1,0 +1,80 @@
+#include "Icons.h"
+
+#include <QHash>
+#include <QPainter>
+#include <QSvgRenderer>
+
+namespace icons {
+
+namespace {
+
+// Path data only; the <svg> wrapper and stroke attributes are added below.
+const QHash<QString, QString>& shapes() {
+  static const QHash<QString, QString> s = {
+      {"summary",
+       R"(<rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5" rx="2"/>
+                     <rect x="13.5" y="11" width="7.5" height="10" rx="2"/><rect x="3" y="15" width="7.5" height="6" rx="2"/>)"},
+      {"sensors", R"(<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>)"},
+      {"pulse", R"(<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>)"},
+      {"cpu", R"(<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
+                 <path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/>)"},
+      {"memory",
+       R"(<rect x="2.5" y="7" width="19" height="9" rx="1.5"/><path d="M6.5 10v3M10 10v3M14 10v3M17.5 10v3M5 16v3M19 16v3"/>)"},
+      {"board", R"(<rect x="3" y="3" width="18" height="18" rx="2.5"/><rect x="7" y="7" width="5" height="5" rx="1"/>
+                   <path d="M15 7h2.5M15 10h2.5M7 15.5h10M7 18h6"/>)"},
+      {"gpu",
+       R"(<rect x="2.5" y="6" width="19" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h3.5M15 13.5h3.5M5 17v2.5M8 17v2.5"/>)"},
+      {"disk",
+       R"(<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="11" r="0.8"/><path d="M6.5 17h2"/>)"},
+      {"network",
+       R"(<rect x="9" y="2.5" width="6" height="5" rx="1"/><rect x="2.5" y="16.5" width="6" height="5" rx="1"/>
+                     <rect x="15.5" y="16.5" width="6" height="5" rx="1"/><path d="M12 7.5v4.5M5.5 16.5V12h13v4.5"/>)"},
+      {"os",
+       R"(<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4M6.5 8.5l3 2.5-3 2.5M11.5 13.5h4"/>)"},
+      {"thermometer", R"(<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 11v6"/>)"},
+      {"fan",
+       R"(<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4c-1-3.4.3-6.9 3-6.9 2.3 0 2.6 3.6-1.4 6.3M13.6 12c3.4-1 6.9.3 6.9 3 0 2.3-3.6 2.6-6.3-1.4
+                 M12 13.6c1 3.4-.3 6.9-3 6.9-2.3 0-2.6-3.6 1.4-6.3M10.4 12c-3.4 1-6.9-.3-6.9-3 0-2.3 3.6-2.6 6.3 1.4"/>)"},
+      {"bolt", R"(<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/>)"},
+      {"power", R"(<path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/>)"},
+      {"search", R"(<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20.5 20.5-5.2-5.2"/>)"},
+      {"clock", R"(<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>)"},
+      {"gauge", R"(<path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 13 4-5"/><circle cx="12" cy="13.5" r="1.3"/>)"},
+      {"chip", R"(<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/>)"},
+  };
+  return s;
+}
+
+}  // namespace
+
+QPixmap pixmap(const QString& name, const QColor& color, int size, qreal dpr) {
+  const QString body = shapes().value(name, shapes().value("chip"));
+  const QString svg =
+      QStringLiteral(R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%1" )"
+                     R"(stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">%2</svg>)")
+          .arg(color.name(), body);
+  QSvgRenderer renderer(svg.toUtf8());
+  const int px = qRound(size * dpr);
+  QPixmap pm(px, px);
+  pm.fill(Qt::transparent);
+  QPainter p(&pm);
+  p.setRenderHint(QPainter::Antialiasing);
+  renderer.render(&p);
+  p.end();
+  pm.setDevicePixelRatio(dpr);
+  return pm;
+}
+
+QIcon icon(const QString& name, const QColor& normal, const QColor& selected) {
+  QIcon ic;
+  for (int size : {16, 18, 20, 24, 32, 48}) {
+    for (qreal dpr : {1.0, 2.0}) {
+      ic.addPixmap(pixmap(name, normal, size, dpr), QIcon::Normal, QIcon::Off);
+      ic.addPixmap(pixmap(name, selected, size, dpr), QIcon::Selected, QIcon::Off);
+      ic.addPixmap(pixmap(name, selected, size, dpr), QIcon::Active, QIcon::Off);
+    }
+  }
+  return ic;
+}
+
+}  // namespace icons

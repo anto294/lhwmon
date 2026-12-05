@@ -1,0 +1,7 @@
+build/
+build-*/
+dist/
+.ccache*/
+*.log
+# Feature research notes (competitor products named): kept local only.
+.research/

@@ -1,0 +1,172 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: building only reads the repo. The release job opts back
+# into `contents: write` for itself.
+permissions:
+  contents: read
+
+env:
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 200M
+
+jobs:
+  # arm64 builds only on push/tag/dispatch: a PR gets fast feedback from
+  # x86_64, and the second arch spends runner time once the change merges.
+  matrix-config:
+    name: Compute build matrix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      linux: ${{ steps.set.outputs.linux }}
+    steps:
+      - id: set
+        run: |
+          linux='[{"arch":"x86_64","appimage_arch":"x86_64","os":"ubuntu-24.04"}]'
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            linux='[{"arch":"x86_64","appimage_arch":"x86_64","os":"ubuntu-24.04"},{"arch":"arm64","appimage_arch":"aarch64","os":"ubuntu-24.04-arm"}]'
+          fi
+          echo "linux=$linux" >> "$GITHUB_OUTPUT"
+
+  # Built on Ubuntu 24.04 on purpose: an AppImage runs on distributions with
+  # the same glibc or newer, so the oldest supported base sets the floor
+  # (Ubuntu 24.04+, Debian 13+, Fedora 40+, any rolling distro). It also
+  # keeps the code honest about Qt 6.4, the oldest Qt it must build with.
+  linux-appimage:
+    name: Linux AppImage (${{ matrix.arch }})
+    needs: matrix-config
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.matrix-config.outputs.linux) }}
+    env:
+      LINUXDEPLOY_CACHE_DIR: ${{ github.workspace }}/.linuxdeploy-tools
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config ccache \
+            qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools \
+            qt6-wayland hwdata fuse libfuse2 desktop-file-utils appstream
+
+      - name: Cache ccache
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-linux-${{ matrix.arch }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-linux-${{ matrix.arch }}-
+
+      - name: Get ISO week
+        id: week
+        run: echo "value=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+
+      # linuxdeploy ships from a rolling "continuous" release: the key
+      # rotates weekly instead of going stale forever.
+      - name: Cache linuxdeploy tools
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.LINUXDEPLOY_CACHE_DIR }}
+          key: linuxdeploy-${{ matrix.appimage_arch }}-${{ steps.week.outputs.value }}
+          restore-keys: |
+            linuxdeploy-${{ matrix.appimage_arch }}-
+
+      - name: Validate desktop entry and AppStream metadata
+        run: |
+          desktop-file-validate packaging/linux/io.github.anto294.lhwmon.desktop
+          appstreamcli validate --no-net packaging/linux/io.github.anto294.lhwmon.metainfo.xml
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure
+
+      # Starts the real app headless on the runner's (virtual) hardware and
+      # grabs a screenshot after a few samples: catches crashes on machines
+      # with few or no hwmon sensors, no DMI, no GPU.
+      - name: Smoke test
+        run: |
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --page sensors --screenshot smoke-sensors.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --screenshot smoke-summary.png
+
+      - name: Package AppImage
+        run: bash ci/package-appimage.sh build/lhwmon ${{ matrix.appimage_arch }} lhwmon-linux-${{ matrix.arch }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lhwmon-linux-${{ matrix.arch }}-appimage
+          path: dist/*.AppImage
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-screenshots-${{ matrix.arch }}
+          path: smoke-*.png
+          if-no-files-found: ignore
+
+  release:
+    name: Publish draft release
+    needs: [linux-appimage]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          find artifacts -type f -name "*.AppImage" -exec cp {} release/ \;
+
+      # This tag's own CHANGELOG.md section becomes the release body; falls
+      # back to GitHub's generated notes when the tag has no section.
+      - name: Extract changelog section for this tag
+        id: changelog
+        run: |
+          awk -v tag="[${GITHUB_REF_NAME}]" '
+            index($0, "## " tag) == 1 { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: ${{ steps.changelog.outputs.found != 'true' }}
+          body_path: ${{ steps.changelog.outputs.found == 'true' && 'release-notes.md' || null }}
+          files: release/*

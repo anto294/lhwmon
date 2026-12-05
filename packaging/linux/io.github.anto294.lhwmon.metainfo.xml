@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.anto294.lhwmon</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>lhwmon</name>
+  <summary>System information and live hardware sensors</summary>
+  <summary xml:lang="it">Informazioni di sistema e sensori hardware in tempo reale</summary>
+  <description>
+    <p>
+      lhwmon shows what is inside your computer and how it is doing right now:
+      processor, motherboard, memory, graphics, storage and network at a glance,
+      and every hardware sensor the kernel exposes (temperatures, fans,
+      voltages, power) with live values, minimum, maximum, average and history.
+    </p>
+    <p xml:lang="it">
+      lhwmon mostra cosa c'è nel computer e come sta lavorando in questo momento:
+      processore, scheda madre, memoria, grafica, archiviazione e rete in un colpo
+      d'occhio, e tutti i sensori hardware esposti dal kernel (temperature, ventole,
+      tensioni, potenza) con valore attuale, minimo, massimo, media e storico.
+    </p>
+    <p>It needs no root access and no extra system packages.</p>
+    <p xml:lang="it">Non richiede i permessi di root né pacchetti di sistema aggiuntivi.</p>
+  </description>
+  <launchable type="desktop-id">io.github.anto294.lhwmon.desktop</launchable>
+  <url type="homepage">https://github.com/anto294/lhwmon</url>
+  <url type="bugtracker">https://github.com/anto294/lhwmon/issues</url>
+  <developer id="io.github.anto294">
+    <name>anto294</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>System</category>
+    <category>Monitor</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-05"/>
+  </releases>
+</component>

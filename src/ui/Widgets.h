@@ -1,0 +1,109 @@
+#pragma once
+
+#include <QColor>
+#include <QFrame>
+#include <QList>
+#include <QPair>
+#include <QString>
+#include <QWidget>
+
+#include "Series.h"
+
+class QLabel;
+class QGridLayout;
+class QVBoxLayout;
+
+// Draws `series` as a smooth line with a soft gradient fill into `rect`,
+// mapping [lo, hi] to the rect's height. NaN samples leave gaps. Points are
+// spaced for `capacity` samples so the line scrolls in from the right.
+void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, const QColor& color, double lo, double hi,
+                 bool fill = true, qreal width = 1.6);
+
+// Live line chart with a faint grid: one or more series sharing one scale.
+// Fixed range (e.g. 0..100 %) or auto range from the visible history.
+class LiveChart : public QWidget {
+  Q_OBJECT
+ public:
+  explicit LiveChart(QWidget* parent = nullptr);
+  void addSeries(const lhw::Series* series, const QColor& color);
+  void setRange(double lo, double hi);  // fixed scale
+  void setAutoRange(double minSpan);    // scale follows the data
+  void setUnit(const QString& unit) { unit_ = unit; }
+  void setShowScale(bool show) { showScale_ = show; }
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+
+ private:
+  struct Line {
+    const lhw::Series* series;
+    QColor color;
+  };
+  QList<Line> lines_;
+  bool fixed_ = true;
+  double lo_ = 0, hi_ = 100, minSpan_ = 1;
+  QString unit_;
+  bool showScale_ = true;
+};
+
+// Horizontal usage bar with rounded ends.
+class Meter : public QWidget {
+  Q_OBJECT
+ public:
+  explicit Meter(QWidget* parent = nullptr);
+  void setValue(double fraction, const QColor& color);  // 0..1
+  QSize sizeHint() const override { return {120, 8}; }
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+
+ private:
+  double value_ = 0;
+  QColor color_;
+};
+
+// Rounded card frame (background + border from the theme).
+class Card : public QFrame {
+  Q_OBJECT
+ public:
+  explicit Card(QWidget* parent = nullptr);
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+};
+
+// Dashboard tile: icon + caption on top, big value, a detail line, and an
+// optional chart or meter underneath.
+class StatCard : public Card {
+  Q_OBJECT
+ public:
+  StatCard(const QString& icon, const QColor& accent, const QString& caption, QWidget* parent = nullptr);
+  void setValue(const QString& value, const QString& unit = {});
+  void setDetail(const QString& detail);
+  void setValueColor(const QColor& color);
+  QVBoxLayout* body() const { return body_; }
+
+ private:
+  QLabel* value_;
+  QLabel* unit_;
+  QLabel* detail_;
+  QVBoxLayout* body_;
+};
+
+// Titled card with "field: value" rows, the building block of the
+// information pages (and, later, of the report).
+struct InfoRow {
+  QString field;
+  QString value;
+};
+struct InfoSection {
+  QString title;
+  QString icon;
+  QList<InfoRow> rows;
+};
+
+class InfoCard : public Card {
+  Q_OBJECT
+ public:
+  explicit InfoCard(const InfoSection& section, QWidget* parent = nullptr);
+};

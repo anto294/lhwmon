@@ -1,0 +1,115 @@
+#pragma once
+
+// Minimal self-contained test harness (no external framework, so the tests
+// build anywhere lhwcore does) plus FakeRoot, a synthetic /sys + /proc tree
+// that SysFs can be pointed at.
+
+#include <cmath>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace test {
+
+struct Case {
+  const char* name;
+  std::function<void()> fn;
+};
+
+inline std::vector<Case>& registry() {
+  static std::vector<Case> cases;
+  return cases;
+}
+
+struct Registrar {
+  Registrar(const char* name, std::function<void()> fn) { registry().push_back({name, std::move(fn)}); }
+};
+
+struct Failure {
+  std::string message;
+};
+
+#define TEST_CONCAT2(a, b) a##b
+#define TEST_CONCAT(a, b) TEST_CONCAT2(a, b)
+// Test bodies get external linkage (test names are unique across the
+// suite), so static analysers don't report them as unused functions.
+#define TEST(name)                                                           \
+  void name();                                                               \
+  static const ::test::Registrar TEST_CONCAT(registrar_, name)(#name, name); \
+  void name()
+
+#define CHECK(cond)                                                      \
+  do {                                                                   \
+    if (!(cond)) {                                                       \
+      std::ostringstream os_;                                            \
+      os_ << __FILE__ << ":" << __LINE__ << ": CHECK(" #cond ") failed"; \
+      throw ::test::Failure{os_.str()};                                  \
+    }                                                                    \
+  } while (0)
+
+#define CHECK_EQ(a, b)                                                                                     \
+  do {                                                                                                     \
+    const auto va_ = (a);                                                                                  \
+    const auto vb_ = (b);                                                                                  \
+    if (!(va_ == vb_)) {                                                                                   \
+      std::ostringstream os_;                                                                              \
+      os_ << __FILE__ << ":" << __LINE__ << ": CHECK_EQ(" #a ", " #b ") failed: " << va_ << " != " << vb_; \
+      throw ::test::Failure{os_.str()};                                                                    \
+    }                                                                                                      \
+  } while (0)
+
+#define CHECK_NEAR(a, b, eps)                                                                                \
+  do {                                                                                                       \
+    const double va_ = (a);                                                                                  \
+    const double vb_ = (b);                                                                                  \
+    if (!(std::fabs(va_ - vb_) <= (eps))) {                                                                  \
+      std::ostringstream os_;                                                                                \
+      os_ << __FILE__ << ":" << __LINE__ << ": CHECK_NEAR(" #a ", " #b ") failed: " << va_ << " vs " << vb_; \
+      throw ::test::Failure{os_.str()};                                                                      \
+    }                                                                                                        \
+  } while (0)
+
+// A fresh directory standing in for "/", removed on scope exit.
+class FakeRoot {
+ public:
+  FakeRoot() {
+    static int counter = 0;
+    path_ = std::filesystem::temp_directory_path() /
+            ("lhwcore-test-" + std::to_string(reinterpret_cast<uintptr_t>(this)) + "-" + std::to_string(counter++));
+    std::filesystem::remove_all(path_);
+    std::filesystem::create_directories(path_);
+  }
+  ~FakeRoot() {
+    std::error_code ec;
+    std::filesystem::remove_all(path_, ec);
+  }
+  FakeRoot(const FakeRoot&) = delete;
+  FakeRoot& operator=(const FakeRoot&) = delete;
+
+  std::string root() const { return path_.string(); }
+
+  // Writes `text` (plus a newline, like sysfs) at absolute path `p` inside the root.
+  void put(const std::string& p, const std::string& text, bool newline = true) const {
+    const std::filesystem::path full = path_.string() + p;
+    std::filesystem::create_directories(full.parent_path());
+    std::ofstream(full, std::ios::binary) << text << (newline ? "\n" : "");
+  }
+  void mkdir(const std::string& p) const { std::filesystem::create_directories(path_.string() + p); }
+  // Symlink at `p` pointing to `target` (relative, as sysfs does, or absolute inside the root).
+  void link(const std::string& p, const std::string& target) const {
+    const std::filesystem::path full = path_.string() + p;
+    std::filesystem::create_directories(full.parent_path());
+    const std::string t = (!target.empty() && target[0] == '/') ? path_.string() + target : target;
+    std::filesystem::create_symlink(t, full);
+  }
+
+ private:
+  std::filesystem::path path_;
+};
+
+}  // namespace test

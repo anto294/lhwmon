@@ -1,0 +1,48 @@
+#pragma once
+
+#include <QMainWindow>
+#include <memory>
+#include <vector>
+
+#include "Hwmon.h"
+#include "SystemProfile.h"
+
+struct Snapshot;
+class Sampler;
+class QStackedWidget;
+class QTreeWidget;
+class QTreeWidgetItem;
+class QLabel;
+class SummaryPage;
+class SensorsPage;
+
+class MainWindow : public QMainWindow {
+  Q_OBJECT
+ public:
+  MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, QWidget* parent = nullptr);
+  ~MainWindow() override;
+
+  // Page ids, also accepted by --page / --screenshot on the command line.
+  static QStringList pageIds();
+  bool showPage(const QString& id);
+
+ private:
+  struct Page {
+    QString id, title, subtitle, icon, group;
+    QWidget* widget;
+  };
+  void addPage(const Page& page);
+  void onSnapshot(const Snapshot& s);
+  QWidget* buildSidebar();
+
+  SystemProfile profile_;
+  std::unique_ptr<Sampler> sampler_;
+  QList<Page> pages_;
+  QTreeWidget* nav_ = nullptr;
+  QStackedWidget* stack_ = nullptr;
+  QLabel* title_ = nullptr;
+  QLabel* subtitle_ = nullptr;
+  QLabel* statusLeft_ = nullptr;
+  SummaryPage* summary_ = nullptr;
+  SensorsPage* sensors_ = nullptr;
+};

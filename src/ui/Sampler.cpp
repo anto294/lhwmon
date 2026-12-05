@@ -1,0 +1,79 @@
+#include "Sampler.h"
+
+#include <QDateTime>
+#include <QThread>
+#include <QTimer>
+
+Sampler::Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips) : fs_(std::move(fs)), chips_(std::move(chips)) {
+  for (const auto& c : chips_) sensorCount_ += static_cast<int>(c.sensors.size());
+  qRegisterMetaType<Snapshot>();
+}
+
+Sampler::~Sampler() {
+  if (thread_) {
+    // The timer belongs to the worker thread: delete it there, then stop.
+    QMetaObject::invokeMethod(
+        this,
+        [this] {
+          delete timer_;
+          timer_ = nullptr;
+        },
+        Qt::BlockingQueuedConnection);
+    thread_->quit();
+    thread_->wait();
+  }
+}
+
+void Sampler::start(int intervalMs) {
+  if (thread_) return;
+  thread_ = std::make_unique<QThread>();
+  thread_->setObjectName(QStringLiteral("lhwmon-sampler"));
+  moveToThread(thread_.get());
+  thread_->start();
+  QMetaObject::invokeMethod(this, [this, intervalMs] {
+    timer_ = new QTimer;
+    timer_->setTimerType(Qt::PreciseTimer);
+    connect(timer_, &QTimer::timeout, this, &Sampler::tick);
+    timer_->start(qMax(100, intervalMs));
+    tick();  // first values right away, not after one interval
+  });
+}
+
+void Sampler::setInterval(int intervalMs) {
+  QMetaObject::invokeMethod(this, [this, intervalMs] {
+    if (timer_) timer_->setInterval(qMax(100, intervalMs));
+  });
+}
+
+void Sampler::tick() {
+  Snapshot s;
+  s.msecsSinceEpoch = QDateTime::currentMSecsSinceEpoch();
+
+  if (auto st = lhw::readProcStat(fs_)) {
+    if (prevStat_) {
+      if (auto u = lhw::cpuUsage(prevStat_->all, st->all)) s.cpuTotal = *u;
+      // CPUs can go offline between samples: only compare when the count matches.
+      if (prevStat_->cores.size() == st->cores.size()) {
+        s.cpuCores.reserve(static_cast<int>(st->cores.size()));
+        for (size_t i = 0; i < st->cores.size(); i++) {
+          auto u = lhw::cpuUsage(prevStat_->cores[i], st->cores[i]);
+          s.cpuCores.push_back(u ? *u : qQNaN());
+        }
+      }
+    }
+    prevStat_ = std::move(st);
+  }
+  for (double mhz : lhw::readCpuFrequencies(fs_)) s.cpuMhz.push_back(mhz);
+  s.mem = lhw::readMemInfo(fs_);
+  s.load = lhw::readLoadAvg(fs_);
+  if (auto up = lhw::readUptime(fs_)) s.uptime = *up;
+
+  s.sensors.reserve(sensorCount_);
+  for (const auto& chip : chips_) {
+    for (const auto& sensor : chip.sensors) {
+      auto v = lhw::readSensor(fs_, sensor);
+      s.sensors.push_back(v ? *v : qQNaN());
+    }
+  }
+  emit sampled(s);
+}

@@ -1,0 +1,82 @@
+cmake_minimum_required(VERSION 3.20)
+project(lhwmon VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+option(LHWMON_BUILD_APP "Build the Qt application (needs Qt6)" ON)
+include(CTest)  # BUILD_TESTING, on by default
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra)
+endif()
+
+# Hardware readers (/sys, /proc, DMI, hwmon, pci.ids, ...): plain C++17 with
+# no Qt dependency, shared by the app and the unit tests. Every reader goes
+# through lhw::SysFs, whose root prefix lets the tests run against synthetic
+# /sys trees instead of the machine they build on.
+add_library(lhwcore STATIC
+    src/core/SysFs.cpp
+    src/core/Hwmon.cpp
+    src/core/ProcStats.cpp
+    src/core/SystemInfo.cpp
+    src/core/PciIds.cpp
+    src/core/Devices.cpp
+    src/core/Format.cpp
+    src/core/Series.cpp
+)
+target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+# -DLHWMON_BUILD_APP=OFF builds just lhwcore and its tests, without Qt.
+if(NOT LHWMON_BUILD_APP)
+    return()
+endif()
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg LinguistTools)
+
+add_executable(lhwmon
+    src/main.cpp
+    src/ui/Theme.cpp
+    src/ui/Icons.cpp
+    src/ui/Format.cpp
+    src/ui/Widgets.cpp
+    src/ui/Sampler.cpp
+    src/ui/SystemProfile.cpp
+    src/ui/SummaryPage.cpp
+    src/ui/SensorsPage.cpp
+    src/ui/MainWindow.cpp
+    resources/resources.qrc
+)
+target_include_directories(lhwmon PRIVATE src src/ui)
+target_link_libraries(lhwmon PRIVATE lhwcore Qt6::Widgets Qt6::Svg)
+# Single source of the version number (project() above).
+target_compile_definitions(lhwmon PRIVATE LHWMON_VERSION="${PROJECT_VERSION}")
+
+# UI language: English is written directly in the code (tr() calls);
+# Italian is the one extra translation, compiled at build time and embedded
+# as a resource (:/i18n/lhwmon_it.qm), so nothing extra needs deploying.
+qt_add_translations(lhwmon
+    TS_FILES i18n/lhwmon_it.ts
+)
+
+# Installed layout for system packages and the AppImage: binary in bin/,
+# desktop entry, AppStream metadata and the icon set under the app id.
+include(GNUInstallDirs)
+set(LHWMON_APP_ID io.github.anto294.lhwmon)
+install(TARGETS lhwmon RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES packaging/linux/${LHWMON_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES packaging/linux/${LHWMON_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES resources/icons/app.svg
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME ${LHWMON_APP_ID}.svg)
+foreach(size 16 32 48 64 128 256 512)
+    install(FILES img/icon/${size}.png
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps RENAME ${LHWMON_APP_ID}.png)
+endforeach()

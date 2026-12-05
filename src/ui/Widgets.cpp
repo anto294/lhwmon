@@ -1,0 +1,294 @@
+#include "Widgets.h"
+
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLinearGradient>
+#include <QPainter>
+#include <QPainterPath>
+#include <QVBoxLayout>
+#include <algorithm>
+#include <cmath>
+
+#include "Icons.h"
+#include "Theme.h"
+
+void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, const QColor& color, double lo, double hi,
+                 bool fill, qreal width) {
+  const size_t n = series.size();
+  const size_t cap = series.capacity();
+  if (n == 0 || cap < 2 || !(hi > lo)) return;
+  const double step = rect.width() / static_cast<double>(cap - 1);
+  const double x0 = rect.right() - static_cast<double>(n - 1) * step;
+  auto yOf = [&](double v) {
+    const double t = std::clamp((v - lo) / (hi - lo), 0.0, 1.0);
+    return rect.bottom() - t * rect.height();
+  };
+
+  // Split into runs of finite samples; each run is one path.
+  QList<QPolygonF> runs;
+  QPolygonF cur;
+  for (size_t i = 0; i < n; i++) {
+    const double v = series.at(i);
+    if (!std::isfinite(v)) {
+      if (!cur.isEmpty()) runs.push_back(cur);
+      cur.clear();
+      continue;
+    }
+    cur << QPointF(x0 + static_cast<double>(i) * step, yOf(v));
+  }
+  if (!cur.isEmpty()) runs.push_back(cur);
+
+  p.save();
+  p.setRenderHint(QPainter::Antialiasing);
+  for (const QPolygonF& run : runs) {
+    if (run.size() == 1) {
+      p.setPen(Qt::NoPen);
+      p.setBrush(color);
+      p.drawEllipse(run.first(), width, width);
+      continue;
+    }
+    QPainterPath line(run.first());
+    for (int i = 1; i < run.size(); i++) {
+      // Gentle smoothing: cubic through midpoints keeps peaks honest.
+      const QPointF a = run[i - 1], b = run[i];
+      const qreal mx = (a.x() + b.x()) / 2;
+      line.cubicTo(QPointF(mx, a.y()), QPointF(mx, b.y()), b);
+    }
+    if (fill) {
+      QPainterPath area = line;
+      area.lineTo(run.last().x(), rect.bottom());
+      area.lineTo(run.first().x(), rect.bottom());
+      area.closeSubpath();
+      QLinearGradient g(rect.topLeft(), rect.bottomLeft());
+      QColor top = color;
+      top.setAlphaF(0.30f);
+      QColor bottom = color;
+      bottom.setAlphaF(0.0f);
+      g.setColorAt(0, top);
+      g.setColorAt(1, bottom);
+      p.fillPath(area, g);
+    }
+    p.setPen(QPen(color, width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(Qt::NoBrush);
+    p.drawPath(line);
+  }
+  p.restore();
+}
+
+// ---- LiveChart --------------------------------------------------------------
+
+LiveChart::LiveChart(QWidget* parent) : QWidget(parent) { setMinimumHeight(60); }
+
+void LiveChart::addSeries(const lhw::Series* series, const QColor& color) { lines_.push_back({series, color}); }
+
+void LiveChart::setRange(double lo, double hi) {
+  fixed_ = true;
+  lo_ = lo;
+  hi_ = hi;
+}
+
+void LiveChart::setAutoRange(double minSpan) {
+  fixed_ = false;
+  minSpan_ = minSpan;
+}
+
+void LiveChart::paintEvent(QPaintEvent*) {
+  const auto& c = theme::colors();
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  double lo = lo_, hi = hi_;
+  if (!fixed_) {
+    bool any = false;
+    for (const Line& l : lines_) {
+      double a = 0, b = 0;
+      if (!l.series->historyRange(a, b)) continue;
+      lo = any ? std::min(lo, a) : a;
+      hi = any ? std::max(hi, b) : b;
+      any = true;
+    }
+    if (!any) {
+      lo = 0;
+      hi = minSpan_;
+    }
+    const double pad = std::max(minSpan_, hi - lo) * 0.15;
+    lo -= pad;
+    hi += pad;
+    if (lo < 0 && lo_ >= 0 && hi > 0) lo = std::max(lo, 0.0);
+  }
+
+  QRectF r = rect().adjusted(1, 4, -1, -2);
+  const int scaleW = showScale_ ? fontMetrics().horizontalAdvance(QStringLiteral("0000%1").arg(unit_)) + 6 : 0;
+  r.setRight(r.right() - scaleW);
+
+  // Grid: 4 horizontal lines, dashed.
+  QPen gridPen(c.grid, 1, Qt::DashLine);
+  gridPen.setDashPattern({2, 4});
+  p.setPen(gridPen);
+  for (int i = 0; i <= 4; i++) {
+    const qreal y = r.top() + r.height() * i / 4.0;
+    p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y));
+  }
+  if (showScale_) {
+    QFont f = font();
+    f.setPointSizeF(f.pointSizeF() * 0.8);
+    p.setFont(f);
+    p.setPen(c.faint);
+    const int decimals = (hi - lo) < 5 ? 1 : 0;
+    for (int i : {0, 2, 4}) {
+      const double v = hi - (hi - lo) * i / 4.0;
+      const qreal y = r.top() + r.height() * i / 4.0;
+      p.drawText(QRectF(r.right() + 4, y - 8, scaleW, 16), Qt::AlignLeft | Qt::AlignVCenter,
+                 QString::number(v, 'f', decimals));
+    }
+  }
+  for (const Line& l : lines_) paintSeries(p, r, *l.series, l.color, lo, hi, lines_.size() <= 2);
+}
+
+// ---- Meter --------------------------------------------------------------------
+
+Meter::Meter(QWidget* parent) : QWidget(parent) {
+  setFixedHeight(8);
+  color_ = theme::colors().accent;
+}
+
+void Meter::setValue(double fraction, const QColor& color) {
+  value_ = std::isfinite(fraction) ? std::clamp(fraction, 0.0, 1.0) : 0.0;
+  color_ = color;
+  update();
+}
+
+void Meter::paintEvent(QPaintEvent*) {
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  const QRectF r = rect();
+  const qreal rad = r.height() / 2;
+  p.setPen(Qt::NoPen);
+  p.setBrush(theme::colors().grid);
+  p.drawRoundedRect(r, rad, rad);
+  if (value_ <= 0) return;
+  QRectF f = r;
+  f.setWidth(std::max(r.height(), r.width() * value_));
+  QLinearGradient g(f.topLeft(), f.topRight());
+  g.setColorAt(0, color_.darker(130));
+  g.setColorAt(1, color_);
+  p.setBrush(g);
+  p.drawRoundedRect(f, rad, rad);
+}
+
+// ---- Card -----------------------------------------------------------------
+
+Card::Card(QWidget* parent) : QFrame(parent) { setAttribute(Qt::WA_StyledBackground, false); }
+
+void Card::paintEvent(QPaintEvent*) {
+  const auto& c = theme::colors();
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+  QLinearGradient g(r.topLeft(), r.bottomLeft());
+  g.setColorAt(0, c.card.lighter(106));
+  g.setColorAt(1, c.card);
+  p.setPen(QPen(c.border, 1));
+  p.setBrush(g);
+  p.drawRoundedRect(r, 14, 14);
+}
+
+// ---- StatCard ---------------------------------------------------------------
+
+StatCard::StatCard(const QString& icon, const QColor& accent, const QString& caption, QWidget* parent) : Card(parent) {
+  const auto& c = theme::colors();
+  auto* v = new QVBoxLayout(this);
+  v->setContentsMargins(16, 14, 16, 14);
+  v->setSpacing(6);
+
+  auto* top = new QHBoxLayout;
+  top->setSpacing(8);
+  auto* badge = new QLabel;
+  badge->setFixedSize(30, 30);
+  badge->setAlignment(Qt::AlignCenter);
+  QColor bg = accent;
+  bg.setAlphaF(0.14f);
+  badge->setStyleSheet(QStringLiteral("background: %1; border-radius: 9px;").arg(bg.name(QColor::HexArgb)));
+  badge->setPixmap(icons::pixmap(icon, accent, 18, devicePixelRatioF()));
+  auto* cap = new QLabel(caption);
+  cap->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.muted.name()));
+  top->addWidget(badge);
+  top->addWidget(cap, 1);
+  v->addLayout(top);
+
+  auto* valueRow = new QHBoxLayout;
+  valueRow->setSpacing(4);
+  value_ = new QLabel(QStringLiteral("—"));
+  QFont vf = value_->font();
+  vf.setPointSizeF(vf.pointSizeF() * 2.0);
+  vf.setWeight(QFont::Bold);
+  value_->setFont(vf);
+  value_->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
+  unit_ = new QLabel;
+  unit_->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.muted.name()));
+  valueRow->addWidget(value_, 0, Qt::AlignBaseline);
+  valueRow->addWidget(unit_, 0, Qt::AlignBaseline);
+  valueRow->addStretch(1);
+  v->addLayout(valueRow);
+
+  detail_ = new QLabel;
+  detail_->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
+  detail_->setWordWrap(true);
+  v->addWidget(detail_);
+
+  body_ = new QVBoxLayout;
+  body_->setSpacing(6);
+  v->addLayout(body_);
+}
+
+void StatCard::setValue(const QString& value, const QString& unit) {
+  value_->setText(value);
+  unit_->setText(unit);
+}
+
+void StatCard::setDetail(const QString& detail) { detail_->setText(detail); }
+
+void StatCard::setValueColor(const QColor& color) {
+  value_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
+}
+
+// ---- InfoCard -----------------------------------------------------------------
+
+InfoCard::InfoCard(const InfoSection& section, QWidget* parent) : Card(parent) {
+  const auto& c = theme::colors();
+  auto* v = new QVBoxLayout(this);
+  v->setContentsMargins(18, 14, 18, 14);
+  v->setSpacing(10);
+
+  auto* head = new QHBoxLayout;
+  head->setSpacing(8);
+  if (!section.icon.isEmpty()) {
+    auto* ic = new QLabel;
+    ic->setPixmap(icons::pixmap(section.icon, c.accent, 18, devicePixelRatioF()));
+    head->addWidget(ic);
+  }
+  auto* title = new QLabel(section.title);
+  title->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 11.5pt;").arg(c.text.name()));
+  head->addWidget(title, 1);
+  v->addLayout(head);
+
+  auto* grid = new QGridLayout;
+  grid->setHorizontalSpacing(18);
+  grid->setVerticalSpacing(7);
+  grid->setColumnStretch(1, 1);
+  int row = 0;
+  for (const InfoRow& r : section.rows) {
+    auto* f = new QLabel(r.field);
+    f->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
+    f->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    auto* val = new QLabel(r.value);
+    val->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
+    val->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    val->setWordWrap(true);
+    grid->addWidget(f, row, 0);
+    grid->addWidget(val, row, 1);
+    row++;
+  }
+  v->addLayout(grid);
+  v->addStretch(1);
+}

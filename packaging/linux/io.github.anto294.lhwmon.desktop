@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=lhwmon
+GenericName=Hardware Monitor
+GenericName[it]=Monitor hardware
+Comment=System information and live hardware sensors
+Comment[it]=Informazioni di sistema e sensori hardware in tempo reale
+Exec=lhwmon
+Icon=io.github.anto294.lhwmon
+Terminal=false
+Categories=System;Monitor;
+Keywords=hardware;sensors;temperature;fan;voltage;cpu;gpu;system information;hwmon;
+Keywords[it]=hardware;sensori;temperatura;ventola;tensione;cpu;gpu;informazioni di sistema;hwmon;
+StartupWMClass=lhwmon

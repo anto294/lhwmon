@@ -1,0 +1,20 @@
+#pragma once
+
+#include <QString>
+
+#include "Hwmon.h"
+
+// Locale-aware number formatting for the UI (decimal comma in Italian).
+namespace fmt {
+
+QString number(double v, int decimals);
+// A sensor value with the usual precision for its kind ("42.4", "1,032", "530").
+QString sensorValue(lhw::SensorKind kind, double v);
+int sensorDecimals(lhw::SensorKind kind);
+QString unit(lhw::SensorKind kind);
+QString bytes(quint64 b, int decimals = 1);
+QString bytesDecimal(quint64 b, int decimals = 1);
+QString mhz(double mhz);  // "4.65 GHz" / "800 MHz"
+QString duration(double seconds);
+
+}  // namespace fmt

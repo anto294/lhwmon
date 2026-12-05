@@ -1,0 +1,64 @@
+#pragma once
+
+#include <QMetaType>
+#include <QObject>
+#include <QVector>
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "Hwmon.h"
+#include "ProcStats.h"
+#include "SysFs.h"
+
+class QTimer;
+
+// One round of live readings. Sensor values are flat, in the order of
+// Sampler::chips() (chip by chip, sensor by sensor); NaN = read failed.
+struct Snapshot {
+  qint64 msecsSinceEpoch = 0;
+  double cpuTotal = qQNaN();
+  QVector<double> cpuCores;  // per logical CPU, 0..100
+  QVector<double> cpuMhz;    // per logical CPU
+  std::optional<lhw::MemInfo> mem;
+  std::optional<lhw::LoadAvg> load;
+  double uptime = qQNaN();
+  QVector<double> sensors;
+};
+Q_DECLARE_METATYPE(Snapshot)
+
+// Reads every live value on its own thread and hands the result to the UI
+// as a queued signal: some hwmon drivers (Super I/O over LPC, i2c DIMM
+// sensors, sleeping drives) take milliseconds per read, which must not
+// stall painting or input.
+//
+// Construct it on the UI thread, call start(), and it moves itself onto a
+// worker thread; the destructor stops and joins that thread.
+class Sampler : public QObject {
+  Q_OBJECT
+ public:
+  explicit Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips);
+  ~Sampler() override;
+
+  // Topology discovered at startup (never changes while running; read-only,
+  // so safe to share with the UI thread).
+  const std::vector<lhw::Chip>& chips() const { return chips_; }
+  int sensorCount() const { return sensorCount_; }
+
+  void start(int intervalMs);
+  // Thread-safe: takes effect on the next tick.
+  void setInterval(int intervalMs);
+
+ signals:
+  void sampled(const Snapshot& snapshot);
+
+ private:
+  void tick();
+
+  const lhw::SysFs fs_;
+  const std::vector<lhw::Chip> chips_;
+  int sensorCount_ = 0;
+  std::unique_ptr<QThread> thread_;
+  QTimer* timer_ = nullptr;  // lives on the worker thread
+  std::optional<lhw::ProcStat> prevStat_;
+};
