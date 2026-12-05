@@ -63,9 +63,17 @@ struct CpuInfo {
   std::vector<std::string> flags;
   std::vector<CacheInfo> caches;  // L1d, L1i, L2, L3 ...
   std::string bugs;
+  // ARM: what the device tree / cpuinfo "Model" line calls the machine
+  // ("Raspberry Pi 4 Model B Rev 1.4"); empty on PCs.
+  std::string machine;
 };
 CpuInfo parseCpuInfoText(const std::string& text);
 CpuInfo readCpuInfo(const SysFs& fs);
+
+// ARM cores from the cpuinfo "CPU implementer" / "CPU part" codes:
+// (0x41, 0xd0c) -> "Neoverse N1". Empty when the part is not known.
+std::string armImplementerName(int implementer);
+std::string armPartName(int implementer, int part);
 
 // Short vendor name: "AuthenticAMD" -> "AMD".
 std::string cpuVendorName(const std::string& vendorId);

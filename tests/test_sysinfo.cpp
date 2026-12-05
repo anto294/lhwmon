@@ -65,8 +65,39 @@ TEST(cpuinfo_arm_without_model_name) {
       "processor : 1\nCPU implementer : 0x41\n\nHardware : BCM2835\nModel : Raspberry Pi 4 Model B Rev 1.4\n");
   CHECK_EQ(c.threads, 2);
   CHECK_EQ(c.cores, 2);
-  CHECK_EQ(c.model, std::string("Raspberry Pi 4 Model B Rev 1.4"));
+  CHECK_EQ(c.model, std::string("Raspberry Pi 4 Model B Rev 1.4"));  // part unknown: falls back to the machine
+  CHECK_EQ(c.machine, std::string("Raspberry Pi 4 Model B Rev 1.4"));
+  CHECK_EQ(c.vendor, std::string("ARM"));
   CHECK_EQ(c.flags.size(), size_t(2));
+}
+
+TEST(cpuinfo_arm_core_names) {
+  // Single core type (cloud Neoverse V2).
+  std::string v2;
+  for (int i = 0; i < 4; i++)
+    v2 +=
+        "processor : " + std::to_string(i) + "\nFeatures : fp asimd sve2\nCPU implementer : 0x41\nCPU part : 0xd4f\n\n";
+  CpuInfo c = parseCpuInfoText(v2);
+  CHECK_EQ(c.model, std::string("ARM Neoverse V2"));
+  CHECK_EQ(c.vendor, std::string("ARM"));
+  CHECK(c.machine.empty());
+
+  // big.LITTLE: 4 x A55 + 4 x A76, board name kept separately.
+  std::string bl;
+  for (int i = 0; i < 8; i++)
+    bl += "processor : " + std::to_string(i) + "\nCPU implementer : 0x41\nCPU part : " + (i < 4 ? "0xd05" : "0xd0b") +
+          "\n\n";
+  bl += "Model : Radxa ROCK 5B\n";
+  CpuInfo b = parseCpuInfoText(bl);
+  CHECK_EQ(b.model, std::string("4× Cortex-A55 + 4× Cortex-A76"));
+  CHECK_EQ(b.machine, std::string("Radxa ROCK 5B"));
+
+  // Unknown implementer: raw code kept, no invented model.
+  CpuInfo u = parseCpuInfoText("processor : 0\nCPU implementer : 0x99\nCPU part : 0x123\n");
+  CHECK_EQ(u.vendor, std::string("ARM implementer 0x99"));
+  CHECK(u.model.empty());
+  CHECK_EQ(armPartName(0x41, 0xd0c), std::string("Neoverse N1"));
+  CHECK(armPartName(0x41, 0xfff).empty());
 }
 
 TEST(cpu_sysfs_topology_and_caches) {

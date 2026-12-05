@@ -53,7 +53,9 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
   QString desk = p.desktop;
   if (!p.session.isEmpty()) desk += desk.isEmpty() ? p.session : QStringLiteral(" (%1)").arg(p.session);
   addRow(comp, tr("Desktop"), desk);
-  addRow(comp, tr("System"), joinReal({p.dmi.sysVendor, p.dmi.productName, p.dmi.productVersion}));
+  QString system = joinReal({p.dmi.sysVendor, p.dmi.productName, p.dmi.productVersion});
+  if (system.isEmpty()) system = q(p.cpu.machine);  // ARM boards have no DMI
+  addRow(comp, tr("System"), system);
   if (const char* ch = lhw::chassisTypeName(p.dmi.chassisType); ch && *ch) addRow(comp, tr("Chassis"), tr(ch));
   out << comp;
 

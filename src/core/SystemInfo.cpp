@@ -214,6 +214,10 @@ CpuInfo parseCpuInfoText(const std::string& text) {
   int processors = 0;
   int curPhys = 0;
   std::string armImplementer, armHardware;
+  // Distinct ARM core parts in order of appearance, with their CPU counts
+  // (big.LITTLE parts list two or three kinds of core).
+  std::vector<std::pair<int, int>> armParts;  // (part, count)
+  int curImpl = -1;
   for (const std::string& line : splitLines(text)) {
     const auto colon = line.find(':');
     if (colon == std::string::npos) continue;
@@ -245,17 +249,51 @@ CpuInfo parseCpuInfoText(const std::string& text) {
       while (in >> f) c.flags.push_back(f);
     } else if (key == "bugs" && c.bugs.empty())
       c.bugs = val;
-    else if (key == "CPU implementer" && armImplementer.empty())
-      armImplementer = val;
-    else if (key == "Hardware" && armHardware.empty())
+    else if (key == "CPU implementer") {
+      if (armImplementer.empty()) armImplementer = val;
+      curImpl = toInt(val);
+    } else if (key == "CPU part") {
+      const int part = toInt(val);
+      if (part >= 0 && curImpl >= 0) {
+        const int key2 = (curImpl << 16) | part;
+        auto it = std::find_if(armParts.begin(), armParts.end(), [&](const auto& p) { return p.first == key2; });
+        if (it == armParts.end())
+          armParts.push_back({key2, 1});
+        else
+          it->second++;
+      }
+    } else if (key == "Hardware" && armHardware.empty())
       armHardware = val;
-    else if (key == "Model" && c.model.empty())
-      c.model = val;  // Raspberry Pi
+    else if (key == "Model" && c.machine.empty())
+      c.machine = val;  // Raspberry Pi
   }
   c.threads = processors;
   c.packages = packages.empty() ? (processors > 0 ? 1 : 0) : static_cast<int>(packages.size());
   c.cores = coreIds.empty() ? processors : static_cast<int>(coreIds.size());
-  if (c.vendor.empty() && !armImplementer.empty()) c.vendor = "ARM implementer " + armImplementer;
+  if (c.vendor.empty() && !armImplementer.empty()) {
+    const std::string name = armImplementerName(toInt(armImplementer));
+    c.vendor = name.empty() ? "ARM implementer " + armImplementer : name;
+  }
+  if (c.model.empty() && !armParts.empty()) {
+    // "Cortex-A76 + Cortex-A55" ("4x" counts only when there are several kinds).
+    std::string model;
+    bool allKnown = true;
+    for (const auto& [key, count] : armParts) {
+      const std::string part = armPartName(key >> 16, key & 0xffff);
+      if (part.empty()) {
+        allKnown = false;
+        break;
+      }
+      if (!model.empty()) model += " + ";
+      if (armParts.size() > 1) model += std::to_string(count) + "× ";
+      model += part;
+    }
+    if (allKnown) {
+      const std::string impl = armImplementerName(armParts.front().first >> 16);
+      c.model = impl.empty() || armParts.size() > 1 ? model : impl + " " + model;
+    }
+  }
+  if (c.model.empty()) c.model = c.machine;
   if (c.model.empty()) c.model = armHardware;
   return c;
 }
@@ -310,6 +348,105 @@ CpuInfo readCpuInfo(const SysFs& fs) {
     c.caches.push_back(ci);
   }
   return c;
+}
+
+std::string armImplementerName(int implementer) {
+  switch (implementer) {
+    case 0x41:
+      return "ARM";
+    case 0x42:
+      return "Broadcom";
+    case 0x43:
+      return "Cavium";
+    case 0x46:
+      return "Fujitsu";
+    case 0x48:
+      return "HiSilicon";
+    case 0x4e:
+      return "NVIDIA";
+    case 0x51:
+      return "Qualcomm";
+    case 0x53:
+      return "Samsung";
+    case 0x61:
+      return "Apple";
+    case 0x6d:
+      return "Microsoft";
+    case 0xc0:
+      return "Ampere";
+    default:
+      return "";
+  }
+}
+
+std::string armPartName(int implementer, int part) {
+  if (implementer == 0x41) {
+    switch (part) {
+      case 0xd03:
+        return "Cortex-A53";
+      case 0xd04:
+        return "Cortex-A35";
+      case 0xd05:
+        return "Cortex-A55";
+      case 0xd07:
+        return "Cortex-A57";
+      case 0xd08:
+        return "Cortex-A72";
+      case 0xd09:
+        return "Cortex-A73";
+      case 0xd0a:
+        return "Cortex-A75";
+      case 0xd0b:
+        return "Cortex-A76";
+      case 0xd0c:
+        return "Neoverse N1";
+      case 0xd0d:
+        return "Cortex-A77";
+      case 0xd40:
+        return "Neoverse V1";
+      case 0xd41:
+        return "Cortex-A78";
+      case 0xd44:
+        return "Cortex-X1";
+      case 0xd46:
+        return "Cortex-A510";
+      case 0xd47:
+        return "Cortex-A710";
+      case 0xd48:
+        return "Cortex-X2";
+      case 0xd49:
+        return "Neoverse N2";
+      case 0xd4a:
+        return "Neoverse E1";
+      case 0xd4b:
+        return "Cortex-A78C";
+      case 0xd4d:
+        return "Cortex-A715";
+      case 0xd4e:
+        return "Cortex-X3";
+      case 0xd4f:
+        return "Neoverse V2";
+      case 0xd80:
+        return "Cortex-A520";
+      case 0xd81:
+        return "Cortex-A720";
+      case 0xd82:
+        return "Cortex-X4";
+      case 0xd84:
+        return "Neoverse V3";
+      case 0xd85:
+        return "Cortex-X925";
+      case 0xd87:
+        return "Cortex-A725";
+      case 0xd8e:
+        return "Neoverse N3";
+      default:
+        return "";
+    }
+  }
+  if (implementer == 0xc0 && part == 0xac3) return "AmpereOne";
+  if (implementer == 0x51 && part == 0x001) return "Oryon";
+  return "";
 }
 
 std::string cpuVendorName(const std::string& vendorId) {

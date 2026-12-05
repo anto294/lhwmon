@@ -163,6 +163,7 @@ CpuPower readCpuPower(const SysFs& fs) {
   if (auto a = fs.readInt(kCpuDir + "/smt/active")) p.smtActive = *a != 0;
 
   p.idleDriver = readTrim(fs, kCpuDir + "/cpuidle/current_driver");
+  if (p.idleDriver == "none") p.idleDriver.clear();  // cpuidle present but no driver (VMs)
   p.idleGovernor = readTrim(fs, kCpuDir + "/cpuidle/current_governor_ro");
   if (p.idleGovernor.empty()) p.idleGovernor = readTrim(fs, kCpuDir + "/cpuidle/current_governor");
   for (const std::string& st : fs.list(kCpuDir + "/cpu0/cpuidle")) {

@@ -131,8 +131,10 @@ TEST(cpu_power_intel_and_empty) {
   CHECK(p.boost.has_value() && !*p.boost);
   CHECK_NEAR(p.baseMhz, 2100.0, 1e-9);
 
-  test::FakeRoot vm;  // no cpufreq, no cpuidle, no smt
+  test::FakeRoot vm;  // no cpufreq, no smt; cpuidle without a driver
+  vm.put(kCpu + "/cpuidle/current_driver", "none");
   CpuPower e = readCpuPower(SysFs(vm.root()));
+  CHECK(e.idleDriver.empty());
   CHECK(e.driver.empty());
   CHECK(!e.boost.has_value());
   CHECK(!e.smtActive.has_value());

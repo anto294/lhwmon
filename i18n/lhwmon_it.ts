@@ -687,235 +687,235 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Altro</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="56"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="58"/>
         <source>System</source>
         <translation>Sistema</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="57"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="59"/>
         <source>Chassis</source>
         <translation>Chassis</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="60"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="62"/>
         <source>Motherboard</source>
         <translation>Scheda madre</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="61"/>
-        <location filename="../src/ui/SummaryPage.cpp" line="69"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="63"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="71"/>
         <source>Model</source>
         <translation>Modello</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="62"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="64"/>
         <source>Revision</source>
         <translation>Revisione</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="63"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="65"/>
         <source>BIOS</source>
         <translation>BIOS</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="64"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="66"/>
         <source>BIOS date</source>
         <translation>Data BIOS</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="65"/>
-        <location filename="../src/ui/SummaryPage.cpp" line="167"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="67"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="169"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="68"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="70"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="70"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="72"/>
         <source>Vendor</source>
         <translation>Produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="72"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="74"/>
         <source>%1 cores, %2 threads</source>
         <translation>%1 core, %2 thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="73"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="75"/>
         <source>%1 sockets, </source>
         <translation>%1 socket, </translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="74"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="76"/>
         <source>Topology</source>
         <translation>Topologia</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="78"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="80"/>
         <source>%1 – %2</source>
         <translation>%1 – %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="79"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="81"/>
         <source>Clock range</source>
         <translation>Frequenze</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="89"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="91"/>
         <source>Cache</source>
         <translation>Cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="91"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="93"/>
         <source>Frequency driver</source>
         <translation>Driver frequenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="94"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="96"/>
         <source>Graphics</source>
         <translation>Grafica</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="100"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="102"/>
         <source>Board</source>
         <translation>Scheda</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="102"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="104"/>
         <source>Adapter</source>
         <translation>Adattatore</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="102"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="104"/>
         <source>No PCI graphics adapter found</source>
         <translation>Nessuna scheda grafica PCI trovata</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="105"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="107"/>
         <source>Storage</source>
         <translation>Archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="107"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="109"/>
         <source>Unknown model</source>
         <translation>Modello sconosciuto</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="110"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="112"/>
         <source>HDD</source>
         <translation>HDD</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="113"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="115"/>
         <source>Drives</source>
         <translation>Unità</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="113"/>
-        <location filename="../src/ui/SummaryPage.cpp" line="127"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="115"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="129"/>
         <source>None found</source>
         <translation>Nessuna trovata</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="116"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="118"/>
         <source>Network</source>
         <translation>Rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="118"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="120"/>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="118"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="120"/>
         <source>Ethernet</source>
         <translation>Ethernet</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="121"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="123"/>
         <source>%1 Gbit/s</source>
         <translation>%1 Gbit/s</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="122"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="124"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="123"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="125"/>
         <source>connected</source>
         <translation>connessa</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="123"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="125"/>
         <source>not connected</source>
         <translation>non connessa</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="127"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="129"/>
         <source>Interfaces</source>
         <translation>Interfacce</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="133"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="135"/>
         <source>Details</source>
         <translation>Dettagli</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="133"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="135"/>
         <source>Not available on this system</source>
         <translation>Non disponibile su questo sistema</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="150"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="152"/>
         <source>CPU load</source>
         <translation>Carico CPU</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="158"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="160"/>
         <source>CPU temperature</source>
         <translation>Temperatura CPU</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="165"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="167"/>
         <source>No CPU temperature sensor found</source>
         <translation>Nessun sensore di temperatura CPU trovato</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="177"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="179"/>
         <source>Uptime</source>
         <translation>Tempo di attività</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="214"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="216"/>
         <source>%1 · peak core %2</source>
         <translation>%1 · core più veloce %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="216"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="218"/>
         <source>Peak core %1</source>
         <translation>Core più veloce %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="225"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="227"/>
         <source>Min %1 · Max %2 °C</source>
         <translation>Min %1 · Max %2 °C</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="234"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="236"/>
         <source>of %1 · %2% used</source>
         <translation>di %1 · %2% in uso</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="235"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="237"/>
         <source> · swap %1</source>
         <translation> · swap %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="247"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="249"/>
         <source>Load %1 / %2 / %3</source>
         <translation>Carico %1 / %2 / %3</translation>
     </message>
