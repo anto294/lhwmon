@@ -1,3 +1,5 @@
+#include <unistd.h>
+
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDir>
@@ -11,7 +13,6 @@
 #include <cstring>
 #include <memory>
 #include <string>
-#include <unistd.h>
 
 #include "Hwmon.h"
 #include "PciIds.h"
@@ -60,10 +61,10 @@ int main(int argc, char* argv[]) {
   cli.setApplicationDescription(QApplication::translate("main", "Linux hardware monitor"));
   cli.addHelpOption();
   cli.addVersionOption();
-  QCommandLineOption pageOpt(
-      QStringLiteral("page"),
-      QApplication::translate("main", "Page to open: %1; a tab too, e.g. processor/details.").arg(MainWindow::pageIds().join(QStringLiteral(", "))),
-      QStringLiteral("id"));
+  QCommandLineOption pageOpt(QStringLiteral("page"),
+                             QApplication::translate("main", "Page to open: %1; a tab too, e.g. processor/details.")
+                                 .arg(MainWindow::pageIds().join(QStringLiteral(", "))),
+                             QStringLiteral("id"));
   QCommandLineOption shotOpt(
       QStringLiteral("screenshot"),
       QApplication::translate("main", "Save a PNG of the window after a few samples, then quit."),

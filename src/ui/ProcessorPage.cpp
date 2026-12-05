@@ -386,8 +386,9 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   topoCard->body()->addStretch(1);
   topoCard->body()->addWidget(modelLabel);
 
-  for (QWidget* t : {static_cast<QWidget*>(loadCard_), static_cast<QWidget*>(clockCard_),
-                    static_cast<QWidget*>(tempCard_), static_cast<QWidget*>(powerCard_), static_cast<QWidget*>(topoCard)})
+  for (QWidget* t :
+       {static_cast<QWidget*>(loadCard_), static_cast<QWidget*>(clockCard_), static_cast<QWidget*>(tempCard_),
+        static_cast<QWidget*>(powerCard_), static_cast<QWidget*>(topoCard)})
     tiles->addWidget(t);
   v->addWidget(tiles);
 

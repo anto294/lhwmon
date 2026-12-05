@@ -7,6 +7,17 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Fans** page. Overview: every fan header live with its speed, duty and
+  what drives it, and profiles for the motherboard headers (Firmware,
+  Silent, Balanced, Performance, Full speed). Tuning (Expert mode): per fan,
+  firmware control, a fixed duty or a temperature curve edited by dragging
+  points, following any temperature sensor, with hysteresis, minimum duty,
+  optional zero-RPM stop, spin-up kick and limits on how fast the speed
+  changes. Calibration measures a fan's full speed, stall and start duty and
+  finds which speed reading belongs to the output. Settings are saved per
+  machine. Fail-safe: above 90 °C every controlled fan runs at full speed;
+  a lost temperature hands the fan back to the firmware; closing lhwmon (or
+  a crash) restores every fan.
 - **Administrator access**: the button in the top-right corner (in place of
   the old "LIVE" label) starts `lhwmon-helper` through polkit; when lhwmon
   runs as root it is used directly. The helper only accepts a fixed set of

@@ -1,12 +1,13 @@
 #include "Privileges.h"
 
+#include <unistd.h>
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QPointer>
 #include <QTimer>
 #include <thread>
-#include <unistd.h>
 
 #include "Privileged.h"
 

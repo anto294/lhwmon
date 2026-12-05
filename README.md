@@ -11,8 +11,7 @@ It reads what the kernel already exposes to a normal user (`/sys`, `/proc`),
 so monitoring needs **no root access, no daemon and no extra system
 packages**, and the same AppImage runs on any recent distribution.
 
-What does need root (CPU package power on most distributions, fan control
-next) goes through `lhwmon-helper`, a small program started with pkexec when
+What does need root (CPU package power on most distributions, fan control) goes through `lhwmon-helper`, a small program started with pkexec when
 you click **Standard access** in the top-right corner, or directly when
 lhwmon already runs as root. The helper accepts only a fixed list of
 validated requests (no paths, no commands), and every fan it touched goes
@@ -31,6 +30,15 @@ back to how it was when lhwmon exits, crashes or stops answering.
   governor, energy preference and boost, idle states, caches, instruction-set
   extensions and x86-64 level, CPU vulnerabilities and mitigations, package
   power (RAPL).
+- **Fans**: every fan header live (speed, duty, what drives it) and one-click
+  profiles (Firmware, Silent, Balanced, Performance, Full speed). Expert
+  mode adds per-fan tuning: fixed duty or a temperature curve with a
+  draggable editor, any temperature sensor as source, hysteresis, minimum
+  duty, zero-RPM stop, spin-up kick and speed-change limits, plus a
+  calibration that measures each fan (stall and start duty, full speed) and
+  finds which speed reading belongs to which output. Settings are kept per
+  machine; above 90 °C every controlled fan runs flat out, and fans go back
+  to firmware control when lhwmon closes.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -90,7 +98,7 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `processor`), or a tab of it (`processor/details`, `processor/security`) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `fans`), or a tab of it (`processor/details`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |

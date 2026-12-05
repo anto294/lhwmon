@@ -1,0 +1,229 @@
+#include "FanControl.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace lhw::fan {
+
+double evaluateCurve(std::vector<CurvePoint> points, double temp) {
+  if (points.empty()) return 100;
+  std::sort(points.begin(), points.end(), [](const CurvePoint& a, const CurvePoint& b) { return a.temp < b.temp; });
+  if (temp <= points.front().temp) return points.front().duty;
+  if (temp >= points.back().temp) return points.back().duty;
+  for (size_t i = 1; i < points.size(); i++) {
+    const CurvePoint& a = points[i - 1];
+    const CurvePoint& b = points[i];
+    if (temp <= b.temp) {
+      if (b.temp - a.temp < 1e-9) return b.duty;
+      return a.duty + (b.duty - a.duty) * (temp - a.temp) / (b.temp - a.temp);
+    }
+  }
+  return points.back().duty;
+}
+
+int toRaw(double percent) {
+  const double p = std::clamp(percent, 0.0, 100.0);
+  return static_cast<int>(std::lround(p * 255.0 / 100.0));
+}
+
+std::optional<double> step(const ChannelConfig& config, ChannelState& state, double temp, double dt) {
+  double target;
+  bool rateLimited = true;
+  if (config.mode == Mode::Fixed) {
+    target = std::clamp(config.fixedDuty, 0.0, 100.0);
+    rateLimited = false;  // the user moved a slider: follow it right away
+  } else if (config.mode == Mode::Curve) {
+    if (!std::isfinite(temp)) return std::nullopt;
+    if (temp >= kEmergencyTemp) {
+      target = 100;
+      rateLimited = false;
+      state.decisionTemp = temp;
+      state.haveDecision = true;
+    } else {
+      // Hysteresis: rising temperatures act at once; falling ones only once
+      // they are `hysteresis` below the temperature behind the last decision.
+      if (!state.haveDecision || temp > state.decisionTemp || temp <= state.decisionTemp - config.hysteresis) {
+        state.decisionTemp = temp;
+        state.haveDecision = true;
+      }
+      target = std::clamp(evaluateCurve(config.points, state.decisionTemp), 0.0, 100.0);
+      if (target < config.minDuty) target = config.allowStop && target <= 0.5 ? 0 : config.minDuty;
+    }
+  } else {
+    return std::nullopt;
+  }
+
+  double duty = target;
+  if (state.applied >= 0 && rateLimited) {
+    const double up = config.maxStepUp > 0 ? config.maxStepUp * dt : 100;
+    const double down = config.maxStepDown > 0 ? config.maxStepDown * dt : 100;
+    duty = std::clamp(target, state.applied - down, state.applied + up);
+    // Never creep through the stall zone: below the floor means stop.
+    if (duty > 0 && duty < config.minDuty) duty = target <= 0 ? 0 : config.minDuty;
+  }
+
+  // Spin-up: a stopped fan gets a short kick, then settles to its duty.
+  const bool wasStopped = state.applied <= 0.5;
+  if (duty > 0 && wasStopped && config.spinUpSeconds > 0 && config.spinUpDuty > duty)
+    state.spinUpLeft = config.spinUpSeconds;
+  if (state.spinUpLeft > 0 && duty > 0) {
+    state.spinUpLeft -= dt;
+    state.applied = duty;
+    return std::max(duty, config.spinUpDuty);
+  }
+  state.spinUpLeft = 0;
+  state.applied = duty;
+  return duty;
+}
+
+std::vector<CurvePoint> presetCurve(Preset preset) {
+  switch (preset) {
+    case Preset::Silent:
+      return {{40, 20}, {60, 35}, {75, 60}, {85, 100}};
+    case Preset::Balanced:
+      return {{35, 30}, {55, 45}, {70, 70}, {80, 100}};
+    case Preset::Performance:
+      return {{30, 45}, {50, 60}, {65, 85}, {75, 100}};
+    case Preset::FullSpeed:
+      return {{0, 100}};
+    case Preset::Firmware:
+      break;
+  }
+  return {};
+}
+
+ChannelConfig presetConfig(Preset preset, double stopDuty) {
+  ChannelConfig c;
+  switch (preset) {
+    case Preset::Firmware:
+      c.mode = Mode::Firmware;
+      return c;
+    case Preset::FullSpeed:
+      c.mode = Mode::Fixed;
+      c.fixedDuty = 100;
+      return c;
+    default:
+      break;
+  }
+  c.mode = Mode::Curve;
+  c.points = presetCurve(preset);
+  // Keep a margin above the measured stall point.
+  if (stopDuty > 0) c.minDuty = std::max(c.minDuty, std::min(stopDuty + 5, 50.0));
+  return c;
+}
+
+// ---- Calibrator --------------------------------------------------------
+
+const std::vector<double>& calibrationSteps() {
+  static const std::vector<double> steps = {100, 80, 60, 50, 40, 30, 25, 20, 15, 10, 5, 0};
+  return steps;
+}
+
+Calibrator::Calibrator(int fanCount, double holdSeconds, double abortTemp)
+    : fanCount_(fanCount), hold_(holdSeconds), abortTemp_(abortTemp) {}
+
+double Calibrator::progress() const {
+  if (phase_ == Phase::Done) return 1;
+  const double steps = static_cast<double>(calibrationSteps().size());
+  if (phase_ == Phase::Sweep) return 0.8 * (static_cast<double>(stepIndex_) + std::min(1.0, elapsed_ / hold_)) / steps;
+  return 0.8 + 0.2 * std::min(1.0, startProbe_ / 60.0);
+}
+
+void Calibrator::cancel() {
+  if (phase_ != Phase::Done) finish(false, "cancelled");
+}
+
+void Calibrator::finish(bool ok, const std::string& error) {
+  phase_ = Phase::Done;
+  result_.ok = ok;
+  result_.error = error;
+}
+
+void Calibrator::finishSweep() {
+  const auto& steps = calibrationSteps();
+  // The paired fan is the one that slowed down the most, relative to its
+  // full-speed reading; a fan on another header barely changes.
+  int best = -1;
+  double bestDrop = 0;
+  for (int f = 0; f < fanCount_; f++) {
+    const double top = sweep_.front()[static_cast<size_t>(f)];
+    const double low = sweep_.back()[static_cast<size_t>(f)];
+    if (!std::isfinite(top) || top < 150) continue;
+    const double drop = (top - (std::isfinite(low) ? low : 0)) / top;
+    if (drop > bestDrop) {
+      bestDrop = drop;
+      best = f;
+    }
+  }
+  if (best < 0 || bestDrop < 0.25) {
+    finish(false, "no fan responded");
+    return;
+  }
+  result_.pairedFan = best;
+  result_.maxRpm = sweep_.front()[static_cast<size_t>(best)];
+  result_.table.clear();
+  double lowestRunning = -1;
+  for (size_t i = 0; i < steps.size(); i++) {
+    const double rpm = sweep_[i][static_cast<size_t>(best)];
+    result_.table.emplace_back(steps[i], std::isfinite(rpm) ? rpm : 0);
+    if (std::isfinite(rpm) && rpm > 0) lowestRunning = steps[i];
+  }
+  const bool stops = !(sweep_.back()[static_cast<size_t>(best)] > 0);
+  if (!stops) {
+    result_.stopDuty = 0;
+    result_.startDuty = 0;
+    finish(true, "");
+    return;
+  }
+  result_.stopDuty = std::max(0.0, lowestRunning);
+  phase_ = Phase::Start;
+  startProbe_ = 0;
+  elapsed_ = 0;
+}
+
+Calibrator::Step Calibrator::tick(const std::vector<double>& rpms, double temp, double dt) {
+  if (phase_ == Phase::Done) return {100, true};
+  if (std::isfinite(temp) && temp >= abortTemp_) {
+    finish(false, "too hot");
+    return {100, true};
+  }
+  const auto& steps = calibrationSteps();
+  elapsed_ += dt;
+  if (phase_ == Phase::Sweep) {
+    // The first step holds longer: fans ramp up from wherever they were.
+    const double hold = stepIndex_ == 0 ? hold_ * 1.5 : hold_;
+    if (elapsed_ >= hold) {
+      std::vector<double> sample(static_cast<size_t>(fanCount_), NAN);
+      for (size_t f = 0; f < sample.size() && f < rpms.size(); f++) sample[f] = rpms[f];
+      sweep_.push_back(sample);
+      elapsed_ = 0;
+      if (++stepIndex_ >= steps.size()) {
+        finishSweep();
+        if (phase_ == Phase::Done) return {100, true};
+        return {5, false};
+      }
+    }
+    return {steps[stepIndex_], false};
+  }
+  // Start phase: from standstill, +5 % every hold until the fan turns.
+  const double rpm =
+      static_cast<size_t>(result_.pairedFan) < rpms.size() ? rpms[static_cast<size_t>(result_.pairedFan)] : NAN;
+  const double probe = 5 + startProbe_;
+  if (elapsed_ >= hold_) {
+    if (std::isfinite(rpm) && rpm > 0) {
+      result_.startDuty = probe;
+      finish(true, "");
+      return {100, true};
+    }
+    elapsed_ = 0;
+    startProbe_ += 5;
+    if (5 + startProbe_ > 70) {
+      result_.startDuty = 70;  // never seen it start: assume a strong kick
+      finish(true, "");
+      return {100, true};
+    }
+  }
+  return {5 + startProbe_, false};
+}
+
+}  // namespace lhw::fan

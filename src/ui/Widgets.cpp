@@ -2,17 +2,17 @@
 
 #include <QGraphicsOpacityEffect>
 #include <QGridLayout>
-#include <QKeyEvent>
-#include <QPropertyAnimation>
-#include <QScrollArea>
-#include <QStackedWidget>
-#include <QToolButton>
 #include <QHBoxLayout>
 #include <QHelpEvent>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPropertyAnimation>
+#include <QScrollArea>
+#include <QStackedWidget>
+#include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
 #include <algorithm>
@@ -440,20 +440,39 @@ void ResponsiveGrid::addWidget(QWidget* w) {
   relayout(columnsFor(width() > 0 ? width() : 1200));
 }
 
+QList<QWidget*> ResponsiveGrid::visibleItems() const {
+  QList<QWidget*> out;
+  for (QWidget* w : items_)
+    if (!hidden_.contains(w)) out.push_back(w);
+  return out;
+}
+
+void ResponsiveGrid::setItemVisible(QWidget* w, bool visible) {
+  if (hidden_.contains(w) == !visible) return;
+  if (visible)
+    hidden_.removeAll(w);
+  else
+    hidden_.push_back(w);
+  w->setVisible(visible);
+  relayout(columnsFor(width() > 0 ? width() : 1200), true);
+  setMinimumHeight(heightForWidth(width() > 0 ? width() : 1200));
+}
+
 int ResponsiveGrid::columnsFor(int width) const {
-  const int n = qMax(1, static_cast<int>(items_.size()));
+  const int n = qMax(1, static_cast<int>(visibleItems().size()));
   const int sp = grid_->horizontalSpacing();
   int cols = qBound(1, (width + sp) / (minColumnWidth_ + sp), qMin(maxColumns_, n));
   const int rows = (n + cols - 1) / cols;
   return (n + rows - 1) / rows;  // balanced: 5 in 2 rows -> 3 columns, not 4
 }
 
-void ResponsiveGrid::relayout(int columns) {
-  if (columns == columns_) return;
+void ResponsiveGrid::relayout(int columns, bool force) {
+  if (columns == columns_ && !force) return;
   columns_ = columns;
   for (QWidget* w : items_) grid_->removeWidget(w);
   for (int c = 0; c < grid_->columnCount(); c++) grid_->setColumnStretch(c, 0);
-  for (int i = 0; i < items_.size(); i++) grid_->addWidget(items_[i], i / columns, i % columns);
+  const QList<QWidget*> shown = visibleItems();
+  for (int i = 0; i < shown.size(); i++) grid_->addWidget(shown[i], i / columns, i % columns);
   for (int c = 0; c < columns; c++) grid_->setColumnStretch(c, 1);
   updateGeometry();
 }
@@ -463,11 +482,12 @@ int ResponsiveGrid::heightForWidth(int width) const {
   const int sp = grid_->horizontalSpacing();
   const int colWidth = (width - sp * (cols - 1)) / cols;
   int total = 0, rowHeight = 0;
-  for (int i = 0; i < items_.size(); i++) {
-    const QWidget* w = items_[i];
+  const QList<QWidget*> items = visibleItems();
+  for (int i = 0; i < items.size(); i++) {
+    const QWidget* w = items[i];
     const int h = w->hasHeightForWidth() ? w->heightForWidth(colWidth) : w->sizeHint().height();
     rowHeight = qMax(rowHeight, qMax(h, w->minimumSizeHint().height()));
-    if (i % cols == cols - 1 || i == items_.size() - 1) {
+    if (i % cols == cols - 1 || i == items.size() - 1) {
       total += rowHeight + (total > 0 ? grid_->verticalSpacing() : 0);
       rowHeight = 0;
     }

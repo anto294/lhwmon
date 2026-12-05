@@ -50,115 +50,473 @@
     </message>
 </context>
 <context>
-    <name>MainWindow</name>
+    <name>CurveEditor</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="109"/>
-        <source>Summary</source>
-        <translation>Riepilogo</translation>
+        <location filename="../src/ui/FansPage.cpp" line="68"/>
+        <source>Drag a point to move it · double-click to add one · right-click to remove it</source>
+        <translation>Trascina un punto per spostarlo · doppio clic per aggiungerne uno · clic destro per toglierlo</translation>
+    </message>
+</context>
+<context>
+    <name>FanCard</name>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="319"/>
+        <source>Calibrating…</source>
+        <translation>Calibrazione in corso…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="109"/>
-        <source>Your machine at a glance</source>
-        <translation>Il tuo computer in un colpo d&apos;occhio</translation>
+        <location filename="../src/ui/FansPage.cpp" line="323"/>
+        <source>Firmware control</source>
+        <translation>Controllo del firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="110"/>
-        <location filename="../src/ui/MainWindow.cpp" line="112"/>
+        <location filename="../src/ui/FansPage.cpp" line="326"/>
+        <source>Fixed at %1 %</source>
+        <translation>Fissa al %1 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="329"/>
+        <source>Curve · source at %1 °C</source>
+        <translation>Curva · sorgente a %1 °C</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="330"/>
+        <source>Curve</source>
+        <translation>Curva</translation>
+    </message>
+</context>
+<context>
+    <name>FanManager</name>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="193"/>
+        <source>The helper refused: %1</source>
+        <translation>L&apos;helper ha rifiutato: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="231"/>
+        <source>Temperature unavailable: the firmware controls this fan</source>
+        <translation>Temperatura non disponibile: questa ventola è controllata dal firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="286"/>
+        <source>Calibrated</source>
+        <translation>Calibrata</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="288"/>
+        <source>Stopped: the CPU reached 85 °C</source>
+        <translation>Interrotta: la CPU ha raggiunto 85 °C</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="290"/>
+        <source>No fan speed changed: nothing seems connected to this output, or it controls a pump</source>
+        <translation>Nessuna velocità è cambiata: a questa uscita non sembra collegato nulla, oppure comanda una pompa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="292"/>
+        <source>Cancelled</source>
+        <translation>Annullata</translation>
+    </message>
+</context>
+<context>
+    <name>FansPage</name>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="342"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
+        <location filename="../src/ui/FansPage.cpp" line="343"/>
+        <source>Tuning</source>
+        <translation>Regolazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="371"/>
+        <source>Fan speeds stay live, but changing them needs administrator access.</source>
+        <translation>Le velocità delle ventole restano aggiornate, ma per cambiarle serve l&apos;accesso da amministratore.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="372"/>
+        <source>Unlock</source>
+        <translation>Sblocca</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="381"/>
+        <source>Profile</source>
+        <translation>Profilo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="386"/>
+        <location filename="../src/ui/FansPage.cpp" line="436"/>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="387"/>
+        <source>The motherboard decides, as without lhwmon</source>
+        <translation>Decide la scheda madre, come senza lhwmon</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="388"/>
+        <location filename="../src/ui/FansPage.cpp" line="485"/>
+        <source>Silent</source>
+        <translation>Silenzioso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="389"/>
+        <source>Low speeds until the CPU gets warm</source>
+        <translation>Velocità basse finché la CPU non si scalda</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="390"/>
+        <location filename="../src/ui/FansPage.cpp" line="485"/>
+        <source>Balanced</source>
+        <translation>Bilanciato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="391"/>
+        <source>A middle ground between noise and temperature</source>
+        <translation>Un compromesso tra rumore e temperatura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="392"/>
+        <location filename="../src/ui/FansPage.cpp" line="486"/>
+        <source>Performance</source>
+        <translation>Prestazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="393"/>
+        <source>Cool first, noise second</source>
+        <translation>Prima il fresco, poi il silenzio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="394"/>
+        <source>Full speed</source>
+        <translation>Massima velocità</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="395"/>
+        <source>Every fan at 100 %</source>
+        <translation>Tutte le ventole al 100 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="396"/>
+        <source>Custom</source>
+        <translation>Personalizzato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="397"/>
+        <source>Set per fan in the Tuning tab</source>
+        <translation>Impostato ventola per ventola nella scheda Regolazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="415"/>
+        <source>No controllable fan outputs found. Fan control needs a hardware monitoring driver that exposes pwm outputs (for many motherboards: nct6775, it87).</source>
+        <translation>Nessuna uscita ventola controllabile. Il controllo richiede un driver di monitoraggio hardware che esponga le uscite pwm (per molte schede madri: nct6775, it87).</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="437"/>
+        <source>Fixed</source>
+        <translation>Fissa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="438"/>
+        <location filename="../src/ui/FansPage.cpp" line="471"/>
+        <source>Curve</source>
+        <translation>Curva</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="448"/>
+        <source>The motherboard (or the device&apos;s own firmware) controls this fan, as it did before lhwmon touched it.</source>
+        <translation>La scheda madre (o il firmware del dispositivo) controlla questa ventola, come prima che lhwmon la toccasse.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="451"/>
+        <source>Fixed duty</source>
+        <translation>Duty fisso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="472"/>
+        <source>double-click adds a point · right-click removes</source>
+        <translation>doppio clic aggiunge un punto · clic destro lo toglie</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="474"/>
+        <source>CPU package (automatic)</source>
+        <translation>Package CPU (automatico)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="477"/>
+        <source>Follows</source>
+        <translation>Segue</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="483"/>
+        <source>Start from</source>
+        <translation>Parti da</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="499"/>
+        <source>Behaviour</source>
+        <translation>Comportamento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="505"/>
+        <source>How far the temperature must fall before the fan slows down: stops the speed from hunting up and down around a point.</source>
+        <translation>Di quanto deve scendere la temperatura prima che la ventola rallenti: evita che la velocità oscilli su e giù intorno a un punto.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="508"/>
+        <source>Lowest duty while the fan runs. Below its stall point a fan stops, or buzzes.</source>
+        <translation>Duty minimo mentre la ventola gira. Sotto la soglia di stallo una ventola si ferma, o ronza.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="509"/>
+        <source>Stop the fan where the curve reaches 0 %</source>
+        <translation>Ferma la ventola dove la curva arriva allo 0 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="511"/>
+        <source>A stopped fan gets this duty for a moment, so it actually starts.</source>
+        <translation>Una ventola ferma riceve questo duty per un attimo, così parte davvero.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="514"/>
+        <source>Fastest speed-up per second; 0 = no limit.</source>
+        <translation>Accelerazione massima al secondo; 0 = nessun limite.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="516"/>
+        <source>Fastest slow-down per second; slow values hide short load spikes.</source>
+        <translation>Rallentamento massimo al secondo; valori bassi nascondono i brevi picchi di carico.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="517"/>
+        <source>Hysteresis</source>
+        <translation>Isteresi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="518"/>
+        <source>Minimum duty</source>
+        <translation>Duty minimo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="520"/>
+        <source>Spin-up kick</source>
+        <translation>Spinta di avvio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="521"/>
+        <source>Kick length</source>
+        <translation>Durata della spinta</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="522"/>
+        <source>Speed up at most</source>
+        <translation>Accelera al massimo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="523"/>
+        <source>Slow down at most</source>
+        <translation>Rallenta al massimo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="526"/>
+        <source>Above %1 °C every controlled fan runs at full speed.</source>
+        <translation>Sopra %1 °C ogni ventola controllata va alla massima velocità.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="533"/>
+        <source>Calibration</source>
+        <translation>Calibrazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="534"/>
+        <source>about 1½ minutes</source>
+        <translation>circa 1 minuto e mezzo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="536"/>
+        <source>Runs the fan from full speed down to a stop and back up, measuring its speed at each step: finds which speed reading belongs to this output, the lowest duty it still turns at and the duty it needs to start. Stops by itself if the CPU reaches 85 °C.</source>
+        <translation>Porta la ventola dalla massima velocità fino all&apos;arresto e poi di nuovo su, misurandone la velocità a ogni passo: trova quale lettura di velocità appartiene a questa uscita, il duty minimo a cui gira ancora e quello che le serve per partire. Si interrompe da sola se la CPU raggiunge 85 °C.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="540"/>
+        <location filename="../src/ui/FansPage.cpp" line="682"/>
+        <source>Calibrate</source>
+        <translation>Calibra</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="609"/>
+        <source>Full speed %1 RPM</source>
+        <translation>Massima velocità %1 RPM</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="611"/>
+        <source>stops below %1 %</source>
+        <translation>si ferma sotto il %1 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="611"/>
+        <source>never stops</source>
+        <translation>non si ferma mai</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="612"/>
+        <source>starts at %1 %</source>
+        <translation>parte al %1 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="652"/>
+        <source>Saved: applies once administrator access is granted.</source>
+        <translation>Salvato: si applica quando viene concesso l&apos;accesso da amministratore.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="654"/>
+        <source>Profiles drive the motherboard fan headers from the CPU temperature.</source>
+        <translation>I profili comandano i connettori ventola della scheda madre in base alla temperatura della CPU.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="656"/>
+        <source>Active. Fans go back to firmware control when lhwmon closes.</source>
+        <translation>Attivo. Alla chiusura di lhwmon le ventole tornano al controllo del firmware.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="674"/>
+        <source>Changes are saved and applied once administrator access is granted.</source>
+        <translation>Le modifiche vengono salvate e applicate quando viene concesso l&apos;accesso da amministratore.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FansPage.cpp" line="682"/>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
         <location filename="../src/ui/MainWindow.cpp" line="111"/>
+        <source>Summary</source>
+        <translation>Riepilogo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="111"/>
+        <source>Your machine at a glance</source>
+        <translation>Il tuo computer in un colpo d&apos;occhio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="112"/>
+        <location filename="../src/ui/MainWindow.cpp" line="114"/>
+        <source>Overview</source>
+        <translation>Panoramica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="113"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="111"/>
+        <location filename="../src/ui/MainWindow.cpp" line="113"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="114"/>
+        <location filename="../src/ui/MainWindow.cpp" line="116"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="114"/>
+        <location filename="../src/ui/MainWindow.cpp" line="116"/>
         <source>Cores, clocks, caches and security</source>
         <translation>Core, frequenze, cache e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="115"/>
+        <location filename="../src/ui/MainWindow.cpp" line="117"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="136"/>
+        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <source>Fans</source>
+        <translation>Ventole</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <source>Speeds, profiles and curves</source>
+        <translation>Velocità, profili e curve</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <source>Control</source>
+        <translation>Controllo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="148"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="137"/>
+        <location filename="../src/ui/MainWindow.cpp" line="149"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="139"/>
+        <location filename="../src/ui/MainWindow.cpp" line="151"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="139"/>
+        <location filename="../src/ui/MainWindow.cpp" line="151"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="141"/>
+        <location filename="../src/ui/MainWindow.cpp" line="153"/>
         <source>lhwmon runs as root: protected sensors and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti e controllo ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="154"/>
         <source>Protected sensors and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti e controllo ventole sono disponibili. Fai clic per rinunciare all&apos;accesso da amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="145"/>
+        <location filename="../src/ui/MainWindow.cpp" line="157"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="146"/>
+        <location filename="../src/ui/MainWindow.cpp" line="159"/>
         <source>Some readings (CPU package power) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del package CPU) e il controllo ventole richiedono l&apos;accesso da amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="175"/>
+        <location filename="../src/ui/MainWindow.cpp" line="188"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="228"/>
+        <location filename="../src/ui/MainWindow.cpp" line="241"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="228"/>
+        <location filename="../src/ui/MainWindow.cpp" line="241"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="229"/>
+        <location filename="../src/ui/MainWindow.cpp" line="242"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="229"/>
+        <location filename="../src/ui/MainWindow.cpp" line="242"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="304"/>
+        <location filename="../src/ui/MainWindow.cpp" line="319"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
@@ -166,32 +524,32 @@
 <context>
     <name>Privileges</name>
     <message>
-        <location filename="../src/ui/Privileges.cpp" line="62"/>
+        <location filename="../src/ui/Privileges.cpp" line="63"/>
         <source>lhwmon-helper is missing from this installation.</source>
         <translation>In questa installazione manca lhwmon-helper.</translation>
     </message>
     <message>
-        <location filename="../src/ui/Privileges.cpp" line="67"/>
+        <location filename="../src/ui/Privileges.cpp" line="68"/>
         <source>pkexec (polkit) is not installed: start lhwmon as root for administrator access.</source>
         <translation>pkexec (polkit) non è installato: avvia lhwmon come root per l&apos;accesso da amministratore.</translation>
     </message>
     <message>
-        <location filename="../src/ui/Privileges.cpp" line="94"/>
+        <location filename="../src/ui/Privileges.cpp" line="95"/>
         <source>the request was dismissed</source>
         <translation>la richiesta è stata annullata</translation>
     </message>
     <message>
-        <location filename="../src/ui/Privileges.cpp" line="96"/>
+        <location filename="../src/ui/Privileges.cpp" line="97"/>
         <source>wrong password, or no polkit authentication agent is running</source>
         <translation>password errata, oppure nessun agente di autenticazione polkit è attivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/Privileges.cpp" line="97"/>
+        <location filename="../src/ui/Privileges.cpp" line="98"/>
         <source>Administrator access not granted: %1</source>
         <translation>Accesso da amministratore non concesso: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/Privileges.cpp" line="111"/>
+        <location filename="../src/ui/Privileges.cpp" line="112"/>
         <source>The administrator helper stopped.</source>
         <translation>L&apos;helper di amministrazione si è fermato.</translation>
     </message>
@@ -395,14 +753,14 @@
     </message>
     <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="327"/>
-        <location filename="../src/ui/ProcessorPage.cpp" line="425"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="426"/>
         <source>Details</source>
         <translation>Dettagli</translation>
     </message>
     <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="327"/>
-        <location filename="../src/ui/ProcessorPage.cpp" line="404"/>
-        <location filename="../src/ui/ProcessorPage.cpp" line="439"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="405"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="440"/>
         <source>Not available on this system</source>
         <translation>Non disponibile su questo sistema</translation>
     </message>
@@ -452,83 +810,83 @@
         <translation>%1 socket</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="395"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="396"/>
         <source>Cores</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="399"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="400"/>
         <source>load per thread · core clock</source>
         <translation>carico per thread · frequenza del core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="401"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="402"/>
         <source>preferred core</source>
         <translation>core preferito</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="411"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="412"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="436"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="437"/>
         <source>Instruction sets</source>
         <translation>Set di istruzioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="449"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="450"/>
         <source>%1: supported</source>
         <translation>%1: supportato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="449"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="450"/>
         <source>%1: not supported</source>
         <translation>%1: non supportato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="451"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="452"/>
         <source>%1 of %2 supported</source>
         <translation>%1 su %2 supportati</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="455"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="456"/>
         <source>Highlighted extensions are supported by this processor; dimmed ones are not.</source>
         <translation>Le estensioni evidenziate sono supportate da questo processore, quelle attenuate no.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="426"/>
-        <location filename="../src/ui/ProcessorPage.cpp" line="465"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="427"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="466"/>
         <source>Security</source>
         <translation>Sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="468"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="469"/>
         <source>The kernel does not report CPU vulnerabilities on this system.</source>
         <translation>Su questo sistema il kernel non riporta le vulnerabilità della CPU.</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="492"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="493"/>
         <source>Not affected</source>
         <translation>Non interessato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="494"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="495"/>
         <source>Mitigated</source>
         <translation>Mitigato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="496"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="497"/>
         <source>Vulnerable</source>
         <translation>Vulnerabile</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="500"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="501"/>
         <source>Unknown</source>
         <translation>Sconosciuto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="511"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="512"/>
         <source>%n vulnerable</source>
         <translation>
             <numerusform>%n vulnerabile</numerusform>
@@ -536,7 +894,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="514"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="515"/>
         <source>%n unknown</source>
         <translation>
             <numerusform>%n sconosciuta</numerusform>
@@ -544,7 +902,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="517"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="518"/>
         <source>%n mitigated</source>
         <translation>
             <numerusform>%n mitigata</numerusform>
@@ -552,7 +910,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="520"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="521"/>
         <source>%n not affected</source>
         <translation>
             <numerusform>%n non interessata</numerusform>
@@ -560,37 +918,37 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="563"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="564"/>
         <source>As reported by the running kernel (/sys/devices/system/cpu/vulnerabilities).</source>
         <translation>Secondo il kernel in esecuzione (/sys/devices/system/cpu/vulnerabilities).</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="582"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="583"/>
         <source>Busiest thread: CPU %1 at %2%</source>
         <translation>Thread più carico: CPU %1 al %2%</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="598"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="599"/>
         <source>Peak %1</source>
         <translation>Picco %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="600"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="601"/>
         <source>base %1</source>
         <translation>base %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="610"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="611"/>
         <source>Min %1 · Max %2 °C</source>
         <translation>Min %1 · Max %2 °C</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="617"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="618"/>
         <source>Min %1 · Max %2 W</source>
         <translation>Min %1 · Max %2 W</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="620"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="621"/>
         <source>Needs administrator access</source>
         <translation>Richiede l&apos;accesso da amministratore</translation>
     </message>
@@ -1051,13 +1409,9 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="60"/>
+        <location filename="../src/main.cpp" line="61"/>
         <source>Linux hardware monitor</source>
         <translation>Monitor hardware per Linux</translation>
-    </message>
-    <message>
-        <source>Page to open: %1.</source>
-        <translation type="vanished">Pagina da aprire: %1.</translation>
     </message>
     <message>
         <location filename="../src/main.cpp" line="65"/>
@@ -1065,27 +1419,27 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Pagina da aprire: %1; anche una scheda, ad es. processor/details.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="69"/>
+        <location filename="../src/main.cpp" line="70"/>
         <source>Save a PNG of the window after a few samples, then quit.</source>
         <translation>Salva un PNG della finestra dopo alcuni campioni, poi esce.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="72"/>
+        <location filename="../src/main.cpp" line="73"/>
         <source>Read /sys and /proc under this directory (testing).</source>
         <translation>Legge /sys e /proc sotto questa cartella (per i test).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="75"/>
+        <location filename="../src/main.cpp" line="76"/>
         <source>Refresh interval in milliseconds (default 1000).</source>
         <translation>Intervallo di aggiornamento in millisecondi (predefinito 1000).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="78"/>
+        <location filename="../src/main.cpp" line="79"/>
         <source>Initial window size, e.g. 1320x860.</source>
         <translation>Dimensione iniziale della finestra, ad es. 1320x860.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="81"/>
+        <location filename="../src/main.cpp" line="82"/>
         <source>Interface mode: basic or expert (saved).</source>
         <translation>Modalità dell&apos;interfaccia: basic o expert (viene salvata).</translation>
     </message>

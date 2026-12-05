@@ -15,9 +15,9 @@
 namespace lhw {
 
 struct RaplZone {
-  std::string id;    // "intel-rapl:0", "intel-rapl:0:0"
-  std::string name;  // "package-0", "core", "dram", "psys"
-  uint64_t maxRangeUj = 0;          // counter wraps after this
+  std::string id;                    // "intel-rapl:0", "intel-rapl:0:0"
+  std::string name;                  // "package-0", "core", "dram", "psys"
+  uint64_t maxRangeUj = 0;           // counter wraps after this
   std::optional<uint64_t> energyUj;  // empty when not readable as this user
   bool isPackage() const { return name.rfind("package-", 0) == 0; }
 };
@@ -28,8 +28,8 @@ class RaplMeter {
  public:
   // `energy` = zone id -> microjoules at time `seconds`. Returns the summed
   // power of the package zones, once two readings are available.
-  std::optional<double> packageWatts(const std::vector<RaplZone>& zones,
-                                     const std::map<std::string, uint64_t>& energy, double seconds);
+  std::optional<double> packageWatts(const std::vector<RaplZone>& zones, const std::map<std::string, uint64_t>& energy,
+                                     double seconds);
 
  private:
   std::map<std::string, uint64_t> prev_;

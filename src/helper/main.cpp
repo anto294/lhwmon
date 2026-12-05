@@ -2,13 +2,14 @@
 // app through pkexec (or directly when the app is already root), it serves
 // the fixed request set of lhw::priv::Executor on stdin/stdout and puts
 // every fan it touched back to its saved state when the app goes away.
+#include <unistd.h>
+
 #include <algorithm>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
-#include <unistd.h>
 
 #include "Privileged.h"
 
@@ -41,7 +42,7 @@ int main(int argc, char* argv[]) {
   }
 
   // No SA_RESTART: poll() returns EINTR and the loop sees the flag.
-  struct sigaction sa {};
+  struct sigaction sa{};
   sa.sa_handler = onSignal;
   sigemptyset(&sa.sa_mask);
   for (int sig : {SIGTERM, SIGINT, SIGHUP}) sigaction(sig, &sa, nullptr);

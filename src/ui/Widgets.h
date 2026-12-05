@@ -30,6 +30,8 @@ class ResponsiveGrid : public QWidget {
  public:
   ResponsiveGrid(int minColumnWidth, int maxColumns, QWidget* parent = nullptr);
   void addWidget(QWidget* w);
+  // Hidden items leave no hole: the rest closes up.
+  void setItemVisible(QWidget* w, bool visible);
 
   bool hasHeightForWidth() const override { return true; }
   int heightForWidth(int width) const override;
@@ -41,11 +43,13 @@ class ResponsiveGrid : public QWidget {
 
  private:
   int columnsFor(int width) const;
-  void relayout(int columns);
+  void relayout(int columns, bool force = false);
+  QList<QWidget*> visibleItems() const;
 
   int minColumnWidth_, maxColumns_, columns_ = 0;
   QGridLayout* grid_;
   QList<QWidget*> items_;
+  QList<QWidget*> hidden_;  // isHidden() is true for every child until the window shows
 };
 
 // A page split into tabs: a row of pill buttons that stays put at the top

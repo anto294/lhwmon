@@ -52,14 +52,17 @@ Guiding rules for every step:
    Alongside: Basic / Expert modes, tabs at the top of long pages, the
    access button in the header.
 
+6. **Fan control.** Fans page: live overview and profiles (Firmware /
+   Silent / Balanced / Performance / Full speed) for the motherboard
+   headers; in Expert mode, per-fan firmware / fixed / curve with a
+   draggable curve editor, any temperature source, hysteresis, minimum
+   duty, zero-RPM stop, spin-up kick and step limits; calibration (full
+   speed, stall and start duty, fan-to-output pairing). Settings per
+   machine; 90 °C emergency full speed; lost sensor and exit restore the
+   firmware mode.
+
 ## Next
 
-6. **Fan control.** Per fan: firmware/automatic, fixed duty, or a curve
-   (temperature source, points, hysteresis, minimum duty, spin-up boost,
-   step limits). Calibration wizard (start/stop duty and RPM per PWM step),
-   fan-to-PWM pairing check, profiles (silent / balanced / full) saved per
-   machine, live preview of duty and RPM. Fail-safe restore of the original
-   `pwmN_enable` on exit, crash or lost sensor; watchdog in the helper.
 7. **Memory page.** RAM and swap usage over time, `/proc/meminfo` breakdown,
    zram/zswap, DIMM temperatures; DIMM modules (size, speed, part number)
    from `spd5118`/`ee1004` EEPROMs when readable.

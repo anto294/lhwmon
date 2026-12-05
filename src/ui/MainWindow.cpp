@@ -14,6 +14,8 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#include "FanManager.h"
+#include "FansPage.h"
 #include "Icons.h"
 #include "Privileges.h"
 #include "ProcessorPage.h"
@@ -113,6 +115,16 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
+  // Settings follow the machine: a copied profile must not drive another board's fans.
+  const auto& dmi = profile_.dmi;
+  QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
+  if (machine.isEmpty()) machine = QString::fromStdString(dmi.sysVendor + " " + dmi.productName).simplified();
+  if (machine.isEmpty()) machine = QStringLiteral("default");
+  machine.replace(QLatin1Char('/'), QLatin1Char('_'));
+  fanManager_ = new FanManager(sampler_->chips(), privileges_, machine, this);
+  fans_ = new FansPage(fanManager_, privileges_);
+  addPage({QStringLiteral("fans"), tr("Fans"), tr("Speeds, profiles and curves"), QStringLiteral("fan"), tr("Control"),
+           fans_});
 
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);
@@ -143,11 +155,12 @@ void MainWindow::updateAccess() {
                                  "access; fans go back to how they were."));
   } else {
     access_->setText(tr("Standard access"));
-    access_->setToolTip(tr("Some readings (CPU package power) and fan control need administrator access. "
-                           "Click to authorise."));
+    access_->setToolTip(
+        tr("Some readings (CPU package power) and fan control need administrator access. "
+           "Click to authorise."));
   }
-  access_->setIcon(icons::icon(elevated ? QStringLiteral("unlock") : QStringLiteral("lock"),
-                               elevated ? c.accent : c.muted, c.text));
+  access_->setIcon(
+      icons::icon(elevated ? QStringLiteral("unlock") : QStringLiteral("lock"), elevated ? c.accent : c.muted, c.text));
   access_->setEnabled(state != Privileges::State::Starting);
   access_->setProperty("elevated", elevated);
   access_->style()->unpolish(access_);
@@ -267,7 +280,7 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor")};
+  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -293,6 +306,7 @@ void MainWindow::setExpert(bool expert) {
   (expert ? expertButton_ : basicButton_)->setChecked(true);
   sensors_->setExpert(expert);
   processor_->setExpert(expert);
+  fans_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 
@@ -300,6 +314,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   summary_->onSnapshot(s);
   sensors_->onSnapshot(s);
   processor_->onSnapshot(s);
+  fanManager_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")
           .arg(sampler_->sensorCount())

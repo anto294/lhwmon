@@ -110,6 +110,17 @@ void apply(QApplication& app) {
     QCheckBox::indicator { width: 16px; height: 16px; border-radius: 5px; border: 1px solid %11; background: %3; }
     QCheckBox::indicator:checked { background: %8; border-color: %8; }
 
+    QComboBox { background: %3; border: 1px solid %5; border-radius: 8px; padding: 5px 10px; color: %6; }
+    QComboBox:hover { border-color: %11; }
+    QComboBox::drop-down { border: none; width: 22px; }
+    QComboBox QAbstractItemView { background: %4; border: 1px solid %5; color: %6; selection-background-color: %9;
+                                  outline: 0; }
+    QDoubleSpinBox, QSpinBox { background: %3; border: 1px solid %5; border-radius: 8px; padding: 4px 8px; color: %6; }
+    QSlider::groove:horizontal { height: 6px; background: %5; border-radius: 3px; }
+    QSlider::sub-page:horizontal { background: %8; border-radius: 3px; }
+    QSlider::handle:horizontal { background: %6; width: 16px; height: 16px; margin: -5px 0; border-radius: 8px; }
+    QProgressBar { background: %5; border: none; border-radius: 4px; }
+    QProgressBar::chunk { background: %8; border-radius: 4px; }
     QPushButton { background: %4; border: 1px solid %5; border-radius: 8px; padding: 6px 14px; color: %6; }
     QPushButton:hover { background: %12; }
     QPushButton:pressed { background: %5; }

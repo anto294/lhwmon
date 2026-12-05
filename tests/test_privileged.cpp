@@ -1,9 +1,10 @@
-#include <chrono>
-#include <cstring>
-#include <csignal>
 #include <fcntl.h>
-#include <thread>
 #include <unistd.h>
+
+#include <chrono>
+#include <csignal>
+#include <cstring>
+#include <thread>
 
 #include "Privileged.h"
 #include "Rapl.h"
@@ -48,10 +49,10 @@ TEST(privileged_validation) {
   CHECK_EQ(ex.handle("hello 1"), std::string("ok lhwmon-helper 1"));
   CHECK(ex.handle("hello 2").rfind("err ", 0) == 0);
   CHECK_EQ(ex.handle("ping"), std::string("ok"));
-  for (const char* bad : {"", "pwm hwmon3 1", "pwm hwmon3 1 256", "pwm hwmon3 0 10", "pwm hwmon3 33 10",
-                          "pwm hwmon3 1 -1", "pwm hwmon3 1 1e2", "pwm ../hwmon3 1 10", "pwm hwmon3 1 10 x",
-                          "pwm-mode hwmon3 1 8", "pwm hwmon9 1 10", "msr 0 0x10", "msr x 0x19c",
-                          "write /etc/shadow x", "PING"}) {
+  for (const char* bad :
+       {"", "pwm hwmon3 1", "pwm hwmon3 1 256", "pwm hwmon3 0 10", "pwm hwmon3 33 10", "pwm hwmon3 1 -1",
+        "pwm hwmon3 1 1e2", "pwm ../hwmon3 1 10", "pwm hwmon3 1 10 x", "pwm-mode hwmon3 1 8", "pwm hwmon9 1 10",
+        "msr 0 0x10", "msr x 0x19c", "write /etc/shadow x", "PING"}) {
     CHECK(ex.handle(bad).rfind("err ", 0) == 0);
   }
   CHECK(!ex.controlling());  // nothing was written
@@ -74,9 +75,9 @@ TEST(privileged_fan_writes_and_restore) {
     // A second write keeps the state saved on the first one.
     CHECK_EQ(ex.handle("pwm hwmon3 1 180"), std::string("ok"));
     CHECK_EQ(ex.handle("restore hwmon3 1"), std::string("ok"));
-    CHECK_EQ(value(r, "pwm1_enable"), int64_t(5));  // automatic again
+    CHECK_EQ(value(r, "pwm1_enable"), int64_t(5));               // automatic again
     CHECK_EQ(ex.handle("restore hwmon3 7"), std::string("ok"));  // never touched
-    CHECK(ex.controlling());                                    // pwm2 still ours
+    CHECK(ex.controlling());                                     // pwm2 still ours
   }
   // Executor gone: pwm2 back to manual at its old duty.
   CHECK_EQ(value(r, "pwm2"), int64_t(120));
@@ -181,7 +182,7 @@ TEST(privileged_helper_process_end_to_end) {
   CHECK(!client.request("pwm hwmon3 1 999", 3000, &error));
   CHECK_EQ(error, std::string("bad duty"));
   CHECK(client.running());  // a refused request keeps the helper
-  client.stop();             // pipe closed: helper restores and exits
+  client.stop();            // pipe closed: helper restores and exits
   CHECK(!client.running());
   // Automatic before: only the mode goes back (writing pwmN in automatic
   // mode switches some drivers to manual), the firmware owns the duty.

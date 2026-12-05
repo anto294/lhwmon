@@ -1,18 +1,19 @@
 #include "Privileged.h"
 
-#include <algorithm>
-#include <cctype>
-#include <cerrno>
-#include <cstdio>
-#include <chrono>
-#include <cstring>
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
 #include <spawn.h>
-#include <sstream>
 #include <sys/wait.h>
 #include <unistd.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cerrno>
+#include <chrono>
+#include <cstdio>
+#include <cstring>
+#include <sstream>
 
 extern char** environ;
 
@@ -80,17 +81,17 @@ bool validHwmonName(const std::string& name) {
 
 bool msrAllowed(uint32_t reg) {
   static const uint32_t allowed[] = {
-      0x198,  // IA32_PERF_STATUS
-      0x19c,  // IA32_THERM_STATUS
-      0x1a2,  // MSR_TEMPERATURE_TARGET (TjMax)
-      0x1b1,  // IA32_PACKAGE_THERM_STATUS
-      0x606,  // MSR_RAPL_POWER_UNIT
-      0x611,  // MSR_PKG_ENERGY_STATUS
-      0x619,  // MSR_DRAM_ENERGY_STATUS
-      0x639,  // MSR_PP0_ENERGY_STATUS
-      0x641,  // MSR_PP1_ENERGY_STATUS
-      0x64d,  // MSR_PLATFORM_ENERGY_STATUS
-      0xc0010063,  // AMD P-state status
+      0x198,                                           // IA32_PERF_STATUS
+      0x19c,                                           // IA32_THERM_STATUS
+      0x1a2,                                           // MSR_TEMPERATURE_TARGET (TjMax)
+      0x1b1,                                           // IA32_PACKAGE_THERM_STATUS
+      0x606,                                           // MSR_RAPL_POWER_UNIT
+      0x611,                                           // MSR_PKG_ENERGY_STATUS
+      0x619,                                           // MSR_DRAM_ENERGY_STATUS
+      0x639,                                           // MSR_PP0_ENERGY_STATUS
+      0x641,                                           // MSR_PP1_ENERGY_STATUS
+      0x64d,                                           // MSR_PLATFORM_ENERGY_STATUS
+      0xc0010063,                                      // AMD P-state status
       0xc0010064, 0xc0010065, 0xc0010066, 0xc0010067,  // AMD P-state definitions 0..7
       0xc0010068, 0xc0010069, 0xc001006a, 0xc001006b,
       0xc0010293,  // AMD hardware P-state status
@@ -161,7 +162,8 @@ std::string Executor::readRapl() const {
     // Package zones ("intel-rapl:0", also used by AMD) and their
     // subzones; the bare control type "intel-rapl" has no counter.
     if (zone.find(':') == std::string::npos) continue;
-    if (!std::all_of(zone.begin(), zone.end(), [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == ':'; }))
+    if (!std::all_of(zone.begin(), zone.end(),
+                     [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '-' || c == ':'; }))
       continue;
     if (auto uj = fs_.readInt("/sys/class/powercap/" + zone + "/energy_uj"); uj && *uj >= 0)
       out += " " + zone + "=" + std::to_string(*uj);
@@ -412,8 +414,10 @@ bool HelperClient::start(const std::vector<std::string>& argv, int timeoutMs, st
     if (waited == 0) ::usleep(10 * 1000);
   }
   if (waited == pid_ && WIFEXITED(status)) {
-    if (WEXITSTATUS(status) == 126) e = "authorization was dismissed";
-    else if (WEXITSTATUS(status) == 127) e = "not authorized (wrong password, or no polkit authentication agent)";
+    if (WEXITSTATUS(status) == 126)
+      e = "authorization was dismissed";
+    else if (WEXITSTATUS(status) == 127)
+      e = "not authorized (wrong password, or no polkit authentication agent)";
     pid_ = -1;
   }
   stopLocked();
