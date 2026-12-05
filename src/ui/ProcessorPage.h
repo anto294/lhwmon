@@ -1,0 +1,76 @@
+#pragma once
+
+#include <QList>
+#include <QVector>
+#include <QWidget>
+#include <optional>
+#include <vector>
+
+#include "CpuDetails.h"
+#include "Hwmon.h"
+#include "Series.h"
+#include "SystemProfile.h"
+#include "Widgets.h"
+
+struct Snapshot;
+class StatCard;
+class LiveChart;
+
+// Live per-core view: one tile per physical core with its threads' load
+// bars and the core clock; the firmware's preferred cores get a star.
+class CoreGrid : public QWidget {
+  Q_OBJECT
+ public:
+  CoreGrid(std::vector<lhw::LogicalCpu> cpus, QWidget* parent = nullptr);
+  // Per-CPU arrays in readLogicalCpus() order (Snapshot::cpuCores / cpuMhz).
+  void setValues(const QVector<double>& load, const QVector<double>& mhz);
+
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int width) const override;
+  QSize sizeHint() const override { return {800, heightForWidth(800)}; }
+  QSize minimumSizeHint() const override { return {220, heightForWidth(220)}; }
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+  bool event(QEvent* e) override;
+
+ private:
+  int columnsFor(int width) const;
+  int tileHeight() const;
+  QRectF tileRect(int i, int width) const;
+  QString coreLabel(int i) const;
+
+  std::vector<lhw::LogicalCpu> cpus_;
+  std::vector<lhw::PhysicalCore> cores_;
+  int maxThreads_ = 1;
+  double maxMhz_ = 0;
+  QVector<double> load_, mhz_;
+};
+
+// Processor page: live tiles (load, clock, temperature, topology), the
+// per-core grid, identification, clocks & power, caches, instruction sets
+// and the kernel's vulnerability report.
+class ProcessorPage : public QWidget {
+  Q_OBJECT
+ public:
+  ProcessorPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent = nullptr);
+  void onSnapshot(const Snapshot& s);
+
+  // Static parts (identification, clocks & power, caches), for the report too.
+  static QList<InfoSection> sections(const SystemProfile& p);
+
+ private:
+  QWidget* buildIsaCard();
+  QWidget* buildVulnerabilityCard();
+
+  const SystemProfile& profile_;
+  std::optional<int> cpuTempIndex_;
+  lhw::Series load_{90}, clock_{90}, temp_{90};
+  StatCard* loadCard_;
+  StatCard* clockCard_;
+  StatCard* tempCard_;
+  LiveChart* loadChart_;
+  LiveChart* clockChart_;
+  LiveChart* tempChart_;
+  CoreGrid* cores_;
+};

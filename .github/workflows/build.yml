@@ -110,6 +110,7 @@ jobs:
         run: |
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --page sensors --screenshot smoke-sensors.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --screenshot smoke-summary.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --page processor --window-size 1320x2000 --screenshot smoke-processor.png
 
       - name: Package AppImage
         run: bash ci/package-appimage.sh build/lhwmon ${{ matrix.appimage_arch }} lhwmon-linux-${{ matrix.arch }}

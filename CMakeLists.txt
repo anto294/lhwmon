@@ -25,6 +25,7 @@ add_library(lhwcore STATIC
     src/core/Devices.cpp
     src/core/Format.cpp
     src/core/Series.cpp
+    src/core/CpuDetails.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 
@@ -52,6 +53,7 @@ add_executable(lhwmon
     src/ui/SystemProfile.cpp
     src/ui/SummaryPage.cpp
     src/ui/SensorsPage.cpp
+    src/ui/ProcessorPage.cpp
     src/ui/MainWindow.cpp
     resources/resources.qrc
 )

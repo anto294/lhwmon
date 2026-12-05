@@ -27,6 +27,9 @@ struct Snapshot {
 };
 Q_DECLARE_METATYPE(Snapshot)
 
+// Position of the CPU package temperature in Snapshot::sensors, if any.
+std::optional<int> cpuTemperatureIndex(const std::vector<lhw::Chip>& chips);
+
 // Reads every live value on its own thread and hands the result to the UI
 // as a queued signal: some hwmon drivers (Super I/O over LPC, i2c DIMM
 // sensors, sleeping drives) take milliseconds per read, which must not

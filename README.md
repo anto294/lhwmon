@@ -22,6 +22,9 @@ polkit helper, or directly when lhwmon runs as root.
   NVMe and SATA drives, Wi-Fi/Ethernet chips, batteries) grouped by device
   with readable names, current / min / max / average values and a live
   history. Unconnected inputs are hidden by default.
+- **Processor**: per-core load and clock, preferred cores, frequency driver,
+  governor, energy preference and boost, idle states, caches, instruction-set
+  extensions and x86-64 level, CPU vulnerabilities and mitigations.
 - English and Italian UI.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
@@ -77,15 +80,17 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `processor`) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |
+| `--window-size <WxH>` | Initial window size, e.g. `1320x860` |
 
 ## How it works
 
 - `src/core/` (`lhwcore`): plain C++17 readers for hwmon, `/proc/stat`,
-  `/proc/meminfo`, DMI, `/proc/cpuinfo` and CPU topology, DRM/PCI devices
+  `/proc/meminfo`, DMI, `/proc/cpuinfo`, CPU topology, cpufreq/cpuidle and
+  CPU vulnerabilities, DRM/PCI devices
   (`pci.ids`), block devices and network interfaces. Every read goes through
   `lhw::SysFs`, whose root prefix lets the unit tests run against synthetic
   trees.

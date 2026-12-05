@@ -11,6 +11,7 @@
 
 class QLabel;
 class QGridLayout;
+class QHBoxLayout;
 class QVBoxLayout;
 
 // Draws `series` as a smooth line with a soft gradient fill into `rect`,
@@ -106,4 +107,47 @@ class InfoCard : public Card {
   Q_OBJECT
  public:
   explicit InfoCard(const InfoSection& section, QWidget* parent = nullptr);
+};
+
+// Card with an icon + title header, an optional note on the right of the
+// header, and a free body layout underneath.
+class SectionCard : public Card {
+  Q_OBJECT
+ public:
+  SectionCard(const QString& icon, const QString& title, QWidget* parent = nullptr);
+  QVBoxLayout* body() const { return body_; }
+  // Rich text allowed (coloured counts and the like).
+  void setNote(const QString& note);
+
+ private:
+  QLabel* note_;
+  QVBoxLayout* body_;
+};
+
+// Wrapping row of rounded badges, e.g. instruction-set extensions: "on"
+// badges are tinted with the accent, "off" ones are dimmed outlines.
+class BadgeFlow : public QWidget {
+  Q_OBJECT
+ public:
+  struct Badge {
+    QString text;
+    bool on = true;
+    QString tooltip;
+  };
+  explicit BadgeFlow(QWidget* parent = nullptr);
+  void setBadges(const QList<Badge>& badges);
+
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int width) const override;
+  QSize sizeHint() const override;
+  QSize minimumSizeHint() const override { return {100, heightForWidth(100)}; }
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+  bool event(QEvent* e) override;
+
+ private:
+  // Badge rectangles laid out for `width`.
+  QList<QRectF> layoutFor(int width) const;
+  QList<Badge> badges_;
 };

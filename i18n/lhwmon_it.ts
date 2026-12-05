@@ -2,52 +2,487 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="it_IT">
 <context>
+    <name>CoreGrid</name>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="99"/>
+        <source>S%1 · Core %2</source>
+        <translation>S%1 · Core %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="99"/>
+        <source>Core %1</source>
+        <translation>Core %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="161"/>
+        <source>CPU %1</source>
+        <translation>CPU %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="210"/>
+        <source>Logical CPUs: %1</source>
+        <translation>CPU logiche: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="211"/>
+        <source>Maximum clock: %1</source>
+        <translation>Frequenza massima: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="212"/>
+        <source>Performance ranking: %1</source>
+        <translation>Classifica prestazioni: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="214"/>
+        <source>Preferred core: the scheduler favours it for single-thread work</source>
+        <translation>Core preferito: lo scheduler lo privilegia per i carichi a thread singolo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="215"/>
+        <source>Performance core</source>
+        <translation>Core ad alte prestazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="216"/>
+        <source>Efficiency core</source>
+        <translation>Core ad alta efficienza</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="76"/>
+        <location filename="../src/ui/MainWindow.cpp" line="77"/>
         <source>LIVE</source>
         <translation>LIVE</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="78"/>
+        <location filename="../src/ui/MainWindow.cpp" line="79"/>
         <source>Values refresh every second</source>
         <translation>I valori si aggiornano ogni secondo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="89"/>
+        <location filename="../src/ui/MainWindow.cpp" line="90"/>
         <source>Summary</source>
         <translation>Riepilogo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="89"/>
+        <location filename="../src/ui/MainWindow.cpp" line="90"/>
         <source>Your machine at a glance</source>
         <translation>Il tuo computer in un colpo d&apos;occhio</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="90"/>
-        <location filename="../src/ui/MainWindow.cpp" line="92"/>
+        <location filename="../src/ui/MainWindow.cpp" line="91"/>
+        <location filename="../src/ui/MainWindow.cpp" line="93"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="91"/>
+        <location filename="../src/ui/MainWindow.cpp" line="92"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="91"/>
+        <location filename="../src/ui/MainWindow.cpp" line="92"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="124"/>
+        <location filename="../src/ui/MainWindow.cpp" line="95"/>
+        <source>Processor</source>
+        <translation>Processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="95"/>
+        <source>Cores, clocks, caches and security</source>
+        <translation>Core, frequenze, cache e sicurezza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="96"/>
+        <source>Hardware</source>
+        <translation>Hardware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="128"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="206"/>
+        <location filename="../src/ui/MainWindow.cpp" line="213"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
+    </message>
+</context>
+<context>
+    <name>ProcessorPage</name>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="233"/>
+        <source>Identification</source>
+        <translation>Identificazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="234"/>
+        <source>Model</source>
+        <translation>Modello</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="235"/>
+        <source>Vendor</source>
+        <translation>Produttore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="238"/>
+        <source>Architecture</source>
+        <translation>Architettura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="241"/>
+        <source>Signature</source>
+        <translation>Firma</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="242"/>
+        <source>Family %1, model %2, stepping %3</source>
+        <translation>Famiglia %1, modello %2, stepping %3</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="246"/>
+        <source>Microcode</source>
+        <translation>Microcodice</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="248"/>
+        <source>%1 cores, %2 threads</source>
+        <translation>%1 core, %2 thread</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="249"/>
+        <source>%1 sockets, </source>
+        <translation>%1 socket, </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="250"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="367"/>
+        <source>Topology</source>
+        <translation>Topologia</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="257"/>
+        <source>Core types</source>
+        <translation>Tipi di core</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="257"/>
+        <source>%1 performance + %2 efficiency</source>
+        <translation>%1 prestazioni + %2 efficienza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="261"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="301"/>
+        <source>Enabled</source>
+        <translation>Attivo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="263"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="301"/>
+        <source>Disabled</source>
+        <translation>Disattivato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="265"/>
+        <source>Disabled (forced at boot)</source>
+        <translation>Disattivato (forzato all&apos;avvio)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="267"/>
+        <source>Not supported</source>
+        <translation>Non supportato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="270"/>
+        <source>Multithreading (SMT)</source>
+        <translation>Multithreading (SMT)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="274"/>
+        <source>Clocks &amp; power</source>
+        <translation>Frequenze ed energia</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="276"/>
+        <source>Hardware range</source>
+        <translation>Intervallo hardware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="277"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="281"/>
+        <source>%1 – %2</source>
+        <translation>%1 – %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="278"/>
+        <source>Base clock</source>
+        <translation>Frequenza base</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="281"/>
+        <source>Policy limits</source>
+        <translation>Limiti impostati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="284"/>
+        <source>%1 mode</source>
+        <translation>modalità %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="285"/>
+        <source>Frequency driver</source>
+        <translation>Driver frequenza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="289"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="297"/>
+        <source>available: %1</source>
+        <translation>disponibili: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="290"/>
+        <source>Governor</source>
+        <translation>Governor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="299"/>
+        <source>Energy preference</source>
+        <translation>Preferenza energetica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="301"/>
+        <source>Boost</source>
+        <translation>Boost</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="304"/>
+        <source>%1 governor</source>
+        <translation>governor %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="305"/>
+        <source>Idle driver</source>
+        <translation>Driver di inattività</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="307"/>
+        <source>Idle states</source>
+        <translation>Stati di inattività</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="310"/>
+        <source>Caches</source>
+        <translation>Cache</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="313"/>
+        <source>L%1 data</source>
+        <translation>L%1 dati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="314"/>
+        <source>L%1 instruction</source>
+        <translation>L%1 istruzioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="315"/>
+        <source>L%1</source>
+        <translation>L%1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="318"/>
+        <source>%1-way</source>
+        <translation>%1 vie</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="319"/>
+        <source>%1-byte line</source>
+        <translation>linea da %1 byte</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="323"/>
+        <source>Total</source>
+        <translation>Totale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="327"/>
+        <source>Details</source>
+        <translation>Dettagli</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="327"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="400"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="428"/>
+        <source>Not available on this system</source>
+        <translation>Non disponibile su questo sistema</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="351"/>
+        <source>Utilisation</source>
+        <translation>Utilizzo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="356"/>
+        <source>Average clock</source>
+        <translation>Frequenza media</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="361"/>
+        <source>Temperature</source>
+        <translation>Temperatura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="365"/>
+        <source>No CPU temperature sensor found</source>
+        <translation>Nessun sensore di temperatura CPU trovato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="370"/>
+        <source>cores</source>
+        <translation>core</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="372"/>
+        <source>%1 threads</source>
+        <translation>%1 thread</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="373"/>
+        <source>%1 sockets</source>
+        <translation>%1 socket</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="391"/>
+        <source>Cores</source>
+        <translation>Core</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="395"/>
+        <source>load per thread · core clock</source>
+        <translation>carico per thread · frequenza del core</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="397"/>
+        <source>preferred core</source>
+        <translation>core preferito</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="425"/>
+        <source>Instruction sets</source>
+        <translation>Set di istruzioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="438"/>
+        <source>%1: supported</source>
+        <translation>%1: supportato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="438"/>
+        <source>%1: not supported</source>
+        <translation>%1: non supportato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="440"/>
+        <source>%1 of %2 supported</source>
+        <translation>%1 su %2 supportati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="444"/>
+        <source>Highlighted extensions are supported by this processor; dimmed ones are not.</source>
+        <translation>Le estensioni evidenziate sono supportate da questo processore, quelle attenuate no.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="454"/>
+        <source>Security</source>
+        <translation>Sicurezza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="457"/>
+        <source>The kernel does not report CPU vulnerabilities on this system.</source>
+        <translation>Su questo sistema il kernel non riporta le vulnerabilità della CPU.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="481"/>
+        <source>Not affected</source>
+        <translation>Non interessato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="483"/>
+        <source>Mitigated</source>
+        <translation>Mitigato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="485"/>
+        <source>Vulnerable</source>
+        <translation>Vulnerabile</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="489"/>
+        <source>Unknown</source>
+        <translation>Sconosciuto</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="500"/>
+        <source>%n vulnerable</source>
+        <translation>
+            <numerusform>%n vulnerabile</numerusform>
+            <numerusform>%n vulnerabili</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="503"/>
+        <source>%n unknown</source>
+        <translation>
+            <numerusform>%n sconosciuta</numerusform>
+            <numerusform>%n sconosciute</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="506"/>
+        <source>%n mitigated</source>
+        <translation>
+            <numerusform>%n mitigata</numerusform>
+            <numerusform>%n mitigate</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="509"/>
+        <source>%n not affected</source>
+        <translation>
+            <numerusform>%n non interessata</numerusform>
+            <numerusform>%n non interessate</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="552"/>
+        <source>As reported by the running kernel (/sys/devices/system/cpu/vulnerabilities).</source>
+        <translation>Secondo il kernel in esecuzione (/sys/devices/system/cpu/vulnerabilities).</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="571"/>
+        <source>Busiest thread: CPU %1 at %2%</source>
+        <translation>Thread più carico: CPU %1 al %2%</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="587"/>
+        <source>Peak %1</source>
+        <translation>Picco %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="589"/>
+        <source>base %1</source>
+        <translation>base %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ProcessorPage.cpp" line="599"/>
+        <source>Min %1 · Max %2 °C</source>
+        <translation>Min %1 · Max %2 °C</translation>
     </message>
 </context>
 <context>
@@ -289,7 +724,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
     <message>
         <location filename="../src/ui/SummaryPage.cpp" line="65"/>
-        <location filename="../src/ui/SummaryPage.cpp" line="171"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="167"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
@@ -435,52 +870,52 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Non disponibile su questo sistema</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="154"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="150"/>
         <source>CPU load</source>
         <translation>Carico CPU</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="162"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="158"/>
         <source>CPU temperature</source>
         <translation>Temperatura CPU</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="169"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="165"/>
         <source>No CPU temperature sensor found</source>
         <translation>Nessun sensore di temperatura CPU trovato</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="181"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="177"/>
         <source>Uptime</source>
         <translation>Tempo di attività</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="218"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="214"/>
         <source>%1 · peak core %2</source>
         <translation>%1 · core più veloce %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="220"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="216"/>
         <source>Peak core %1</source>
         <translation>Core più veloce %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="229"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="225"/>
         <source>Min %1 · Max %2 °C</source>
         <translation>Min %1 · Max %2 °C</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="238"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="234"/>
         <source>of %1 · %2% used</source>
         <translation>di %1 · %2% in uso</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="239"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="235"/>
         <source> · swap %1</source>
         <translation> · swap %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="251"/>
+        <location filename="../src/ui/SummaryPage.cpp" line="247"/>
         <source>Load %1 / %2 / %3</source>
         <translation>Carico %1 / %2 / %3</translation>
     </message>
@@ -529,6 +964,11 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <location filename="../src/main.cpp" line="54"/>
         <source>Refresh interval in milliseconds (default 1000).</source>
         <translation>Intervallo di aggiornamento in millisecondi (predefinito 1000).</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="57"/>
+        <source>Initial window size, e.g. 1320x860.</source>
+        <translation>Dimensione iniziale della finestra, ad es. 1320x860.</translation>
     </message>
 </context>
 </TS>

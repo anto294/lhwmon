@@ -12,6 +12,7 @@
 #include <QVBoxLayout>
 
 #include "Icons.h"
+#include "ProcessorPage.h"
 #include "Sampler.h"
 #include "SensorsPage.h"
 #include "SummaryPage.h"
@@ -90,6 +91,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
            tr("Overview"), scrolled(summary_)});
   addPage({QStringLiteral("sensors"), tr("Sensors"), tr("Every hardware monitoring channel, live"),
            QStringLiteral("sensors"), tr("Overview"), padded(sensors_)});
+  processor_ = new ProcessorPage(profile_, sampler_->chips());
+  addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
+           QStringLiteral("cpu"), tr("Hardware"), scrolled(processor_)});
 
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);
@@ -184,7 +188,9 @@ void MainWindow::addPage(const Page& page) {
   group->setExpanded(true);
 }
 
-QStringList MainWindow::pageIds() { return {QStringLiteral("summary"), QStringLiteral("sensors")}; }
+QStringList MainWindow::pageIds() {
+  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor")};
+}
 
 bool MainWindow::showPage(const QString& id) {
   for (int g = 0; g < nav_->topLevelItemCount(); g++) {
@@ -202,6 +208,7 @@ bool MainWindow::showPage(const QString& id) {
 void MainWindow::onSnapshot(const Snapshot& s) {
   summary_->onSnapshot(s);
   sensors_->onSnapshot(s);
+  processor_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")
           .arg(sampler_->sensorCount())

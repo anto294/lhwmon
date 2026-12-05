@@ -117,6 +117,9 @@ std::vector<double> readCpuFrequencies(const SysFs& fs) {
   std::vector<double> out;
   for (const std::string& e : fs.list("/sys/devices/system/cpu")) {
     if (!startsWith(e, "cpu") || e.size() < 4 || !std::isdigit(static_cast<unsigned char>(e[3]))) continue;
+    // Offline CPUs have no line in /proc/stat either: skip them so index i
+    // means the same CPU in both arrays.
+    if (fs.readInt("/sys/devices/system/cpu/" + e + "/online").value_or(1) == 0) continue;
     auto khz = fs.readInt("/sys/devices/system/cpu/" + e + "/cpufreq/scaling_cur_freq");
     if (!khz) {
       out.clear();

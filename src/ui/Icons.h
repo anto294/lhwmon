@@ -12,7 +12,8 @@
 namespace icons {
 
 // Names: summary, sensors, cpu, memory, board, gpu, disk, network, os,
-// thermometer, fan, bolt, power, pulse, search, chip, clock, gauge.
+// thermometer, fan, bolt, power, pulse, search, chip, clock, gauge, shield,
+// layers.
 QPixmap pixmap(const QString& name, const QColor& color, int size, qreal dpr = 1.0);
 // Icon with the normal colour and a brighter one for the selected state.
 QIcon icon(const QString& name, const QColor& normal, const QColor& selected);

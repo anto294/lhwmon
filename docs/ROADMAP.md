@@ -32,13 +32,14 @@ Guiding rules for every step:
 3. **Sensors.** Every hwmon channel grouped by chip with friendly chip names
    (CPU, NVMe model, DIMM slot, Super I/O), Current / Min / Max / Average,
    sparkline history, unconnected channels hidden, filter, reset.
+4. **Processor.** Live utilisation, average clock and temperature; per-core
+   tiles (thread load, core clock, preferred cores from the firmware
+   ranking, P/E core types); identification with x86-64 level; frequency
+   driver, governor, EPP, boost, idle states; caches; instruction-set grid;
+   CPU vulnerabilities and mitigations.
 
 ## Next
 
-4. **Processor page.** Per-core load and clock (live bars), topology,
-   caches, instruction-set badges (supported / not supported), cpufreq
-   driver, governor, EPP, boost state, CPU vulnerabilities and mitigations,
-   microcode.
 5. **Privileged operations.** One interface in the core for everything
    that needs root, with two backends: direct access when lhwmon runs as
    root (`sudo -E`, headless service), and a small helper started through

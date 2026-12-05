@@ -53,7 +53,10 @@ int main(int argc, char* argv[]) {
   QCommandLineOption intervalOpt(QStringLiteral("interval"),
                                  QApplication::translate("main", "Refresh interval in milliseconds (default 1000)."),
                                  QStringLiteral("ms"), QStringLiteral("1000"));
-  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt});
+  QCommandLineOption sizeOpt(QStringLiteral("window-size"),
+                             QApplication::translate("main", "Initial window size, e.g. 1320x860."),
+                             QStringLiteral("WxH"));
+  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt});
   cli.process(app);
 
   theme::apply(app);
@@ -81,6 +84,14 @@ int main(int argc, char* argv[]) {
   MainWindow w(std::move(profile), std::move(sampler));
   if (cli.isSet(pageOpt) && !w.showPage(cli.value(pageOpt))) {
     qWarning("Unknown page '%s'", qPrintable(cli.value(pageOpt)));
+  }
+  if (cli.isSet(sizeOpt)) {
+    const QStringList wh = cli.value(sizeOpt).split(QLatin1Char('x'));
+    const int ww = wh.value(0).toInt(), hh = wh.value(1).toInt();
+    if (ww > 0 && hh > 0)
+      w.resize(qMax(ww, w.minimumWidth()), qMax(hh, w.minimumHeight()));
+    else
+      qWarning("Invalid --window-size '%s', expected WIDTHxHEIGHT", qPrintable(cli.value(sizeOpt)));
   }
   w.show();
   samplerPtr->start(okInterval ? interval : 1000);

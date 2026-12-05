@@ -9,6 +9,7 @@ add_executable(lhwcore_tests
     test_sysinfo.cpp
     test_devices.cpp
     test_series.cpp
+    test_cpu.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 add_test(NAME lhwcore_tests COMMAND lhwcore_tests)

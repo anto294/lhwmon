@@ -2,10 +2,12 @@
 
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
+#include <QToolTip>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
@@ -291,4 +293,121 @@ InfoCard::InfoCard(const InfoSection& section, QWidget* parent) : Card(parent) {
   }
   v->addLayout(grid);
   v->addStretch(1);
+}
+
+// ---- SectionCard --------------------------------------------------------------
+
+SectionCard::SectionCard(const QString& icon, const QString& title, QWidget* parent) : Card(parent) {
+  const auto& c = theme::colors();
+  auto* v = new QVBoxLayout(this);
+  v->setContentsMargins(18, 14, 18, 16);
+  v->setSpacing(12);
+
+  auto* head = new QHBoxLayout;
+  head->setSpacing(8);
+  if (!icon.isEmpty()) {
+    auto* ic = new QLabel;
+    ic->setPixmap(icons::pixmap(icon, c.accent, 18, devicePixelRatioF()));
+    head->addWidget(ic);
+  }
+  auto* t = new QLabel(title);
+  t->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 11.5pt;").arg(c.text.name()));
+  head->addWidget(t);
+  head->addStretch(1);
+  note_ = new QLabel;
+  note_->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
+  note_->setTextFormat(Qt::RichText);
+  head->addWidget(note_);
+  v->addLayout(head);
+
+  body_ = new QVBoxLayout;
+  body_->setSpacing(8);
+  v->addLayout(body_);
+}
+
+void SectionCard::setNote(const QString& note) { note_->setText(note); }
+
+// ---- BadgeFlow ------------------------------------------------------------------
+
+namespace {
+constexpr qreal kBadgeH = 26, kBadgeGap = 6, kBadgePadX = 10;
+}
+
+BadgeFlow::BadgeFlow(QWidget* parent) : QWidget(parent) {
+  QSizePolicy sp(QSizePolicy::Preferred, QSizePolicy::Preferred);
+  sp.setHeightForWidth(true);
+  setSizePolicy(sp);
+}
+
+void BadgeFlow::setBadges(const QList<Badge>& badges) {
+  badges_ = badges;
+  updateGeometry();
+  update();
+}
+
+QList<QRectF> BadgeFlow::layoutFor(int width) const {
+  QList<QRectF> out;
+  QFont f = font();
+  f.setWeight(QFont::DemiBold);
+  const QFontMetricsF fm(f);
+  qreal x = 0, y = 0;
+  for (const Badge& b : badges_) {
+    const qreal w = fm.horizontalAdvance(b.text) + 2 * kBadgePadX;
+    if (x > 0 && x + w > width) {
+      x = 0;
+      y += kBadgeH + kBadgeGap;
+    }
+    out.push_back(QRectF(x, y, w, kBadgeH));
+    x += w + kBadgeGap;
+  }
+  return out;
+}
+
+int BadgeFlow::heightForWidth(int width) const {
+  const QList<QRectF> r = layoutFor(std::max(width, 1));
+  return r.isEmpty() ? 0 : static_cast<int>(std::ceil(r.last().bottom()));
+}
+
+QSize BadgeFlow::sizeHint() const { return {400, heightForWidth(400)}; }
+
+void BadgeFlow::paintEvent(QPaintEvent*) {
+  const auto& c = theme::colors();
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  QFont f = font();
+  f.setWeight(QFont::DemiBold);
+  p.setFont(f);
+  const QList<QRectF> rects = layoutFor(width());
+  for (int i = 0; i < badges_.size(); i++) {
+    const QRectF r = rects[i].adjusted(0.5, 0.5, -0.5, -0.5);
+    QColor fill = c.accent;
+    if (badges_[i].on) {
+      fill.setAlphaF(0.14f);
+      p.setPen(QPen(QColor(c.accent.red(), c.accent.green(), c.accent.blue(), 90), 1));
+      p.setBrush(fill);
+    } else {
+      p.setPen(QPen(c.border, 1));
+      p.setBrush(Qt::NoBrush);
+    }
+    p.drawRoundedRect(r, 8, 8);
+    p.setPen(badges_[i].on ? c.accent.lighter(115) : c.faint);
+    p.drawText(r, Qt::AlignCenter, badges_[i].text);
+  }
+}
+
+bool BadgeFlow::event(QEvent* e) {
+  if (e->type() == QEvent::ToolTip) {
+    auto* he = static_cast<QHelpEvent*>(e);
+    const QList<QRectF> rects = layoutFor(width());
+    for (int i = 0; i < rects.size(); i++) {
+      if (rects[i].contains(he->pos()) && !badges_[i].tooltip.isEmpty()) {
+        QToolTip::showText(he->globalPos(), badges_[i].tooltip, this);
+        return true;
+      }
+    }
+    QToolTip::hideText();
+    e->ignore();
+    return true;
+  }
+  return QWidget::event(e);
 }

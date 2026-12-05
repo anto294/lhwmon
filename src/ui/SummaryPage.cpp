@@ -138,11 +138,7 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
 SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent)
     : QWidget(parent), profile_(profile) {
   const auto& c = theme::colors();
-  if (auto ref = lhw::findCpuTemperature(chips)) {
-    int flat = 0;
-    for (size_t i = 0; i < ref->chip; i++) flat += static_cast<int>(chips[i].sensors.size());
-    cpuTempIndex_ = flat + static_cast<int>(ref->sensor);
-  }
+  cpuTempIndex_ = cpuTemperatureIndex(chips);
 
   auto* v = new QVBoxLayout(this);
   v->setContentsMargins(0, 0, 0, 0);

@@ -53,7 +53,7 @@ struct LoadAvg {
 };
 std::optional<LoadAvg> readLoadAvg(const SysFs& fs);
 
-// Current frequency of each logical CPU, MHz (scaling_cur_freq, falling back
+// Current frequency of each online logical CPU, MHz (scaling_cur_freq, falling back
 // to "cpu MHz" in /proc/cpuinfo when cpufreq is not available).
 std::vector<double> readCpuFrequencies(const SysFs& fs);
 

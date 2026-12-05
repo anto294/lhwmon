@@ -3,6 +3,7 @@
 #include <QString>
 #include <vector>
 
+#include "CpuDetails.h"
 #include "Devices.h"
 #include "PciIds.h"
 #include "SysFs.h"
@@ -15,6 +16,9 @@ struct SystemProfile {
   lhw::KernelInfo kernel;
   lhw::DmiInfo dmi;
   lhw::CpuInfo cpu;
+  lhw::CpuPower cpuPower;
+  std::vector<lhw::LogicalCpu> cpus;  // online, same order as the sampler's per-CPU arrays
+  std::vector<lhw::Vulnerability> vulnerabilities;
   std::vector<lhw::GpuInfo> gpus;
   std::vector<lhw::DiskInfo> disks;
   std::vector<lhw::NetInterface> nics;

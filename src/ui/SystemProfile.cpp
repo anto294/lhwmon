@@ -10,6 +10,9 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.kernel = lhw::readKernelInfo(fs);
   p.dmi = lhw::readDmi(fs);
   p.cpu = lhw::readCpuInfo(fs);
+  p.cpuPower = lhw::readCpuPower(fs);
+  p.cpus = lhw::readLogicalCpus(fs);
+  p.vulnerabilities = lhw::readVulnerabilities(fs);
   p.gpus = lhw::readGpus(fs, pciIds);
   p.disks = lhw::readDisks(fs);
   p.nics = lhw::readNetInterfaces(fs);

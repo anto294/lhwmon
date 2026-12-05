@@ -4,6 +4,14 @@
 #include <QThread>
 #include <QTimer>
 
+std::optional<int> cpuTemperatureIndex(const std::vector<lhw::Chip>& chips) {
+  auto ref = lhw::findCpuTemperature(chips);
+  if (!ref) return std::nullopt;
+  int flat = 0;
+  for (size_t i = 0; i < ref->chip; i++) flat += static_cast<int>(chips[i].sensors.size());
+  return flat + static_cast<int>(ref->sensor);
+}
+
 Sampler::Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips) : fs_(std::move(fs)), chips_(std::move(chips)) {
   for (const auto& c : chips_) sensorCount_ += static_cast<int>(c.sensors.size());
   qRegisterMetaType<Snapshot>();
