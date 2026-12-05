@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.1.0] - 2026-12-05
+
 ### Added
 
 - **Summary** page: live CPU load, CPU temperature, memory and uptime tiles,
