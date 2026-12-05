@@ -6,10 +6,14 @@ and checked in the running app before the next one starts.
 
 Guiding rules for every step:
 
-- **No root by default.** Read what the kernel exposes to a normal user;
-  anything that needs privileges (MSRs, raw SMART, SPD over SMBus, RAPL on
-  recent kernels) goes through an optional helper later, and the UI says
-  clearly which values need it.
+- **The UI never needs root.** Read what the kernel exposes to a normal
+  user; anything that needs privileges (fan control, MSRs, raw SMART, SPD
+  over SMBus, RAPL on recent kernels) goes through one privileged-operations
+  interface, served either by a small polkit helper or directly when lhwmon
+  already runs as root. The UI says clearly which values need it.
+- **Fans fail safe.** Whenever lhwmon stops controlling a fan (exit, crash,
+  helper killed, sensor lost) the channel goes back to the firmware/automatic
+  mode it was in before.
 - **No distribution-specific dependencies.** Read `/sys` and `/proc`
   directly; `dlopen` optional vendor libraries (NVML) at runtime; look up
   database files (`pci.ids`, `usb.ids`) in every known location with a
@@ -35,65 +39,78 @@ Guiding rules for every step:
    caches, instruction-set badges (supported / not supported), cpufreq
    driver, governor, EPP, boost state, CPU vulnerabilities and mitigations,
    microcode.
-5. **Memory page.** RAM and swap usage over time, `/proc/meminfo` breakdown,
+5. **Privileged operations.** One interface in the core for everything
+   that needs root, with two backends: direct access when lhwmon runs as
+   root (`sudo -E`, headless service), and a small helper started through
+   polkit (`pkexec`) when it runs as a normal user. The helper accepts only
+   a fixed list of validated requests (write `pwmN`/`pwmN_enable` under
+   `/sys/class/hwmon`, read MSRs, SMART and SPD, read RAPL) and no paths or
+   commands from the client. Works from the AppImage; the polkit policy is
+   installed on demand.
+6. **Fan control.** Per fan: firmware/automatic, fixed duty, or a curve
+   (temperature source, points, hysteresis, minimum duty, spin-up boost,
+   step limits). Calibration wizard (start/stop duty and RPM per PWM step),
+   fan-to-PWM pairing check, profiles (silent / balanced / full) saved per
+   machine, live preview of duty and RPM. Fail-safe restore of the original
+   `pwmN_enable` on exit, crash or lost sensor; watchdog in the helper.
+7. **Memory page.** RAM and swap usage over time, `/proc/meminfo` breakdown,
    zram/zswap, DIMM temperatures; DIMM modules (size, speed, part number)
    from `spd5118`/`ee1004` EEPROMs when readable.
-6. **Motherboard & firmware page.** All unprivileged DMI fields, UEFI vs
+8. **Motherboard & firmware page.** All unprivileged DMI fields, UEFI vs
    legacy boot, Secure Boot state, Super I/O chip, chassis.
-7. **Graphics page.** Per GPU: name, board, driver and version, VRAM,
+9. **Graphics page.** Per GPU: name, board, driver and version, VRAM,
    PCIe link (current vs maximum), clocks, load, temperatures, power, fan.
    amdgpu and i915/xe from sysfs; NVIDIA through NVML loaded at runtime.
    Monitors: EDID decoding (name, size, resolution, refresh, manufacture date).
-8. **Storage page.** Drives and partitions, file system usage, transport
+10. **Storage page.** Drives and partitions, file system usage, transport
    and link speed, live read/write throughput from `/sys/block/*/stat`,
-   NVMe health log and SATA SMART (through the helper or `smartctl --json`
+   NVMe health log and SATA SMART (through the privileged helper or `smartctl --json`
    when available), drive temperature.
-9. **Network page.** Interfaces, addresses, link speed/duplex, Wi-Fi signal,
+11. **Network page.** Interfaces, addresses, link speed/duplex, Wi-Fi signal,
    live up/down rates from `/sys/class/net/*/statistics`.
-10. **Devices page.** PCI tree (names from `pci.ids`, class, driver, link
+12. **Devices page.** PCI tree (names from `pci.ids`, class, driver, link
     speed/width) and USB tree (speed, power, names from `usb.ids`).
-11. **Power page.** Batteries (wear level, cycles, charge/discharge rate),
+13. **Power page.** Batteries (wear level, cycles, charge/discharge rate),
     AC state, UPS through `power_supply`, CPU/GPU package power where exposed
     (RAPL, amdgpu `power1_average`).
-12. **Operating system page.** Distribution, kernel and command line,
+14. **Operating system page.** Distribution, kernel and command line,
     desktop and session, init system, loaded modules, uptime and boots.
 
 ## Monitoring features
 
-13. **Sensor customisation.** Rename, hide and reorder sensors and chips;
+15. **Sensor customisation.** Rename, hide and reorder sensors and chips;
     per-sensor offset/scale; °C/°F; decimals; saved per machine
     (keyed by chip id, which survives reboots).
-14. **Graph workspace.** Drag sensors into zoomable multi-line charts,
+16. **Graph workspace.** Drag sensors into zoomable multi-line charts,
     selectable time window, save as PNG/CSV.
-15. **Logging.** CSV/JSON logging of selected sensors with interval and
+17. **Logging.** CSV/JSON logging of selected sensors with interval and
     file rotation; session markers.
-16. **Alerts.** Per-sensor thresholds with hysteresis, duration and
+18. **Alerts.** Per-sensor thresholds with hysteresis, duration and
     cooldown; actions: desktop notification, sound, run a command.
-17. **Tray and compact widget.** Sensor values in the tray (StatusNotifier),
+19. **Tray and compact widget.** Sensor values in the tray (StatusNotifier),
     always-on-top compact panel.
-18. **Diagnostics: "why is this sensor missing?"** Detect Super I/O chips
+20. **Diagnostics: "why is this sensor missing?"** Detect Super I/O chips
     without a driver, ACPI resource conflicts, `drivetemp` not loaded, RAPL
     permissions, NVIDIA without NVML; show the fix.
-19. **Board label profiles.** Curated labels and scaling for common Super
+21. **Board label profiles.** Curated labels and scaling for common Super
     I/O channels keyed by DMI board name (`in4` -> "+12V").
 
 ## Tools
 
-20. **Report.** HTML, plain text and JSON report of every page, with a
+22. **Report.** HTML, plain text and JSON report of every page, with a
     privacy option that leaves out serial numbers and MAC addresses.
-21. **Stability test.** CPU, FPU, cache, memory and GPU load with live
+23. **Stability test.** CPU, FPU, cache, memory and GPU load with live
     graphs, throttling detection and a summary of peaks.
-22. **Benchmarks.** Memory and cache bandwidth/latency, CPU integer, FPU,
+24. **Benchmarks.** Memory and cache bandwidth/latency, CPU integer, FPU,
     crypto (AES, SHA-3) and compression tests, with saved results to compare.
-23. **Disk benchmark.** Read tests (sequential, random, access time); write
+25. **Disk benchmark.** Read tests (sequential, random, access time); write
     tests only on explicit, repeated confirmation.
-24. **Monitor test patterns.** Calibration, grid, colour and dead-pixel
+26. **Monitor test patterns.** Calibration, grid, colour and dead-pixel
     screens.
 
 ## Later
 
-25. Optional privileged helper (polkit) for MSR, SMART, SPD and RAPL.
-26. Remote monitoring: a headless mode with an authenticated HTTP/JSON and
+27. Remote monitoring: a headless mode with an authenticated HTTP/JSON and
     Prometheus endpoint.
-27. Light theme and theme following the desktop.
-28. `.deb`, `.rpm`, Flatpak and AUR packages.
+28. Light theme and theme following the desktop.
+29. `.deb`, `.rpm`, Flatpak and AUR packages.

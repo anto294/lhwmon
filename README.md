@@ -8,8 +8,10 @@
 one modern desktop app, built with C++17 and Qt 6.
 
 It reads what the kernel already exposes to a normal user (`/sys`, `/proc`),
-so it needs **no root access, no daemon and no extra system packages**, and
-the same AppImage runs on any recent distribution.
+so monitoring needs **no root access, no daemon and no extra system
+packages**, and the same AppImage runs on any recent distribution. Features
+that change the hardware, such as fan control, are planned through a small
+polkit helper, or directly when lhwmon runs as root.
 
 ## Features
 
