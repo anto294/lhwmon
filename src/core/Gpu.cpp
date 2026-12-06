@@ -38,21 +38,6 @@ double gtsForGeneration(unsigned gen) {
 
 }  // namespace
 
-int pcieGeneration(double gts) {
-  if (gts <= 0) return 0;
-  static const double kRates[] = {2.5, 5, 8, 16, 32, 64, 128};
-  for (int i = 0; i < 7; i++) {
-    if (std::fabs(gts - kRates[i]) < kRates[i] * 0.1) return i + 1;
-  }
-  return 0;
-}
-
-double parseLinkSpeed(const std::string& text) {
-  char* end = nullptr;
-  const double v = std::strtod(text.c_str(), &end);
-  return end != text.c_str() && v > 0 ? v : 0;
-}
-
 double parseDpmTable(const std::string& text, bool highest) {
   double result = kNaN;
   for (const auto& line : splitLines(text)) {
@@ -108,8 +93,7 @@ GpuDetails readGpuDetails(const SysFs& fs, const GpuInfo& gpu) {
       break;
     }
   }
-  d.linkMax.gts = parseLinkSpeed(readTrim(fs, dev + "/max_link_speed"));
-  d.linkMax.width = static_cast<int>(fs.readInt(dev + "/max_link_width").value_or(0));
+  d.linkMax = readPcieLink(fs, dev, true);
   d.bootVga = fs.readInt(dev + "/boot_vga").value_or(0) == 1;
   d.vramVendor = readTrim(fs, dev + "/mem_info_vram_vendor");
   if (auto v = fs.readInt(dev + "/mem_info_vram_total"); v && *v > 0) d.vramTotal = static_cast<uint64_t>(*v);
@@ -135,8 +119,7 @@ GpuSample GpuSysfsSampler::sample(const SysFs& fs, const GpuDetails& gpu, double
   if (auto t = fs.readText(dev + "/pp_dpm_mclk")) s.memMhz = parseDpmTable(*t);
   if (std::isnan(s.coreMhz)) s.coreMhz = readNumber(fs, gpu.drmPath + "/gt_act_freq_mhz");   // i915
   if (std::isnan(s.coreMhz)) s.coreMhz = readNumber(fs, dev + "/tile0/gt0/freq0/act_freq");  // xe
-  s.link.gts = parseLinkSpeed(readTrim(fs, dev + "/current_link_speed"));
-  s.link.width = static_cast<int>(fs.readInt(dev + "/current_link_width").value_or(0));
+  s.link = readPcieLink(fs, dev, false);
 
   if (!gpu.hwmonPath.empty()) {
     const std::string h = gpu.hwmonPath + "/";

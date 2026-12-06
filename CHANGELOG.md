@@ -36,6 +36,20 @@ Notable changes to lhwmon, release by release. Format loosely follows
   amdgpu, i915, xe and nouveau are read from sysfs; NVIDIA cards through
   the NVIDIA management library when installed, with a clear message when
   it is missing or the driver was updated without a restart.
+- **Storage** page. Overview, per drive: read and write speed with
+  history, busy time, temperature, a health verdict (Good, Needs
+  attention, Failing) with the wear, hours in use and data written, and
+  the space left on each mounted file system. Expert mode adds a Health
+  tab (the whole NVMe health log: spare blocks, endurance used, data
+  read and written, power cycles, unsafe shutdowns, data errors, every
+  temperature sensor; or the SATA SMART attributes with their limits and
+  the last self-test) and a Drives tab (model, serial, firmware, PCIe /
+  SATA / USB link, controller, sector size, partition table, scheduler,
+  activity since boot including TRIM, and the partitions with type, file
+  system, label and mount point, through LUKS, LVM and RAID). Everything
+  but drive health works without administrator access.
+- Administrator helper: NVMe health log and SATA SMART requests (protocol
+  version 2).
 - Summary: the Memory row names the modules ("4 × 16 GB DDR4").
 
 ### Fixed

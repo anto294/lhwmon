@@ -11,7 +11,7 @@ It reads what the kernel already exposes to a normal user (`/sys`, `/proc`),
 so monitoring needs **no root access, no daemon and no extra system
 packages**, and the same AppImage runs on any recent distribution.
 
-What does need root (CPU package power on most distributions, fan control) goes through `lhwmon-helper`, a small program started with pkexec when
+What does need root (CPU package power on most distributions, drive health, fan control) goes through `lhwmon-helper`, a small program started with pkexec when
 you click **Standard access** in the top-right corner, or directly when
 lhwmon already runs as root. The helper accepts only a fixed list of
 validated requests (no paths, no commands), and every fan it touched goes
@@ -40,6 +40,13 @@ back to how it was when lhwmon exits, crashes or stops answering.
   the NVIDIA management library), and the connected monitors. Expert mode
   adds driver and firmware versions, PCIe link, what limits the clocks, and
   every monitor's EDID.
+- **Storage**: per drive read and write speed, busy time, temperature,
+  a health verdict with wear, hours in use and data written, and the
+  space left on its file systems. Expert mode adds the full NVMe health log
+  or SATA SMART attributes, identification, PCIe / SATA / USB link,
+  activity since boot, and the partitions with what sits on them (LUKS,
+  LVM, RAID included). Drive health needs administrator access; the rest
+  does not.
 - **Motherboard**: board, firmware version and age, Secure Boot, TPM and
   firmware startup time. Expert mode adds the UEFI boot entries, boot loader
   and boot times, the Super I/O sensor chip, TPM details, ACPI tables and
@@ -112,7 +119,7 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `memory`, `graphics`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `board/boot`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `memory`, `graphics`, `storage`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |

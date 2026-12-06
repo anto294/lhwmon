@@ -119,6 +119,9 @@ jobs:
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page graphics --screenshot smoke-graphics.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page graphics/details --screenshot smoke-graphics-details.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page graphics/monitors --screenshot smoke-graphics-monitors.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page storage --screenshot smoke-storage.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page storage/health --screenshot smoke-storage-health.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page storage/drives --screenshot smoke-storage-drives.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page board --screenshot smoke-board.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page board/boot --screenshot smoke-board-boot.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page board/platform --screenshot smoke-board-platform.png

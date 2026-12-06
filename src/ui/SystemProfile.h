@@ -11,6 +11,7 @@
 #include "Gpu.h"
 #include "Memory.h"
 #include "PciIds.h"
+#include "Storage.h"
 #include "SysFs.h"
 #include "SystemInfo.h"
 
@@ -34,6 +35,8 @@ struct SystemProfile {
   lhw::Nvml::Status nvmlStatus = lhw::Nvml::Status::NotTried;
   std::vector<lhw::Monitor> monitors;
   std::vector<lhw::DiskInfo> disks;
+  std::vector<lhw::Drive> drives;           // with partitions and file systems
+  std::vector<lhw::MountedFs> filesystems;  // mounted, indexes into drives
   std::vector<lhw::NetInterface> nics;
   uint64_t memTotal = 0;
   std::vector<lhw::MemoryModule> modules;  // from the SPD EEPROMs, when readable

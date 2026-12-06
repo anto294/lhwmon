@@ -17,16 +17,6 @@
 // runtime when the NVIDIA utilities are installed.
 namespace lhw {
 
-struct PcieLink {
-  double gts = 0;  // transfer rate per lane, GT/s
-  int width = 0;   // lanes
-  bool known() const { return gts > 0 && width > 0; }
-};
-// PCIe generation from the per-lane rate: 2.5 -> 1, 8 -> 3, 16 -> 4. 0 unknown.
-int pcieGeneration(double gts);
-// "16.0 GT/s PCIe" -> 16.0.
-double parseLinkSpeed(const std::string& text);
-
 // Facts about a GPU that do not change while running.
 struct GpuDetails {
   std::string devicePath;     // canonical PCI device dir
@@ -43,8 +33,6 @@ struct GpuDetails {
   double maxCoreMhz = 0, maxMemMhz = 0;
 };
 GpuDetails readGpuDetails(const SysFs& fs, const GpuInfo& gpu);
-
-constexpr double kNaN = std::numeric_limits<double>::quiet_NaN();
 
 // One round of live readings; NaN / 0 / -1 where the driver does not say.
 struct GpuSample {

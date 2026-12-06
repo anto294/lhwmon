@@ -17,6 +17,15 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   for (const auto& g : p.gpus) p.gpuDetails.push_back(lhw::readGpuDetails(fs, g));
   p.monitors = lhw::readMonitors(fs);
   p.disks = lhw::readDisks(fs);
+  p.drives = lhw::readDrives(fs);
+  for (auto& d : p.drives) {
+    if (d.pci.vendor == 0) continue;
+    const std::string vendor = pciIds.vendor(d.pci.vendor), device = pciIds.device(d.pci.vendor, d.pci.device);
+    d.controllerName = vendor;
+    if (!vendor.empty() && !device.empty()) d.controllerName += ' ';
+    d.controllerName += device;
+  }
+  p.filesystems = lhw::mountedFilesystems(p.drives);
   p.nics = lhw::readNetInterfaces(fs);
   if (auto m = lhw::readMemInfo(fs)) p.memTotal = m->total;
   p.modules = lhw::readMemoryModules(fs);

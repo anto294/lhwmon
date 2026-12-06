@@ -58,6 +58,53 @@ lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
   return nvml_.status();
 }
 
+void Sampler::attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems) {
+  drives_ = std::move(drives);
+  filesystems_ = std::move(filesystems);
+  driveMeters_.assign(drives_.size(), lhw::DriveActivityMeter());
+  health_.assign(drives_.size(), DriveHealthReading());
+  for (size_t i = 0; i < drives_.size(); i++) {
+    const auto& d = drives_[i];
+    health_[i].supported = !d.controller.empty() ||
+                           (lhw::priv::validScsiDiskName(d.name) && (d.transport == "SATA" || d.transport == "USB"));
+  }
+}
+
+void Sampler::refreshHealth() { healthDue_ = true; }
+
+void Sampler::readHealth(const std::shared_ptr<lhw::priv::HelperClient>& helper, qint64 now) {
+  for (size_t i = 0; i < drives_.size(); i++) {
+    DriveHealthReading& r = health_[i];
+    if (!r.supported) continue;
+    const auto& d = drives_[i];
+    std::string error;
+    r.read = true;
+    if (!d.controller.empty()) {
+      const auto payload = helper->request("nvme-health " + d.controller, 5000, &error);
+      const auto bytes = payload ? lhw::fromHex(*payload) : std::nullopt;
+      r.nvme = bytes ? lhw::parseNvmeHealth(*bytes) : std::nullopt;
+      if (payload && !r.nvme) error = "unreadable answer";
+    } else {
+      const auto payload = helper->request("ata-smart " + d.name, 5000, &error);
+      if (!payload && error == "standby") {
+        r.error = r.hasData() ? std::string() : error;  // asleep: keep what was read before
+        continue;
+      }
+      if (payload) {
+        const auto space = payload->find(' ');
+        const auto data = lhw::fromHex(payload->substr(0, space));
+        const auto thresholds = space == std::string::npos ? std::nullopt : lhw::fromHex(payload->substr(space + 1));
+        r.ata = data ? lhw::parseAtaSmart(*data, thresholds.value_or(std::vector<uint8_t>{})) : std::nullopt;
+        if (!r.ata) error = "unreadable answer";
+      } else {
+        r.ata.reset();
+      }
+    }
+    r.error = r.hasData() ? std::string() : error;
+    if (r.hasData()) r.msecsSinceEpoch = now;
+  }
+}
+
 void Sampler::start(int intervalMs) {
   if (thread_) return;
   thread_ = std::make_unique<QThread>();
@@ -156,5 +203,42 @@ void Sampler::tick() {
     if (g.driver == "nvidia") nv = nvml_.sample(g.slot);
     s.gpus.push_back(nv ? *nv : gpuSamplers_[i].sample(fs_, g, now));
   }
+
+  s.drives.reserve(drives_.size());
+  for (size_t i = 0; i < drives_.size(); i++) {
+    DriveSample d;
+    if (auto st = lhw::parseBlockStat(fs_.readText("/sys/block/" + drives_[i].name + "/stat").value_or(""))) {
+      d.io = driveMeters_[i].update(*st, now);
+      d.readBytes = st->readBytes();
+      d.writeBytes = st->writeBytes();
+      d.discardBytes = st->discardSectors * 512;
+      d.ioTicksMs = st->ioTicksMs;
+    }
+    d.temp = lhw::readDriveTemperature(fs_, drives_[i]);
+    s.drives.push_back(d);
+  }
+  s.filesystems.reserve(filesystems_.size());
+  for (const auto& f : filesystems_) s.filesystems.push_back(lhw::readFsUsage(fs_, f.mountpoints.front()));
+
+  // Drive health: once a minute (the counters move slowly), and right away
+  // when administrator access arrives or the page asks.
+  const bool anySupported =
+      std::any_of(health_.begin(), health_.end(), [](const DriveHealthReading& r) { return r.supported; });
+  if (anySupported) {
+    std::shared_ptr<lhw::priv::HelperClient> helper;
+    {
+      std::lock_guard<std::mutex> lock(helperMutex_);
+      helper = helper_;
+    }
+    const bool running = helper && helper->running();
+    if (!running) {
+      healthDue_ = true;  // read as soon as access is granted
+    } else if (healthDue_.exchange(false) || s.msecsSinceEpoch - lastHealth_ >= 60000) {
+      lastHealth_ = s.msecsSinceEpoch;
+      readHealth(helper, s.msecsSinceEpoch);
+    }
+    s.healthNeedsAccess = !running;
+  }
+  s.health = health_;
   emit sampled(s);
 }

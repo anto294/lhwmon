@@ -33,6 +33,8 @@ add_library(lhwcore STATIC
     src/core/Firmware.cpp
     src/core/Gpu.cpp
     src/core/Edid.cpp
+    src/core/Storage.cpp
+    src/core/Smart.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
@@ -70,6 +72,7 @@ add_executable(lhwmon
     src/ui/MemoryPage.cpp
     src/ui/BoardPage.cpp
     src/ui/GraphicsPage.cpp
+    src/ui/StoragePage.cpp
     src/ui/Privileges.cpp
     src/ui/FanManager.cpp
     src/ui/FansPage.cpp

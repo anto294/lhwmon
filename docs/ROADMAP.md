@@ -84,12 +84,16 @@ Guiding rules for every step:
    without a restart). Monitors from EDID: maker, model, date, size,
    native mode, refresh range, FreeSync, input, HDR.
 
+10. **Storage page.** Per drive: read / write speed, busy time,
+    temperature, health verdict with wear, hours and data written, space
+    left on its file systems. Expert: NVMe health log or SATA SMART
+    attributes (read by the helper through the NVMe admin ioctl and ATA
+    pass-through, no smartctl needed), identification, PCIe / SATA / USB
+    link, activity since boot, partitions through LUKS / LVM / RAID with
+    file systems and mount points from udev's database, no root needed.
+
 ## Next
 
-10. **Storage page.** Drives and partitions, file system usage, transport
-   and link speed, live read/write throughput from `/sys/block/*/stat`,
-   NVMe health log and SATA SMART (through the privileged helper or `smartctl --json`
-   when available), drive temperature.
 11. **Network page.** Interfaces, addresses, link speed/duplex, Wi-Fi signal,
    live up/down rates from `/sys/class/net/*/statistics`.
 12. **Devices page.** PCI tree (names from `pci.ids`, class, driver, link

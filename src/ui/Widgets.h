@@ -92,6 +92,9 @@ class LiveChart : public QWidget {
   void addSeries(const lhw::Series* series, const QColor& color);
   void setRange(double lo, double hi);  // fixed scale
   void setAutoRange(double minSpan);    // scale follows the data
+  // Scale from 0 up to the highest value seen (at least `minTop`): rates
+  // and other quantities that are never negative.
+  void setAutoTop(double minTop);
   void setUnit(const QString& unit) { unit_ = unit; }
   void setShowScale(bool show) { showScale_ = show; }
 
@@ -105,6 +108,7 @@ class LiveChart : public QWidget {
   };
   QList<Line> lines_;
   bool fixed_ = true;
+  bool zeroBased_ = false;
   double lo_ = 0, hi_ = 100, minSpan_ = 1;
   QString unit_;
   bool showScale_ = true;

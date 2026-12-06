@@ -92,13 +92,21 @@ void LiveChart::addSeries(const lhw::Series* series, const QColor& color) { line
 
 void LiveChart::setRange(double lo, double hi) {
   fixed_ = true;
+  zeroBased_ = false;
   lo_ = lo;
   hi_ = hi;
 }
 
 void LiveChart::setAutoRange(double minSpan) {
   fixed_ = false;
+  zeroBased_ = false;
   minSpan_ = minSpan;
+}
+
+void LiveChart::setAutoTop(double minTop) {
+  fixed_ = false;
+  zeroBased_ = true;
+  minSpan_ = minTop;
 }
 
 void LiveChart::paintEvent(QPaintEvent*) {
@@ -119,6 +127,12 @@ void LiveChart::paintEvent(QPaintEvent*) {
       lo = 0;
       hi = minSpan_;
     }
+    if (zeroBased_) {
+      lo = 0;
+      hi = std::max(minSpan_, hi * 1.1);
+    }
+  }
+  if (!fixed_ && !zeroBased_) {
     const double pad = std::max(minSpan_, hi - lo) * 0.15;
     lo -= pad;
     hi += pad;

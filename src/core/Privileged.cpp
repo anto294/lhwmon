@@ -1,9 +1,13 @@
 #include "Privileged.h"
 
 #include <fcntl.h>
+#include <linux/nvme_ioctl.h>
 #include <poll.h>
+#include <scsi/sg.h>
 #include <signal.h>
 #include <spawn.h>
+#include <sys/ioctl.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -14,6 +18,8 @@
 #include <cstdio>
 #include <cstring>
 #include <sstream>
+
+#include "Smart.h"
 
 extern char** environ;
 
@@ -77,6 +83,16 @@ int64_t nowMs() {
 bool validHwmonName(const std::string& name) {
   if (name.size() < 6 || name.size() > 10 || name.compare(0, 5, "hwmon") != 0) return false;
   return std::all_of(name.begin() + 5, name.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+bool validNvmeName(const std::string& name) {
+  if (name.size() < 5 || name.size() > 7 || name.compare(0, 4, "nvme") != 0) return false;
+  return std::all_of(name.begin() + 4, name.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+bool validScsiDiskName(const std::string& name) {
+  if (name.size() < 3 || name.size() > 5 || name.compare(0, 2, "sd") != 0) return false;
+  return std::all_of(name.begin() + 2, name.end(), [](char c) { return c >= 'a' && c <= 'z'; });
 }
 
 bool msrAllowed(uint32_t reg) {
@@ -185,6 +201,110 @@ std::string Executor::readMsr(int cpu, uint32_t reg) const {
   return buf;
 }
 
+namespace {
+
+// Opens /dev/<name> read-only and checks it is the kind of device expected.
+int openDevice(const SysFs& fs, const std::string& name, bool block, std::string* error) {
+  const std::string path = fs.resolve("/dev/" + name);
+  const int fd = ::open(path.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
+  if (fd < 0) {
+    *error = errno == ENOENT ? "no such device" : std::strerror(errno);
+    return -1;
+  }
+  struct stat st{};
+  if (::fstat(fd, &st) != 0 || (block ? !S_ISBLK(st.st_mode) : !S_ISCHR(st.st_mode))) {
+    ::close(fd);
+    *error = "not a device";
+    return -1;
+  }
+  return fd;
+}
+
+}  // namespace
+
+std::string Executor::readNvmeHealth(const std::string& controller) const {
+  std::string e;
+  const int fd = openDevice(fs_, controller, false, &e);
+  if (fd < 0) return err(e);
+  std::vector<uint8_t> page(512);
+  nvme_admin_cmd cmd{};
+  cmd.opcode = 0x02;  // Get Log Page
+  cmd.nsid = 0xffffffff;
+  cmd.addr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(page.data()));
+  cmd.data_len = static_cast<uint32_t>(page.size());
+  cmd.cdw10 = ((static_cast<uint32_t>(page.size()) / 4U - 1U) << 16U) | 0x02U;  // dwords - 1, log 02h
+  cmd.timeout_ms = 5000;
+  const int rc = ::ioctl(fd, NVME_IOCTL_ADMIN_CMD, &cmd);
+  const int savedErrno = errno;
+  ::close(fd);
+  if (rc < 0) return err(std::strerror(savedErrno));
+  if (rc > 0) return err("the drive refused the request");  // NVMe status code
+  return "ok " + toHex(page);
+}
+
+std::string Executor::readAtaSmart(const std::string& disk) const {
+  std::string e;
+  const int fd = openDevice(fs_, disk, true, &e);
+  if (fd < 0) return err(e);
+  // ATA PASS-THROUGH (16), PIO data-in, one 512-byte sector: SMART READ
+  // DATA (feature D0h), then READ THRESHOLDS (D1h).
+  const auto smart = [fd](uint8_t feature, std::vector<uint8_t>& out, std::string* error) {
+    out.assign(512, 0);
+    uint8_t cdb[16] = {0x85, 0x08 /* PIO data-in */, 0x0e, 0, feature, 0, 1, 0, 0, 0, 0x4f, 0, 0xc2, 0, 0xb0, 0};
+    uint8_t sense[32] = {};
+    sg_io_hdr_t io{};
+    io.interface_id = 'S';
+    io.dxfer_direction = SG_DXFER_FROM_DEV;
+    io.cmd_len = sizeof cdb;
+    io.mx_sb_len = sizeof sense;
+    io.dxfer_len = static_cast<unsigned>(out.size());
+    io.dxferp = out.data();
+    io.cmdp = cdb;
+    io.sbp = sense;
+    io.timeout = 5000;
+    if (::ioctl(fd, SG_IO, &io) < 0) {
+      *error = std::strerror(errno);
+      return false;
+    }
+    // A check condition with "recovered error" or "no sense" still carries the data.
+    const unsigned format = sense[0] & 0x7fU;  // 0x72/0x73: descriptor format
+    const unsigned key = io.sb_len_wr > 2 ? (format >= 0x72U ? sense[1] : sense[2]) & 0x0fU : 0U;
+    if (io.host_status != 0 || (io.driver_status & 0x07U) != 0 || (io.status != 0 && key != 0 && key != 1)) {
+      *error = "the drive does not answer SMART requests";
+      return false;
+    }
+    return true;
+  };
+  // Asking a spun-down disk for SMART data wakes it up. CHECK POWER MODE
+  // (non-data, with the registers returned) does not: leave sleepers be.
+  {
+    uint8_t cdb[16] = {0x85, 0x06 /* non-data */, 0x20 /* return registers */, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xe5,
+                       0};
+    std::vector<uint8_t> sense(32, 0);
+    sg_io_hdr_t io{};
+    io.interface_id = 'S';
+    io.dxfer_direction = SG_DXFER_NONE;
+    io.cmd_len = sizeof cdb;
+    io.mx_sb_len = static_cast<unsigned char>(sense.size());
+    io.cmdp = cdb;
+    io.sbp = sense.data();
+    io.timeout = 5000;
+    if (::ioctl(fd, SG_IO, &io) == 0) {
+      sense.resize(io.sb_len_wr);
+      if (ataSenseCount(sense) == 0) {
+        ::close(fd);
+        return err("standby");
+      }
+    }
+  }
+  std::vector<uint8_t> data, thresholds;
+  const bool ok = smart(0xd0, data, &e);
+  if (ok && !smart(0xd1, thresholds, &e)) thresholds.clear();  // the data alone is still useful
+  ::close(fd);
+  if (!ok) return err(e);
+  return "ok " + toHex(data) + (thresholds.empty() ? std::string() : " " + toHex(thresholds));
+}
+
 std::string Executor::handle(const std::string& line) {
   const auto w = words(line);
   if (w.empty()) return err("empty request");
@@ -212,6 +332,15 @@ std::string Executor::handle(const std::string& line) {
     if (!cpu || *cpu > 8191) return err("bad cpu");
     if (!reg || *reg > 0xffffffffULL || !msrAllowed(static_cast<uint32_t>(*reg))) return err("register not allowed");
     return readMsr(static_cast<int>(*cpu), static_cast<uint32_t>(*reg));
+  }
+
+  if (op == "nvme-health" && w.size() == 2) {
+    if (!validNvmeName(w[1])) return err("bad controller name");
+    return readNvmeHealth(w[1]);
+  }
+  if (op == "ata-smart" && w.size() == 2) {
+    if (!validScsiDiskName(w[1])) return err("bad disk name");
+    return readAtaSmart(w[1]);
   }
 
   if ((op == "pwm" || op == "pwm-mode") && w.size() == 4) {

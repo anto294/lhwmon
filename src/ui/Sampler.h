@@ -3,6 +3,7 @@
 #include <QMetaType>
 #include <QObject>
 #include <QVector>
+#include <atomic>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -13,12 +14,33 @@
 #include "Memory.h"
 #include "ProcStats.h"
 #include "Rapl.h"
+#include "Smart.h"
+#include "Storage.h"
 #include "SysFs.h"
 
 class QTimer;
 namespace lhw::priv {
 class HelperClient;
 }
+
+// Live state of one drive.
+struct DriveSample {
+  lhw::DriveActivity io;
+  double temp = qQNaN();                                     // °C from its sensor
+  uint64_t readBytes = 0, writeBytes = 0, discardBytes = 0;  // since boot
+  uint64_t ioTicksMs = 0;
+};
+
+// The last health data read from a drive through the helper.
+struct DriveHealthReading {
+  bool supported = false;  // a kind of drive the helper can ask (NVMe, SATA, USB)
+  bool read = false;       // tried since administrator access was granted
+  std::optional<lhw::NvmeHealth> nvme;
+  std::optional<lhw::AtaSmart> ata;
+  std::string error;  // why there is no data
+  qint64 msecsSinceEpoch = 0;
+  bool hasData() const { return nvme.has_value() || ata.has_value(); }
+};
 
 // One round of live readings. Sensor values are flat, in the order of
 // Sampler::chips() (chip by chip, sensor by sensor); NaN = read failed.
@@ -41,6 +63,12 @@ struct Snapshot {
   QVector<double> sensors;
   // Per GPU, in the order of SystemProfile::gpus.
   std::vector<lhw::GpuSample> gpus;
+  // Per drive / mounted file system, in the order of SystemProfile::drives
+  // and SystemProfile::filesystems.
+  std::vector<DriveSample> drives;
+  std::vector<std::optional<lhw::FsUsage>> filesystems;
+  std::vector<DriveHealthReading> health;
+  bool healthNeedsAccess = false;  // some drive has health data, but the helper is not running
 };
 Q_DECLARE_METATYPE(Snapshot)
 
@@ -74,7 +102,12 @@ class Sampler : public QObject {
   // (NotTried when there is no NVIDIA card, or with a synthetic root).
   lhw::Nvml::Status attachGpus(std::vector<lhw::GpuDetails>& gpus);
 
-  // Thread-safe: the helper used for root-only readings (RAPL), or null.
+  // Before start(): the drives and mounted file systems to watch.
+  void attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems);
+  // Thread-safe: read drive health again on the next tick.
+  void refreshHealth();
+
+  // Thread-safe: the helper used for root-only readings (RAPL, SMART), or null.
   void setHelper(std::shared_ptr<lhw::priv::HelperClient> helper);
 
  signals:
@@ -82,6 +115,7 @@ class Sampler : public QObject {
 
  private:
   void tick();
+  void readHealth(const std::shared_ptr<lhw::priv::HelperClient>& helper, qint64 now);
 
   const lhw::SysFs fs_;
   const std::vector<lhw::Chip> chips_;
@@ -93,6 +127,12 @@ class Sampler : public QObject {
   std::vector<lhw::GpuDetails> gpus_;
   std::vector<lhw::GpuSysfsSampler> gpuSamplers_;
   lhw::Nvml nvml_;
+  std::vector<lhw::Drive> drives_;
+  std::vector<lhw::MountedFs> filesystems_;
+  std::vector<lhw::DriveActivityMeter> driveMeters_;
+  std::vector<DriveHealthReading> health_;
+  qint64 lastHealth_ = 0;
+  std::atomic<bool> healthDue_{true};
   std::mutex helperMutex_;
   std::shared_ptr<lhw::priv::HelperClient> helper_;
 };

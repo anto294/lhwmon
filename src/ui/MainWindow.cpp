@@ -24,6 +24,7 @@
 #include "ProcessorPage.h"
 #include "Sampler.h"
 #include "SensorsPage.h"
+#include "StoragePage.h"
 #include "SummaryPage.h"
 #include "Theme.h"
 
@@ -124,6 +125,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   graphics_ = new GraphicsPage(profile_);
   addPage({QStringLiteral("graphics"), tr("Graphics"), tr("GPUs, clocks, temperatures and monitors"),
            QStringLiteral("gpu"), tr("Hardware"), graphics_});
+  storage_ = new StoragePage(profile_, privileges_);
+  addPage({QStringLiteral("storage"), tr("Storage"), tr("Drives, file systems, activity and health"),
+           QStringLiteral("disk"), tr("Hardware"), storage_});
   board_ = new BoardPage(profile_, sampler_->chips());
   addPage({QStringLiteral("board"), tr("Motherboard"), tr("Board, firmware, boot and security"),
            QStringLiteral("board"), tr("Hardware"), board_});
@@ -162,13 +166,14 @@ void MainWindow::updateAccess() {
   } else if (elevated) {
     access_->setText(privileges_->runningAsRoot() ? tr("Running as root") : tr("Administrator"));
     access_->setToolTip(privileges_->runningAsRoot()
-                            ? tr("lhwmon runs as root: protected sensors and fan control are available.")
-                            : tr("Protected sensors and fan control are available. Click to drop administrator "
-                                 "access; fans go back to how they were."));
+                            ? tr("lhwmon runs as root: protected sensors, drive health and fan control are "
+                                 "available.")
+                            : tr("Protected sensors, drive health and fan control are available. Click to drop "
+                                 "administrator access; fans go back to how they were."));
   } else {
     access_->setText(tr("Standard access"));
     access_->setToolTip(
-        tr("Some readings (CPU package power) and fan control need administrator access. "
+        tr("Some readings (CPU package power, drive health) and fan control need administrator access. "
            "Click to authorise."));
   }
   access_->setIcon(
@@ -292,8 +297,8 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"), QStringLiteral("sensors"), QStringLiteral("processor"),
-          QStringLiteral("memory"),  QStringLiteral("board"),   QStringLiteral("fans")};
+  return {QStringLiteral("summary"),  QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("memory"),
+          QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("board"),     QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -321,6 +326,7 @@ void MainWindow::setExpert(bool expert) {
   processor_->setExpert(expert);
   memory_->setExpert(expert);
   graphics_->setExpert(expert);
+  storage_->setExpert(expert);
   board_->setExpert(expert);
   fans_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
@@ -332,6 +338,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   processor_->onSnapshot(s);
   memory_->onSnapshot(s);
   graphics_->onSnapshot(s);
+  storage_->onSnapshot(s);
   fanManager_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")

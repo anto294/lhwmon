@@ -1,7 +1,9 @@
 #include "Devices.h"
 
 #include <cctype>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 
 namespace lhw {
 
@@ -32,6 +34,29 @@ bool readPciAddress(const SysFs& fs, const std::string& devicePath, PciAddress& 
   out.slot = slash == std::string::npos ? devicePath : devicePath.substr(slash + 1);
   out.driver = fs.linkName(devicePath + "/driver");
   return out.vendor != 0;
+}
+
+int pcieGeneration(double gts) {
+  if (gts <= 0) return 0;
+  static const double kRates[] = {2.5, 5, 8, 16, 32, 64, 128};
+  for (int i = 0; i < 7; i++) {
+    if (std::fabs(gts - kRates[i]) < kRates[i] * 0.1) return i + 1;
+  }
+  return 0;
+}
+
+double parseLinkSpeed(const std::string& text) {
+  char* end = nullptr;
+  const double v = std::strtod(text.c_str(), &end);
+  return end != text.c_str() && v > 0 ? v : 0;
+}
+
+PcieLink readPcieLink(const SysFs& fs, const std::string& devicePath, bool maximum) {
+  const std::string prefix = devicePath + (maximum ? "/max_link_" : "/current_link_");
+  PcieLink l;
+  l.gts = parseLinkSpeed(trim(fs.readText(prefix + "speed").value_or("")));
+  l.width = static_cast<int>(fs.readInt(prefix + "width").value_or(0));
+  return l;
 }
 
 std::string shortVendor(uint16_t v) {
@@ -90,12 +115,28 @@ std::vector<GpuInfo> readGpus(const SysFs& fs, const IdDatabase& ids) {
   return out;
 }
 
+bool isVirtualBlockDevice(const std::string& name) {
+  for (const char* p : {"loop", "ram", "zram", "dm-", "md", "nbd"}) {
+    if (startsWith(name, p)) return true;
+  }
+  return false;
+}
+
+std::string diskTransport(const SysFs& fs, const std::string& name) {
+  const std::string target = fs.linkTarget("/sys/block/" + name);
+  if (startsWith(name, "nvme")) return "NVMe";
+  if (startsWith(name, "mmcblk")) return "MMC";
+  if (startsWith(name, "vd") || target.find("/virtio") != std::string::npos) return "Virtual";
+  if (target.find("/usb") != std::string::npos) return "USB";
+  if (target.find("/ata") != std::string::npos) return "SATA";
+  if (startsWith(name, "sr")) return "Optical";
+  return {};
+}
+
 std::vector<DiskInfo> readDisks(const SysFs& fs) {
   std::vector<DiskInfo> out;
   for (const std::string& name : fs.list("/sys/block")) {
-    if (startsWith(name, "loop") || startsWith(name, "ram") || startsWith(name, "zram") || startsWith(name, "dm-") ||
-        startsWith(name, "md") || startsWith(name, "nbd"))
-      continue;
+    if (isVirtualBlockDevice(name)) continue;
     const std::string b = "/sys/block/" + name;
     DiskInfo d;
     d.name = name;
@@ -105,19 +146,7 @@ std::vector<DiskInfo> readDisks(const SysFs& fs) {
     if (d.model.empty()) d.model = trim(fs.readText(b + "/device/name").value_or(""));  // MMC
     d.removable = fs.readInt(b + "/removable").value_or(0) == 1;
     d.rotational = fs.readInt(b + "/queue/rotational").value_or(0) == 1;
-    const std::string target = fs.linkTarget(b);
-    if (startsWith(name, "nvme"))
-      d.transport = "NVMe";
-    else if (startsWith(name, "mmcblk"))
-      d.transport = "MMC";
-    else if (startsWith(name, "vd") || target.find("/virtio") != std::string::npos)
-      d.transport = "Virtual";
-    else if (target.find("/usb") != std::string::npos)
-      d.transport = "USB";
-    else if (target.find("/ata") != std::string::npos)
-      d.transport = "SATA";
-    else if (startsWith(name, "sr"))
-      d.transport = "Optical";
+    d.transport = diskTransport(fs, name);
     out.push_back(std::move(d));
   }
   return out;

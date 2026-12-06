@@ -46,8 +46,8 @@ TEST(privileged_validation) {
   test::FakeRoot r;
   addFans(r);
   Executor ex{SysFs(r.root())};
-  CHECK_EQ(ex.handle("hello 1"), std::string("ok lhwmon-helper 1"));
-  CHECK(ex.handle("hello 2").rfind("err ", 0) == 0);
+  CHECK_EQ(ex.handle("hello 2"), std::string("ok lhwmon-helper 2"));
+  CHECK(ex.handle("hello 1").rfind("err ", 0) == 0);
   CHECK_EQ(ex.handle("ping"), std::string("ok"));
   for (const char* bad :
        {"", "pwm hwmon3 1", "pwm hwmon3 1 256", "pwm hwmon3 0 10", "pwm hwmon3 33 10", "pwm hwmon3 1 -1",
@@ -57,6 +57,30 @@ TEST(privileged_validation) {
   }
   CHECK(!ex.controlling());  // nothing was written
   CHECK_EQ(value(r, "pwm1"), int64_t(77));
+}
+
+TEST(privileged_drive_health_requests) {
+  CHECK(validNvmeName("nvme0"));
+  CHECK(validNvmeName("nvme12"));
+  CHECK(!validNvmeName("nvme"));
+  CHECK(!validNvmeName("nvme0n1"));
+  CHECK(!validNvmeName("nvme1/../../x"));
+  CHECK(validScsiDiskName("sda"));
+  CHECK(validScsiDiskName("sdab"));
+  CHECK(!validScsiDiskName("sda1"));
+  CHECK(!validScsiDiskName("sd"));
+  CHECK(!validScsiDiskName("sr0"));
+
+  test::FakeRoot r;
+  r.put("/dev/nvme0", "not a device");
+  r.put("/dev/sda", "not a device");
+  Executor ex{SysFs(r.root())};
+  CHECK_EQ(ex.handle("nvme-health nvme0"), std::string("err not a device"));
+  CHECK_EQ(ex.handle("nvme-health nvme1"), std::string("err no such device"));
+  CHECK_EQ(ex.handle("ata-smart sda"), std::string("err not a device"));
+  for (const char* bad : {"nvme-health", "nvme-health nvme0n1", "nvme-health ../nvme0", "ata-smart sda1",
+                          "ata-smart /dev/sda", "ata-smart sda sdb"})
+    CHECK(ex.handle(bad).rfind("err ", 0) == 0);
 }
 
 TEST(privileged_fan_writes_and_restore) {
