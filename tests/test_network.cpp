@@ -15,7 +15,7 @@ void attr(std::vector<uint8_t>& out, uint16_t type, const std::vector<uint8_t>& 
   out.resize(at + ((len + 3U) & ~3U), 0);
   std::memcpy(out.data() + at, &len, 2);
   std::memcpy(out.data() + at + 2, &type, 2);
-  std::memcpy(out.data() + at + 4, payload.data(), payload.size());
+  if (!payload.empty()) std::memcpy(out.data() + at + 4, payload.data(), payload.size());
 }
 std::vector<uint8_t> le32(uint32_t v) {
   std::vector<uint8_t> b(4);
