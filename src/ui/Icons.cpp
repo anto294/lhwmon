@@ -51,6 +51,13 @@ const QHash<QString, QString>& shapes() {
       {"unlock",
        R"(<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/>)"},
       {"chip", R"(<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/>)"},
+      {"usb",
+       R"(<path d="M12 21V4M12 4l-2 2.5M12 4l2 2.5M12 16l-4.5-3V10M12 14l4.5-2.5V9"/><circle cx="12" cy="19.5" r="1.5"/>
+                 <circle cx="7.5" cy="9" r="1.2"/><rect x="15.3" y="6.8" width="2.4" height="2.4" rx="0.4"/>)"},
+      {"audio",
+       R"(<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>)"},
+      {"plug",
+       R"(<path d="M9 3v4.5M15 3v4.5"/><path d="M6.5 7.5h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16.5V21"/>)"},
   };
   return s;
 }

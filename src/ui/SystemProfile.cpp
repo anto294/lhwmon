@@ -4,7 +4,7 @@
 
 #include "ProcStats.h"
 
-SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds) {
+SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds) {
   SystemProfile p;
   p.os = lhw::readOsRelease(fs);
   p.kernel = lhw::readKernelInfo(fs);
@@ -46,6 +46,8 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
       }
     }
   }
+  p.pciDevices = lhw::readPciDevices(fs, pciIds);
+  p.usbDevices = lhw::readUsbDevices(fs, usbIds);
   if (auto m = lhw::readMemInfo(fs)) p.memTotal = m->total;
   p.modules = lhw::readMemoryModules(fs);
   p.dmiFields = lhw::readDmiFields(fs);

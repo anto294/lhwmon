@@ -41,4 +41,9 @@ std::vector<std::string> defaultUsbIdsPaths();
 // bracketed marketing name is what users know, so prefer it.
 std::string marketingName(const std::string& pciIdsName);
 
+// A maker's name without its legal form, for display: "Realtek
+// Semiconductor Corp." -> "Realtek", "Genesys Logic, Inc." -> "Genesys
+// Logic", "Advanced Micro Devices, Inc. [AMD]" -> "AMD".
+std::string vendorShortName(const std::string& name);
+
 }  // namespace lhw

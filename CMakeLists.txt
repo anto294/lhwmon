@@ -35,6 +35,7 @@ add_library(lhwcore STATIC
     src/core/Edid.cpp
     src/core/Storage.cpp
     src/core/Network.cpp
+    src/core/DeviceTree.cpp
     src/core/Smart.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
@@ -75,6 +76,7 @@ add_executable(lhwmon
     src/ui/GraphicsPage.cpp
     src/ui/StoragePage.cpp
     src/ui/NetworkPage.cpp
+    src/ui/DevicesPage.cpp
     src/ui/Privileges.cpp
     src/ui/FanManager.cpp
     src/ui/FansPage.cpp

@@ -271,7 +271,7 @@ std::vector<NetInterface> readNetInterfaces(const SysFs& fs, bool includeVirtual
           i.usbProduct = hexId(readTrim(fs, usb + "/idProduct"));
           i.usbManufacturer = readTrim(fs, usb + "/manufacturer");
           i.usbProductName = readTrim(fs, usb + "/product");
-          i.usbSpeedMbps = static_cast<int>(std::lround(std::strtod(readTrim(fs, usb + "/speed").c_str(), nullptr)));
+          i.usbSpeedMbps = static_cast<int>(std::lround(parseDouble(readTrim(fs, usb + "/speed"))));
         }
       } else if (bus == "sdio") {
         i.bus = "SDIO";
@@ -670,8 +670,8 @@ std::optional<double> parseProcWireless(const std::string& text, const std::stri
     std::istringstream in(line.substr(colon + 1));
     std::string status, quality, level;
     if (!(in >> status >> quality >> level)) return std::nullopt;
-    char* end = nullptr;
-    double v = std::strtod(level.c_str(), &end);
+    const char* end = nullptr;
+    double v = parseDouble(level.c_str(), &end);
     if (end == level.c_str()) return std::nullopt;
     if (v > 0) v -= 256;  // some drivers print the unsigned byte
     return v;

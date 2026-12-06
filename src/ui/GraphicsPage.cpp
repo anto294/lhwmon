@@ -43,11 +43,6 @@ QPair<QString, QString> splitUnit(const QString& s) {
   return sp < 0 ? qMakePair(s, QString()) : qMakePair(s.left(sp), s.mid(sp + 1));
 }
 
-QString pcieVersion(int gen) {
-  static const char* const kVersions[] = {"", "1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "7.0"};
-  return gen > 0 && gen < 8 ? QString::fromLatin1(kVersions[gen]) : QString();
-}
-
 QString celsius(double c) { return QStringLiteral("%1 °C").arg(fmt::number(c, 0)); }
 
 const char* throttleLabel(const std::string& key) {
@@ -117,13 +112,7 @@ void GraphicsPage::setExpert(bool expert) {
 
 QString GraphicsPage::gpuTitle(const lhw::GpuInfo& gpu) { return q(gpu.name); }
 
-QString GraphicsPage::linkText(const lhw::PcieLink& link) {
-  if (!link.known()) return {};
-  const QString version = pcieVersion(lhw::pcieGeneration(link.gts));
-  const QString pcie = version.isEmpty() ? QStringLiteral("PCIe %1 GT/s").arg(fmt::number(link.gts, 1))
-                                         : QStringLiteral("PCIe %1").arg(version);
-  return QStringLiteral("%1 ×%2").arg(pcie).arg(link.width);
-}
+QString GraphicsPage::linkText(const lhw::PcieLink& link) { return fmt::pcieLink(link); }
 
 QString GraphicsPage::nvmlProblem(lhw::Nvml::Status status) {
   using S = lhw::Nvml::Status;

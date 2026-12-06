@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "CpuDetails.h"
+#include "DeviceTree.h"
 #include "Devices.h"
 #include "Edid.h"
 #include "Firmware.h"
@@ -40,11 +41,13 @@ struct SystemProfile {
   std::vector<lhw::MountedFs> filesystems;  // mounted, indexes into drives
   std::vector<lhw::NetInterface> nics;      // physical
   std::vector<lhw::NetInterface> networks;  // physical, then virtual; with names and driver details
+  std::vector<lhw::PciDevice> pciDevices;   // every PCI function, in tree order
+  std::vector<lhw::UsbDevice> usbDevices;   // at startup, in tree order
   uint64_t memTotal = 0;
   std::vector<lhw::MemoryModule> modules;  // from the SPD EEPROMs, when readable
   QString arch;                            // "x86_64"
   QString desktop;                         // "KDE", "GNOME", ...
   QString session;                         // "wayland" / "x11"
 
-  static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds);
+  static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds);
 };

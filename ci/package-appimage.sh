@@ -39,15 +39,18 @@ done
 mkdir -p "$appdir/usr/share/icons/hicolor/scalable/apps"
 cp "$repo_root/resources/icons/app.svg" "$appdir/usr/share/icons/hicolor/scalable/apps/$app_id.svg"
 
-# Device names (GPU model, ...) come from pci.ids. Distros keep it in
-# different places and minimal installs may lack it, so the AppImage carries
-# the build machine's copy as a fallback (the app prefers the system's own,
-# which is usually newer). Looked up at usr/share/lhwmon/pci.ids.
-for ids in /usr/share/hwdata/pci.ids /usr/share/misc/pci.ids; do
-  if [ -f "$ids" ]; then
-    cp "$ids" "$appdir/usr/share/lhwmon/pci.ids"
-    break
-  fi
+# Device names (GPU model, USB devices, ...) come from pci.ids and usb.ids.
+# Distros keep them in different places and minimal installs may lack them,
+# so the AppImage carries the build machine's copies as a fallback (the app
+# prefers the system's own, which are usually newer). Looked up at
+# usr/share/lhwmon/{pci,usb}.ids.
+for name in pci.ids usb.ids; do
+  for ids in /usr/share/hwdata/$name /usr/share/misc/$name /var/lib/usbutils/$name; do
+    if [ -f "$ids" ]; then
+      cp "$ids" "$appdir/usr/share/lhwmon/$name"
+      break
+    fi
+  done
 done
 
 tools_dir="${LINUXDEPLOY_CACHE_DIR:-$workdir/tools}"

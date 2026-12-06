@@ -654,15 +654,19 @@ TabbedPage::TabbedPage(QWidget* parent) : QWidget(parent) {
   setFocusPolicy(Qt::StrongFocus);
 }
 
-int TabbedPage::addTab(const QString& id, const QString& title, QWidget* content) {
+int TabbedPage::addTab(const QString& id, const QString& title, QWidget* content, bool fill) {
   auto* area = new QScrollArea;
   area->setWidgetResizable(true);
   area->setFrameShape(QFrame::NoFrame);
   auto* holder = new QWidget;
   auto* l = new QVBoxLayout(holder);
   l->setContentsMargins(28, 4, 28, 24);
-  l->addWidget(content);
-  l->addStretch(1);
+  if (fill) {
+    l->addWidget(content, 1);
+  } else {
+    l->addWidget(content);
+    l->addStretch(1);
+  }
   area->setWidget(holder);
   const int index = stack_->addWidget(area);
 

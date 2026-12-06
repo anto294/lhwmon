@@ -62,7 +62,9 @@ class TabbedPage : public QWidget {
  public:
   explicit TabbedPage(QWidget* parent = nullptr);
   // `id` names the tab on the command line ("details" in --page processor/details).
-  int addTab(const QString& id, const QString& title, QWidget* content);
+  // With `fill`, the content gets the whole height of the page (for views
+  // that scroll by themselves, like a tree next to a details panel).
+  int addTab(const QString& id, const QString& title, QWidget* content, bool fill = false);
   void setTabVisible(int index, bool visible);
   bool showTab(const QString& id);
   void setCurrent(int index, bool animate = true);

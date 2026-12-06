@@ -1,3 +1,6 @@
+#include <clocale>
+
+#include "Devices.h"
 #include "Format.h"
 #include "SysFs.h"
 #include "TestSupport.h"
@@ -72,4 +75,29 @@ TEST(format_helpers) {
   CHECK_EQ(lhw::formatDuration(3 * 86400 + 4 * 3600 + 12 * 60), std::string("3d 4h 12m"));
   CHECK_EQ(lhw::formatDuration(750), std::string("12m 30s"));
   CHECK_EQ(lhw::formatDuration(-5), std::string("0m 00s"));
+}
+
+TEST(parse_double_ignores_locale) {
+  // Qt sets LC_NUMERIC from the environment; a comma locale must not turn
+  // "2.5" into 2. Checked under one when the system has it.
+  const char* comma[] = {"it_IT.UTF-8", "de_DE.UTF-8", "fr_FR.UTF-8", "it_IT.utf8", "de_DE.utf8"};
+  bool switched = false;
+  for (const char* l : comma) {
+    if (std::setlocale(LC_NUMERIC, l)) {
+      switched = true;
+      break;
+    }
+  }
+  const char* end = nullptr;
+  const char* text = " 2.5 GT/s PCIe";
+  CHECK_NEAR(lhw::parseDouble(text, &end), 2.5, 1e-12);
+  CHECK(*end == ' ');
+  CHECK_NEAR(lhw::parseDouble("1.5"), 1.5, 1e-12);
+  CHECK_NEAR(lhw::parseDouble("-55."), -55, 1e-12);
+  CHECK_NEAR(lhw::parseDouble("2581Mhz"), 2581, 1e-12);
+  const char* none = "abc";
+  CHECK_NEAR(lhw::parseDouble(none, &end), 0, 0);
+  CHECK(end == none);
+  CHECK_NEAR(lhw::parseLinkSpeed("2.5 GT/s PCIe"), 2.5, 1e-12);
+  if (switched) std::setlocale(LC_NUMERIC, "C");
 }

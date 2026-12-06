@@ -54,6 +54,12 @@ back to how it was when lhwmon exits, crashes or stops answering.
   included), the adapter's hardware, driver and firmware, PCIe or USB
   link, the speeds both ends support, Wi-Fi rates (standard, streams,
   MCS, channel width) and traffic counters. No administrator access needed.
+- **Devices**: the PCI devices by kind with driver and live PCIe link, and
+  what is plugged into the USB ports with speed and power, warning about a
+  USB 3 device stuck at USB 2 speed. Expert mode adds the full PCI and USB
+  trees with every detail of the selected device (ids, link power saving,
+  power state, Resizable BAR, IOMMU group; USB version, power, sleep state,
+  functions and drivers). No administrator access needed.
 - **Motherboard**: board, firmware version and age, Secure Boot, TPM and
   firmware startup time. Expert mode adds the UEFI boot entries, boot loader
   and boot times, the Super I/O sensor chip, TPM details, ACPI tables and

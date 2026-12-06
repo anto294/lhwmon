@@ -103,4 +103,28 @@ std::string marketingName(const std::string& name) {
   return trim(name.substr(open + 1, close - open - 1));
 }
 
+std::string vendorShortName(const std::string& name) {
+  std::string s = trim(name);
+  if (!s.empty() && s.back() == ']') {
+    const auto open = s.rfind('[');
+    if (open != std::string::npos && open + 2 < s.size()) return trim(s.substr(open + 1, s.size() - open - 2));
+  }
+  if (const auto comma = s.find(','); comma != std::string::npos) s = trim(s.substr(0, comma));
+  static const char* const kNoise[] = {"Corporation", "Corp.",         "Corp",       "Incorporated", "Inc.",
+                                       "Inc",         "Co.",           "Co",         "Ltd.",         "Ltd",
+                                       "Limited",     "LLC",           "GmbH",       "AG",           "S.A.",
+                                       "B.V.",        "Company",       "Technology", "Technologies", "Semiconductor",
+                                       "Electronics", "International", "Computer"};
+  for (;;) {
+    const auto space = s.rfind(' ');
+    if (space == std::string::npos) break;
+    const std::string last = s.substr(space + 1);
+    bool noise = false;
+    for (const char* n : kNoise) noise = noise || last == n;
+    if (!noise) break;
+    s = trim(s.substr(0, space));
+  }
+  return s;
+}
+
 }  // namespace lhw

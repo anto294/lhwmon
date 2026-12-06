@@ -6,6 +6,8 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <locale>
+#include <sstream>
 
 namespace fs = std::filesystem;
 
@@ -146,5 +148,23 @@ std::vector<std::string> splitLines(const std::string& s) {
 }
 
 bool startsWith(const std::string& s, const std::string& prefix) { return s.compare(0, prefix.size(), prefix) == 0; }
+
+double parseDouble(const char* text, const char** end) {
+  const char* p = text;
+  while (*p == ' ' || *p == '\t' || *p == '\n') p++;
+  std::istringstream in{std::string(p)};
+  in.imbue(std::locale::classic());
+  double v = 0;
+  in >> v;
+  if (in.fail()) {
+    if (end) *end = text;
+    return 0;
+  }
+  if (end) {
+    const auto pos = in.tellg();
+    *end = in.eof() || pos < 0 ? p + std::char_traits<char>::length(p) : p + static_cast<std::ptrdiff_t>(pos);
+  }
+  return v;
+}
 
 }  // namespace lhw

@@ -134,10 +134,10 @@ std::vector<double> readCpuFrequencies(const SysFs& fs) {
       if (!startsWith(line, "cpu MHz")) continue;
       const auto colon = line.find(':');
       if (colon == std::string::npos) continue;
-      try {
-        out.push_back(std::stod(line.substr(colon + 1)));
-      } catch (...) {
-      }
+      const std::string value = line.substr(colon + 1);
+      const char* end = nullptr;
+      const double mhz = parseDouble(value.c_str(), &end);
+      if (end != value.c_str()) out.push_back(mhz);
     }
   }
   return out;

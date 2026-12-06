@@ -52,5 +52,11 @@ bool naturalLess(const std::string& a, const std::string& b);
 std::string trim(const std::string& s);
 std::vector<std::string> splitLines(const std::string& s);
 bool startsWith(const std::string& s, const std::string& prefix);
+// strtod that always takes '.' as the decimal point. The C library follows
+// the process locale, which Qt sets from the environment: in Italian
+// "2.5 GT/s" would otherwise read as 2. `end` (optional) gets the first
+// character not used; it is `text` when there is no number.
+double parseDouble(const char* text, const char** end = nullptr);
+inline double parseDouble(const std::string& text) { return parseDouble(text.c_str()); }
 
 }  // namespace lhw

@@ -297,8 +297,7 @@ std::vector<Drive> readDrives(const SysFs& fs) {
     }
     if (d.transport == "USB") {
       const std::string usb = ancestorWith(fs, target, "idVendor");
-      if (!usb.empty())
-        d.usbSpeedMbps = static_cast<int>(std::lround(std::strtod(readTrim(fs, usb + "/speed").c_str(), nullptr)));
+      if (!usb.empty()) d.usbSpeedMbps = static_cast<int>(std::lround(parseDouble(readTrim(fs, usb + "/speed"))));
     }
 
     for (const auto& e : fs.list(b)) {

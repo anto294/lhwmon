@@ -38,32 +38,6 @@ QWidget* tabPage(QVBoxLayout** layout) {
   return page;
 }
 
-QString pcieText(const lhw::PcieLink& link) {
-  static const char* const kVersions[] = {"", "1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "7.0"};
-  if (!link.known()) return {};
-  const int gen = lhw::pcieGeneration(link.gts);
-  const QString v = gen > 0 && gen < 8 ? QString::fromLatin1(kVersions[gen]) : fmt::number(link.gts, 1) + " GT/s";
-  return QStringLiteral("PCIe %1 ×%2").arg(v).arg(link.width);
-}
-
-QString usbSpeed(int mbps) {
-  switch (mbps) {
-    case 1:
-    case 12:
-      return QStringLiteral("USB 1.1");
-    case 480:
-      return QStringLiteral("USB 2.0 (480 Mbit/s)");
-    case 5000:
-      return QStringLiteral("USB 3.2 Gen 1 (5 Gbit/s)");
-    case 10000:
-      return QStringLiteral("USB 3.2 Gen 2 (10 Gbit/s)");
-    case 20000:
-      return QStringLiteral("USB 3.2 Gen 2×2 (20 Gbit/s)");
-    default:
-      return mbps > 0 ? QStringLiteral("%1 Mbit/s").arg(mbps) : QString();
-  }
-}
-
 QColor signalColor(double dbm) {
   const auto& c = theme::colors();
   if (!has(dbm)) return c.muted;
@@ -351,16 +325,16 @@ QWidget* NetworkPage::buildAdapters() {
                  .arg(q(n.pci.slot))
                  .arg(n.pci.vendor, 4, 16, QLatin1Char('0'))
                  .arg(n.pci.device, 4, 16, QLatin1Char('0')));
-      QString link = pcieText(n.linkNow);
+      QString link = fmt::pcieLink(n.linkNow);
       if (n.linkMax.known() && (n.linkNow.gts < n.linkMax.gts || n.linkNow.width < n.linkMax.width))
-        link += QStringLiteral("  ") + tr("(the adapter can do %1: the slot is slower)").arg(pcieText(n.linkMax));
+        link += QStringLiteral("  ") + tr("(the adapter can do %1: the slot is slower)").arg(fmt::pcieLink(n.linkMax));
       addRow(id, tr("PCIe link"), link);
     } else if (n.bus == "USB") {
       addRow(id, tr("Bus"),
              QStringLiteral("USB · %1:%2")
                  .arg(n.usbVendor, 4, 16, QLatin1Char('0'))
                  .arg(n.usbProduct, 4, 16, QLatin1Char('0')));
-      QString port = usbSpeed(n.usbSpeedMbps);
+      QString port = fmt::usbSpeed(n.usbSpeedMbps);
       if (n.usbSpeedMbps == 480 && n.wireless)
         port += QStringLiteral("  ") + tr("(a USB 2.0 port caps Wi-Fi at about 300 Mbit/s)");
       addRow(id, tr("USB port"), port);

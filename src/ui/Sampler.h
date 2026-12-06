@@ -9,6 +9,7 @@
 #include <optional>
 #include <vector>
 
+#include "DeviceTree.h"
 #include "Gpu.h"
 #include "Hwmon.h"
 #include "Memory.h"
@@ -86,6 +87,10 @@ struct Snapshot {
   std::vector<lhw::Route> routes;
   std::vector<std::string> dns;
   std::vector<std::string> tunnels;
+  // Per PCI function, in the order of SystemProfile::pciDevices; every USB
+  // device plugged in right now (read again when one comes or goes).
+  std::vector<lhw::PciLiveState> pci;
+  std::vector<lhw::UsbDevice> usb;
 };
 Q_DECLARE_METATYPE(Snapshot)
 
@@ -123,6 +128,10 @@ class Sampler : public QObject {
   void attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems);
   // Before start(): the network interfaces to watch.
   void attachNetworks(std::vector<lhw::NetInterface> interfaces);
+  // Before start(): the PCI functions to watch and the USB devices found
+  // at startup, with the names database for those plugged in later.
+  void attachDevices(std::vector<std::string> pciSlots, std::vector<lhw::UsbDevice> usb,
+                     std::shared_ptr<const lhw::IdDatabase> usbIds);
   // Thread-safe: read drive health again on the next tick.
   void refreshHealth();
 
@@ -154,6 +163,10 @@ class Sampler : public QObject {
   std::vector<lhw::NetInterface> nets_;
   std::vector<lhw::NetRateMeter> netMeters_;
   std::unique_ptr<lhw::Nl80211> nl80211_;
+  std::vector<std::string> pciSlots_;
+  std::vector<lhw::UsbDevice> usb_;
+  std::vector<std::string> usbEntries_;  // /sys/bus/usb/devices when usb_ was read
+  std::shared_ptr<const lhw::IdDatabase> usbIds_;
   std::atomic<bool> healthDue_{true};
   std::mutex helperMutex_;
   std::shared_ptr<lhw::priv::HelperClient> helper_;

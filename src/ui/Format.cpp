@@ -73,4 +73,25 @@ QString duration(double seconds) {
   return QCoreApplication::translate("fmt", "%1m %2s").arg(m).arg(s, 2, 10, QLatin1Char('0'));
 }
 
+QString pcieLink(const lhw::PcieLink& link) {
+  static const char* const kVersions[] = {"", "1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "7.0"};
+  if (!link.known()) return {};
+  const int gen = lhw::pcieGeneration(link.gts);
+  const QString v =
+      gen > 0 && gen < 8 ? QString::fromLatin1(kVersions[gen]) : number(link.gts, 1) + QStringLiteral(" GT/s");
+  return QStringLiteral("PCIe %1 ×%2").arg(v).arg(link.width);
+}
+
+QString usbSpeed(double mbps) {
+  if (!(mbps > 0)) return {};
+  if (mbps < 2) return QStringLiteral("USB 1.1 (1.5 Mbit/s)");
+  if (mbps <= 12) return QStringLiteral("USB 1.1 (12 Mbit/s)");
+  if (mbps <= 480) return QStringLiteral("USB 2.0 (480 Mbit/s)");
+  if (mbps <= 5000) return QStringLiteral("USB 3.2 Gen 1 (5 Gbit/s)");
+  if (mbps <= 10000) return QStringLiteral("USB 3.2 Gen 2 (10 Gbit/s)");
+  if (mbps <= 20000) return QStringLiteral("USB 3.2 Gen 2×2 (20 Gbit/s)");
+  if (mbps <= 40000) return QStringLiteral("USB4 (40 Gbit/s)");
+  return QStringLiteral("USB4 (%1 Gbit/s)").arg(number(mbps / 1000, 0));
+}
+
 }  // namespace fmt

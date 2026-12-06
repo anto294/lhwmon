@@ -65,6 +65,14 @@ void Sampler::attachNetworks(std::vector<lhw::NetInterface> interfaces) {
     nl80211_ = std::make_unique<lhw::Nl80211>();
 }
 
+void Sampler::attachDevices(std::vector<std::string> pciSlots, std::vector<lhw::UsbDevice> usb,
+                            std::shared_ptr<const lhw::IdDatabase> usbIds) {
+  pciSlots_ = std::move(pciSlots);
+  usb_ = std::move(usb);
+  usbIds_ = std::move(usbIds);
+  usbEntries_ = fs_.list("/sys/bus/usb/devices");
+}
+
 void Sampler::attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems) {
   drives_ = std::move(drives);
   filesystems_ = std::move(filesystems);
@@ -279,6 +287,23 @@ void Sampler::tick() {
     s.routes = lhw::readDefaultRoutes(fs_);
     s.dns = lhw::readDnsServers(fs_);
     s.tunnels = lhw::activeTunnels(fs_);
+  }
+
+  // Devices: PCI power state and link; USB read again when something was
+  // plugged in or removed, otherwise only whether each device is asleep.
+  s.pci.reserve(pciSlots_.size());
+  for (const std::string& slot : pciSlots_) s.pci.push_back(lhw::readPciLiveState(fs_, slot));
+  if (usbIds_) {
+    auto entries = fs_.list("/sys/bus/usb/devices");
+    if (entries != usbEntries_) {
+      usbEntries_ = std::move(entries);
+      usb_ = lhw::readUsbDevices(fs_, *usbIds_);
+    } else {
+      for (auto& d : usb_)
+        d.runtimeStatus =
+            lhw::trim(fs_.readText("/sys/bus/usb/devices/" + d.id + "/power/runtime_status").value_or(""));
+    }
+    s.usb = usb_;
   }
   emit sampled(s);
 }

@@ -15,6 +15,7 @@
 #include <QVBoxLayout>
 
 #include "BoardPage.h"
+#include "DevicesPage.h"
 #include "FanManager.h"
 #include "FansPage.h"
 #include "GraphicsPage.h"
@@ -135,6 +136,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   board_ = new BoardPage(profile_, sampler_->chips());
   addPage({QStringLiteral("board"), tr("Motherboard"), tr("Board, firmware, boot and security"),
            QStringLiteral("board"), tr("Hardware"), board_});
+  devices_ = new DevicesPage(profile_);
+  addPage({QStringLiteral("devices"), tr("Devices"), tr("PCI and USB devices, drivers and links"),
+           QStringLiteral("plug"), tr("Hardware"), devices_});
   // Settings follow the machine: a copied profile must not drive another board's fans.
   const auto& dmi = profile_.dmi;
   QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
@@ -301,9 +305,9 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"), QStringLiteral("sensors"),  QStringLiteral("processor"),
-          QStringLiteral("memory"),  QStringLiteral("graphics"), QStringLiteral("storage"),
-          QStringLiteral("network"), QStringLiteral("board"),    QStringLiteral("fans")};
+  return {QStringLiteral("summary"),  QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("memory"),
+          QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("network"),   QStringLiteral("board"),
+          QStringLiteral("devices"),  QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -333,6 +337,7 @@ void MainWindow::setExpert(bool expert) {
   graphics_->setExpert(expert);
   storage_->setExpert(expert);
   network_->setExpert(expert);
+  devices_->setExpert(expert);
   board_->setExpert(expert);
   fans_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
@@ -346,6 +351,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   graphics_->onSnapshot(s);
   storage_->onSnapshot(s);
   network_->onSnapshot(s);
+  devices_->onSnapshot(s);
   fanManager_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")

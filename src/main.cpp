@@ -87,25 +87,30 @@ int main(int argc, char* argv[]) {
   theme::apply(app);
 
   const lhw::SysFs fs(cli.value(rootOpt).toStdString());
-  // pci.ids: the distro's copy first; the AppImage carries its own under
-  // usr/share/lhwmon next to the binary for systems without hwdata.
-  auto idPaths = lhw::defaultPciIdsPaths();
-  idPaths.push_back(
-      QDir(QApplication::applicationDirPath()).filePath(QStringLiteral("../share/lhwmon/pci.ids")).toStdString());
-  lhw::IdDatabase pciIds;
-  if (fs.root().empty()) {
-    // Bundled copy is an absolute host path, outside any --sysroot.
-    pciIds.loadFirst(fs, idPaths);
-  } else {
-    pciIds.loadFirst(fs, lhw::defaultPciIdsPaths());
-  }
+  // pci.ids / usb.ids: the distro's copy first; the AppImage carries its
+  // own under usr/share/lhwmon next to the binary for systems without them.
+  auto loadIds = [&fs](std::vector<std::string> paths, const QString& bundled) {
+    lhw::IdDatabase ids;
+    // The bundled copy is an absolute host path, outside any --sysroot.
+    if (fs.root().empty())
+      paths.push_back(QDir(QApplication::applicationDirPath())
+                          .filePath(QStringLiteral("../share/lhwmon/") + bundled)
+                          .toStdString());
+    ids.loadFirst(fs, paths);
+    return ids;
+  };
+  const lhw::IdDatabase pciIds = loadIds(lhw::defaultPciIdsPaths(), QStringLiteral("pci.ids"));
+  auto usbIds = std::make_shared<const lhw::IdDatabase>(loadIds(lhw::defaultUsbIdsPaths(), QStringLiteral("usb.ids")));
 
-  SystemProfile profile = SystemProfile::read(fs, pciIds);
+  SystemProfile profile = SystemProfile::read(fs, pciIds, *usbIds);
   auto sampler = std::make_unique<Sampler>(fs, lhw::discoverHwmon(fs));
   Sampler* samplerPtr = sampler.get();
   profile.nvmlStatus = sampler->attachGpus(profile.gpuDetails);
   sampler->attachDrives(profile.drives, profile.filesystems);
   sampler->attachNetworks(profile.networks);
+  std::vector<std::string> pciSlots;
+  for (const auto& d : profile.pciDevices) pciSlots.push_back(d.addr.slot);
+  sampler->attachDevices(std::move(pciSlots), profile.usbDevices, usbIds);
   for (size_t i = 0; i < profile.gpus.size(); i++) {
     if (profile.gpus[i].vramBytes == 0) profile.gpus[i].vramBytes = profile.gpuDetails[i].vramTotal;
   }

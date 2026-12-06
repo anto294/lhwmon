@@ -44,37 +44,6 @@ QWidget* tabPage(QVBoxLayout** layout) {
   return page;
 }
 
-QString pcieVersion(int gen) {
-  static const char* const kVersions[] = {"", "1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "7.0"};
-  return gen > 0 && gen < 8 ? QString::fromLatin1(kVersions[gen]) : QString();
-}
-
-QString linkText(const lhw::PcieLink& link) {
-  if (!link.known()) return {};
-  const QString v = pcieVersion(lhw::pcieGeneration(link.gts));
-  return QStringLiteral("PCIe %1 ×%2")
-      .arg(v.isEmpty() ? fmt::number(link.gts, 1) + QStringLiteral(" GT/s") : v)
-      .arg(link.width);
-}
-
-QString usbSpeed(int mbps) {
-  switch (mbps) {
-    case 1:
-    case 12:
-      return QStringLiteral("USB 1.1");
-    case 480:
-      return QStringLiteral("USB 2.0 (480 Mbit/s)");
-    case 5000:
-      return QStringLiteral("USB 3.2 Gen 1 (5 Gbit/s)");
-    case 10000:
-      return QStringLiteral("USB 3.2 Gen 2 (10 Gbit/s)");
-    case 20000:
-      return QStringLiteral("USB 3.2 Gen 2×2 (20 Gbit/s)");
-    default:
-      return mbps > 0 ? QStringLiteral("%1 Mbit/s").arg(mbps) : QString();
-  }
-}
-
 QString celsius(double c) { return QStringLiteral("%1 °C").arg(fmt::number(c, 0)); }
 
 QString count(double v) { return fmt::number(v, 0); }
@@ -359,11 +328,11 @@ QWidget* StoragePage::buildOverview() {
     if (d.size > 0) sub << fmt::bytesDecimal(d.size, d.size >= 1000000000000ULL ? 2 : 0);
     QString conn = transportName(d.transport);
     if (d.linkNow.known())
-      conn += QStringLiteral(" · ") + linkText(d.linkNow);
+      conn += QStringLiteral(" · ") + fmt::pcieLink(d.linkNow);
     else if (!d.sataSpeed.empty())
       conn += QStringLiteral(" · ") + q(d.sataSpeed);
     else if (d.usbSpeedMbps > 0)
-      conn += QStringLiteral(" · ") + usbSpeed(d.usbSpeedMbps);
+      conn += QStringLiteral(" · ") + fmt::usbSpeed(d.usbSpeedMbps);
     sub << conn;
     if (d.rotational)
       sub << (d.rpm > 0 ? tr("spinning disk, %1 rpm").arg(d.rpm) : tr("spinning disk"));
@@ -501,16 +470,16 @@ QWidget* StoragePage::buildDrives() {
     InfoSection conn{tr("Connection"), QStringLiteral("chip"), {}};
     addRow(conn, tr("Interface"), transportName(d.transport));
     if (d.linkNow.known()) {
-      QString link = linkText(d.linkNow);
+      QString link = fmt::pcieLink(d.linkNow);
       if (d.linkMax.known() && (d.linkNow.gts < d.linkMax.gts || d.linkNow.width < d.linkMax.width))
-        link += QStringLiteral("  ") + tr("(the drive can do %1: the slot is slower)").arg(linkText(d.linkMax));
+        link += QStringLiteral("  ") + tr("(the drive can do %1: the slot is slower)").arg(fmt::pcieLink(d.linkMax));
       addRow(conn, tr("PCIe link"), link);
     }
     addRow(conn, tr("Controller"),
            d.pci.slot.empty() ? q(d.controller) : QStringLiteral("%1 · PCI %2").arg(q(d.controller), q(d.pci.slot)));
     addRow(conn, tr("Controller chip"), q(d.controllerName));
     addRow(conn, tr("SATA link"), q(d.sataSpeed));
-    addRow(conn, tr("USB port"), usbSpeed(d.usbSpeedMbps));
+    addRow(conn, tr("USB port"), fmt::usbSpeed(d.usbSpeedMbps));
     addRow(conn, tr("Removable"), d.removable ? tr("Yes") : tr("No"));
     grid->addWidget(new InfoCard(conn));
 

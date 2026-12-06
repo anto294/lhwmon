@@ -44,9 +44,9 @@ double parseDpmTable(const std::string& text, bool highest) {
     // "1: 2581Mhz *"; levels may be numbered or "S:" (sleep).
     const auto colon = line.find(':');
     if (colon == std::string::npos) continue;
-    char* end = nullptr;
+    const char* end = nullptr;
     const char* start = line.c_str() + colon + 1;
-    const double mhz = std::strtod(start, &end);
+    const double mhz = parseDouble(start, &end);
     if (end == start) continue;
     if (highest) {
       if (std::isnan(result) || mhz > result) result = mhz;

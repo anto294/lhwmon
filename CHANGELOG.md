@@ -63,12 +63,28 @@ Notable changes to lhwmon, release by release. Format loosely follows
   transmit power, connection time and resent frames; traffic, packets,
   errors and drops since boot). Read from sysfs, ethtool and nl80211,
   without administrator access.
+- **Devices** page. Overview: the PCI devices that matter, by kind
+  (graphics, storage, network, audio, USB controllers, others), each with
+  its driver and live PCIe link (and the link it can do), a warning for a
+  device without a driver; and what is plugged into the USB ports (kind,
+  maker, speed, power drawn), with a note when a USB 3 device runs at
+  USB 2 speed. Expert mode adds a PCI tab (the whole tree behind each
+  bridge, with ids, subsystem, driver, link now and at most, link power
+  saving, power state, Resizable BAR, memory windows, IOMMU group and
+  interrupt) and a USB tab (controller, root hubs, hubs and devices by
+  port, with speed, supported USB version, power, sleep state, serial
+  number, functions and their drivers). USB devices plugged in or removed
+  show up live. Names from `pci.ids` and `usb.ids` (the AppImage carries
+  both). No administrator access needed.
 - Administrator helper: NVMe health log and SATA SMART requests (protocol
   version 2).
 - Summary: the Memory row names the modules ("4 × 16 GB DDR4").
 
 ### Fixed
 
+- Decimal numbers read from the kernel ("2.5 GT/s", "1.5" Mbit/s USB
+  speed) were cut at the point under a language with a decimal comma,
+  such as Italian: a PCIe 1.0 link showed as "2,0 GT/s".
 - Summary: the chassis type is now translated.
 - Tile grids: an added tile that did not change the column count (the
   sixth of six) was not shown.

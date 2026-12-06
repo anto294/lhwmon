@@ -46,8 +46,8 @@ int pcieGeneration(double gts) {
 }
 
 double parseLinkSpeed(const std::string& text) {
-  char* end = nullptr;
-  const double v = std::strtod(text.c_str(), &end);
+  const char* end = nullptr;
+  const double v = parseDouble(text.c_str(), &end);
   return end != text.c_str() && v > 0 ? v : 0;
 }
 

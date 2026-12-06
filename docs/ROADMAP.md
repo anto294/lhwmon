@@ -97,11 +97,17 @@ Guiding rules for every step:
     and firmware (ethtool), supported and partner link speeds, Wi-Fi
     details from nl80211 (standard, MCS, streams, width, beacon signal),
     traffic counters. No root needed.
+12. **Devices page.** PCI devices by kind with driver and live link, USB
+    devices with speed and power (USB 3 at USB 2 speed flagged). Expert:
+    the PCI tree (ids, subsystem, link now and at most, ASPM, power state,
+    Resizable BAR, memory windows, IOMMU group, interrupt) and the USB tree
+    (controller > root hub > hubs > devices; speed, USB version, power,
+    sleep state, serial, functions and drivers), live on hotplug. Names
+    from `pci.ids` / `usb.ids`, both bundled in the AppImage. No root
+    needed.
 
 ## Next
 
-12. **Devices page.** PCI tree (names from `pci.ids`, class, driver, link
-    speed/width) and USB tree (speed, power, names from `usb.ids`).
 13. **Power page.** Batteries (wear level, cycles, charge/discharge rate),
     AC state, UPS through `power_supply`, CPU/GPU package power where exposed
     (RAPL, amdgpu `power1_average`).
