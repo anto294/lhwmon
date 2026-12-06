@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include <QThread>
 #include <QTimer>
+#include <algorithm>
 
 #include "Privileged.h"
 
@@ -32,6 +33,29 @@ Sampler::~Sampler() {
     thread_->quit();
     thread_->wait();
   }
+}
+
+lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
+  // A synthetic root (--sysroot, tests) must not pick up this machine's GPU.
+  const bool nvidia = fs_.root().empty() && std::any_of(gpus.begin(), gpus.end(),
+                                                        [](const lhw::GpuDetails& g) { return g.driver == "nvidia"; });
+  if (nvidia && nvml_.init() == lhw::Nvml::Status::Ready) {
+    const std::string version = nvml_.driverVersion();
+    for (auto& g : gpus) {
+      if (g.driver != "nvidia") continue;
+      if (!version.empty()) g.driverVersion = version;
+      if (auto st = nvml_.info(g.slot)) {
+        if (!st->vbios.empty()) g.vbios = st->vbios;
+        g.vramTotal = st->vramTotal;
+        g.maxCoreMhz = st->maxCoreMhz;
+        g.maxMemMhz = st->maxMemMhz;
+        if (st->linkMax.known()) g.linkMax = st->linkMax;
+      }
+    }
+  }
+  gpus_ = gpus;
+  gpuSamplers_.assign(gpus_.size(), lhw::GpuSysfsSampler());
+  return nvml_.status();
 }
 
 void Sampler::start(int intervalMs) {
@@ -123,6 +147,14 @@ void Sampler::tick() {
       auto v = lhw::readSensor(fs_, sensor);
       s.sensors.push_back(v ? *v : qQNaN());
     }
+  }
+  const double now = static_cast<double>(s.msecsSinceEpoch) / 1000.0;
+  s.gpus.reserve(gpus_.size());
+  for (size_t i = 0; i < gpus_.size(); i++) {
+    const auto& g = gpus_[i];
+    std::optional<lhw::GpuSample> nv;
+    if (g.driver == "nvidia") nv = nvml_.sample(g.slot);
+    s.gpus.push_back(nv ? *nv : gpuSamplers_[i].sample(fs_, g, now));
   }
   emit sampled(s);
 }

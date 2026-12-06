@@ -25,11 +25,24 @@ Notable changes to lhwmon, release by release. Format loosely follows
   sensor chip with its driver and port, TPM interface and hash banks, ACPI
   power profile, real-time clock and watchdog, ACPI tables, every
   readable SMBIOS field). All of it without administrator access.
+- **Graphics** page. Overview, per card: load, temperature (with hotspot
+  and memory), power against its limit, video memory, core and memory
+  clocks, fan, and the load history; plus the connected monitors. Expert
+  mode adds a Details tab (identification, driver and video BIOS versions,
+  memory, maximum clocks, PCIe link now and at most, NVIDIA performance
+  state and what holds the clocks back, video encoder and decoder use) and
+  a Monitors tab decoding each display's EDID (maker, model, manufacture
+  date, size, native mode, refresh range and FreeSync, input, HDR).
+  amdgpu, i915, xe and nouveau are read from sysfs; NVIDIA cards through
+  the NVIDIA management library when installed, with a clear message when
+  it is missing or the driver was updated without a restart.
 - Summary: the Memory row names the modules ("4 × 16 GB DDR4").
 
 ### Fixed
 
 - Summary: the chassis type is now translated.
+- Tile grids: an added tile that did not change the column count (the
+  sixth of six) was not shown.
 
 ## [v0.2.0] - 2026-12-05
 

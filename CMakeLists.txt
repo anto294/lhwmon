@@ -31,8 +31,12 @@ add_library(lhwcore STATIC
     src/core/FanControl.cpp
     src/core/Memory.cpp
     src/core/Firmware.cpp
+    src/core/Gpu.cpp
+    src/core/Edid.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
+# NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
+target_link_libraries(lhwcore PUBLIC ${CMAKE_DL_LIBS})
 
 # The only part that runs as root (through pkexec): lhwcore and libc, no Qt.
 add_executable(lhwmon-helper src/helper/main.cpp)
@@ -65,6 +69,7 @@ add_executable(lhwmon
     src/ui/ProcessorPage.cpp
     src/ui/MemoryPage.cpp
     src/ui/BoardPage.cpp
+    src/ui/GraphicsPage.cpp
     src/ui/Privileges.cpp
     src/ui/FanManager.cpp
     src/ui/FansPage.cpp

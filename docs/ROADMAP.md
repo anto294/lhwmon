@@ -76,12 +76,16 @@ Guiding rules for every step:
    and hash banks, ACPI power profile, tables, RTC and watchdog, every
    readable SMBIOS field. No root needed.
 
+9. **Graphics page.** Per GPU: load, temperatures, power and limit, video
+   memory, clocks, fan, history; driver, video BIOS, PCIe link now and at
+   most, NVIDIA performance state and clock limit reasons, video engines.
+   amdgpu / i915 / xe / nouveau from sysfs, NVIDIA through NVML loaded at
+   runtime (with a message for a missing library or a driver updated
+   without a restart). Monitors from EDID: maker, model, date, size,
+   native mode, refresh range, FreeSync, input, HDR.
+
 ## Next
 
-9. **Graphics page.** Per GPU: name, board, driver and version, VRAM,
-   PCIe link (current vs maximum), clocks, load, temperatures, power, fan.
-   amdgpu and i915/xe from sysfs; NVIDIA through NVML loaded at runtime.
-   Monitors: EDID decoding (name, size, resolution, refresh, manufacture date).
 10. **Storage page.** Drives and partitions, file system usage, transport
    and link speed, live read/write throughput from `/sys/block/*/stat`,
    NVMe health log and SATA SMART (through the privileged helper or `smartctl --json`

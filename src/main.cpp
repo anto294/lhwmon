@@ -103,6 +103,10 @@ int main(int argc, char* argv[]) {
   SystemProfile profile = SystemProfile::read(fs, pciIds);
   auto sampler = std::make_unique<Sampler>(fs, lhw::discoverHwmon(fs));
   Sampler* samplerPtr = sampler.get();
+  profile.nvmlStatus = sampler->attachGpus(profile.gpuDetails);
+  for (size_t i = 0; i < profile.gpus.size(); i++) {
+    if (profile.gpus[i].vramBytes == 0) profile.gpus[i].vramBytes = profile.gpuDetails[i].vramTotal;
+  }
   bool okInterval = false;
   const int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), 60000);
 

@@ -14,9 +14,12 @@ add_executable(lhwcore_tests
     test_fancontrol.cpp
     test_memory.cpp
     test_firmware.cpp
+    test_gpu.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 # End-to-end test spawns the real helper against a synthetic tree.
 add_dependencies(lhwcore_tests lhwmon-helper)
 target_compile_definitions(lhwcore_tests PRIVATE LHWMON_HELPER_PATH="$<TARGET_FILE:lhwmon-helper>")
 add_test(NAME lhwcore_tests COMMAND lhwcore_tests)
+set_tests_properties(lhwcore_tests PROPERTIES ENVIRONMENT
+    "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp:print_suppressions=0")

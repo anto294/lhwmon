@@ -8,6 +8,7 @@
 #include <optional>
 #include <vector>
 
+#include "Gpu.h"
 #include "Hwmon.h"
 #include "Memory.h"
 #include "ProcStats.h"
@@ -38,6 +39,8 @@ struct Snapshot {
   double cpuPowerW = qQNaN();
   bool cpuPowerLocked = false;
   QVector<double> sensors;
+  // Per GPU, in the order of SystemProfile::gpus.
+  std::vector<lhw::GpuSample> gpus;
 };
 Q_DECLARE_METATYPE(Snapshot)
 
@@ -65,6 +68,12 @@ class Sampler : public QObject {
   void start(int intervalMs);
   // Thread-safe: takes effect on the next tick.
   void setInterval(int intervalMs);
+  // Before start(): the GPUs to sample (SystemProfile::gpuDetails). NVIDIA
+  // cards get NVML started here and their static facts (memory, clocks,
+  // firmware, driver version) filled into `gpus`. Returns NVML's status
+  // (NotTried when there is no NVIDIA card, or with a synthetic root).
+  lhw::Nvml::Status attachGpus(std::vector<lhw::GpuDetails>& gpus);
+
   // Thread-safe: the helper used for root-only readings (RAPL), or null.
   void setHelper(std::shared_ptr<lhw::priv::HelperClient> helper);
 
@@ -81,6 +90,9 @@ class Sampler : public QObject {
   QTimer* timer_ = nullptr;  // lives on the worker thread
   std::optional<lhw::ProcStat> prevStat_;
   lhw::RaplMeter rapl_;
+  std::vector<lhw::GpuDetails> gpus_;
+  std::vector<lhw::GpuSysfsSampler> gpuSamplers_;
+  lhw::Nvml nvml_;
   std::mutex helperMutex_;
   std::shared_ptr<lhw::priv::HelperClient> helper_;
 };

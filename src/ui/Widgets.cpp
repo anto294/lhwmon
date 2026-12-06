@@ -538,7 +538,8 @@ ResponsiveGrid::ResponsiveGrid(int minColumnWidth, int maxColumns, QWidget* pare
 void ResponsiveGrid::addWidget(QWidget* w) {
   items_.push_back(w);
   w->setMinimumWidth(0);
-  relayout(columnsFor(width() > 0 ? width() : 1200));
+  // Forced: a new item must be placed even when the column count stays the same.
+  relayout(columnsFor(width() > 0 ? width() : 1200), true);
 }
 
 QList<QWidget*> ResponsiveGrid::visibleItems() const {

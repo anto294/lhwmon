@@ -14,6 +14,8 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.cpus = lhw::readLogicalCpus(fs);
   p.vulnerabilities = lhw::readVulnerabilities(fs);
   p.gpus = lhw::readGpus(fs, pciIds);
+  for (const auto& g : p.gpus) p.gpuDetails.push_back(lhw::readGpuDetails(fs, g));
+  p.monitors = lhw::readMonitors(fs);
   p.disks = lhw::readDisks(fs);
   p.nics = lhw::readNetInterfaces(fs);
   if (auto m = lhw::readMemInfo(fs)) p.memTotal = m->total;

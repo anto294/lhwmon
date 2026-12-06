@@ -1,0 +1,3 @@
+# Allocations NVIDIA's own library leaks when nvmlInit fails (for example
+# after a driver update, before the reboot). Not lhwmon code.
+leak:libnvidia-ml.so

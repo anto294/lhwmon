@@ -6,7 +6,9 @@
 
 #include "CpuDetails.h"
 #include "Devices.h"
+#include "Edid.h"
 #include "Firmware.h"
+#include "Gpu.h"
 #include "Memory.h"
 #include "PciIds.h"
 #include "SysFs.h"
@@ -28,6 +30,9 @@ struct SystemProfile {
   std::vector<lhw::LogicalCpu> cpus;  // online, same order as the sampler's per-CPU arrays
   std::vector<lhw::Vulnerability> vulnerabilities;
   std::vector<lhw::GpuInfo> gpus;
+  std::vector<lhw::GpuDetails> gpuDetails;  // same order as gpus
+  lhw::Nvml::Status nvmlStatus = lhw::Nvml::Status::NotTried;
+  std::vector<lhw::Monitor> monitors;
   std::vector<lhw::DiskInfo> disks;
   std::vector<lhw::NetInterface> nics;
   uint64_t memTotal = 0;

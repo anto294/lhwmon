@@ -17,6 +17,7 @@
 #include "BoardPage.h"
 #include "FanManager.h"
 #include "FansPage.h"
+#include "GraphicsPage.h"
 #include "Icons.h"
 #include "MemoryPage.h"
 #include "Privileges.h"
@@ -120,6 +121,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   memory_ = new MemoryPage(profile_, sampler_->chips());
   addPage({QStringLiteral("memory"), tr("Memory"), tr("Usage, modules, swap and compression"), QStringLiteral("memory"),
            tr("Hardware"), memory_});
+  graphics_ = new GraphicsPage(profile_);
+  addPage({QStringLiteral("graphics"), tr("Graphics"), tr("GPUs, clocks, temperatures and monitors"),
+           QStringLiteral("gpu"), tr("Hardware"), graphics_});
   board_ = new BoardPage(profile_, sampler_->chips());
   addPage({QStringLiteral("board"), tr("Motherboard"), tr("Board, firmware, boot and security"),
            QStringLiteral("board"), tr("Hardware"), board_});
@@ -316,6 +320,7 @@ void MainWindow::setExpert(bool expert) {
   sensors_->setExpert(expert);
   processor_->setExpert(expert);
   memory_->setExpert(expert);
+  graphics_->setExpert(expert);
   board_->setExpert(expert);
   fans_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
@@ -326,6 +331,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   sensors_->onSnapshot(s);
   processor_->onSnapshot(s);
   memory_->onSnapshot(s);
+  graphics_->onSnapshot(s);
   fanManager_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")

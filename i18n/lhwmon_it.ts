@@ -1412,152 +1412,698 @@
     </message>
 </context>
 <context>
-    <name>MainWindow</name>
+    <name>GraphicsPage</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="113"/>
-        <source>Summary</source>
-        <translation>Riepilogo</translation>
+        <location filename="../src/ui/GraphicsPage.cpp" line="55"/>
+        <source>idle</source>
+        <translation>inattività</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="113"/>
-        <source>Your machine at a glance</source>
-        <translation>Il tuo computer in un colpo d&apos;occhio</translation>
+        <location filename="../src/ui/GraphicsPage.cpp" line="56"/>
+        <source>clocks set by an application</source>
+        <translation>frequenze impostate da un&apos;applicazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="114"/>
-        <location filename="../src/ui/MainWindow.cpp" line="116"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="57"/>
+        <source>power limit</source>
+        <translation>limite di potenza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="58"/>
+        <source>hardware slowdown</source>
+        <translation>rallentamento hardware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="59"/>
+        <source>synchronised with another GPU</source>
+        <translation>sincronizzazione con un&apos;altra GPU</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="60"/>
+        <source>temperature</source>
+        <translation>temperatura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="61"/>
+        <source>temperature (hardware)</source>
+        <translation>temperatura (hardware)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="62"/>
+        <source>power brake signal</source>
+        <translation>segnale di freno di potenza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="63"/>
+        <source>display clock</source>
+        <translation>frequenza del display</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="75"/>
+        <source>%1 × %2 at %3 Hz</source>
+        <translation>%1 × %2 a %3 Hz</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="105"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="106"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="333"/>
+        <source>Details</source>
+        <translation>Dettagli</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="107"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="249"/>
+        <source>Monitors</source>
+        <translation>Monitor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="135"/>
+        <source>The NVIDIA driver was updated, but the previous version is still running. Restart the computer to see live readings.</source>
+        <translation>Il driver NVIDIA è stato aggiornato, ma è ancora in esecuzione la versione precedente. Riavvia il computer per vedere i dati in tempo reale.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="139"/>
+        <source>Live readings of NVIDIA cards need the NVIDIA management library (libnvidia-ml), part of the NVIDIA utilities package of your distribution.</source>
+        <translation>I dati in tempo reale delle schede NVIDIA richiedono la libreria di gestione NVIDIA (libnvidia-ml), inclusa nel pacchetto delle utilità NVIDIA della tua distribuzione.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="143"/>
+        <source>The NVIDIA kernel driver is not loaded, so the card cannot report live readings.</source>
+        <translation>Il driver NVIDIA del kernel non è caricato, quindi la scheda non può fornire dati in tempo reale.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="145"/>
+        <source>The NVIDIA management library refused access to the card.</source>
+        <translation>La libreria di gestione NVIDIA ha negato l&apos;accesso alla scheda.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="149"/>
+        <source>The NVIDIA management library could not start.</source>
+        <translation>La libreria di gestione NVIDIA non è riuscita ad avviarsi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="158"/>
+        <source>Graphics</source>
+        <translation>Grafica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="159"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="340"/>
+        <source>No graphics card found on the PCI bus.</source>
+        <translation>Nessuna scheda video trovata sul bus PCI.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="193"/>
+        <source>%1 video memory</source>
+        <translation>%1 di memoria video</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="195"/>
+        <source>driver %1</source>
+        <translation>driver %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="196"/>
+        <source>driver %1 %2</source>
+        <translation>driver %1 %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="206"/>
+        <source>Live readings unavailable</source>
+        <translation>Dati in tempo reale non disponibili</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="213"/>
+        <source>Load</source>
+        <translation>Carico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="215"/>
+        <source>Temperature</source>
+        <translation>Temperatura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="219"/>
+        <source>Power</source>
+        <translation>Potenza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="223"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="328"/>
+        <source>Video memory</source>
+        <translation>Memoria video</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="227"/>
+        <source>Core clock</source>
+        <translation>Frequenza del core</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="228"/>
+        <source>Fan</source>
+        <translation>Ventola</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="235"/>
+        <source>History</source>
+        <translation>Storico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="244"/>
+        <source>graphics</source>
+        <translation>grafica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="244"/>
+        <source>memory controller</source>
+        <translation>controller di memoria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="252"/>
+        <source>No connected monitor describes itself. Some drivers do not expose the monitors&apos; data (EDID) to applications.</source>
+        <translation>Nessun monitor collegato si descrive. Alcuni driver non rendono disponibili alle applicazioni i dati dei monitor (EDID).</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="270"/>
+        <source>%1, off</source>
+        <translation>%1, spento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="300"/>
+        <source>Identification</source>
+        <translation>Identificazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="301"/>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="302"/>
+        <source>Board</source>
+        <translation>Scheda</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="303"/>
+        <source>Vendor</source>
+        <translation>Produttore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="304"/>
+        <source>PCI ID</source>
+        <translation>ID PCI</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="310"/>
+        <source>PCI address</source>
+        <translation>Indirizzo PCI</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="311"/>
+        <source>Firmware screens</source>
+        <translation>Schermate del firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="311"/>
+        <source>Shown on this card</source>
+        <translation>Mostrate da questa scheda</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="311"/>
+        <source>On another card</source>
+        <translation>Su un&apos;altra scheda</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="314"/>
+        <source>Driver and firmware</source>
+        <translation>Driver e firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="315"/>
+        <source>Driver</source>
+        <translation>Driver</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="316"/>
+        <source>Driver version</source>
+        <translation>Versione del driver</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="317"/>
+        <source>Video BIOS</source>
+        <translation>BIOS video</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="320"/>
+        <source>Management library</source>
+        <translation>Libreria di gestione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="320"/>
+        <source>NVML, working</source>
+        <translation>NVML, funzionante</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="324"/>
+        <source>Capabilities</source>
+        <translation>Caratteristiche</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="327"/>
+        <source>chips by %1</source>
+        <translation>chip %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="330"/>
+        <source>Maximum core clock</source>
+        <translation>Frequenza massima del core</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="331"/>
+        <source>Maximum memory clock</source>
+        <translation>Frequenza massima della memoria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="332"/>
+        <source>PCIe link, maximum</source>
+        <translation>Collegamento PCIe, massimo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="333"/>
+        <source>The driver does not report them.</source>
+        <translation>Il driver non le indica.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="336"/>
+        <source>Right now</source>
+        <translation>In questo momento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="341"/>
+        <source>Graphics cards slow their PCIe link down when idle to save power: a link below the maximum at rest is normal.</source>
+        <translation>A riposo le schede video rallentano il collegamento PCIe per risparmiare energia: un collegamento sotto il massimo quando sono inattive è normale.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="353"/>
+        <source>No connected monitor describes itself.</source>
+        <translation>Nessun monitor collegato si descrive.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="359"/>
+        <source>Manufacturer</source>
+        <translation>Produttore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="361"/>
+        <source>Product code</source>
+        <translation>Codice prodotto</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="363"/>
+        <source>Model year</source>
+        <translation>Anno del modello</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="365"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="367"/>
+        <source>Manufactured</source>
+        <translation>Prodotto</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="365"/>
+        <source>week %1 of %2</source>
+        <translation>settimana %1 del %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="369"/>
+        <source>Size</source>
+        <translation>Dimensioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="370"/>
+        <source>%1 × %2 cm, %3″ diagonal</source>
+        <translation>%1 × %2 cm, diagonale %3″</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="373"/>
+        <source>Native mode</source>
+        <translation>Modalità nativa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="376"/>
+        <source>variable refresh (FreeSync)</source>
+        <translation>refresh variabile (FreeSync)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="377"/>
+        <source>Refresh range</source>
+        <translation>Intervallo di refresh</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="380"/>
+        <source>Digital</source>
+        <translation>Digitale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="380"/>
+        <source>Analogue</source>
+        <translation>Analogico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="382"/>
+        <source>%1-bit colour</source>
+        <translation>colore a %1 bit</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="383"/>
+        <source>Input</source>
+        <translation>Ingresso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="384"/>
+        <source>HDR</source>
+        <translation>HDR</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="384"/>
+        <source>Supported</source>
+        <translation>Supportato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="384"/>
+        <source>Not declared</source>
+        <translation>Non dichiarato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="385"/>
+        <source>Gamma</source>
+        <translation>Gamma</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="386"/>
+        <source>Connector</source>
+        <translation>Connettore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="387"/>
+        <source>In use</source>
+        <translation>In uso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="387"/>
+        <source>Yes</source>
+        <translation>Sì</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="387"/>
+        <source>No, connected but turned off</source>
+        <translation>No, collegato ma spento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="388"/>
+        <source>EDID version</source>
+        <translation>Versione EDID</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="392"/>
+        <source>What each monitor reports about itself (EDID). The mode the desktop uses is set in the display settings.</source>
+        <translation>Ciò che ogni monitor dichiara di sé (EDID). La modalità usata dal desktop si sceglie nelle impostazioni dello schermo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="414"/>
+        <source>Memory controller %1 %</source>
+        <translation>Controller di memoria %1 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="422"/>
+        <source>hotspot %1</source>
+        <translation>hotspot %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="423"/>
+        <source>memory %1</source>
+        <translation>memoria %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="431"/>
+        <source>Limit %1 W</source>
+        <translation>Limite %1 W</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="442"/>
+        <source>of %1</source>
+        <translation>su %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="450"/>
+        <source>Memory %1</source>
+        <translation>Memoria %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="461"/>
+        <source>%1 RPM</source>
+        <translation>%1 RPM</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="462"/>
+        <source>Stopped: the card is cool enough</source>
+        <translation>Ferma: la scheda è abbastanza fresca</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="475"/>
+        <source>(slowed down)</source>
+        <translation>(rallentato)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="476"/>
+        <source>PCIe link</source>
+        <translation>Collegamento PCIe</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="479"/>
+        <source>Performance state</source>
+        <translation>Stato prestazionale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="479"/>
+        <source>P%1 (P0 is the fastest)</source>
+        <translation>P%1 (P0 è il più veloce)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="486"/>
+        <source>Clocks held back by</source>
+        <translation>Frequenze limitate da</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="487"/>
+        <source>nothing: full speed available</source>
+        <translation>niente: piena velocità disponibile</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="490"/>
+        <source>Power limit</source>
+        <translation>Limite di potenza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="490"/>
+        <source>%1 W</source>
+        <translation>%1 W</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="491"/>
+        <source>Hotspot</source>
+        <translation>Hotspot</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="492"/>
+        <source>Memory temperature</source>
+        <translation>Temperatura della memoria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="494"/>
+        <source>Video encoder</source>
+        <translation>Codificatore video</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="494"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="496"/>
+        <location filename="../src/ui/GraphicsPage.cpp" line="498"/>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="496"/>
+        <source>Video decoder</source>
+        <translation>Decodificatore video</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/GraphicsPage.cpp" line="498"/>
+        <source>Memory controller</source>
+        <translation>Controller di memoria</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="114"/>
+        <source>Summary</source>
+        <translation>Riepilogo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="114"/>
+        <source>Your machine at a glance</source>
+        <translation>Il tuo computer in un colpo d&apos;occhio</translation>
+    </message>
+    <message>
         <location filename="../src/ui/MainWindow.cpp" line="115"/>
+        <location filename="../src/ui/MainWindow.cpp" line="117"/>
+        <source>Overview</source>
+        <translation>Panoramica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="116"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="115"/>
+        <location filename="../src/ui/MainWindow.cpp" line="116"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="118"/>
+        <location filename="../src/ui/MainWindow.cpp" line="119"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="118"/>
+        <location filename="../src/ui/MainWindow.cpp" line="119"/>
         <source>Cores, clocks, caches and security</source>
         <translation>Core, frequenze, cache e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="119"/>
-        <location filename="../src/ui/MainWindow.cpp" line="122"/>
-        <location filename="../src/ui/MainWindow.cpp" line="125"/>
+        <location filename="../src/ui/MainWindow.cpp" line="120"/>
+        <location filename="../src/ui/MainWindow.cpp" line="123"/>
+        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <location filename="../src/ui/MainWindow.cpp" line="129"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="121"/>
+        <location filename="../src/ui/MainWindow.cpp" line="122"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="121"/>
+        <location filename="../src/ui/MainWindow.cpp" line="122"/>
         <source>Usage, modules, swap and compression</source>
         <translation>Utilizzo, moduli, swap e compressione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="124"/>
+        <location filename="../src/ui/MainWindow.cpp" line="125"/>
+        <source>Graphics</source>
+        <translation>Grafica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="125"/>
+        <source>GPUs, clocks, temperatures and monitors</source>
+        <translation>GPU, frequenze, temperature e monitor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="128"/>
         <source>Motherboard</source>
         <translation>Scheda madre</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="124"/>
+        <location filename="../src/ui/MainWindow.cpp" line="128"/>
         <source>Board, firmware, boot and security</source>
         <translation>Scheda, firmware, avvio e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <location filename="../src/ui/MainWindow.cpp" line="138"/>
         <source>Fans</source>
         <translation>Ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <location filename="../src/ui/MainWindow.cpp" line="138"/>
         <source>Speeds, profiles and curves</source>
         <translation>Velocità, profili e curve</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <location filename="../src/ui/MainWindow.cpp" line="138"/>
         <source>Control</source>
         <translation>Controllo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="156"/>
+        <location filename="../src/ui/MainWindow.cpp" line="160"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="157"/>
+        <location filename="../src/ui/MainWindow.cpp" line="161"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="159"/>
+        <location filename="../src/ui/MainWindow.cpp" line="163"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="159"/>
+        <location filename="../src/ui/MainWindow.cpp" line="163"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="161"/>
+        <location filename="../src/ui/MainWindow.cpp" line="165"/>
         <source>lhwmon runs as root: protected sensors and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti e controllo ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="162"/>
+        <location filename="../src/ui/MainWindow.cpp" line="166"/>
         <source>Protected sensors and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti e controllo ventole sono disponibili. Fai clic per rinunciare all&apos;accesso da amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="165"/>
+        <location filename="../src/ui/MainWindow.cpp" line="169"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="167"/>
+        <location filename="../src/ui/MainWindow.cpp" line="171"/>
         <source>Some readings (CPU package power) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del package CPU) e il controllo ventole richiedono l&apos;accesso da amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="196"/>
+        <location filename="../src/ui/MainWindow.cpp" line="200"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="249"/>
+        <location filename="../src/ui/MainWindow.cpp" line="253"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="249"/>
+        <location filename="../src/ui/MainWindow.cpp" line="253"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="250"/>
+        <location filename="../src/ui/MainWindow.cpp" line="254"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="250"/>
+        <location filename="../src/ui/MainWindow.cpp" line="254"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="331"/>
+        <location filename="../src/ui/MainWindow.cpp" line="337"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
