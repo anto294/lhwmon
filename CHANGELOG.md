@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-06
+
 ### Added
 
 - **Memory** page. Overview: memory in use, available, swap and module
