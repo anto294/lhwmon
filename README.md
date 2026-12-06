@@ -47,6 +47,13 @@ back to how it was when lhwmon exits, crashes or stops answering.
   activity since boot, and the partitions with what sits on them (LUKS,
   LVM, RAID included). Drive health needs administrator access; the rest
   does not.
+- **Network**: how the machine reaches the internet (gateway, DNS, VPN),
+  then per adapter download and upload speed with history, link speed or
+  Wi-Fi signal, network, band and channel, and its addresses. Expert mode
+  adds every interface's addresses (VPNs, containers and bridges
+  included), the adapter's hardware, driver and firmware, PCIe or USB
+  link, the speeds both ends support, Wi-Fi rates (standard, streams,
+  MCS, channel width) and traffic counters. No administrator access needed.
 - **Motherboard**: board, firmware version and age, Secure Boot, TPM and
   firmware startup time. Expert mode adds the UEFI boot entries, boot loader
   and boot times, the Super I/O sensor chip, TPM details, ACPI tables and
@@ -119,7 +126,7 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `memory`, `graphics`, `storage`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `board/boot`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |

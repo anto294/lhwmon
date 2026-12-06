@@ -48,6 +48,21 @@ Notable changes to lhwmon, release by release. Format loosely follows
   activity since boot including TRIM, and the partitions with type, file
   system, label and mount point, through LUKS, LVM and RAID). Everything
   but drive health works without administrator access.
+- **Network** page. Overview: how the machine reaches the internet
+  (interface and gateway for IPv4 and IPv6, DNS servers behind
+  systemd-resolved, active VPN tunnels), then per adapter download and
+  upload speed with history, the link speed, or for Wi-Fi the signal,
+  network name, band, channel and link rate, and its addresses. Expert
+  mode adds an Addresses tab (every interface including VPNs, containers
+  and bridges, with state, MAC, MTU and each address with its scope) and
+  an Adapters tab (device name, driver and firmware version, PCIe or USB
+  link, the speeds the adapter and the other end support with a note when
+  the link runs slower, auto-negotiation, connector, link changes; for
+  Wi-Fi the access point, channel width, signal and beacon strength, send
+  and receive rates with standard, streams, MCS and guard interval,
+  transmit power, connection time and resent frames; traffic, packets,
+  errors and drops since boot). Read from sysfs, ethtool and nl80211,
+  without administrator access.
 - Administrator helper: NVMe health log and SATA SMART requests (protocol
   version 2).
 - Summary: the Memory row names the modules ("4 × 16 GB DDR4").

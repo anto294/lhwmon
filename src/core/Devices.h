@@ -66,15 +66,4 @@ bool isVirtualBlockDevice(const std::string& name);
 // "Optical" or "" (SCSI, SAS and the like).
 std::string diskTransport(const SysFs& fs, const std::string& name);
 
-struct NetInterface {
-  std::string name;  // "enp7s0"
-  std::string mac;
-  std::string state;  // operstate: "up", "down", "dormant", ...
-  bool wireless = false;
-  int speedMbps = -1;  // -1 when unknown/not linked
-  std::string driver;
-};
-// Physical interfaces only (those with a device link); lo, bridges, veth... skipped.
-std::vector<NetInterface> readNetInterfaces(const SysFs& fs);
-
 }  // namespace lhw

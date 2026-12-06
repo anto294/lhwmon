@@ -58,6 +58,13 @@ lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
   return nvml_.status();
 }
 
+void Sampler::attachNetworks(std::vector<lhw::NetInterface> interfaces) {
+  nets_ = std::move(interfaces);
+  netMeters_.assign(nets_.size(), lhw::NetRateMeter());
+  if (std::any_of(nets_.begin(), nets_.end(), [](const lhw::NetInterface& n) { return n.wireless; }))
+    nl80211_ = std::make_unique<lhw::Nl80211>();
+}
+
 void Sampler::attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems) {
   drives_ = std::move(drives);
   filesystems_ = std::move(filesystems);
@@ -240,5 +247,38 @@ void Sampler::tick() {
     s.healthNeedsAccess = !running;
   }
   s.health = health_;
+
+  // Network: counters, link state, addresses; Wi-Fi from nl80211 (falling
+  // back to /proc/net/wireless for the signal), wired link modes from ethtool.
+  if (!nets_.empty()) {
+    auto addresses = lhw::readAddresses();
+    std::optional<std::string> procWireless;
+    s.nets.reserve(nets_.size());
+    for (size_t i = 0; i < nets_.size(); i++) {
+      const lhw::NetInterface& n = nets_[i];
+      NetSample x;
+      x.link = lhw::readLinkState(fs_, n.name);
+      x.total = lhw::readNetCounters(fs_, n.name);
+      if (x.total) x.rate = netMeters_[i].update(*x.total, now);
+      if (auto it = addresses.find(n.name); it != addresses.end()) x.addresses = std::move(it->second);
+      if (n.wireless) {
+        if (nl80211_ && nl80211_->available()) x.wifi = nl80211_->query(n.ifindex);
+        if (!x.wifi && x.link.up()) {
+          if (!procWireless) procWireless = fs_.readText("/proc/net/wireless").value_or("");
+          if (auto dbm = lhw::parseProcWireless(*procWireless, n.name)) {
+            x.wifi = lhw::WifiLink();
+            x.wifi->connected = true;
+            x.wifi->signalDbm = *dbm;
+          }
+        }
+      } else if (n.physical && fs_.root().empty()) {
+        x.modes = lhw::readLinkModes(n.name);
+      }
+      s.nets.push_back(std::move(x));
+    }
+    s.routes = lhw::readDefaultRoutes(fs_);
+    s.dns = lhw::readDnsServers(fs_);
+    s.tunnels = lhw::activeTunnels(fs_);
+  }
   emit sampled(s);
 }

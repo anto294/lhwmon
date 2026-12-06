@@ -27,6 +27,25 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   }
   p.filesystems = lhw::mountedFilesystems(p.drives);
   p.nics = lhw::readNetInterfaces(fs);
+  p.networks = lhw::readNetInterfaces(fs, true);
+  for (auto& n : p.networks) {
+    if (n.pci.vendor != 0) {
+      const std::string vendor = pciIds.vendor(n.pci.vendor), device = pciIds.device(n.pci.vendor, n.pci.device);
+      n.deviceName = vendor;
+      if (!vendor.empty() && !device.empty()) n.deviceName += ' ';
+      n.deviceName += device;
+    } else if (!n.usbProductName.empty()) {
+      n.deviceName = n.usbManufacturer.empty() || n.usbProductName.rfind(n.usbManufacturer, 0) == 0
+                         ? n.usbProductName
+                         : n.usbManufacturer + ' ' + n.usbProductName;
+    }
+    if (n.physical && fs.root().empty()) {
+      if (auto d = lhw::readDriverInfo(n.name)) {
+        n.driverVersion = d->version;
+        n.firmware = d->firmware;
+      }
+    }
+  }
   if (auto m = lhw::readMemInfo(fs)) p.memTotal = m->total;
   p.modules = lhw::readMemoryModules(fs);
   p.dmiFields = lhw::readDmiFields(fs);

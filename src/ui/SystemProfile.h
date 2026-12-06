@@ -10,6 +10,7 @@
 #include "Firmware.h"
 #include "Gpu.h"
 #include "Memory.h"
+#include "Network.h"
 #include "PciIds.h"
 #include "Storage.h"
 #include "SysFs.h"
@@ -37,7 +38,8 @@ struct SystemProfile {
   std::vector<lhw::DiskInfo> disks;
   std::vector<lhw::Drive> drives;           // with partitions and file systems
   std::vector<lhw::MountedFs> filesystems;  // mounted, indexes into drives
-  std::vector<lhw::NetInterface> nics;
+  std::vector<lhw::NetInterface> nics;      // physical
+  std::vector<lhw::NetInterface> networks;  // physical, then virtual; with names and driver details
   uint64_t memTotal = 0;
   std::vector<lhw::MemoryModule> modules;  // from the SPD EEPROMs, when readable
   QString arch;                            // "x86_64"

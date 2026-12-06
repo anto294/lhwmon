@@ -1949,137 +1949,148 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="115"/>
+        <location filename="../src/ui/MainWindow.cpp" line="116"/>
         <source>Summary</source>
         <translation>Riepilogo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="115"/>
+        <location filename="../src/ui/MainWindow.cpp" line="116"/>
         <source>Your machine at a glance</source>
         <translation>Il tuo computer in un colpo d&apos;occhio</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="116"/>
-        <location filename="../src/ui/MainWindow.cpp" line="118"/>
+        <location filename="../src/ui/MainWindow.cpp" line="117"/>
+        <location filename="../src/ui/MainWindow.cpp" line="119"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="117"/>
+        <location filename="../src/ui/MainWindow.cpp" line="118"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="117"/>
+        <location filename="../src/ui/MainWindow.cpp" line="118"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="120"/>
+        <location filename="../src/ui/MainWindow.cpp" line="121"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="120"/>
+        <location filename="../src/ui/MainWindow.cpp" line="121"/>
         <source>Cores, clocks, caches and security</source>
         <translation>Core, frequenze, cache e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="121"/>
-        <location filename="../src/ui/MainWindow.cpp" line="124"/>
-        <location filename="../src/ui/MainWindow.cpp" line="127"/>
-        <location filename="../src/ui/MainWindow.cpp" line="130"/>
-        <location filename="../src/ui/MainWindow.cpp" line="133"/>
+        <location filename="../src/ui/MainWindow.cpp" line="122"/>
+        <location filename="../src/ui/MainWindow.cpp" line="125"/>
+        <location filename="../src/ui/MainWindow.cpp" line="128"/>
+        <location filename="../src/ui/MainWindow.cpp" line="131"/>
+        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <location filename="../src/ui/MainWindow.cpp" line="137"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="123"/>
+        <location filename="../src/ui/MainWindow.cpp" line="124"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="123"/>
+        <location filename="../src/ui/MainWindow.cpp" line="124"/>
         <source>Usage, modules, swap and compression</source>
         <translation>Utilizzo, moduli, swap e compressione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <location filename="../src/ui/MainWindow.cpp" line="127"/>
         <source>Graphics</source>
         <translation>Grafica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <location filename="../src/ui/MainWindow.cpp" line="127"/>
         <source>GPUs, clocks, temperatures and monitors</source>
         <translation>GPU, frequenze, temperature e monitor</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="129"/>
+        <location filename="../src/ui/MainWindow.cpp" line="130"/>
         <source>Storage</source>
         <translation>Archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="129"/>
+        <location filename="../src/ui/MainWindow.cpp" line="130"/>
         <source>Drives, file systems, activity and health</source>
         <translation>Unità, file system, attività e salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="132"/>
+        <location filename="../src/ui/MainWindow.cpp" line="133"/>
+        <source>Network</source>
+        <translation>Rete</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="133"/>
+        <source>Connection, adapters, speed and Wi-Fi signal</source>
+        <translation>Connessione, schede di rete, velocità e segnale Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="136"/>
         <source>Motherboard</source>
         <translation>Scheda madre</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="132"/>
+        <location filename="../src/ui/MainWindow.cpp" line="136"/>
         <source>Board, firmware, boot and security</source>
         <translation>Scheda, firmware, avvio e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="146"/>
         <source>Fans</source>
         <translation>Ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="146"/>
         <source>Speeds, profiles and curves</source>
         <translation>Velocità, profili e curve</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="146"/>
         <source>Control</source>
         <translation>Controllo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="164"/>
+        <location filename="../src/ui/MainWindow.cpp" line="168"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="165"/>
+        <location filename="../src/ui/MainWindow.cpp" line="169"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="167"/>
+        <location filename="../src/ui/MainWindow.cpp" line="171"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="167"/>
+        <location filename="../src/ui/MainWindow.cpp" line="171"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="169"/>
+        <location filename="../src/ui/MainWindow.cpp" line="173"/>
         <source>lhwmon runs as root: protected sensors, drive health and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti, salute delle unità e controllo delle ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="171"/>
+        <location filename="../src/ui/MainWindow.cpp" line="175"/>
         <source>Protected sensors, drive health and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti, salute delle unità e controllo delle ventole sono disponibili. Fai clic per rinunciare ai permessi di amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="176"/>
+        <location filename="../src/ui/MainWindow.cpp" line="180"/>
         <source>Some readings (CPU package power, drive health) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del processore, salute delle unità) e il controllo delle ventole richiedono i permessi di amministratore. Fai clic per autorizzare.</translation>
     </message>
@@ -2092,7 +2103,7 @@
         <translation type="vanished">Sensori protetti e controllo ventole sono disponibili. Fai clic per rinunciare all&apos;accesso da amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="174"/>
+        <location filename="../src/ui/MainWindow.cpp" line="178"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
@@ -2101,32 +2112,32 @@
         <translation type="vanished">Alcune letture (potenza del package CPU) e il controllo ventole richiedono l&apos;accesso da amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="205"/>
+        <location filename="../src/ui/MainWindow.cpp" line="209"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="258"/>
+        <location filename="../src/ui/MainWindow.cpp" line="262"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="258"/>
+        <location filename="../src/ui/MainWindow.cpp" line="262"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="259"/>
+        <location filename="../src/ui/MainWindow.cpp" line="263"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="259"/>
+        <location filename="../src/ui/MainWindow.cpp" line="263"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="344"/>
+        <location filename="../src/ui/MainWindow.cpp" line="351"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
@@ -2640,6 +2651,647 @@
         <location filename="../src/ui/MemoryPage.cpp" line="524"/>
         <source>%1 of %2</source>
         <translation>%1 di %2</translation>
+    </message>
+</context>
+<context>
+    <name>NetworkPage</name>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="84"/>
+        <source>Copper (RJ45)</source>
+        <translation>Rame (RJ45)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="86"/>
+        <source>Fibre</source>
+        <translation>Fibra ottica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="88"/>
+        <source>Direct-attach cable</source>
+        <translation>Cavo direct-attach</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="101"/>
+        <source>public</source>
+        <translation>pubblico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="102"/>
+        <source>local network</source>
+        <translation>rete locale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="103"/>
+        <source>this link only</source>
+        <translation>solo su questo collegamento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="104"/>
+        <source>this computer</source>
+        <translation>questo computer</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="142"/>
+        <source>Overview</source>
+        <translation>Panoramica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="143"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="474"/>
+        <source>Addresses</source>
+        <translation>Indirizzi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="144"/>
+        <source>Adapters</source>
+        <translation>Schede di rete</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="158"/>
+        <source>Wi-Fi adapter</source>
+        <translation>Scheda Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="158"/>
+        <source>Network adapter</source>
+        <translation>Scheda di rete</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="163"/>
+        <source>Ethernet</source>
+        <translation>Ethernet</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="164"/>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="165"/>
+        <source>Mobile broadband</source>
+        <translation>Banda larga mobile</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="166"/>
+        <source>Bridge</source>
+        <translation>Bridge</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="167"/>
+        <source>Bonded link</source>
+        <translation>Collegamento aggregato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="169"/>
+        <source>VPN tunnel</source>
+        <translation>Tunnel VPN</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="172"/>
+        <source>Container link</source>
+        <translation>Collegamento container</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="173"/>
+        <source>Virtual</source>
+        <translation>Virtuale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="196"/>
+        <source>Excellent</source>
+        <translation>Ottimo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="197"/>
+        <source>Good</source>
+        <translation>Buono</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="198"/>
+        <source>Fair</source>
+        <translation>Discreto</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="199"/>
+        <source>Weak</source>
+        <translation>Debole</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="213"/>
+        <source>802.11a/b/g (legacy)</source>
+        <translation>802.11a/b/g (vecchio standard)</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/NetworkPage.cpp" line="221"/>
+        <source>%n stream(s)</source>
+        <translation>
+            <numerusform>%n flusso</numerusform>
+            <numerusform>%n flussi</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="224"/>
+        <source>short guard interval</source>
+        <translation>intervallo di guardia breve</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="234"/>
+        <source>Connection</source>
+        <translation>Connessione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="235"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="606"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="611"/>
+        <source>Internet</source>
+        <translation>Internet</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="235"/>
+        <source>Looking…</source>
+        <translation>Ricerca in corso…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="265"/>
+        <source>Download</source>
+        <translation>Download</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="266"/>
+        <source>Upload</source>
+        <translation>Upload</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="267"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="505"/>
+        <source>Signal</source>
+        <translation>Segnale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="268"/>
+        <source>Link rate</source>
+        <translation>Velocità di collegamento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="268"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="373"/>
+        <source>Link</source>
+        <translation>Collegamento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="292"/>
+        <source>download</source>
+        <translation>download</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="292"/>
+        <source>upload</source>
+        <translation>upload</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="296"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="489"/>
+        <source>Network</source>
+        <translation>Rete</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="297"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="379"/>
+        <source>No network adapters found.</source>
+        <translation>Nessuna scheda di rete trovata.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="316"/>
+        <source>No network interfaces found.</source>
+        <translation>Nessuna interfaccia di rete trovata.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="317"/>
+        <source>Virtual interfaces are made by software: VPNs, containers, virtual machines and bridges. Interfaces that appear after the app started are not listed here.</source>
+        <translation>Le interfacce virtuali sono create dal software: VPN, container, macchine virtuali e bridge. Le interfacce comparse dopo l&apos;avvio dell&apos;app non sono elencate qui.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="339"/>
+        <source>Hardware</source>
+        <translation>Hardware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="340"/>
+        <source>Device</source>
+        <translation>Dispositivo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="341"/>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="342"/>
+        <source>Interface</source>
+        <translation>Interfaccia</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="343"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="467"/>
+        <source>MAC address</source>
+        <translation>Indirizzo MAC</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="346"/>
+        <source>Driver</source>
+        <translation>Driver</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="347"/>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="349"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="359"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="368"/>
+        <source>Bus</source>
+        <translation>Bus</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="356"/>
+        <source>(the adapter can do %1: the slot is slower)</source>
+        <translation>(la scheda arriva a %1: è lo slot a essere più lento)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="357"/>
+        <source>PCIe link</source>
+        <translation>Collegamento PCIe</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="365"/>
+        <source>(a USB 2.0 port caps Wi-Fi at about 300 Mbit/s)</source>
+        <translation>(una porta USB 2.0 limita il Wi-Fi a circa 300 Mbit/s)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="366"/>
+        <source>USB port</source>
+        <translation>Porta USB</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="373"/>
+        <source>Wi-Fi link</source>
+        <translation>Collegamento Wi-Fi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="375"/>
+        <source>Since the computer started</source>
+        <translation>Dall&apos;avvio del computer</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="394"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="496"/>
+        <source>%1, channel %2</source>
+        <translation>%1, canale %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="397"/>
+        <source>%1, half duplex</source>
+        <translation>%1, half duplex</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="400"/>
+        <source>not connected</source>
+        <translation>non connessa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="410"/>
+        <source>Not connected to a wireless network.</source>
+        <translation>Non connessa a una rete wireless.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="412"/>
+        <source>No cable plugged in, or the other end is off.</source>
+        <translation>Nessun cavo collegato, oppure l&apos;altro capo è spento.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="414"/>
+        <source>Not connected.</source>
+        <translation>Non connessa.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="448"/>
+        <source>%1 public IPv6 addresses</source>
+        <translation>%1 indirizzi IPv6 pubblici</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="452"/>
+        <source>internet goes through here</source>
+        <translation>la connessione a internet passa da qui</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="452"/>
+        <source>gateway %1</source>
+        <translation>gateway %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="455"/>
+        <source>No address yet</source>
+        <translation>Ancora nessun indirizzo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="464"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="465"/>
+        <source>Up</source>
+        <translation>Attiva</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="464"/>
+        <source>Down</source>
+        <translation>Inattiva</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="466"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="483"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="526"/>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="468"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="559"/>
+        <source>MTU</source>
+        <translation>MTU</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="468"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="559"/>
+        <source>%1 bytes</source>
+        <translation>%1 byte</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="474"/>
+        <source>none</source>
+        <translation>nessuno</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="483"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="527"/>
+        <source>Not connected</source>
+        <translation>Non connessa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="485"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="515"/>
+        <source>Transmit power</source>
+        <translation>Potenza di trasmissione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="490"/>
+        <source>Access point</source>
+        <translation>Access point</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="491"/>
+        <source>The radio&apos;s own address: with several access points (mesh, repeaters) it tells which one you are on.</source>
+        <translation>L&apos;indirizzo della radio: con più access point (mesh, ripetitori) indica a quale sei collegato.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="497"/>
+        <source>Band</source>
+        <translation>Banda</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="500"/>
+        <source>Channel width</source>
+        <translation>Larghezza del canale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="504"/>
+        <source>(average %1 dBm)</source>
+        <translation>(media %1 dBm)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="506"/>
+        <source>Closer to zero is better: above -55 dBm is excellent, below -75 dBm the connection slows down and drops.</source>
+        <translation>Più è vicino a zero, meglio è: sopra -55 dBm è ottimo, sotto -75 dBm la connessione rallenta e cade.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="510"/>
+        <source>Access point beacon</source>
+        <translation>Beacon dell&apos;access point</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="512"/>
+        <source>Send rate</source>
+        <translation>Velocità di invio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="513"/>
+        <source>Receive rate</source>
+        <translation>Velocità di ricezione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="518"/>
+        <source>Connected for</source>
+        <translation>Connessa da</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="520"/>
+        <source>Resent / lost frames</source>
+        <translation>Frame ritrasmessi / persi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="522"/>
+        <source>Frames the radio had to send again, and those it gave up on. Many of them mean interference or a weak signal.</source>
+        <translation>I frame che la radio ha dovuto ritrasmettere e quelli a cui ha rinunciato. Se sono tanti, ci sono interferenze o il segnale è debole.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="527"/>
+        <source>Connected</source>
+        <translation>Connessa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="527"/>
+        <source>No cable</source>
+        <translation>Nessun cavo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="531"/>
+        <source>full duplex</source>
+        <translation>full duplex</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="531"/>
+        <source>half duplex</source>
+        <translation>half duplex</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="532"/>
+        <source>Speed</source>
+        <translation>Velocità</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="537"/>
+        <source>The adapter supports</source>
+        <translation>La scheda supporta</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="539"/>
+        <source>Offered to the other end</source>
+        <translation>Offerto all&apos;altro capo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="541"/>
+        <source>The other end supports</source>
+        <translation>L&apos;altro capo supporta</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="542"/>
+        <source>What the router or switch said it can do when the link was set up.</source>
+        <translation>Ciò che il router o lo switch ha dichiarato di supportare quando si è stabilito il collegamento.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="546"/>
+        <source>Note</source>
+        <translation>Nota</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="548"/>
+        <source>Linked below the adapter&apos;s %1: the router or switch is the limit.</source>
+        <translation>Collegata sotto i %1 della scheda: il limite è il router o lo switch.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="549"/>
+        <source>Linked below the adapter&apos;s %1: check the cable (Cat 5e or better) and the other end.</source>
+        <translation>Collegata sotto i %1 della scheda: controlla il cavo (Cat 5e o superiore) e l&apos;altro capo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="552"/>
+        <source>Auto-negotiation</source>
+        <translation>Negoziazione automatica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="552"/>
+        <source>On</source>
+        <translation>Attiva</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="552"/>
+        <source>Off</source>
+        <translation>Disattiva</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="553"/>
+        <source>Connector</source>
+        <translation>Connettore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="555"/>
+        <source>Link changes</source>
+        <translation>Cambi di stato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="556"/>
+        <source>How many times the link went up or down since the computer started. A number that keeps growing points to a bad cable or port.</source>
+        <translation>Quante volte il collegamento si è attivato o interrotto dall&apos;avvio del computer. Se il numero continua a crescere, il cavo o la porta sono difettosi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="567"/>
+        <source>Received</source>
+        <translation>Ricevuti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="568"/>
+        <source>Sent</source>
+        <translation>Inviati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="569"/>
+        <source>Packets</source>
+        <translation>Pacchetti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="570"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="571"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="574"/>
+        <source>%1 in · %2 out</source>
+        <translation>%1 in entrata · %2 in uscita</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="571"/>
+        <source>Errors</source>
+        <translation>Errori</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="572"/>
+        <source>Damaged frames. A few are normal over Wi-Fi; on a cable they point to a bad cable or port.</source>
+        <translation>Frame danneggiati. Qualcuno è normale sul Wi-Fi; su cavo indica un cavo o una porta difettosi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="573"/>
+        <source>Dropped</source>
+        <translation>Scartati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="575"/>
+        <source>Packets the system threw away, mostly ones no program was waiting for. Usually harmless.</source>
+        <translation>Pacchetti scartati dal sistema, per lo più quelli che nessun programma aspettava. Di solito è innocuo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="577"/>
+        <source>Now</source>
+        <translation>Adesso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="578"/>
+        <source>%1 down · %2 up</source>
+        <translation>%1 in download · %2 in upload</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="580"/>
+        <source>Traffic</source>
+        <translation>Traffico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="580"/>
+        <source>Not available</source>
+        <translation>Non disponibile</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="603"/>
+        <source>through %1</source>
+        <translation>tramite %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="603"/>
+        <source>through %1, gateway %2</source>
+        <translation>tramite %1, gateway %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="609"/>
+        <source>not available on this network</source>
+        <translation>non disponibile su questa rete</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="611"/>
+        <source>No route out: this computer is offline.</source>
+        <translation>Nessun percorso verso l&apos;esterno: questo computer non è in linea.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="616"/>
+        <source>DNS servers</source>
+        <translation>Server DNS</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="617"/>
+        <source>They turn names like example.com into addresses.</source>
+        <translation>Traducono nomi come example.com in indirizzi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="622"/>
+        <source>VPN</source>
+        <translation>VPN</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/NetworkPage.cpp" line="622"/>
+        <source>active: %1</source>
+        <translation>attiva: %1</translation>
     </message>
 </context>
 <context>

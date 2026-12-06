@@ -12,6 +12,7 @@
 #include "Gpu.h"
 #include "Hwmon.h"
 #include "Memory.h"
+#include "Network.h"
 #include "ProcStats.h"
 #include "Rapl.h"
 #include "Smart.h"
@@ -42,6 +43,16 @@ struct DriveHealthReading {
   bool hasData() const { return nvme.has_value() || ata.has_value(); }
 };
 
+// Live state of one network interface.
+struct NetSample {
+  lhw::NetLinkState link;
+  std::optional<lhw::NetCounters> total;  // since the interface came up
+  lhw::NetRates rate;
+  std::vector<lhw::NetAddress> addresses;
+  std::optional<lhw::WifiLink> wifi;    // wireless ones
+  std::optional<lhw::LinkModes> modes;  // wired ones, from ethtool
+};
+
 // One round of live readings. Sensor values are flat, in the order of
 // Sampler::chips() (chip by chip, sensor by sensor); NaN = read failed.
 struct Snapshot {
@@ -69,6 +80,12 @@ struct Snapshot {
   std::vector<std::optional<lhw::FsUsage>> filesystems;
   std::vector<DriveHealthReading> health;
   bool healthNeedsAccess = false;  // some drive has health data, but the helper is not running
+  // Per interface, in the order of SystemProfile::networks; then the
+  // default routes, DNS servers and VPN tunnels up right now.
+  std::vector<NetSample> nets;
+  std::vector<lhw::Route> routes;
+  std::vector<std::string> dns;
+  std::vector<std::string> tunnels;
 };
 Q_DECLARE_METATYPE(Snapshot)
 
@@ -104,6 +121,8 @@ class Sampler : public QObject {
 
   // Before start(): the drives and mounted file systems to watch.
   void attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems);
+  // Before start(): the network interfaces to watch.
+  void attachNetworks(std::vector<lhw::NetInterface> interfaces);
   // Thread-safe: read drive health again on the next tick.
   void refreshHealth();
 
@@ -132,6 +151,9 @@ class Sampler : public QObject {
   std::vector<lhw::DriveActivityMeter> driveMeters_;
   std::vector<DriveHealthReading> health_;
   qint64 lastHealth_ = 0;
+  std::vector<lhw::NetInterface> nets_;
+  std::vector<lhw::NetRateMeter> netMeters_;
+  std::unique_ptr<lhw::Nl80211> nl80211_;
   std::atomic<bool> healthDue_{true};
   std::mutex helperMutex_;
   std::shared_ptr<lhw::priv::HelperClient> helper_;

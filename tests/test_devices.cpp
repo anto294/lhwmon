@@ -1,4 +1,5 @@
 #include "Devices.h"
+#include "Network.h"
 #include "PciIds.h"
 #include "TestSupport.h"
 

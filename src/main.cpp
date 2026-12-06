@@ -105,6 +105,7 @@ int main(int argc, char* argv[]) {
   Sampler* samplerPtr = sampler.get();
   profile.nvmlStatus = sampler->attachGpus(profile.gpuDetails);
   sampler->attachDrives(profile.drives, profile.filesystems);
+  sampler->attachNetworks(profile.networks);
   for (size_t i = 0; i < profile.gpus.size(); i++) {
     if (profile.gpus[i].vramBytes == 0) profile.gpus[i].vramBytes = profile.gpuDetails[i].vramTotal;
   }

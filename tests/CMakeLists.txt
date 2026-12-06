@@ -16,6 +16,7 @@ add_executable(lhwcore_tests
     test_firmware.cpp
     test_gpu.cpp
     test_storage.cpp
+    test_network.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 # End-to-end test spawns the real helper against a synthetic tree.

@@ -91,11 +91,15 @@ Guiding rules for every step:
     pass-through, no smartctl needed), identification, PCIe / SATA / USB
     link, activity since boot, partitions through LUKS / LVM / RAID with
     file systems and mount points from udev's database, no root needed.
+11. **Network page.** Internet route, gateway, DNS and VPNs; per adapter
+    live download / upload, link speed or Wi-Fi signal, band, channel and
+    rate, addresses. Expert: every interface's addresses, hardware, driver
+    and firmware (ethtool), supported and partner link speeds, Wi-Fi
+    details from nl80211 (standard, MCS, streams, width, beacon signal),
+    traffic counters. No root needed.
 
 ## Next
 
-11. **Network page.** Interfaces, addresses, link speed/duplex, Wi-Fi signal,
-   live up/down rates from `/sys/class/net/*/statistics`.
 12. **Devices page.** PCI tree (names from `pci.ids`, class, driver, link
     speed/width) and USB tree (speed, power, names from `usb.ids`).
 13. **Power page.** Batteries (wear level, cycles, charge/discharge rate),

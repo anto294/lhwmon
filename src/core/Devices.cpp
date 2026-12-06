@@ -152,22 +152,4 @@ std::vector<DiskInfo> readDisks(const SysFs& fs) {
   return out;
 }
 
-std::vector<NetInterface> readNetInterfaces(const SysFs& fs) {
-  std::vector<NetInterface> out;
-  for (const std::string& name : fs.list("/sys/class/net")) {
-    const std::string n = "/sys/class/net/" + name;
-    if (!fs.exists(n + "/device")) continue;  // virtual: lo, bridges, veth, tun, docker0, ...
-    NetInterface i;
-    i.name = name;
-    i.mac = trim(fs.readText(n + "/address").value_or(""));
-    i.state = trim(fs.readText(n + "/operstate").value_or(""));
-    i.wireless = fs.exists(n + "/wireless") || fs.exists(n + "/phy80211");
-    // Reading speed on a down link fails with EINVAL; -1 also means unknown.
-    if (auto s = fs.readInt(n + "/speed"); s && *s > 0) i.speedMbps = static_cast<int>(*s);
-    i.driver = fs.linkName(n + "/device/driver");
-    out.push_back(std::move(i));
-  }
-  return out;
-}
-
 }  // namespace lhw
