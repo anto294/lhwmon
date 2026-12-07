@@ -1,0 +1,66 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <functional>
+#include <vector>
+
+#include "Hwmon.h"
+#include "SystemProfile.h"
+
+struct Snapshot;
+class SensorPrefs;
+
+// Anything the app can plot or log: every hwmon channel plus the figures
+// that do not come from hwmon (CPU load and power, memory, GPUs through
+// NVML or sysfs, network traffic).
+struct Channel {
+  QString id;     // stable: the hwmon sensor id, or "cpu:load", "gpu:<slot>:temp", ...
+  QString name;   // "Tctl"
+  QString group;  // "AMD CPU"
+  QString icon;
+  // "temp" (stored in °C), "%", "RPM", "V", "A", "W", "MHz", "B/s", ...
+  QString unit;
+  int decimals = 1;
+  bool zeroBased = false;  // the scale starts at 0 (speeds, power, traffic)
+  std::function<double(const Snapshot&)> read;
+  bool seen = false;    // has had a valid value since start
+  bool hidden = false;  // hidden on the Sensors page
+};
+
+// A value with its unit, for display ("45.2 °C", "1.2 MB/s").
+QString channelValueText(const Channel& ch, double v);
+// The unit as people read it: "°C" or "°F" for temperatures.
+QString channelUnitText(const Channel& ch);
+
+// Every channel of this machine, named and ordered like the Sensors page,
+// with the values of the latest snapshot. Built once: indexes stay valid.
+class ChannelCatalog : public QObject {
+  Q_OBJECT
+ public:
+  ChannelCatalog(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, SensorPrefs* prefs,
+                 QObject* parent = nullptr);
+
+  const std::vector<Channel>& channels() const { return channels_; }
+  int indexOf(const QString& id) const;
+  // The processor temperature the Summary page shows, or -1.
+  int cpuTemperature() const;
+  // Reads every channel; emits appeared() when some had their first value.
+  void update(const Snapshot& s);
+  const std::vector<double>& values() const { return values_; }
+  double time() const { return time_; }  // seconds since the epoch
+
+ signals:
+  void appeared();
+  void namesChanged();  // names, groups or hidden flags
+
+ private:
+  void build(const SystemProfile& profile);
+  void refreshNames();
+
+  const std::vector<lhw::Chip>& chips_;
+  SensorPrefs* prefs_;
+  std::vector<Channel> channels_;
+  std::vector<double> values_;
+  double time_ = 0;
+};

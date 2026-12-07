@@ -15,12 +15,14 @@
 #include <QVBoxLayout>
 
 #include "BoardPage.h"
+#include "Channels.h"
 #include "DevicesPage.h"
 #include "FanManager.h"
 #include "FansPage.h"
 #include "GraphicsPage.h"
 #include "GraphsPage.h"
 #include "Icons.h"
+#include "LoggingPage.h"
 #include "MemoryPage.h"
 #include "NetworkPage.h"
 #include "OsPage.h"
@@ -28,6 +30,7 @@
 #include "Privileges.h"
 #include "ProcessorPage.h"
 #include "Sampler.h"
+#include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "SensorsPage.h"
 #include "StoragePage.h"
@@ -131,9 +134,14 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
            tr("Overview"), scrolled(summary_)});
   addPage({QStringLiteral("sensors"), tr("Sensors"), tr("Every hardware monitoring channel, live"),
            QStringLiteral("sensors"), tr("Overview"), padded(sensors_)});
-  graphs_ = new GraphsPage(profile_, sampler_->chips(), sensorPrefs_, machine);
+  catalog_ = new ChannelCatalog(profile_, sampler_->chips(), sensorPrefs_, this);
+  graphs_ = new GraphsPage(catalog_, sensorPrefs_, machine);
   addPage({QStringLiteral("graphs"), tr("Graphs"), tr("Any sensors on charts, up to the last hour"),
            QStringLiteral("chart"), tr("Overview"), padded(graphs_)});
+  logger_ = new SensorLogger(catalog_, machine, this);
+  logging_ = new LoggingPage(catalog_, logger_);
+  addPage({QStringLiteral("logging"), tr("Logging"), tr("Record sensors to CSV or JSON files"),
+           QStringLiteral("record"), tr("Overview"), padded(logging_)});
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
@@ -354,10 +362,10 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"), QStringLiteral("sensors"),  QStringLiteral("graphs"),  QStringLiteral("processor"),
-          QStringLiteral("memory"),  QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("network"),
-          QStringLiteral("board"),   QStringLiteral("devices"),  QStringLiteral("power"),   QStringLiteral("os"),
-          QStringLiteral("fans")};
+  return {QStringLiteral("summary"),   QStringLiteral("sensors"), QStringLiteral("graphs"),   QStringLiteral("logging"),
+          QStringLiteral("processor"), QStringLiteral("memory"),  QStringLiteral("graphics"), QStringLiteral("storage"),
+          QStringLiteral("network"),   QStringLiteral("board"),   QStringLiteral("devices"),  QStringLiteral("power"),
+          QStringLiteral("os"),        QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -392,13 +400,16 @@ void MainWindow::setExpert(bool expert) {
   os_->setExpert(expert);
   board_->setExpert(expert);
   fans_->setExpert(expert);
+  logging_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 
 void MainWindow::onSnapshot(const Snapshot& s) {
+  catalog_->update(s);
   summary_->onSnapshot(s);
   sensors_->onSnapshot(s);
-  graphs_->onSnapshot(s);
+  graphs_->onSnapshot();
+  logger_->onSnapshot();
   processor_->onSnapshot(s);
   memory_->onSnapshot(s);
   graphics_->onSnapshot(s);

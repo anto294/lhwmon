@@ -8,6 +8,7 @@
 #include <memory>
 #include <vector>
 
+#include "Channels.h"
 #include "History.h"
 #include "Hwmon.h"
 #include "SystemProfile.h"
@@ -20,24 +21,6 @@ class QToolButton;
 class QButtonGroup;
 class QVBoxLayout;
 class QScrollArea;
-
-// Anything the graph workspace can plot: every hwmon channel plus the
-// figures that do not come from hwmon (CPU load and power, memory, GPUs
-// through NVML or sysfs, network traffic).
-struct GraphChannel {
-  QString id;     // stable: the hwmon sensor id, or "cpu:load", "gpu:<slot>:temp", ...
-  QString name;   // "Tctl"
-  QString group;  // "AMD CPU"
-  QString icon;
-  // Channels sharing a unit share a chart: "temp" (stored in °C), "%",
-  // "RPM", "V", "A", "W", "MHz", "B/s", ...
-  QString unit;
-  int decimals = 1;
-  bool zeroBased = false;  // the scale starts at 0 (speeds, power, traffic)
-  std::function<double(const Snapshot&)> read;
-  bool seen = false;    // has had a valid value since start
-  bool hidden = false;  // hidden on the Sensors page
-};
 
 // The time span every chart shows: the last `span` seconds while live,
 // otherwise the span ending at `end`.
@@ -54,7 +37,7 @@ struct TimeView {
 class GraphChart : public QWidget {
   Q_OBJECT
  public:
-  GraphChart(const lhw::History* history, const std::vector<GraphChannel>* channels, const TimeView* view,
+  GraphChart(const lhw::History* history, const std::vector<Channel>* channels, const TimeView* view,
              QWidget* parent = nullptr);
   void setChannels(const std::vector<size_t>& channels);
   const std::vector<size_t>& channels() const { return channels_; }
@@ -93,7 +76,7 @@ class GraphChart : public QWidget {
   QString axisText(double v, double step) const;
 
   const lhw::History* history_;
-  const std::vector<GraphChannel>* all_;
+  const std::vector<Channel>* all_;
   const TimeView* view_;
   std::vector<size_t> channels_;
   QList<LegendItem> legend_;
@@ -119,9 +102,9 @@ class ChannelList : public QTreeWidget {
 class GraphsPage : public QWidget {
   Q_OBJECT
  public:
-  GraphsPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, SensorPrefs* prefs, QString machineKey,
-             QWidget* parent = nullptr);
-  void onSnapshot(const Snapshot& s);
+  GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString machineKey, QWidget* parent = nullptr);
+  // Records the catalog's latest values.
+  void onSnapshot();
 
   // Charts as lists of channel ids (for tests and screenshots).
   QList<QStringList> layout() const;
@@ -132,7 +115,6 @@ class GraphsPage : public QWidget {
     GraphChart* chart;
     QLabel* title;
   };
-  void buildChannels(const SystemProfile& profile);
   void fillList();
   void addChart(const std::vector<size_t>& channels);
   void removeChart(GraphChart* chart);
@@ -149,12 +131,11 @@ class GraphsPage : public QWidget {
   void exportCsv(const ChartBox& box);
   void load();
   void save() const;
-  int channelIndex(const QString& id) const;
 
-  const std::vector<lhw::Chip>& chips_;
+  ChannelCatalog* catalog_;
+  const std::vector<Channel>& channels_;
   SensorPrefs* prefs_;
   QString machineKey_;
-  std::vector<GraphChannel> channels_;
   std::unique_ptr<lhw::History> history_;
   TimeView view_;
   double latest_ = 0;

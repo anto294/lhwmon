@@ -17,6 +17,7 @@ class SummaryPage;
 class SensorsPage;
 class SensorPrefs;
 class GraphsPage;
+class ChannelCatalog;
 class ProcessorPage;
 class MemoryPage;
 class BoardPage;
@@ -28,6 +29,8 @@ class OsPage;
 class StoragePage;
 class FansPage;
 class FanManager;
+class SensorLogger;
+class LoggingPage;
 class Privileges;
 class QToolButton;
 
@@ -67,6 +70,7 @@ class MainWindow : public QMainWindow {
   SummaryPage* summary_ = nullptr;
   SensorsPage* sensors_ = nullptr;
   SensorPrefs* sensorPrefs_ = nullptr;
+  ChannelCatalog* catalog_ = nullptr;
   GraphsPage* graphs_ = nullptr;
   ProcessorPage* processor_ = nullptr;
   MemoryPage* memory_ = nullptr;
@@ -79,6 +83,8 @@ class MainWindow : public QMainWindow {
   OsPage* os_ = nullptr;
   FanManager* fanManager_ = nullptr;
   FansPage* fans_ = nullptr;
+  SensorLogger* logger_ = nullptr;
+  LoggingPage* logging_ = nullptr;
   Privileges* privileges_ = nullptr;
   QToolButton* access_ = nullptr;
   QToolButton* basicButton_ = nullptr;

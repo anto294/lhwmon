@@ -129,11 +129,13 @@ Guiding rules for every step:
     channels onto charts (one unit per chart), the last hour kept;
     1 min to 1 hour windows, wheel zoom, drag to pan, cursor readout;
     PNG and CSV export; layout saved per machine.
+17. **Logging.** Logging page: any channels of the graph workspace to
+    CSV or JSON Lines, every 1-3600 s; a file per session with start/end
+    events and user markers; split daily or by size, oldest deleted past
+    a count; optional start with the app.
 
 ## Next: monitoring features
 
-17. **Logging.** CSV/JSON logging of selected sensors with interval and
-    file rotation; session markers.
 18. **Alerts.** Per-sensor thresholds with hysteresis, duration and
     cooldown; actions: desktop notification, sound, run a command.
 19. **Tray and compact widget.** Sensor values in the tray (StatusNotifier),

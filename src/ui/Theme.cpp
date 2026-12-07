@@ -127,6 +127,9 @@ void apply(QApplication& app) {
     QPushButton { background: %4; border: 1px solid %5; border-radius: 8px; padding: 6px 14px; color: %6; }
     QPushButton:hover { background: %12; }
     QPushButton:pressed { background: %5; }
+    QPushButton#Primary { background: %8; border-color: %8; color: %1; font-weight: 600; }
+    QPushButton#Primary:hover { border-color: %6; }
+    QPushButton:disabled { color: %11; }
 
     QMenu { background: %4; border: 1px solid %5; border-radius: 8px; padding: 4px; color: %6; }
     QMenu::item { padding: 6px 18px; border-radius: 6px; }

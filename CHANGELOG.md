@@ -7,6 +7,13 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Logging** page. Tick any sensors (the same list as the Graphs page)
+  and record them to CSV, for spreadsheets, or JSON Lines, for scripts:
+  one row every 1 to 3600 seconds, with local times and the names,
+  corrections and temperature unit you chose. Each recording opens a new
+  file and notes its start and end; markers ("game started") can be added
+  while it runs. Files can also be split every day or past a size, and the
+  oldest deleted beyond a count. Recording can start when lhwmon opens.
 - **Graphs** page. Drag sensors onto charts, along with processor load,
   clock and power, memory in use, graphics card temperature, load, power,
   clocks and fan (NVIDIA included) and network traffic. Charts group

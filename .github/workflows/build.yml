@@ -110,6 +110,7 @@ jobs:
         run: |
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page sensors --screenshot smoke-sensors.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode basic --page graphs --interval 250 --screenshot smoke-graphs.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page logging --screenshot smoke-logging.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode basic --screenshot smoke-summary.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page processor --screenshot smoke-processor.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page processor/details --screenshot smoke-processor-details.png

@@ -1,0 +1,217 @@
+#include "Channels.h"
+
+#include <cmath>
+
+#include "Format.h"
+#include "Sampler.h"
+#include "SensorPrefs.h"
+
+namespace {
+
+QString q(const std::string& s) { return QString::fromStdString(s); }
+
+QString sensorIcon(lhw::SensorKind k) {
+  switch (k) {
+    case lhw::SensorKind::Temperature:
+      return QStringLiteral("thermometer");
+    case lhw::SensorKind::Fan:
+    case lhw::SensorKind::Pwm:
+      return QStringLiteral("fan");
+    case lhw::SensorKind::Voltage:
+    case lhw::SensorKind::Current:
+      return QStringLiteral("bolt");
+    case lhw::SensorKind::Power:
+    case lhw::SensorKind::Energy:
+      return QStringLiteral("power");
+    case lhw::SensorKind::Frequency:
+      return QStringLiteral("clock");
+    case lhw::SensorKind::Humidity:
+      return QStringLiteral("gauge");
+  }
+  return QStringLiteral("gauge");
+}
+
+QString chipIcon(lhw::ChipClass c) {
+  switch (c) {
+    case lhw::ChipClass::Cpu:
+      return QStringLiteral("cpu");
+    case lhw::ChipClass::Gpu:
+      return QStringLiteral("gpu");
+    case lhw::ChipClass::Storage:
+      return QStringLiteral("disk");
+    case lhw::ChipClass::Memory:
+      return QStringLiteral("memory");
+    case lhw::ChipClass::Motherboard:
+      return QStringLiteral("board");
+    case lhw::ChipClass::Network:
+      return QStringLiteral("network");
+    case lhw::ChipClass::Battery:
+      return QStringLiteral("battery");
+    case lhw::ChipClass::Other:
+      return QStringLiteral("chip");
+  }
+  return QStringLiteral("chip");
+}
+
+QString unitKey(lhw::SensorKind k) {
+  return k == lhw::SensorKind::Temperature ? QStringLiteral("temp") : QString::fromUtf8(lhw::unitOf(k));
+}
+
+// A value with its unit, as the legend and the hover box show it.
+}  // namespace
+
+QString channelValueText(const Channel& ch, double v) {
+  if (!std::isfinite(v)) return QStringLiteral("—");
+  if (ch.unit == QLatin1String("temp")) return fmt::temperature(v, ch.decimals);
+  if (ch.unit == QLatin1String("B/s")) return fmt::bytes(static_cast<quint64>(std::max(0.0, v))) + QStringLiteral("/s");
+  return QStringLiteral("%1 %2").arg(fmt::number(v, ch.decimals), ch.unit);
+}
+
+QString channelUnitText(const Channel& ch) {
+  return ch.unit == QLatin1String("temp") ? fmt::temperatureSymbol() : ch.unit;
+}
+
+ChannelCatalog::ChannelCatalog(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, SensorPrefs* prefs,
+                               QObject* parent)
+    : QObject(parent), chips_(chips), prefs_(prefs) {
+  build(profile);
+  values_.assign(channels_.size(), qQNaN());
+  connect(prefs_, &SensorPrefs::changed, this, &ChannelCatalog::refreshNames);
+}
+
+int ChannelCatalog::indexOf(const QString& id) const {
+  for (size_t i = 0; i < channels_.size(); i++) {
+    if (channels_[i].id == id) return static_cast<int>(i);
+  }
+  return -1;
+}
+
+int ChannelCatalog::cpuTemperature() const {
+  const auto cpu = cpuTemperatureIndex(chips_);
+  if (!cpu) return -1;
+  int flat = 0;
+  for (const auto& chip : chips_) {
+    for (const auto& s : chip.sensors) {
+      if (flat++ == *cpu) return indexOf(q(s.id));
+    }
+  }
+  return -1;
+}
+
+void ChannelCatalog::update(const Snapshot& s) {
+  bool appeared = false;
+  for (size_t i = 0; i < channels_.size(); i++) {
+    auto& ch = channels_[i];
+    const double v = ch.read(s);
+    values_[i] = v;
+    if (!ch.seen && std::isfinite(v)) {
+      ch.seen = true;
+      appeared = true;
+    }
+  }
+  time_ = static_cast<double>(s.msecsSinceEpoch) / 1000.0;
+  if (appeared) emit this->appeared();
+}
+
+void ChannelCatalog::refreshNames() {
+  const auto& settings = prefs_->settings();
+  for (auto& ch : channels_) {
+    for (const auto& chip : chips_) {
+      for (const auto& s : chip.sensors) {
+        if (q(s.id) != ch.id) continue;
+        ch.name = q(settings.sensorName(s));
+        ch.group = q(settings.chipName(chip));
+        ch.hidden = settings.sensor(s.id).hidden || settings.chip(chip.id).hidden;
+      }
+    }
+  }
+  emit namesChanged();
+}
+
+void ChannelCatalog::build(const SystemProfile& profile) {
+  // Not from hwmon: the processor, memory, graphics cards and network.
+  const QString cpu = tr("Processor");
+  channels_.push_back({QStringLiteral("cpu:load"), tr("Load"), cpu, QStringLiteral("cpu"), QStringLiteral("%"), 1, true,
+                       [](const Snapshot& s) { return s.cpuTotal; }});
+  channels_.push_back({QStringLiteral("cpu:clock"), tr("Fastest core clock"), cpu, QStringLiteral("cpu"),
+                       QStringLiteral("MHz"), 0, false, [](const Snapshot& s) {
+                         double best = qQNaN();
+                         for (double m : s.cpuMhz) {
+                           if (std::isfinite(m) && !(m <= best)) best = m;
+                         }
+                         return best;
+                       }});
+  if (profile.cpuEnergyMeter)
+    channels_.push_back({QStringLiteral("cpu:power"), tr("Package power"), cpu, QStringLiteral("cpu"),
+                         QStringLiteral("W"), 1, true, [](const Snapshot& s) { return s.cpuPowerW; }});
+  channels_.push_back({QStringLiteral("mem:used"), tr("Memory in use"), tr("Memory"), QStringLiteral("memory"),
+                       QStringLiteral("%"), 1, true, [](const Snapshot& s) {
+                         if (!s.mem || s.mem->total == 0) return qQNaN();
+                         return 100.0 * static_cast<double>(s.mem->used()) / static_cast<double>(s.mem->total);
+                       }});
+  for (size_t i = 0; i < profile.gpus.size(); i++) {
+    const auto& g = profile.gpus[i];
+    const QString group = q(g.name.empty() ? g.card : g.name);
+    const QString base = QStringLiteral("gpu:%1:").arg(q(g.pci.slot));
+    auto gpu = [i](double lhw::GpuSample::* field) {
+      return [i, field](const Snapshot& s) { return i < s.gpus.size() ? s.gpus[i].*field : qQNaN(); };
+    };
+    const QString icon = QStringLiteral("gpu");
+    channels_.push_back(
+        {base + "temp", tr("Temperature"), group, icon, QStringLiteral("temp"), 1, false, gpu(&lhw::GpuSample::temp)});
+    channels_.push_back({base + "hotspot", tr("Hotspot"), group, icon, QStringLiteral("temp"), 1, false,
+                         gpu(&lhw::GpuSample::hotspot)});
+    channels_.push_back({base + "memtemp", tr("Memory temperature"), group, icon, QStringLiteral("temp"), 1, false,
+                         gpu(&lhw::GpuSample::memTemp)});
+    channels_.push_back(
+        {base + "load", tr("Load"), group, icon, QStringLiteral("%"), 0, true, gpu(&lhw::GpuSample::load)});
+    channels_.push_back({base + "memload", tr("Memory controller load"), group, icon, QStringLiteral("%"), 0, true,
+                         gpu(&lhw::GpuSample::memLoad)});
+    channels_.push_back(
+        {base + "power", tr("Power"), group, icon, QStringLiteral("W"), 1, true, gpu(&lhw::GpuSample::power)});
+    channels_.push_back({base + "clock", tr("Core clock"), group, icon, QStringLiteral("MHz"), 0, false,
+                         gpu(&lhw::GpuSample::coreMhz)});
+    channels_.push_back({base + "memclock", tr("Memory clock"), group, icon, QStringLiteral("MHz"), 0, false,
+                         gpu(&lhw::GpuSample::memMhz)});
+    channels_.push_back(
+        {base + "fan", tr("Fan"), group, icon, QStringLiteral("RPM"), 0, true, gpu(&lhw::GpuSample::fanRpm)});
+    channels_.push_back(
+        {base + "fanpct", tr("Fan duty"), group, icon, QStringLiteral("%"), 0, true, gpu(&lhw::GpuSample::fanPercent)});
+  }
+  for (size_t i = 0; i < profile.networks.size(); i++) {
+    const auto& n = profile.networks[i];
+    if (!n.physical) continue;
+    const QString group = q(n.name);
+    const QString icon = n.wireless ? QStringLiteral("wifi") : QStringLiteral("network");
+    channels_.push_back({QStringLiteral("net:%1:rx").arg(group), tr("Download"), group, icon, QStringLiteral("B/s"), 0,
+                         true, [i](const Snapshot& s) { return i < s.nets.size() ? s.nets[i].rate.rxBps : qQNaN(); }});
+    channels_.push_back({QStringLiteral("net:%1:tx").arg(group), tr("Upload"), group, icon, QStringLiteral("B/s"), 0,
+                         true, [i](const Snapshot& s) { return i < s.nets.size() ? s.nets[i].rate.txBps : qQNaN(); }});
+  }
+  // Every hwmon channel, named and ordered like the Sensors page.
+  const auto& settings = prefs_->settings();
+  std::vector<int> start;
+  int flat = 0;
+  for (const auto& chip : chips_) {
+    start.push_back(flat);
+    flat += static_cast<int>(chip.sensors.size());
+  }
+  for (size_t ci : settings.chipIndexes(chips_)) {
+    const auto& chip = chips_[ci];
+    for (size_t si : settings.sensorIndexes(chip)) {
+      const auto& s = chip.sensors[si];
+      const int index = start[ci] + static_cast<int>(si);
+      Channel ch{q(s.id),
+                 q(settings.sensorName(s)),
+                 q(settings.chipName(chip)),
+                 chipIcon(chip.chipClass),
+                 unitKey(s.kind),
+                 settings.sensor(s.id).decimals.value_or(fmt::sensorDecimals(s.kind)),
+                 s.kind == lhw::SensorKind::Fan || s.kind == lhw::SensorKind::Power || s.kind == lhw::SensorKind::Pwm,
+                 [index](const Snapshot& snap) { return index < snap.sensors.size() ? snap.sensors[index] : qQNaN(); }};
+      ch.hidden = settings.sensor(s.id).hidden || settings.chip(chip.id).hidden;
+      ch.icon = sensorIcon(s.kind);
+      channels_.push_back(std::move(ch));
+    }
+  }
+}

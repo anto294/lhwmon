@@ -41,8 +41,6 @@ constexpr size_t kCapacity = 3600;
 constexpr double kMinSpan = 10;
 constexpr int kPlotHeight = 230;
 
-QString q(const std::string& s) { return QString::fromStdString(s); }
-
 QList<QColor> palette() {
   const auto& c = theme::colors();
   return {
@@ -52,61 +50,6 @@ QList<QColor> palette() {
 QColor colorAt(size_t i) {
   const auto p = palette();
   return p[static_cast<int>(i % static_cast<size_t>(p.size()))];
-}
-
-QString sensorIcon(lhw::SensorKind k) {
-  switch (k) {
-    case lhw::SensorKind::Temperature:
-      return QStringLiteral("thermometer");
-    case lhw::SensorKind::Fan:
-    case lhw::SensorKind::Pwm:
-      return QStringLiteral("fan");
-    case lhw::SensorKind::Voltage:
-    case lhw::SensorKind::Current:
-      return QStringLiteral("bolt");
-    case lhw::SensorKind::Power:
-    case lhw::SensorKind::Energy:
-      return QStringLiteral("power");
-    case lhw::SensorKind::Frequency:
-      return QStringLiteral("clock");
-    case lhw::SensorKind::Humidity:
-      return QStringLiteral("gauge");
-  }
-  return QStringLiteral("gauge");
-}
-
-QString chipIcon(lhw::ChipClass c) {
-  switch (c) {
-    case lhw::ChipClass::Cpu:
-      return QStringLiteral("cpu");
-    case lhw::ChipClass::Gpu:
-      return QStringLiteral("gpu");
-    case lhw::ChipClass::Storage:
-      return QStringLiteral("disk");
-    case lhw::ChipClass::Memory:
-      return QStringLiteral("memory");
-    case lhw::ChipClass::Motherboard:
-      return QStringLiteral("board");
-    case lhw::ChipClass::Network:
-      return QStringLiteral("network");
-    case lhw::ChipClass::Battery:
-      return QStringLiteral("battery");
-    case lhw::ChipClass::Other:
-      return QStringLiteral("chip");
-  }
-  return QStringLiteral("chip");
-}
-
-QString unitKey(lhw::SensorKind k) {
-  return k == lhw::SensorKind::Temperature ? QStringLiteral("temp") : QString::fromUtf8(lhw::unitOf(k));
-}
-
-// A value with its unit, as the legend and the hover box show it.
-QString valueText(const GraphChannel& ch, double v) {
-  if (!std::isfinite(v)) return QStringLiteral("—");
-  if (ch.unit == QLatin1String("temp")) return fmt::temperature(v, ch.decimals);
-  if (ch.unit == QLatin1String("B/s")) return fmt::bytes(static_cast<quint64>(std::max(0.0, v))) + QStringLiteral("/s");
-  return QStringLiteral("%1 %2").arg(fmt::number(v, ch.decimals), ch.unit);
 }
 
 QString chartTitle(const QString& unit) {
@@ -181,7 +124,7 @@ QToolButton* flatButton(const QString& text, const QString& tip) {
 
 // ---- GraphChart -------------------------------------------------------------
 
-GraphChart::GraphChart(const lhw::History* history, const std::vector<GraphChannel>* channels, const TimeView* view,
+GraphChart::GraphChart(const lhw::History* history, const std::vector<Channel>* channels, const TimeView* view,
                        QWidget* parent)
     : QWidget(parent), history_(history), all_(channels), view_(view) {
   setAcceptDrops(true);
@@ -216,7 +159,7 @@ void GraphChart::layoutLegend() {
   double x = 8, y = 4;
   const double h = fm.height() + 8;
   for (size_t ch : channels_) {
-    const GraphChannel& g = (*all_)[ch];
+    const Channel& g = (*all_)[ch];
     // Room for "● group · name  000.0 unit  ×".
     const QString text = QStringLiteral("%1 · %2").arg(g.group, g.name);
     const double w = std::min(
@@ -260,7 +203,7 @@ void GraphChart::paintEvent(QPaintEvent*) {
   // Legend: colour, name, value at the cursor (or the latest one).
   const QFontMetrics fm(font());
   for (int i = 0; i < legend_.size() && i < static_cast<int>(channels_.size()); i++) {
-    const GraphChannel& g = (*all_)[channels_[static_cast<size_t>(i)]];
+    const Channel& g = (*all_)[channels_[static_cast<size_t>(i)]];
     const LegendItem& item = legend_[i];
     p.setPen(Qt::NoPen);
     p.setBrush(i == hoverLegend_ ? c.cardHover : c.surface);
@@ -269,7 +212,7 @@ void GraphChart::paintEvent(QPaintEvent*) {
     p.setBrush(color);
     p.drawEllipse(QPointF(item.rect.left() + 10, item.rect.center().y()), 4, 4);
     const size_t at = hoverValid ? hoverIndex : (history_->empty() ? 0 : history_->size() - 1);
-    const QString value = valueText(g, history_->value(channels_[static_cast<size_t>(i)], at));
+    const QString value = channelValueText(g, history_->value(channels_[static_cast<size_t>(i)], at));
     const double valueW = fm.horizontalAdvance(value);
     const QRectF textRect = item.rect.adjusted(20, 0, -(valueW + 30), 0);
     p.setPen(c.text);
@@ -522,11 +465,13 @@ QMimeData* ChannelList::mimeData(const QList<QTreeWidgetItem*>& items) const {
 
 // ---- GraphsPage -------------------------------------------------------------
 
-GraphsPage::GraphsPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, SensorPrefs* prefs,
-                       QString machineKey, QWidget* parent)
-    : QWidget(parent), chips_(chips), prefs_(prefs), machineKey_(std::move(machineKey)) {
+GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString machineKey, QWidget* parent)
+    : QWidget(parent),
+      catalog_(catalog),
+      channels_(catalog->channels()),
+      prefs_(prefs),
+      machineKey_(std::move(machineKey)) {
   const auto& c = theme::colors();
-  buildChannels(profile);
   history_ = std::make_unique<lhw::History>(channels_.size(), kCapacity);
 
   auto* h = new QHBoxLayout(this);
@@ -609,21 +554,11 @@ GraphsPage::GraphsPage(const SystemProfile& profile, const std::vector<lhw::Chip
     const QString id = item->data(0, Qt::UserRole).toString();
     if (!id.isEmpty()) place({id}, nullptr, false);
   });
-  connect(prefs_, &SensorPrefs::changed, this, [this] {
-    const auto& settings = prefs_->settings();
-    for (auto& ch : channels_) {
-      for (const auto& chip : chips_) {
-        for (const auto& s : chip.sensors) {
-          if (q(s.id) != ch.id) continue;
-          ch.name = q(settings.sensorName(s));
-          ch.group = q(settings.chipName(chip));
-          ch.hidden = settings.sensor(s.id).hidden || settings.chip(chip.id).hidden;
-        }
-      }
-    }
+  connect(catalog_, &ChannelCatalog::namesChanged, this, [this] {
     fillList();
     for (auto& box : charts_) box.chart->setChannels(box.chart->channels());
   });
+  connect(catalog_, &ChannelCatalog::appeared, this, &GraphsPage::fillList);
   connect(prefs_, &SensorPrefs::temperatureUnitChanged, this, [this] {
     updateTitles();
     for (auto& box : charts_) box.chart->update();
@@ -632,95 +567,6 @@ GraphsPage::GraphsPage(const SystemProfile& profile, const std::vector<lhw::Chip
   load();
   fillList();
   viewChanged();
-}
-
-void GraphsPage::buildChannels(const SystemProfile& profile) {
-  // Not from hwmon: the processor, memory, graphics cards and network.
-  const QString cpu = tr("Processor");
-  channels_.push_back({QStringLiteral("cpu:load"), tr("Load"), cpu, QStringLiteral("cpu"), QStringLiteral("%"), 1, true,
-                       [](const Snapshot& s) { return s.cpuTotal; }});
-  channels_.push_back({QStringLiteral("cpu:clock"), tr("Fastest core clock"), cpu, QStringLiteral("cpu"),
-                       QStringLiteral("MHz"), 0, false, [](const Snapshot& s) {
-                         double best = qQNaN();
-                         for (double m : s.cpuMhz) {
-                           if (std::isfinite(m) && !(m <= best)) best = m;
-                         }
-                         return best;
-                       }});
-  if (profile.cpuEnergyMeter)
-    channels_.push_back({QStringLiteral("cpu:power"), tr("Package power"), cpu, QStringLiteral("cpu"),
-                         QStringLiteral("W"), 1, true, [](const Snapshot& s) { return s.cpuPowerW; }});
-  channels_.push_back({QStringLiteral("mem:used"), tr("Memory in use"), tr("Memory"), QStringLiteral("memory"),
-                       QStringLiteral("%"), 1, true, [](const Snapshot& s) {
-                         if (!s.mem || s.mem->total == 0) return qQNaN();
-                         return 100.0 * static_cast<double>(s.mem->used()) / static_cast<double>(s.mem->total);
-                       }});
-  for (size_t i = 0; i < profile.gpus.size(); i++) {
-    const auto& g = profile.gpus[i];
-    const QString group = q(g.name.empty() ? g.card : g.name);
-    const QString base = QStringLiteral("gpu:%1:").arg(q(g.pci.slot));
-    auto gpu = [i](double lhw::GpuSample::* field) {
-      return [i, field](const Snapshot& s) { return i < s.gpus.size() ? s.gpus[i].*field : qQNaN(); };
-    };
-    const QString icon = QStringLiteral("gpu");
-    channels_.push_back(
-        {base + "temp", tr("Temperature"), group, icon, QStringLiteral("temp"), 1, false, gpu(&lhw::GpuSample::temp)});
-    channels_.push_back({base + "hotspot", tr("Hotspot"), group, icon, QStringLiteral("temp"), 1, false,
-                         gpu(&lhw::GpuSample::hotspot)});
-    channels_.push_back({base + "memtemp", tr("Memory temperature"), group, icon, QStringLiteral("temp"), 1, false,
-                         gpu(&lhw::GpuSample::memTemp)});
-    channels_.push_back(
-        {base + "load", tr("Load"), group, icon, QStringLiteral("%"), 0, true, gpu(&lhw::GpuSample::load)});
-    channels_.push_back({base + "memload", tr("Memory controller load"), group, icon, QStringLiteral("%"), 0, true,
-                         gpu(&lhw::GpuSample::memLoad)});
-    channels_.push_back(
-        {base + "power", tr("Power"), group, icon, QStringLiteral("W"), 1, true, gpu(&lhw::GpuSample::power)});
-    channels_.push_back({base + "clock", tr("Core clock"), group, icon, QStringLiteral("MHz"), 0, false,
-                         gpu(&lhw::GpuSample::coreMhz)});
-    channels_.push_back({base + "memclock", tr("Memory clock"), group, icon, QStringLiteral("MHz"), 0, false,
-                         gpu(&lhw::GpuSample::memMhz)});
-    channels_.push_back(
-        {base + "fan", tr("Fan"), group, icon, QStringLiteral("RPM"), 0, true, gpu(&lhw::GpuSample::fanRpm)});
-    channels_.push_back(
-        {base + "fanpct", tr("Fan duty"), group, icon, QStringLiteral("%"), 0, true, gpu(&lhw::GpuSample::fanPercent)});
-  }
-  for (size_t i = 0; i < profile.networks.size(); i++) {
-    const auto& n = profile.networks[i];
-    if (!n.physical) continue;
-    const QString group = q(n.name);
-    const QString icon = n.wireless ? QStringLiteral("wifi") : QStringLiteral("network");
-    channels_.push_back({QStringLiteral("net:%1:rx").arg(group), tr("Download"), group, icon, QStringLiteral("B/s"), 0,
-                         true, [i](const Snapshot& s) { return i < s.nets.size() ? s.nets[i].rate.rxBps : qQNaN(); }});
-    channels_.push_back({QStringLiteral("net:%1:tx").arg(group), tr("Upload"), group, icon, QStringLiteral("B/s"), 0,
-                         true, [i](const Snapshot& s) { return i < s.nets.size() ? s.nets[i].rate.txBps : qQNaN(); }});
-  }
-  // Every hwmon channel, named and ordered like the Sensors page.
-  const auto& settings = prefs_->settings();
-  std::vector<int> start;
-  int flat = 0;
-  for (const auto& chip : chips_) {
-    start.push_back(flat);
-    flat += static_cast<int>(chip.sensors.size());
-  }
-  for (size_t ci : settings.chipIndexes(chips_)) {
-    const auto& chip = chips_[ci];
-    for (size_t si : settings.sensorIndexes(chip)) {
-      const auto& s = chip.sensors[si];
-      const int index = start[ci] + static_cast<int>(si);
-      GraphChannel ch{
-          q(s.id),
-          q(settings.sensorName(s)),
-          q(settings.chipName(chip)),
-          chipIcon(chip.chipClass),
-          unitKey(s.kind),
-          settings.sensor(s.id).decimals.value_or(fmt::sensorDecimals(s.kind)),
-          s.kind == lhw::SensorKind::Fan || s.kind == lhw::SensorKind::Power || s.kind == lhw::SensorKind::Pwm,
-          [index](const Snapshot& snap) { return index < snap.sensors.size() ? snap.sensors[index] : qQNaN(); }};
-      ch.hidden = settings.sensor(s.id).hidden || settings.chip(chip.id).hidden;
-      ch.icon = sensorIcon(s.kind);
-      channels_.push_back(std::move(ch));
-    }
-  }
 }
 
 void GraphsPage::fillList() {
@@ -756,13 +602,6 @@ void GraphsPage::fillList() {
     none->setForeground(0, c.faint);
   }
   list_->expandAll();
-}
-
-int GraphsPage::channelIndex(const QString& id) const {
-  for (size_t i = 0; i < channels_.size(); i++) {
-    if (channels_[i].id == id) return static_cast<int>(i);
-  }
-  return -1;
 }
 
 void GraphsPage::addChart(const std::vector<size_t>& channels) {
@@ -839,7 +678,7 @@ void GraphsPage::place(const QStringList& ids, GraphChart* target, bool newChart
     // One new chart per unit, in the order the channels came.
     std::vector<std::vector<size_t>> groups;
     for (const QString& id : ids) {
-      const int index = channelIndex(id);
+      const int index = catalog_->indexOf(id);
       if (index < 0) continue;
       const auto ch = static_cast<size_t>(index);
       auto it = std::find_if(groups.begin(), groups.end(),
@@ -855,7 +694,7 @@ void GraphsPage::place(const QStringList& ids, GraphChart* target, bool newChart
     }
   } else {
     for (const QString& id : ids) {
-      const int index = channelIndex(id);
+      const int index = catalog_->indexOf(id);
       if (index < 0) continue;
       const auto ch = static_cast<size_t>(index);
       const QString unit = channels_[ch].unit;
@@ -956,21 +795,9 @@ void GraphsPage::viewChanged() {
   for (const auto& box : charts_) box.chart->update();
 }
 
-void GraphsPage::onSnapshot(const Snapshot& s) {
-  std::vector<double> values;
-  values.reserve(channels_.size());
-  bool newlySeen = false;
-  for (auto& ch : channels_) {
-    const double v = ch.read(s);
-    values.push_back(v);
-    if (!ch.seen && std::isfinite(v)) {
-      ch.seen = true;
-      newlySeen = true;
-    }
-  }
-  latest_ = static_cast<double>(s.msecsSinceEpoch) / 1000.0;
-  history_->push(latest_, values);
-  if (newlySeen) fillList();
+void GraphsPage::onSnapshot() {
+  latest_ = catalog_->time();
+  history_->push(latest_, catalog_->values());
   if (isVisible()) {
     for (const auto& box : charts_) box.chart->update();
   }
@@ -1008,7 +835,7 @@ void GraphsPage::exportCsv(const ChartBox& box) {
   std::vector<lhw::CsvColumn> columns;
   const bool fahrenheit = fmt::temperatureUnit() == lhw::TemperatureUnit::Fahrenheit;
   for (size_t ch : box.chart->channels()) {
-    const GraphChannel& g = channels_[ch];
+    const Channel& g = channels_[ch];
     lhw::CsvColumn col;
     col.channel = ch;
     const bool temp = g.unit == QLatin1String("temp");
@@ -1038,14 +865,7 @@ void GraphsPage::load() {
   if (root.isEmpty()) {
     // First visit: the processor and graphics temperatures, and their load.
     QStringList temps, loads;
-    if (auto cpu = cpuTemperatureIndex(chips_)) {
-      int flat = 0;
-      for (const auto& chip : chips_) {
-        for (const auto& s : chip.sensors) {
-          if (flat++ == *cpu) temps << q(s.id);
-        }
-      }
-    }
+    if (const int cpu = catalog_->cpuTemperature(); cpu >= 0) temps << channels_[static_cast<size_t>(cpu)].id;
     loads << QStringLiteral("cpu:load");
     for (const auto& ch : channels_) {
       if (ch.id.startsWith(QLatin1String("gpu:")) && ch.id.endsWith(QLatin1String(":temp"))) temps << ch.id;
@@ -1054,7 +874,7 @@ void GraphsPage::load() {
     for (const QStringList& ids : {temps, loads}) {
       std::vector<size_t> list;
       for (const QString& id : ids) {
-        if (const int i = channelIndex(id); i >= 0) list.push_back(static_cast<size_t>(i));
+        if (const int i = catalog_->indexOf(id); i >= 0) list.push_back(static_cast<size_t>(i));
       }
       if (!list.empty()) addChart(list);
     }
@@ -1063,7 +883,7 @@ void GraphsPage::load() {
   for (const auto& chartValue : charts) {
     std::vector<size_t> list;
     for (const auto& id : chartValue.toArray()) {
-      if (const int i = channelIndex(id.toString()); i >= 0) list.push_back(static_cast<size_t>(i));
+      if (const int i = catalog_->indexOf(id.toString()); i >= 0) list.push_back(static_cast<size_t>(i));
     }
     if (!list.empty()) addChart(list);
   }
