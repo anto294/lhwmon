@@ -2778,170 +2778,185 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="118"/>
+        <location filename="../src/ui/MainWindow.cpp" line="119"/>
         <source>Summary</source>
         <translation>Riepilogo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="118"/>
+        <location filename="../src/ui/MainWindow.cpp" line="119"/>
         <source>Your machine at a glance</source>
         <translation>Il tuo computer in un colpo d&apos;occhio</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="119"/>
-        <location filename="../src/ui/MainWindow.cpp" line="121"/>
+        <location filename="../src/ui/MainWindow.cpp" line="120"/>
+        <location filename="../src/ui/MainWindow.cpp" line="122"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="120"/>
+        <location filename="../src/ui/MainWindow.cpp" line="121"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="120"/>
+        <location filename="../src/ui/MainWindow.cpp" line="121"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="123"/>
+        <location filename="../src/ui/MainWindow.cpp" line="124"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="123"/>
+        <location filename="../src/ui/MainWindow.cpp" line="124"/>
         <source>Cores, clocks, caches and security</source>
         <translation>Core, frequenze, cache e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="124"/>
-        <location filename="../src/ui/MainWindow.cpp" line="127"/>
-        <location filename="../src/ui/MainWindow.cpp" line="130"/>
-        <location filename="../src/ui/MainWindow.cpp" line="133"/>
-        <location filename="../src/ui/MainWindow.cpp" line="136"/>
-        <location filename="../src/ui/MainWindow.cpp" line="139"/>
-        <location filename="../src/ui/MainWindow.cpp" line="142"/>
-        <location filename="../src/ui/MainWindow.cpp" line="145"/>
+        <location filename="../src/ui/MainWindow.cpp" line="125"/>
+        <location filename="../src/ui/MainWindow.cpp" line="128"/>
+        <location filename="../src/ui/MainWindow.cpp" line="131"/>
+        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <location filename="../src/ui/MainWindow.cpp" line="137"/>
+        <location filename="../src/ui/MainWindow.cpp" line="140"/>
+        <location filename="../src/ui/MainWindow.cpp" line="143"/>
+        <location filename="../src/ui/MainWindow.cpp" line="146"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <location filename="../src/ui/MainWindow.cpp" line="127"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="126"/>
+        <location filename="../src/ui/MainWindow.cpp" line="127"/>
         <source>Usage, modules, swap and compression</source>
         <translation>Utilizzo, moduli, swap e compressione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="129"/>
+        <location filename="../src/ui/MainWindow.cpp" line="130"/>
         <source>Graphics</source>
         <translation>Grafica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="129"/>
+        <location filename="../src/ui/MainWindow.cpp" line="130"/>
         <source>GPUs, clocks, temperatures and monitors</source>
         <translation>GPU, frequenze, temperature e monitor</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="132"/>
+        <location filename="../src/ui/MainWindow.cpp" line="133"/>
         <source>Storage</source>
         <translation>Archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="132"/>
+        <location filename="../src/ui/MainWindow.cpp" line="133"/>
         <source>Drives, file systems, activity and health</source>
         <translation>Unità, file system, attività e salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="135"/>
+        <location filename="../src/ui/MainWindow.cpp" line="136"/>
         <source>Network</source>
         <translation>Rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="135"/>
+        <location filename="../src/ui/MainWindow.cpp" line="136"/>
         <source>Connection, adapters, speed and Wi-Fi signal</source>
         <translation>Connessione, schede di rete, velocità e segnale Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="138"/>
+        <location filename="../src/ui/MainWindow.cpp" line="139"/>
         <source>Motherboard</source>
         <translation>Scheda madre</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="138"/>
+        <location filename="../src/ui/MainWindow.cpp" line="139"/>
         <source>Board, firmware, boot and security</source>
         <translation>Scheda, firmware, avvio e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="141"/>
+        <location filename="../src/ui/MainWindow.cpp" line="142"/>
         <source>Devices</source>
         <translation>Dispositivi</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="141"/>
+        <location filename="../src/ui/MainWindow.cpp" line="142"/>
         <source>PCI and USB devices, drivers and links</source>
         <translation>Dispositivi PCI e USB, driver e collegamenti</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="144"/>
+        <location filename="../src/ui/MainWindow.cpp" line="145"/>
         <source>Power</source>
         <translation>Alimentazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="144"/>
+        <location filename="../src/ui/MainWindow.cpp" line="145"/>
         <source>Battery, power draw and power saving</source>
         <translation>Batteria, consumi e risparmio energetico</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="154"/>
+        <location filename="../src/ui/MainWindow.cpp" line="148"/>
+        <source>Operating system</source>
+        <translation>Sistema operativo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="148"/>
+        <source>Distribution, kernel, desktop, modules and boots</source>
+        <translation>Distribuzione, kernel, desktop, moduli e avvii</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="149"/>
+        <source>Software</source>
+        <translation>Software</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="158"/>
         <source>Fans</source>
         <translation>Ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="154"/>
+        <location filename="../src/ui/MainWindow.cpp" line="158"/>
         <source>Speeds, profiles and curves</source>
         <translation>Velocità, profili e curve</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="154"/>
+        <location filename="../src/ui/MainWindow.cpp" line="158"/>
         <source>Control</source>
         <translation>Controllo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="176"/>
+        <location filename="../src/ui/MainWindow.cpp" line="180"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="177"/>
+        <location filename="../src/ui/MainWindow.cpp" line="181"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="179"/>
+        <location filename="../src/ui/MainWindow.cpp" line="183"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="179"/>
+        <location filename="../src/ui/MainWindow.cpp" line="183"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="181"/>
+        <location filename="../src/ui/MainWindow.cpp" line="185"/>
         <source>lhwmon runs as root: protected sensors, drive health and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti, salute delle unità e controllo delle ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="183"/>
+        <location filename="../src/ui/MainWindow.cpp" line="187"/>
         <source>Protected sensors, drive health and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti, salute delle unità e controllo delle ventole sono disponibili. Fai clic per rinunciare ai permessi di amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="188"/>
+        <location filename="../src/ui/MainWindow.cpp" line="192"/>
         <source>Some readings (CPU package power, drive health) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del processore, salute delle unità) e il controllo delle ventole richiedono i permessi di amministratore. Fai clic per autorizzare.</translation>
     </message>
@@ -2954,7 +2969,7 @@
         <translation type="vanished">Sensori protetti e controllo ventole sono disponibili. Fai clic per rinunciare all&apos;accesso da amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="186"/>
+        <location filename="../src/ui/MainWindow.cpp" line="190"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
@@ -2963,42 +2978,42 @@
         <translation type="vanished">Alcune letture (potenza del package CPU) e il controllo ventole richiedono l&apos;accesso da amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="217"/>
+        <location filename="../src/ui/MainWindow.cpp" line="221"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="270"/>
+        <location filename="../src/ui/MainWindow.cpp" line="274"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="270"/>
+        <location filename="../src/ui/MainWindow.cpp" line="274"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="271"/>
+        <location filename="../src/ui/MainWindow.cpp" line="275"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="271"/>
+        <location filename="../src/ui/MainWindow.cpp" line="275"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="288"/>
+        <location filename="../src/ui/MainWindow.cpp" line="292"/>
         <source>Buy me a coffee</source>
         <translation>Offrimi un caffè</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="291"/>
+        <location filename="../src/ui/MainWindow.cpp" line="295"/>
         <source>lhwmon is free. If it is useful to you, you can support its development.</source>
         <translation>lhwmon è gratuito. Se ti è utile, puoi sostenerne lo sviluppo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="375"/>
+        <location filename="../src/ui/MainWindow.cpp" line="381"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
@@ -4153,6 +4168,871 @@
         <location filename="../src/ui/NetworkPage.cpp" line="596"/>
         <source>active: %1</source>
         <translation>attiva: %1</translation>
+    </message>
+</context>
+<context>
+    <name>OsPage</name>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="82"/>
+        <source>Overview</source>
+        <translation>Panoramica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="83"/>
+        <location filename="../src/ui/OsPage.cpp" line="314"/>
+        <location filename="../src/ui/OsPage.cpp" line="540"/>
+        <source>Kernel</source>
+        <translation>Kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="84"/>
+        <source>Modules</source>
+        <translation>Moduli</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="85"/>
+        <source>Boots</source>
+        <translation>Avvii</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="100"/>
+        <source>A proprietary module is loaded</source>
+        <translation>È caricato un modulo proprietario</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="102"/>
+        <source>A module was loaded by force</source>
+        <translation>Un modulo è stato caricato forzatamente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="104"/>
+        <source>The system is outside the processor&apos;s specification</source>
+        <translation>Il sistema è fuori dalle specifiche del processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="106"/>
+        <source>A module was unloaded by force</source>
+        <translation>Un modulo è stato rimosso forzatamente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="108"/>
+        <source>The processor reported a hardware error (machine check)</source>
+        <translation>Il processore ha segnalato un errore hardware (machine check)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="110"/>
+        <source>A bad memory page was found</source>
+        <translation>È stata trovata una pagina di memoria difettosa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="112"/>
+        <source>Tainted on request of a user program</source>
+        <translation>Contaminato su richiesta di un programma utente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="114"/>
+        <source>The kernel hit a serious error (oops) and kept running</source>
+        <translation>Il kernel ha avuto un errore grave (oops) e ha continuato a funzionare</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="116"/>
+        <source>An ACPI table was replaced</source>
+        <translation>È stata sostituita una tabella ACPI</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="118"/>
+        <source>The kernel logged a warning</source>
+        <translation>Il kernel ha registrato un avviso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="120"/>
+        <source>A staging (unfinished) driver is loaded</source>
+        <translation>È caricato un driver staging (non completo)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="122"/>
+        <source>A firmware bug is being worked around</source>
+        <translation>È attivo un rimedio per un bug del firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="124"/>
+        <source>A module from outside the kernel source is loaded</source>
+        <translation>È caricato un modulo esterno ai sorgenti del kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="126"/>
+        <source>An unsigned module is loaded</source>
+        <translation>È caricato un modulo non firmato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="128"/>
+        <source>A processor core locked up for a while (soft lockup)</source>
+        <translation>Un core del processore si è bloccato per un po&apos; (soft lockup)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="130"/>
+        <source>The kernel was patched while running (live patch)</source>
+        <translation>Il kernel è stato modificato mentre era in esecuzione (live patch)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="132"/>
+        <source>Marked by the distribution</source>
+        <translation>Contrassegnato dalla distribuzione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="134"/>
+        <source>Built with structure randomisation</source>
+        <translation>Compilato con la randomizzazione delle strutture</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="136"/>
+        <source>A test module is loaded</source>
+        <translation>È caricato un modulo di test</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="138"/>
+        <source>A device was changed through a firmware control interface</source>
+        <translation>Un dispositivo è stato modificato tramite un&apos;interfaccia di controllo del firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="140"/>
+        <source>Unknown flag %1</source>
+        <translation>Flag sconosciuto %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="146"/>
+        <source>The kernel file the boot loader started</source>
+        <translation>Il file del kernel avviato dal boot loader</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="147"/>
+        <source>The initial RAM disk</source>
+        <translation>Il RAM disk iniziale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="148"/>
+        <source>The partition the system starts from</source>
+        <translation>La partizione da cui parte il sistema</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="149"/>
+        <source>Mount options for the system partition</source>
+        <translation>Opzioni di montaggio della partizione di sistema</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="150"/>
+        <source>File system of the system partition</source>
+        <translation>File system della partizione di sistema</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="151"/>
+        <source>Mount the system partition read-only at first</source>
+        <translation>Monta la partizione di sistema inizialmente in sola lettura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="152"/>
+        <source>Mount the system partition writable</source>
+        <translation>Monta la partizione di sistema in scrittura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="153"/>
+        <source>Fewer messages during boot</source>
+        <translation>Meno messaggi durante l&apos;avvio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="154"/>
+        <source>Show a boot animation</source>
+        <translation>Mostra un&apos;animazione di avvio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="155"/>
+        <source>How much the kernel prints to the console</source>
+        <translation>Quanti messaggi il kernel scrive sulla console</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="156"/>
+        <source>Where hibernation saves memory</source>
+        <translation>Dove l&apos;ibernazione salva la memoria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="157"/>
+        <source>Position of the hibernation file</source>
+        <translation>Posizione del file di ibernazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="158"/>
+        <source>Processor vulnerability protections</source>
+        <translation>Protezioni dalle vulnerabilità del processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="159"/>
+        <source>Turns the lockup watchdog off</source>
+        <translation>Disattiva il watchdog dei blocchi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="160"/>
+        <source>Lockup watchdog</source>
+        <translation>Watchdog dei blocchi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="161"/>
+        <source>Compressed swap cache in memory</source>
+        <translation>Cache di swap compressa in memoria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="162"/>
+        <location filename="../src/ui/OsPage.cpp" line="163"/>
+        <source>NVIDIA kernel mode setting (needed for Wayland)</source>
+        <translation>Kernel mode setting NVIDIA (necessario per Wayland)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="164"/>
+        <location filename="../src/ui/OsPage.cpp" line="165"/>
+        <source>NVIDIA console on the graphics card</source>
+        <translation>Console NVIDIA sulla scheda grafica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="166"/>
+        <source>AMD processor frequency driver mode</source>
+        <translation>Modalità del driver di frequenza dei processori AMD</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="167"/>
+        <source>Intel processor frequency driver mode</source>
+        <translation>Modalità del driver di frequenza dei processori Intel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="168"/>
+        <source>Device memory isolation (IOMMU)</source>
+        <translation>Isolamento della memoria dei dispositivi (IOMMU)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="169"/>
+        <source>AMD device memory isolation (IOMMU)</source>
+        <translation>Isolamento della memoria dei dispositivi AMD (IOMMU)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="170"/>
+        <source>Intel device memory isolation (IOMMU)</source>
+        <translation>Isolamento della memoria dei dispositivi Intel (IOMMU)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="171"/>
+        <source>PCIe link power saving</source>
+        <translation>Risparmio energetico dei collegamenti PCIe</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="172"/>
+        <source>Kernel lockdown mode</source>
+        <translation>Modalità lockdown del kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="173"/>
+        <source>Security modules to start</source>
+        <translation>Moduli di sicurezza da avviare</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="174"/>
+        <source>AppArmor security module</source>
+        <translation>Modulo di sicurezza AppArmor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="175"/>
+        <source>SELinux security module</source>
+        <translation>Modulo di sicurezza SELinux</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="176"/>
+        <location filename="../src/ui/OsPage.cpp" line="177"/>
+        <location filename="../src/ui/OsPage.cpp" line="178"/>
+        <source>Encrypted disk to unlock</source>
+        <translation>Disco cifrato da sbloccare</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="179"/>
+        <source>What systemd starts</source>
+        <translation>Cosa avvia systemd</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="180"/>
+        <location filename="../src/ui/OsPage.cpp" line="181"/>
+        <source>Modules never to load</source>
+        <translation>Moduli da non caricare mai</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="182"/>
+        <source>Which operating system the firmware is told it runs</source>
+        <translation>Quale sistema operativo viene dichiarato al firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="183"/>
+        <source>How the screen brightness is controlled</source>
+        <translation>Come viene regolata la luminosità dello schermo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="184"/>
+        <source>Default sleep mode</source>
+        <translation>Modalità di sospensione predefinita</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="185"/>
+        <source>How readily the kernel switches tasks</source>
+        <translation>Quanto prontamente il kernel cambia attività</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="186"/>
+        <source>Interrupts handled in threads</source>
+        <translation>Interrupt gestiti in thread</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="187"/>
+        <source>Turns multithreading off</source>
+        <translation>Disattiva il multithreading</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="188"/>
+        <source>Cores kept free of ordinary tasks</source>
+        <translation>Core tenuti liberi dalle attività ordinarie</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="189"/>
+        <source>Large memory pages reserved at boot</source>
+        <translation>Pagine di memoria grandi riservate all&apos;avvio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="190"/>
+        <source>Automatic large memory pages</source>
+        <translation>Pagine di memoria grandi automatiche</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="191"/>
+        <source>Where kernel messages go</source>
+        <translation>Dove vanno i messaggi del kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="192"/>
+        <source>Text console settings</source>
+        <translation>Impostazioni della console di testo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="193"/>
+        <source>Display mode for a connector</source>
+        <translation>Modalità video di un connettore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="194"/>
+        <source>Graphics drivers do not set the display mode</source>
+        <translation>I driver grafici non impostano la modalità video</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="195"/>
+        <source>Modules not to load early</source>
+        <translation>Moduli da non caricare all&apos;inizio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="196"/>
+        <source>Kernel audit log</source>
+        <translation>Registro di audit del kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="197"/>
+        <source>Indirect branch tracking</source>
+        <translation>Tracciamento dei salti indiretti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="198"/>
+        <source>Split lock detection</source>
+        <translation>Rilevamento degli split lock</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="206"/>
+        <source>Real-time</source>
+        <translation>Tempo reale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="207"/>
+        <source>Chosen at boot (dynamic)</source>
+        <translation>Scelta all&apos;avvio (dinamica)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="208"/>
+        <source>Lazy</source>
+        <translation>Pigra</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="209"/>
+        <source>Full (low latency)</source>
+        <translation>Completa (bassa latenza)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="210"/>
+        <source>None (throughput)</source>
+        <translation>Nessuna (throughput)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="232"/>
+        <source>Console</source>
+        <translation>Console</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="244"/>
+        <source>Clean (not tainted)</source>
+        <translation>Pulito (non contaminato)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="250"/>
+        <source>proprietary module</source>
+        <translation>modulo proprietario</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="252"/>
+        <source>out-of-tree module</source>
+        <translation>modulo esterno</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="254"/>
+        <source>unsigned module</source>
+        <translation>modulo non firmato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="256"/>
+        <source>a warning was logged</source>
+        <translation>registrato un avviso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="258"/>
+        <source>a kernel error (oops)</source>
+        <translation>un errore del kernel (oops)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="260"/>
+        <source>staging driver</source>
+        <translation>driver staging</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="268"/>
+        <source>Tainted: %1</source>
+        <translation>Contaminato: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="289"/>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="291"/>
+        <source>Rolling release</source>
+        <translation>Rolling release</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="292"/>
+        <location filename="../src/ui/OsPage.cpp" line="315"/>
+        <location filename="../src/ui/OsPage.cpp" line="453"/>
+        <source>Version</source>
+        <translation>Versione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="293"/>
+        <source>Edition</source>
+        <translation>Edizione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="301"/>
+        <source>Based on</source>
+        <translation>Basata su</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="307"/>
+        <source>Installed packages</source>
+        <translation>Pacchetti installati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="308"/>
+        <source>Website</source>
+        <translation>Sito web</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="310"/>
+        <source>Documentation</source>
+        <translation>Documentazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="318"/>
+        <location filename="../src/ui/OsPage.cpp" line="394"/>
+        <source>Built</source>
+        <translation>Compilato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="319"/>
+        <location filename="../src/ui/OsPage.cpp" line="400"/>
+        <source>Preemption</source>
+        <translation>Prelazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="320"/>
+        <source>How readily the kernel interrupts a task for a more urgent one</source>
+        <translation>Quanto prontamente il kernel interrompe un&apos;attività per una più urgente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="323"/>
+        <source>Desktop and session</source>
+        <translation>Desktop e sessione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="326"/>
+        <source>Desktop</source>
+        <translation>Desktop</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="328"/>
+        <source>Display server</source>
+        <translation>Server grafico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="329"/>
+        <source>Computer name</source>
+        <translation>Nome del computer</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="333"/>
+        <source>Language and format</source>
+        <translation>Lingua e formati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="335"/>
+        <source>Time zone</source>
+        <translation>Fuso orario</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="337"/>
+        <source>Shell</source>
+        <translation>Shell</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="340"/>
+        <source>Running</source>
+        <translation>In esecuzione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="341"/>
+        <location filename="../src/ui/OsPage.cpp" line="540"/>
+        <source>Started</source>
+        <translation>Avviato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="345"/>
+        <source>Init system</source>
+        <translation>Sistema di init</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="346"/>
+        <source>The first program the kernel starts; it starts everything else</source>
+        <translation>Il primo programma avviato dal kernel; avvia tutto il resto</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="350"/>
+        <source>Nothing here needs administrator access.</source>
+        <translation>Nulla in questa pagina richiede l&apos;accesso da amministratore.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="363"/>
+        <source>Command line</source>
+        <translation>Riga di comando</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="364"/>
+        <source>what the boot loader passed to the kernel</source>
+        <translation>cosa il boot loader ha passato al kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="371"/>
+        <source>Parameter</source>
+        <translation>Parametro</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="371"/>
+        <source>Value</source>
+        <translation>Valore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="371"/>
+        <source>What it does</source>
+        <translation>A cosa serve</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="391"/>
+        <source>Build</source>
+        <translation>Compilazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="392"/>
+        <source>Release</source>
+        <translation>Release</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="393"/>
+        <source>Architecture</source>
+        <translation>Architettura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="395"/>
+        <source>Build number</source>
+        <translation>Numero di build</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="396"/>
+        <source>Built by</source>
+        <translation>Compilato da</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="397"/>
+        <source>Compiler</source>
+        <translation>Compilatore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="398"/>
+        <source>Linker</source>
+        <translation>Linker</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="399"/>
+        <source>Options</source>
+        <translation>Opzioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="403"/>
+        <source>Security</source>
+        <translation>Sicurezza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="416"/>
+        <source>Off</source>
+        <translation>Disattivato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="418"/>
+        <source>Integrity: the running kernel cannot be changed</source>
+        <translation>Integrità: il kernel in esecuzione non può essere modificato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="420"/>
+        <source>Confidentiality: kernel memory cannot be read either</source>
+        <translation>Riservatezza: non si può nemmeno leggere la memoria del kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="421"/>
+        <source>Lockdown</source>
+        <translation>Lockdown</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="422"/>
+        <source>Stops even the administrator from changing the running kernel</source>
+        <translation>Impedisce anche all&apos;amministratore di modificare il kernel in esecuzione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="427"/>
+        <source>Security modules</source>
+        <translation>Moduli di sicurezza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="430"/>
+        <source>Taint %1</source>
+        <translation>Contaminazione %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="432"/>
+        <source>Taint</source>
+        <translation>Contaminazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="432"/>
+        <source>None</source>
+        <translation>Nessuna</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="445"/>
+        <source>Filter by name</source>
+        <translation>Filtra per nome</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="453"/>
+        <source>Module</source>
+        <translation>Modulo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="453"/>
+        <source>Size</source>
+        <translation>Dimensione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="453"/>
+        <source>Users</source>
+        <translation>Utilizzi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="453"/>
+        <source>Used by</source>
+        <translation>Usato da</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="453"/>
+        <source>Flags</source>
+        <translation>Flag</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="458"/>
+        <source>Flags: P proprietary, O from outside the kernel source, E unsigned, C staging driver.</source>
+        <translation>Flag: P proprietario, O esterno ai sorgenti del kernel, E non firmato, C driver staging.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="509"/>
+        <source>%1 modules loaded, %2 in memory</source>
+        <translation>%1 moduli caricati, %2 in memoria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="510"/>
+        <source>%1 of %2 modules</source>
+        <translation>%1 di %2 moduli</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="522"/>
+        <source>No boot history: this system does not keep /var/log/wtmp, or it cannot be read.</source>
+        <translation>Nessuno storico degli avvii: questo sistema non tiene /var/log/wtmp, oppure non è leggibile.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="528"/>
+        <source>The last %1 boots.</source>
+        <translation>Gli ultimi %1 avvii.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="530"/>
+        <source>%1 ended without a clean shutdown (power loss, a freeze or a forced power-off).</source>
+        <translation>%1 terminati senza uno spegnimento regolare (mancanza di corrente, blocco o spegnimento forzato).</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="535"/>
+        <source>All ended with a clean shutdown.</source>
+        <translation>Tutti terminati con uno spegnimento regolare.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="540"/>
+        <source>Ended</source>
+        <translation>Terminato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="540"/>
+        <source>Lasted</source>
+        <translation>Durata</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="540"/>
+        <source>How it ended</source>
+        <translation>Come è terminato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="548"/>
+        <source>Running now</source>
+        <translation>In corso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="549"/>
+        <source>—</source>
+        <translation>—</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="555"/>
+        <source>Shut down</source>
+        <translation>Spento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="559"/>
+        <source>after %1</source>
+        <translation>dopo %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="560"/>
+        <source>Not shut down cleanly</source>
+        <translation>Non spento regolarmente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="570"/>
+        <source>The last sign of life recorded before the next boot</source>
+        <translation>L&apos;ultimo segno di vita registrato prima dell&apos;avvio successivo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="582"/>
+        <source>Modules loaded</source>
+        <translation>Moduli caricati</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="584"/>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="587"/>
+        <source>A tainted kernel works normally; kernel developers just won&apos;t look into crash reports from it</source>
+        <translation>Un kernel contaminato funziona normalmente; solo che gli sviluppatori del kernel non esamineranno le sue segnalazioni di crash</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="591"/>
+        <source>Up for</source>
+        <translation>Acceso da</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="594"/>
+        <source>Load</source>
+        <translation>Carico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="597"/>
+        <source>Tasks running or waiting, averaged over 1, 5 and 15 minutes</source>
+        <translation>Attività in esecuzione o in attesa, in media su 1, 5 e 15 minuti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="599"/>
+        <source>Threads</source>
+        <translation>Thread</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="601"/>
+        <source>Not yet since it started</source>
+        <translation>Non ancora dall&apos;avvio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="602"/>
+        <source>%1 times since it started</source>
+        <translation>%1 volte dall&apos;avvio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="603"/>
+        <source>%1 failed</source>
+        <translation>%1 non riuscite</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="604"/>
+        <source>Suspended</source>
+        <translation>Sospensioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="607"/>
+        <source>Last failure caused by %1</source>
+        <translation>Ultimo errore causato da %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="611"/>
+        <source>Clock</source>
+        <translation>Orologio</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="612"/>
+        <source>Synchronised with a time server</source>
+        <translation>Sincronizzato con un server orario</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/OsPage.cpp" line="612"/>
+        <source>Not synchronised</source>
+        <translation>Non sincronizzato</translation>
     </message>
 </context>
 <context>

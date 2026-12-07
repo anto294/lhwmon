@@ -18,6 +18,19 @@ Notable changes to lhwmon, release by release. Format loosely follows
   the power settings in effect (frequency driver and governor, energy
   preference and its choices, sleep modes, hibernation, PCIe link, USB and
   sound card power saving). No administrator access needed.
+- **Operating system** page. Overview: the distribution with its version,
+  editions, links and installed packages (pacman, dpkg, apk, Flatpak,
+  Snap); the kernel with its build date, preemption model, loaded modules
+  and whether it is tainted, naming the modules responsible; desktop and
+  its version, display server, computer name, language, time zone and
+  clock synchronisation; start time, uptime, load, threads, suspend count
+  and init system with its version. Expert mode adds a Kernel tab (the
+  command line with what each parameter does, compiler, linker and build
+  options, lockdown, security modules, every taint flag explained), a
+  Modules tab (every loaded module with size, users, version and flags,
+  filterable and sortable) and a Boots tab (the boot history from
+  `/var/log/wtmp`, with boots that ended without a clean shutdown
+  flagged). No administrator access needed.
 - A "Buy me a coffee" link at the bottom of the sidebar.
 
 ## [v0.3.0] - 2026-12-06

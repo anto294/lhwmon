@@ -12,6 +12,7 @@
 #include "Gpu.h"
 #include "Memory.h"
 #include "Network.h"
+#include "OsInfo.h"
 #include "PciIds.h"
 #include "Rapl.h"
 #include "Storage.h"
@@ -50,6 +51,16 @@ struct SystemProfile {
   QString arch;                            // "x86_64"
   QString desktop;                         // "KDE", "GNOME", ...
   QString session;                         // "wayland" / "x11"
+  // Operating system details (the OS page).
+  lhw::KernelBuild kernelBuild;
+  std::string commandLine;
+  lhw::KernelSecurity security;
+  lhw::InitSystem init;
+  std::vector<lhw::PackageCount> packages;
+  std::string desktopVersion;          // "6.2.4"
+  std::string timezone;                // "Europe/Rome"
+  int64_t bootTime = 0;                // Unix seconds
+  std::vector<lhw::BootRecord> boots;  // newest first
 
   static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds);
 };

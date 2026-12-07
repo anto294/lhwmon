@@ -93,6 +93,15 @@ OsRelease readOsRelease(const SysFs& fs) {
   os.versionId = kv["VERSION_ID"];
   os.buildId = kv["BUILD_ID"];
   os.prettyName = kv["PRETTY_NAME"];
+  os.idLike = kv["ID_LIKE"];
+  os.versionCodename = kv["VERSION_CODENAME"];
+  os.variant = kv["VARIANT"];
+  os.homeUrl = kv["HOME_URL"];
+  os.documentationUrl = kv["DOCUMENTATION_URL"];
+  os.supportUrl = kv["SUPPORT_URL"];
+  os.bugReportUrl = kv["BUG_REPORT_URL"];
+  os.ansiColor = kv["ANSI_COLOR"];
+  os.logo = kv["LOGO"];
   if (os.prettyName.empty()) os.prettyName = trim(os.name + " " + os.version);
   if (os.prettyName.empty()) os.prettyName = "Linux";
   return os;

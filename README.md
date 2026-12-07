@@ -68,6 +68,14 @@ back to how it was when lhwmon exits, crashes or stops answering.
   adds every figure of each battery and adapter, and the power settings in
   effect (firmware power mode, CPU governor and energy preference, sleep
   mode, hibernation, PCIe, USB and audio power saving).
+- **Operating system**: distribution, version and installed packages; the
+  kernel, its build, preemption model and whether it is tainted (and by
+  which modules); desktop and version, display server, language, time
+  zone, clock synchronisation; uptime, load and suspend count. Expert
+  mode adds the kernel command line explained parameter by parameter, the
+  build and security state (lockdown, security modules, taint flags),
+  every loaded module with filter, and the boot history from
+  `/var/log/wtmp` with boots that did not shut down cleanly marked.
 - **Motherboard**: board, firmware version and age, Secure Boot, TPM and
   firmware startup time. Expert mode adds the UEFI boot entries, boot loader
   and boot times, the Super I/O sensor chip, TPM details, ACPI tables and

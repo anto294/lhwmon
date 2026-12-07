@@ -307,5 +307,13 @@ void Sampler::tick() {
   }
   s.supplies = lhw::readPowerSupplies(fs_);
   s.power = lhw::readPowerSettings(fs_);
+  if (modules_.empty() || ++moduleTicks_ >= 5) {
+    moduleTicks_ = 0;
+    modules_ = lhw::readModules(fs_);
+  }
+  s.modules = modules_;
+  if (auto t = fs_.readInt("/proc/sys/kernel/tainted")) s.taint = static_cast<uint64_t>(*t);
+  s.suspend = lhw::readSuspendStats(fs_);
+  if (fs_.root().empty()) s.clockSync = lhw::clockSynchronized();
   emit sampled(s);
 }

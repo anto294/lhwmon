@@ -14,6 +14,7 @@
 #include "Hwmon.h"
 #include "Memory.h"
 #include "Network.h"
+#include "OsInfo.h"
 #include "Power.h"
 #include "ProcStats.h"
 #include "Rapl.h"
@@ -95,6 +96,12 @@ struct Snapshot {
   // Batteries, adapters and UPS units, and the power-saving settings in effect.
   std::vector<lhw::PowerSupply> supplies;
   lhw::PowerSettings power;
+  // Operating system: loaded modules (read every few seconds), taint
+  // flags, suspend counts since boot, whether the clock is synchronised.
+  std::vector<lhw::KernelModule> modules;
+  uint64_t taint = 0;
+  lhw::SuspendStats suspend;
+  std::optional<bool> clockSync;
 };
 Q_DECLARE_METATYPE(Snapshot)
 
@@ -169,7 +176,9 @@ class Sampler : public QObject {
   std::unique_ptr<lhw::Nl80211> nl80211_;
   std::vector<std::string> pciSlots_;
   std::vector<lhw::UsbDevice> usb_;
-  std::vector<std::string> usbEntries_;  // /sys/bus/usb/devices when usb_ was read
+  std::vector<std::string> usbEntries_;     // /sys/bus/usb/devices when usb_ was read
+  std::vector<lhw::KernelModule> modules_;  // read again every few ticks
+  int moduleTicks_ = 0;
   std::shared_ptr<const lhw::IdDatabase> usbIds_;
   std::atomic<bool> healthDue_{true};
   std::mutex helperMutex_;

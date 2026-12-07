@@ -112,13 +112,15 @@ Guiding rules for every step:
     adapter (USB-C PD) and UPS, and the power settings (platform profile,
     governor and energy preference, boost, sleep mode, hibernation, PCIe
     ASPM, USB and audio autosuspend). No root needed.
+14. **Operating system page.** Distribution, version, installed packages
+    (pacman, dpkg, apk, Flatpak, Snap); kernel build, preemption and taint
+    with the modules behind it; desktop version, session, language, time
+    zone, clock sync; uptime, load, suspend count, init system. Expert:
+    command line explained, build and security (lockdown, LSMs, taint
+    flags), loaded modules with filter, boot history from wtmp with
+    unclean shutdowns flagged. No root needed.
 
-## Next
-
-14. **Operating system page.** Distribution, kernel and command line,
-    desktop and session, init system, loaded modules, uptime and boots.
-
-## Monitoring features
+## Next: monitoring features
 
 15. **Sensor customisation.** Rename, hide and reorder sensors and chips;
     per-sensor offset/scale; °C/°F; decimals; saved per machine

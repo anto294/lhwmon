@@ -59,5 +59,14 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.arch = QSysInfo::currentCpuArchitecture();
   p.desktop = qEnvironmentVariable("XDG_CURRENT_DESKTOP").replace(':', QStringLiteral(" / "));
   p.session = qEnvironmentVariable("XDG_SESSION_TYPE");
+  p.kernelBuild = lhw::parseProcVersion(fs.readText("/proc/version").value_or(""));
+  p.commandLine = lhw::trim(fs.readText("/proc/cmdline").value_or(""));
+  p.security = lhw::readKernelSecurity(fs);
+  p.init = lhw::readInitSystem(fs);
+  p.packages = lhw::readPackageCounts(fs, fs.root().empty() ? qEnvironmentVariable("HOME").toStdString() : "");
+  p.desktopVersion = lhw::readDesktopVersion(fs, qEnvironmentVariable("XDG_CURRENT_DESKTOP").toStdString());
+  p.timezone = lhw::readTimezone(fs);
+  p.bootTime = lhw::readBootTime(fs).value_or(0);
+  p.boots = lhw::readBootHistory(fs, p.bootTime);
   return p;
 }

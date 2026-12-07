@@ -14,6 +14,12 @@ namespace lhw {
 struct OsRelease {
   std::string prettyName;  // "Arch Linux", "Ubuntu 24.04.1 LTS"
   std::string name, version, id, versionId, buildId;
+  std::string idLike;           // "debian", "rhel fedora": what it is based on
+  std::string versionCodename;  // "noble", "bookworm"
+  std::string variant;          // "Workstation", "KDE Plasma Desktop"
+  std::string homeUrl, documentationUrl, supportUrl, bugReportUrl;
+  std::string ansiColor;  // "38;2;23;147;209" or "0;36": the distribution's colour
+  std::string logo;       // icon name: "archlinux-logo"
 };
 std::map<std::string, std::string> parseOsReleaseText(const std::string& text);
 OsRelease readOsRelease(const SysFs& fs);
