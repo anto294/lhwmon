@@ -3003,17 +3003,7 @@
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="292"/>
-        <source>Buy me a coffee</source>
-        <translation>Offrimi un caffè</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="295"/>
-        <source>lhwmon is free. If it is useful to you, you can support its development.</source>
-        <translation>lhwmon è gratuito. Se ti è utile, puoi sostenerne lo sviluppo.</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="381"/>
+        <location filename="../src/ui/MainWindow.cpp" line="372"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>

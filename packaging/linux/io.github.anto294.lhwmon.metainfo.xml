@@ -25,7 +25,6 @@
   <launchable type="desktop-id">io.github.anto294.lhwmon.desktop</launchable>
   <url type="homepage">https://github.com/anto294/lhwmon</url>
   <url type="bugtracker">https://github.com/anto294/lhwmon/issues</url>
-  <url type="donation">https://buymeacoffee.com/anto294</url>
   <developer id="io.github.anto294">
     <name>anto294</name>
   </developer>

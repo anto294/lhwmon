@@ -3,7 +3,6 @@
 [![Build](https://github.com/anto294/lhwmon/actions/workflows/build.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/build.yml)
 [![Test](https://github.com/anto294/lhwmon/actions/workflows/test.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/test.yml)
 [![Lint](https://github.com/anto294/lhwmon/actions/workflows/lint.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/lint.yml)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/anto294)
 
 **Linux Hardware Monitor**: system information and live hardware sensors in
 one modern desktop app, built with C++17 and Qt 6.
@@ -171,12 +170,6 @@ the CI does.
   `src/core/Privileged.h`). System packages install it in `libexec` with a
   polkit action (`packaging/linux/*.policy.in`); the AppImage runs itself
   through pkexec with `--helper`.
-
-## Support
-
-lhwmon is free and always will be. If it is useful to you, you can
-[buy me a coffee](https://buymeacoffee.com/anto294): it helps keep the
-project going.
 
 ## License
 

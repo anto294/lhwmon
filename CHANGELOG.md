@@ -31,7 +31,6 @@ Notable changes to lhwmon, release by release. Format loosely follows
   filterable and sortable) and a Boots tab (the boot history from
   `/var/log/wtmp`, with boots that ended without a clean shutdown
   flagged). No administrator access needed.
-- A "Buy me a coffee" link at the bottom of the sidebar.
 
 ## [v0.3.0] - 2026-12-06
 

@@ -285,15 +285,6 @@ QWidget* MainWindow::buildSidebar() {
   auto* version = new QLabel(QStringLiteral("v%1").arg(QApplication::applicationVersion()));
   version->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
   foot->addWidget(version);
-  foot->addStretch();
-  // lhwmon is free; this is how to say thanks.
-  auto* coffee = new QLabel(QStringLiteral("<a href=\"%1\" style=\"color: %2; text-decoration: none;\">%3</a>")
-                                .arg(QStringLiteral("https://buymeacoffee.com/anto294"), c.muted.name(),
-                                     tr("Buy me a coffee").toHtmlEscaped()));
-  coffee->setOpenExternalLinks(true);
-  coffee->setCursor(Qt::PointingHandCursor);
-  coffee->setToolTip(tr("lhwmon is free. If it is useful to you, you can support its development."));
-  foot->addWidget(coffee);
   v->addLayout(foot);
   return side;
 }
