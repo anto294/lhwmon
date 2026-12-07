@@ -43,7 +43,7 @@ QPair<QString, QString> splitUnit(const QString& s) {
   return sp < 0 ? qMakePair(s, QString()) : qMakePair(s.left(sp), s.mid(sp + 1));
 }
 
-QString celsius(double c) { return QStringLiteral("%1 °C").arg(fmt::number(c, 0)); }
+QString celsius(double c) { return fmt::temperature(c, 0); }
 
 const char* throttleLabel(const std::string& key) {
   static const QHash<QString, const char*> l = {
@@ -405,7 +405,7 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
 
     g.tiles->setItemVisible(g.tempCard, has(x.temp));
     if (has(x.temp)) {
-      g.tempCard->setValue(fmt::number(x.temp, 0), QStringLiteral("°C"));
+      g.tempCard->setValue(fmt::temperatureNumber(x.temp, 0), fmt::temperatureSymbol());
       g.tempCard->setValueColor(theme::temperatureColor(x.temp));
       QStringList more;
       if (has(x.hotspot)) more << tr("hotspot %1").arg(celsius(x.hotspot));

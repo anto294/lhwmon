@@ -18,6 +18,7 @@
 #include "Power.h"
 #include "ProcStats.h"
 #include "Rapl.h"
+#include "SensorSettings.h"
 #include "Smart.h"
 #include "Storage.h"
 #include "SysFs.h"
@@ -74,7 +75,11 @@ struct Snapshot {
   // counters exist but need administrator access to read.
   double cpuPowerW = qQNaN();
   bool cpuPowerLocked = false;
+  // With the user's corrections (offset and scale) applied, for display;
+  // rawSensors as the chips report them, for fan control and its safety
+  // stop, which must not depend on a display setting.
   QVector<double> sensors;
+  QVector<double> rawSensors;
   // Per GPU, in the order of SystemProfile::gpus.
   std::vector<lhw::GpuSample> gpus;
   // Per drive / mounted file system, in the order of SystemProfile::drives
@@ -146,6 +151,10 @@ class Sampler : public QObject {
   // Thread-safe: read drive health again on the next tick.
   void refreshHealth();
 
+  // Thread-safe: the corrections (SensorCustom scale/offset) to apply to
+  // Snapshot::sensors from the next tick.
+  void setCorrections(const lhw::SensorSettings& settings);
+
   // Thread-safe: the helper used for root-only readings (RAPL, SMART), or null.
   void setHelper(std::shared_ptr<lhw::priv::HelperClient> helper);
 
@@ -181,6 +190,8 @@ class Sampler : public QObject {
   int moduleTicks_ = 0;
   std::shared_ptr<const lhw::IdDatabase> usbIds_;
   std::atomic<bool> healthDue_{true};
+  std::mutex correctionsMutex_;
+  std::vector<std::pair<double, double>> corrections_;  // flat, scale/offset; empty = none
   std::mutex helperMutex_;
   std::shared_ptr<lhw::priv::HelperClient> helper_;
 };

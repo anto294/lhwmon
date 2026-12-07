@@ -405,17 +405,18 @@ void MemoryPage::onSnapshot(const Snapshot& s) {
   }
   hottest_.push(hot);
   if (std::isfinite(hot)) {
-    tempCard_->setValue(fmt::number(hot, 1), QStringLiteral("°C"));
+    tempCard_->setValue(fmt::temperatureNumber(hot, 1), fmt::temperatureSymbol());
     tempCard_->setValueColor(theme::temperatureColor(hot, 85));
-    tempCard_->setDetail(memorySensors_.size() > 1
-                             ? tr("Hottest of %1 · coolest %2 °C").arg(memorySensors_.size()).arg(fmt::number(cold, 1))
-                             : tr("Max %1 °C").arg(fmt::number(hottest_.max(), 1)));
+    tempCard_->setDetail(
+        memorySensors_.size() > 1
+            ? tr("Hottest of %1 · coolest %2").arg(memorySensors_.size()).arg(fmt::temperature(cold, 1))
+            : tr("Max %1").arg(fmt::temperature(hottest_.max(), 1)));
   }
   for (int i = 0; i < moduleTemps_.size(); i++) {
     const int idx = moduleSensor_[static_cast<size_t>(i)];
     if (idx < 0) continue;
     const double t = idx < s.sensors.size() ? s.sensors[idx] : qQNaN();
-    moduleTemps_[i]->setText(std::isfinite(t) ? QStringLiteral("%1 °C").arg(fmt::number(t, 1)) : QStringLiteral("—"));
+    moduleTemps_[i]->setText(fmt::temperature(t, 1));
     moduleTemps_[i]->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;")
                                        .arg((std::isfinite(t) ? theme::temperatureColor(t, 85) : c.faint).name()));
   }

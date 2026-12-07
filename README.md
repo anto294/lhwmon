@@ -25,7 +25,10 @@ back to how it was when lhwmon exits, crashes or stops answering.
 - **Sensors**: every hwmon channel (CPU, GPU, motherboard Super I/O, DIMMs,
   NVMe and SATA drives, Wi-Fi/Ethernet chips, batteries) grouped by device
   with readable names, current / min / max / average values and a live
-  history. Unconnected inputs are hidden by default.
+  history. Unconnected inputs are hidden by default. Right-click a sensor
+  or chip to rename, hide or move it, or to correct its value (multiplier
+  and offset) and set its decimals; saved per machine. Temperatures in °C
+  or °F, switched at the bottom of the sidebar.
 - **Processor**: per-core load and clock, preferred cores, frequency driver,
   governor, energy preference and boost, idle states, caches, instruction-set
   extensions and x86-64 level, CPU vulnerabilities and mitigations, package

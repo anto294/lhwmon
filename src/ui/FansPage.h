@@ -85,6 +85,8 @@ class FansPage : public TabbedPage {
  public:
   FansPage(FanManager* fans, Privileges* privileges, QWidget* parent = nullptr);
   void setExpert(bool expert);
+  // Shows temperatures (labels, curve, hysteresis) in the current unit.
+  void updateTemperatureUnit();
 
  private:
   QWidget* buildOverview();
@@ -126,5 +128,7 @@ class FansPage : public TabbedPage {
   QPushButton* calibrate_;
   QProgressBar* calibrationBar_;
   QLabel* calibrationText_;
+  QLabel* calibrationNote_;
+  QLabel* emergency_;
   QLabel* tuningStatus_;
 };

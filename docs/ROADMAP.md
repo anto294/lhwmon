@@ -119,12 +119,14 @@ Guiding rules for every step:
     command line explained, build and security (lockdown, LSMs, taint
     flags), loaded modules with filter, boot history from wtmp with
     unclean shutdowns flagged. No root needed.
+15. **Sensor customisation.** Rename, hide and reorder sensors and chips
+    (right-click menu); per-sensor multiplier and offset with a live
+    preview, decimals; °C/°F for every page; saved per machine, keyed by
+    the stable sensor ids. Corrections are for display only: fan control
+    uses the readings as reported.
 
 ## Next: monitoring features
 
-15. **Sensor customisation.** Rename, hide and reorder sensors and chips;
-    per-sensor offset/scale; °C/°F; decimals; saved per machine
-    (keyed by chip id, which survives reboots).
 16. **Graph workspace.** Drag sensors into zoomable multi-line charts,
     selectable time window, save as PNG/CSV.
 17. **Logging.** CSV/JSON logging of selected sensors with interval and

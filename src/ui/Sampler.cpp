@@ -141,6 +141,21 @@ void Sampler::setInterval(int intervalMs) {
   });
 }
 
+void Sampler::setCorrections(const lhw::SensorSettings& settings) {
+  std::vector<std::pair<double, double>> flat;
+  bool any = false;
+  for (const auto& chip : chips_) {
+    for (const auto& sensor : chip.sensors) {
+      const lhw::SensorCustom c = settings.sensor(sensor.id);
+      flat.emplace_back(c.scale, c.offset);
+      any = any || c.corrects();
+    }
+  }
+  if (!any) flat.clear();
+  std::lock_guard lock(correctionsMutex_);
+  corrections_ = std::move(flat);
+}
+
 void Sampler::setHelper(std::shared_ptr<lhw::priv::HelperClient> helper) {
   std::lock_guard<std::mutex> lock(helperMutex_);
   helper_ = std::move(helper);
@@ -203,11 +218,21 @@ void Sampler::tick() {
   if (auto w = rapl_.packageWatts(zones, energy, static_cast<double>(s.msecsSinceEpoch) / 1000.0)) s.cpuPowerW = *w;
   s.cpuPowerLocked = locked;
 
-  s.sensors.reserve(sensorCount_);
+  s.rawSensors.reserve(sensorCount_);
   for (const auto& chip : chips_) {
     for (const auto& sensor : chip.sensors) {
       auto v = lhw::readSensor(fs_, sensor);
-      s.sensors.push_back(v ? *v : qQNaN());
+      s.rawSensors.push_back(v ? *v : qQNaN());
+    }
+  }
+  s.sensors = s.rawSensors;
+  {
+    std::lock_guard lock(correctionsMutex_);
+    if (corrections_.size() == static_cast<size_t>(s.sensors.size())) {
+      for (int i = 0; i < s.sensors.size(); i++) {
+        const auto& [scale, offset] = corrections_[static_cast<size_t>(i)];
+        s.sensors[i] = s.sensors[i] * scale + offset;
+      }
     }
   }
   const double now = static_cast<double>(s.msecsSinceEpoch) / 1000.0;

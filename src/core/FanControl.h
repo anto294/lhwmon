@@ -41,6 +41,8 @@ struct ChannelConfig {
 
 // Above this, every controlled fan runs flat out whatever its curve says.
 constexpr double kEmergencyTemp = 90;
+// CPU temperature at which calibration gives up (°C).
+constexpr double kCalibrationAbortTemp = 85;
 
 struct ChannelState {
   double applied = -1;  // duty last returned, -1 = not controlling yet
@@ -78,7 +80,7 @@ struct CalibrationResult {
 class Calibrator {
  public:
   // `fanCount`: tachometer inputs that may belong to this output.
-  explicit Calibrator(int fanCount, double holdSeconds = 4, double abortTemp = 85);
+  explicit Calibrator(int fanCount, double holdSeconds = 4, double abortTemp = kCalibrationAbortTemp);
 
   struct Step {
     double duty = 100;

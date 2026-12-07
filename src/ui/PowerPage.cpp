@@ -470,7 +470,7 @@ void PowerPage::fillDetails(LiveInfoCard* card, const lhw::PowerSupply& p) {
   if (has(left)) row("left", p.charging() ? tr("Full in") : tr("Time left"), fmt::duration(left));
   if (has(p.voltage)) row("volt", tr("Voltage"), volts(p.voltage));
   if (has(p.voltageDesign)) row("vdesign", tr("Rated voltage"), volts(p.voltageDesign));
-  if (has(p.temperature)) row("temp", tr("Temperature"), QStringLiteral("%1 °C").arg(fmt::number(p.temperature, 1)));
+  if (has(p.temperature)) row("temp", tr("Temperature"), fmt::temperature(p.temperature, 1));
   if (!p.health.empty() && p.health != "Unknown") row("khealth", tr("Condition"), q(p.health));
   if (p.chargeStart > 0) row("start", tr("Starts charging below"), QStringLiteral("%1 %").arg(p.chargeStart));
   if (p.chargeEnd > 0) row("end", tr("Stops charging at"), QStringLiteral("%1 %").arg(p.chargeEnd));

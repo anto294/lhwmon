@@ -38,6 +38,7 @@ add_library(lhwcore STATIC
     src/core/DeviceTree.cpp
     src/core/Power.cpp
     src/core/OsInfo.cpp
+    src/core/SensorSettings.cpp
     src/core/Smart.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
@@ -72,6 +73,7 @@ add_executable(lhwmon
     src/ui/SystemProfile.cpp
     src/ui/SummaryPage.cpp
     src/ui/SensorsPage.cpp
+    src/ui/SensorPrefs.cpp
     src/ui/ProcessorPage.cpp
     src/ui/MemoryPage.cpp
     src/ui/BoardPage.cpp

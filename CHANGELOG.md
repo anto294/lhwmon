@@ -7,6 +7,15 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- Sensor customisation. Right-click a sensor to rename, hide or move it,
+  or open its settings (also with a double-click): a multiplier and an
+  offset to correct the reading, with a preview of the result, and the
+  number of decimals. Chips can be renamed, hidden and moved too. Hidden
+  items come back with the "Hidden" switch. Everything is saved per
+  machine. Corrections change the values shown on every page; fan control
+  keeps using the readings as the chip reports them.
+- Temperatures in °C or °F, on every page, switched at the bottom of the
+  sidebar.
 - **Power** page. Overview: where the power comes from (mains, battery or
   UPS, with the USB-C adapter's rating), the battery's charge, charge or
   discharge rate, time left, health against its original capacity, charge

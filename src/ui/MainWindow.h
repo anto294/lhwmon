@@ -15,6 +15,7 @@ class QTreeWidgetItem;
 class QLabel;
 class SummaryPage;
 class SensorsPage;
+class SensorPrefs;
 class ProcessorPage;
 class MemoryPage;
 class BoardPage;
@@ -64,6 +65,7 @@ class MainWindow : public QMainWindow {
   QLabel* statusLeft_ = nullptr;
   SummaryPage* summary_ = nullptr;
   SensorsPage* sensors_ = nullptr;
+  SensorPrefs* sensorPrefs_ = nullptr;
   ProcessorPage* processor_ = nullptr;
   MemoryPage* memory_ = nullptr;
   BoardPage* board_ = nullptr;

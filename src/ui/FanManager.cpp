@@ -6,6 +6,7 @@
 #include <QSettings>
 #include <cmath>
 
+#include "Format.h"
 #include "Privileged.h"
 #include "Privileges.h"
 #include "Sampler.h"
@@ -69,7 +70,7 @@ ChannelConfig fromJson(const QJsonObject& o) {
 }  // namespace
 
 FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileges, QString machineKey, QObject* parent)
-    : QObject(parent), privileges_(privileges), machineKey_(std::move(machineKey)) {
+    : QObject(parent), privileges_(privileges), machineKey_(std::move(machineKey)), chips_(chips) {
   cpuTempIndex_ = cpuTemperatureIndex(chips).value_or(-1);
   int flat = 0;
   for (const auto& chip : chips) {
@@ -86,7 +87,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       }
       if (s.kind == lhw::SensorKind::Temperature) {
         if (firstTemp < 0) firstTemp = idx;
-        sources_.push_back({q(s.id), QStringLiteral("%1 · %2").arg(q(chip.displayName), q(s.label)), idx});
+        sources_.push_back({q(s.id), QStringLiteral("%1 · %2").arg(q(chip.displayName), q(s.label)), idx, q(chip.id)});
       }
     }
     const QString hwmon = q(chip.hwmonPath.substr(chip.hwmonPath.rfind('/') + 1));
@@ -97,6 +98,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       ch.id = q(s.id);
       ch.name = q(s.label);
       ch.chip = q(chip.displayName);
+      ch.chipId = q(chip.id);
       ch.hwmon = hwmon;
       ch.number = QString::fromStdString(s.attr).mid(3).toInt();
       ch.motherboard = chip.chipClass == lhw::ChipClass::Motherboard;
@@ -203,7 +205,7 @@ void FanManager::release(FanChannel& ch) {
 void FanManager::onSnapshot(const Snapshot& s) {
   const double dt = lastSample_ > 0 ? qBound(0.05, (s.msecsSinceEpoch - lastSample_) / 1000.0, 10.0) : 1.0;
   lastSample_ = s.msecsSinceEpoch;
-  const auto at = [&s](int i) { return i >= 0 && i < s.sensors.size() ? s.sensors[i] : qQNaN(); };
+  const auto at = [&s](int i) { return i >= 0 && i < s.rawSensors.size() ? s.rawSensors[i] : qQNaN(); };
   for (int i = 0; i < channels_.size(); i++) {
     FanChannel& ch = channels_[i];
     ch.duty = at(ch.pwmIndex);
@@ -257,8 +259,9 @@ double FanManager::calibrationProgress() const { return calibrator_ ? calibrator
 
 void FanManager::runCalibration(FanChannel& ch, double dt, const Snapshot& s) {
   std::vector<double> rpms;
-  for (int idx : ch.candidateFans) rpms.push_back(idx >= 0 && idx < s.sensors.size() ? s.sensors[idx] : qQNaN());
-  const double cpuTemp = cpuTempIndex_ >= 0 && cpuTempIndex_ < s.sensors.size() ? s.sensors[cpuTempIndex_] : qQNaN();
+  for (int idx : ch.candidateFans) rpms.push_back(idx >= 0 && idx < s.rawSensors.size() ? s.rawSensors[idx] : qQNaN());
+  const double cpuTemp =
+      cpuTempIndex_ >= 0 && cpuTempIndex_ < s.rawSensors.size() ? s.rawSensors[cpuTempIndex_] : qQNaN();
   const auto stepResult = calibrator_->tick(rpms, cpuTemp, dt);
   if (!stepResult.done) {
     if (!ch.controlled) {
@@ -285,13 +288,38 @@ void FanManager::runCalibration(FanChannel& ch, double dt, const Snapshot& s) {
     save();
     message = tr("Calibrated");
   } else if (result.error == "too hot") {
-    message = tr("Stopped: the CPU reached 85 °C");
+    message = tr("Stopped: the CPU reached %1").arg(fmt::temperature(lhw::fan::kCalibrationAbortTemp, 0));
   } else if (result.error == "no fan responded") {
     message = tr("No fan speed changed: nothing seems connected to this output, or it controls a pump");
   } else {
     message = tr("Cancelled");
   }
   emit calibrationFinished(index, result.ok, message);
+}
+
+void FanManager::setNames(const lhw::SensorSettings& settings) {
+  auto find = [this](const QString& chipId,
+                     const QString& sensorId) -> std::pair<const lhw::Chip*, const lhw::Sensor*> {
+    for (const auto& c : chips_) {
+      if (q(c.id) != chipId) continue;
+      for (const auto& s : c.sensors) {
+        if (q(s.id) == sensorId) return {&c, &s};
+      }
+    }
+    return {nullptr, nullptr};
+  };
+  for (auto& ch : channels_) {
+    const auto [chip, sensor] = find(ch.chipId, ch.id);
+    if (!chip) continue;
+    ch.name = q(settings.sensorName(*sensor));
+    ch.chip = q(settings.chipName(*chip));
+  }
+  for (auto& src : sources_) {
+    const auto [chip, sensor] = find(src.chipId, src.id);
+    if (chip) src.label = QStringLiteral("%1 · %2").arg(q(settings.chipName(*chip)), q(settings.sensorName(*sensor)));
+  }
+  emit namesChanged();
+  emit changed();
 }
 
 void FanManager::load() {

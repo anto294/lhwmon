@@ -44,7 +44,7 @@ QWidget* tabPage(QVBoxLayout** layout) {
   return page;
 }
 
-QString celsius(double c) { return QStringLiteral("%1 °C").arg(fmt::number(c, 0)); }
+QString celsius(double c) { return fmt::temperature(c, 0); }
 
 QString count(double v) { return fmt::number(v, 0); }
 

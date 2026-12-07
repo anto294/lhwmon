@@ -128,7 +128,8 @@ void CurveEditor::paintEvent(QPaintEvent*) {
     p.setPen(QPen(c.grid, 1));
     p.drawLine(QPointF(a.x(), r.top()), QPointF(a.x(), r.bottom()));
     p.setPen(c.faint);
-    p.drawText(QRectF(a.x() - 20, r.bottom() + 4, 40, 16), Qt::AlignCenter, QStringLiteral("%1°").arg(t));
+    p.drawText(QRectF(a.x() - 20, r.bottom() + 4, 40, 16), Qt::AlignCenter,
+               QStringLiteral("%1°").arg(fmt::temperatureNumber(t, 0)));
   }
 
   // Stall zone below the minimum duty.
@@ -173,7 +174,7 @@ void CurveEditor::paintEvent(QPaintEvent*) {
     if (active) {
       p.setPen(c.text);
       p.drawText(QRectF(a.x() - 50, a.y() - 28, 100, 16), Qt::AlignCenter,
-                 QStringLiteral("%1 °C · %2 %").arg(pt.temp, 0, 'f', 0).arg(pt.duty, 0, 'f', 0));
+                 QStringLiteral("%1 · %2 %").arg(fmt::temperature(pt.temp, 0)).arg(pt.duty, 0, 'f', 0));
     }
   }
 
@@ -326,7 +327,7 @@ void FanCard::display(const FanChannel& ch, bool calibrating) {
         mode_->setText(tr("Fixed at %1 %").arg(fmt::number(ch.config.fixedDuty, 0)));
         break;
       case Mode::Curve:
-        mode_->setText(std::isfinite(ch.temp) ? tr("Curve · source at %1 °C").arg(fmt::number(ch.temp, 1))
+        mode_->setText(std::isfinite(ch.temp) ? tr("Curve · source at %1").arg(fmt::temperature(ch.temp, 1))
                                               : tr("Curve"));
         break;
     }
@@ -342,6 +343,13 @@ FansPage::FansPage(FanManager* fans, Privileges* privileges, QWidget* parent)
   addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
   tuningTab_ = addTab(QStringLiteral("tuning"), tr("Tuning"), buildTuning());
   connect(fans_, &FanManager::changed, this, &FansPage::refresh);
+  connect(fans_, &FanManager::namesChanged, this, [this] {
+    const auto& chans = fans_->channels();
+    for (int i = 0; i < chans.size() && i < channel_->count(); i++)
+      channel_->setItemText(i, QStringLiteral("%1 · %2").arg(chans[i].name, chans[i].chip));
+    const auto& sources = fans_->temperatureSources();
+    for (int i = 0; i < sources.size() && i + 1 < source_->count(); i++) source_->setItemText(i + 1, sources[i].label);
+  });
   connect(privileges_, &Privileges::stateChanged, this, &FansPage::refresh);
   connect(fans_, &FanManager::calibrationFinished, this, [this](int channel, bool ok, const QString& message) {
     if (channel == channel_->currentIndex()) {
@@ -351,7 +359,7 @@ FansPage::FansPage(FanManager* fans, Privileges* privileges, QWidget* parent)
       loadEditor();
     }
   });
-  loadEditor();
+  updateTemperatureUnit();
   refresh();
 }
 
@@ -500,7 +508,7 @@ QWidget* FansPage::buildTuning() {
   auto* form = new QFormLayout;
   form->setLabelAlignment(Qt::AlignLeft);
   form->setHorizontalSpacing(14);
-  hysteresis_ = spin(0, 15, 0.5, QStringLiteral(" °C"));
+  hysteresis_ = spin(0, 15, 0.5, QString());
   hysteresis_->setToolTip(
       tr("How far the temperature must fall before the fan slows down: stops the speed from "
          "hunting up and down around a point."));
@@ -522,9 +530,8 @@ QWidget* FansPage::buildTuning() {
   form->addRow(tr("Speed up at most"), stepUp_);
   form->addRow(tr("Slow down at most"), stepDown_);
   adv->body()->addLayout(form);
-  auto* emergency =
-      muted(tr("Above %1 °C every controlled fan runs at full speed.").arg(fmt::number(lhw::fan::kEmergencyTemp, 0)));
-  adv->body()->addWidget(emergency);
+  emergency_ = muted(QString());
+  adv->body()->addWidget(emergency_);
   adv->body()->addStretch(1);
   cl->addWidget(adv, 2);
   modePages_.push_back(curvePage);
@@ -532,10 +539,8 @@ QWidget* FansPage::buildTuning() {
   // Calibration.
   auto* cal = new SectionCard(QStringLiteral("gauge"), tr("Calibration"));
   cal->setNote(tr("about 1½ minutes"));
-  cal->body()->addWidget(
-      muted(tr("Runs the fan from full speed down to a stop and back up, measuring its speed at each step: finds "
-               "which speed reading belongs to this output, the lowest duty it still turns at and the duty it "
-               "needs to start. Stops by itself if the CPU reaches 85 °C.")));
+  calibrationNote_ = muted(QString());
+  cal->body()->addWidget(calibrationNote_);
   auto* calRow = new QHBoxLayout;
   calibrate_ = new QPushButton(tr("Calibrate"));
   calibrate_->setCursor(Qt::PointingHandCursor);
@@ -577,6 +582,25 @@ QWidget* FansPage::buildTuning() {
   return page;
 }
 
+void FansPage::updateTemperatureUnit() {
+  const auto unit = fmt::temperatureUnit();
+  emergency_->setText(
+      tr("Above %1 every controlled fan runs at full speed.").arg(fmt::temperature(lhw::fan::kEmergencyTemp, 0)));
+  calibrationNote_->setText(
+      tr("Runs the fan from full speed down to a stop and back up, measuring its speed at each step: finds "
+         "which speed reading belongs to this output, the lowest duty it still turns at and the duty it "
+         "needs to start. Stops by itself if the CPU reaches %1.")
+          .arg(fmt::temperature(lhw::fan::kCalibrationAbortTemp, 0)));
+  const bool wasLoading = loading_;
+  loading_ = true;
+  hysteresis_->setSuffix(QStringLiteral(" ") + fmt::temperatureSymbol());
+  hysteresis_->setRange(0, lhw::deltaFromCelsius(15, unit));
+  hysteresis_->setSingleStep(unit == lhw::TemperatureUnit::Fahrenheit ? 1.0 : 0.5);
+  loading_ = wasLoading;
+  loadEditor();
+  curve_->update();
+}
+
 void FansPage::setExpert(bool expert) {
   expert_ = expert;
   setTabVisible(tuningTab_, expert && !fans_->channels().isEmpty());
@@ -597,7 +621,7 @@ void FansPage::loadEditor() {
   curve_->setMinDuty(cfg.minDuty);
   const int src = source_->findData(QString::fromStdString(cfg.sourceId));
   source_->setCurrentIndex(src >= 0 ? src : 0);
-  hysteresis_->setValue(cfg.hysteresis);
+  hysteresis_->setValue(lhw::deltaFromCelsius(cfg.hysteresis, fmt::temperatureUnit()));
   minDuty_->setValue(cfg.minDuty);
   allowStop_->setChecked(cfg.allowStop);
   spinUpDuty_->setValue(cfg.spinUpDuty);
@@ -631,7 +655,7 @@ void FansPage::editorChanged() {
   fixedLabel_->setText(QStringLiteral("%1 %").arg(fixed_->value()));
   cfg.points = curve_->points();
   cfg.sourceId = source_->currentData().toString().toStdString();
-  cfg.hysteresis = hysteresis_->value();
+  cfg.hysteresis = lhw::deltaToCelsius(hysteresis_->value(), fmt::temperatureUnit());
   cfg.minDuty = minDuty_->value();
   curve_->setMinDuty(cfg.minDuty);
   cfg.allowStop = allowStop_->isChecked();

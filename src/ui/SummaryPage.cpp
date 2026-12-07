@@ -237,10 +237,10 @@ void SummaryPage::onSnapshot(const Snapshot& s) {
     const double t = s.sensors[*cpuTempIndex_];
     cpuTemp_.push(t);
     if (std::isfinite(t)) {
-      tempCard_->setValue(fmt::number(t, 1), QStringLiteral("°C"));
+      tempCard_->setValue(fmt::temperatureNumber(t, 1), fmt::temperatureSymbol());
       tempCard_->setValueColor(theme::temperatureColor(t));
       tempCard_->setDetail(
-          tr("Min %1 · Max %2 °C").arg(fmt::number(cpuTemp_.min(), 1), fmt::number(cpuTemp_.max(), 1)));
+          tr("Min %1 · Max %2").arg(fmt::temperatureNumber(cpuTemp_.min(), 1), fmt::temperature(cpuTemp_.max(), 1)));
     }
   }
 

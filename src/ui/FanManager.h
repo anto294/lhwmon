@@ -9,6 +9,7 @@
 
 #include "FanControl.h"
 #include "Hwmon.h"
+#include "SensorSettings.h"
 
 struct Snapshot;
 class Privileges;
@@ -18,6 +19,7 @@ struct FanChannel {
   QString id;      // pwm sensor id, stable across reboots
   QString name;    // "Fan control 2"
   QString chip;    // "Nuvoton NCT6798"
+  QString chipId;  // hwmon chip id, for the user's chip name
   QString hwmon;   // "hwmon8": the helper's name for the chip, this boot
   int number = 0;  // N in pwmN
   bool motherboard = false;
@@ -42,6 +44,7 @@ struct FanChannel {
 struct TemperatureSource {
   QString id, label;
   int index = -1;
+  QString chipId;
 };
 
 // Runs fan control on the UI thread, once per snapshot: computes each
@@ -71,8 +74,11 @@ class FanManager : public QObject {
   double calibrationProgress() const;
 
   void onSnapshot(const Snapshot& s);
+  // Channel and source names as the user renamed them on the Sensors page.
+  void setNames(const lhw::SensorSettings& settings);
 
  signals:
+  void namesChanged();
   void changed();
   void calibrationFinished(int channel, bool ok, const QString& message);
 
@@ -89,6 +95,7 @@ class FanManager : public QObject {
   QString machineKey_;
   QVector<FanChannel> channels_;
   QVector<TemperatureSource> sources_;
+  std::vector<lhw::Chip> chips_;  // for the detected names
   int cpuTempIndex_ = -1;
   Profile profile_ = Profile::Firmware;
   qint64 lastSample_ = 0;

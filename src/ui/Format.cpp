@@ -31,9 +31,35 @@ int sensorDecimals(lhw::SensorKind kind) {
   return 1;
 }
 
-QString sensorValue(lhw::SensorKind kind, double v) { return number(v, sensorDecimals(kind)); }
+namespace {
+lhw::TemperatureUnit gUnit = lhw::TemperatureUnit::Celsius;
+}
 
-QString unit(lhw::SensorKind kind) { return QString::fromUtf8(lhw::unitOf(kind)); }
+void setTemperatureUnit(lhw::TemperatureUnit unit) { gUnit = unit; }
+lhw::TemperatureUnit temperatureUnit() { return gUnit; }
+
+QString temperatureSymbol() {
+  return gUnit == lhw::TemperatureUnit::Fahrenheit ? QStringLiteral("°F") : QStringLiteral("°C");
+}
+
+double temperatureValue(double celsius) { return lhw::fromCelsius(celsius, gUnit); }
+
+QString temperatureNumber(double celsius, int decimals) { return number(temperatureValue(celsius), decimals); }
+
+QString temperature(double celsius, int decimals) {
+  if (!std::isfinite(celsius)) return QStringLiteral("—");
+  // No-break space: the number and its unit stay on one line.
+  return QStringLiteral("%1\u00a0%2").arg(temperatureNumber(celsius, decimals), temperatureSymbol());
+}
+
+QString sensorValue(lhw::SensorKind kind, double v, int decimals) {
+  if (decimals < 0) decimals = sensorDecimals(kind);
+  return kind == lhw::SensorKind::Temperature ? temperatureNumber(v, decimals) : number(v, decimals);
+}
+
+QString unit(lhw::SensorKind kind) {
+  return kind == lhw::SensorKind::Temperature ? temperatureSymbol() : QString::fromUtf8(lhw::unitOf(kind));
+}
 
 namespace {
 QString scaled(quint64 b, double base, const char* const* units, int decimals) {

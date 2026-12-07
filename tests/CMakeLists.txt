@@ -20,6 +20,7 @@ add_executable(lhwcore_tests
     test_devicetree.cpp
     test_power.cpp
     test_osinfo.cpp
+    test_sensorsettings.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 # End-to-end test spawns the real helper against a synthetic tree.

@@ -27,6 +27,7 @@
 #include "Privileges.h"
 #include "ProcessorPage.h"
 #include "Sampler.h"
+#include "SensorPrefs.h"
 #include "SensorsPage.h"
 #include "StoragePage.h"
 #include "SummaryPage.h"
@@ -63,6 +64,15 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   setWindowTitle(QStringLiteral("lhwmon"));
   resize(1320, 860);
   setMinimumSize(980, 640);
+
+  // Settings follow the machine: a copied profile must not drive another board's fans.
+  const auto& dmi = profile_.dmi;
+  QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
+  if (machine.isEmpty()) machine = QString::fromStdString(dmi.sysVendor + " " + dmi.productName).simplified();
+  if (machine.isEmpty()) machine = QStringLiteral("default");
+  machine.replace(QLatin1Char('/'), QLatin1Char('_'));
+  sensorPrefs_ = new SensorPrefs(machine, this);
+  sampler_->setCorrections(sensorPrefs_->settings());
 
   auto* central = new QWidget;
   auto* h = new QHBoxLayout(central);
@@ -115,7 +125,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   setCentralWidget(central);
 
   summary_ = new SummaryPage(profile_, sampler_->chips());
-  sensors_ = new SensorsPage(sampler_->chips());
+  sensors_ = new SensorsPage(sampler_->chips(), sensorPrefs_);
   addPage({QStringLiteral("summary"), tr("Summary"), tr("Your machine at a glance"), QStringLiteral("summary"),
            tr("Overview"), scrolled(summary_)});
   addPage({QStringLiteral("sensors"), tr("Sensors"), tr("Every hardware monitoring channel, live"),
@@ -147,14 +157,14 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   os_ = new OsPage(profile_);
   addPage({QStringLiteral("os"), tr("Operating system"), tr("Distribution, kernel, desktop, modules and boots"),
            QStringLiteral("os"), tr("Software"), os_});
-  // Settings follow the machine: a copied profile must not drive another board's fans.
-  const auto& dmi = profile_.dmi;
-  QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
-  if (machine.isEmpty()) machine = QString::fromStdString(dmi.sysVendor + " " + dmi.productName).simplified();
-  if (machine.isEmpty()) machine = QStringLiteral("default");
-  machine.replace(QLatin1Char('/'), QLatin1Char('_'));
   fanManager_ = new FanManager(sampler_->chips(), privileges_, machine, this);
+  fanManager_->setNames(sensorPrefs_->settings());
   fans_ = new FansPage(fanManager_, privileges_);
+  connect(sensorPrefs_, &SensorPrefs::changed, this, [this] {
+    sampler_->setCorrections(sensorPrefs_->settings());
+    fanManager_->setNames(sensorPrefs_->settings());
+  });
+  connect(sensorPrefs_, &SensorPrefs::temperatureUnitChanged, fans_, &FansPage::updateTemperatureUnit);
   addPage({QStringLiteral("fans"), tr("Fans"), tr("Speeds, profiles and curves"), QStringLiteral("fan"), tr("Control"),
            fans_});
 
@@ -285,6 +295,30 @@ QWidget* MainWindow::buildSidebar() {
   auto* version = new QLabel(QStringLiteral("v%1").arg(QApplication::applicationVersion()));
   version->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
   foot->addWidget(version);
+  foot->addStretch();
+  // °C / °F, for every page.
+  auto* units = new QWidget;
+  units->setObjectName(QStringLiteral("ModeSwitch"));
+  units->setAttribute(Qt::WA_StyledBackground, true);
+  auto* ul = new QHBoxLayout(units);
+  ul->setContentsMargins(2, 2, 2, 2);
+  ul->setSpacing(2);
+  auto unitButton = [&](const QString& text, const QString& tip, lhw::TemperatureUnit unit) {
+    auto* b = new QToolButton;
+    b->setObjectName(QStringLiteral("UnitButton"));
+    b->setText(text);
+    b->setToolTip(tip);
+    b->setCheckable(true);
+    b->setAutoExclusive(true);
+    b->setCursor(Qt::PointingHandCursor);
+    b->setChecked(sensorPrefs_->temperatureUnit() == unit);
+    connect(b, &QToolButton::clicked, this, [this, unit] { sensorPrefs_->setTemperatureUnit(unit); });
+    ul->addWidget(b);
+    return b;
+  };
+  unitButton(QStringLiteral("°C"), tr("Temperatures in degrees Celsius"), lhw::TemperatureUnit::Celsius);
+  unitButton(QStringLiteral("°F"), tr("Temperatures in degrees Fahrenheit"), lhw::TemperatureUnit::Fahrenheit);
+  foot->addWidget(units);
   v->addLayout(foot);
   return side;
 }
