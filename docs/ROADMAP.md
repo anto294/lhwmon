@@ -124,11 +124,14 @@ Guiding rules for every step:
     preview, decimals; °C/°F for every page; saved per machine, keyed by
     the stable sensor ids. Corrections are for display only: fan control
     uses the readings as reported.
+16. **Graph workspace.** Graphs page: every sensor plus CPU load, clock
+    and power, memory, GPU (NVML or sysfs) and network traffic; drag
+    channels onto charts (one unit per chart), the last hour kept;
+    1 min to 1 hour windows, wheel zoom, drag to pan, cursor readout;
+    PNG and CSV export; layout saved per machine.
 
 ## Next: monitoring features
 
-16. **Graph workspace.** Drag sensors into zoomable multi-line charts,
-    selectable time window, save as PNG/CSV.
 17. **Logging.** CSV/JSON logging of selected sensors with interval and
     file rotation; session markers.
 18. **Alerts.** Per-sensor thresholds with hysteresis, duration and

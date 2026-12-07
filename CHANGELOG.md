@@ -7,6 +7,14 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Graphs** page. Drag sensors onto charts, along with processor load,
+  clock and power, memory in use, graphics card temperature, load, power,
+  clocks and fan (NVIDIA included) and network traffic. Charts group
+  channels of the same unit and keep the last hour. Choose a window from
+  1 minute to 1 hour, zoom with the wheel, drag to look back, read every
+  value under the cursor, double-click to follow live again. Each chart
+  saves as a PNG image or its samples as a CSV file. The layout is kept
+  per machine.
 - Sensor customisation. Right-click a sensor to rename, hide or move it,
   or open its settings (also with a double-click): a multiplier and an
   offset to correct the reading, with a preview of the result, and the

@@ -19,6 +19,7 @@
 #include "FanManager.h"
 #include "FansPage.h"
 #include "GraphicsPage.h"
+#include "GraphsPage.h"
 #include "Icons.h"
 #include "MemoryPage.h"
 #include "NetworkPage.h"
@@ -130,6 +131,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
            tr("Overview"), scrolled(summary_)});
   addPage({QStringLiteral("sensors"), tr("Sensors"), tr("Every hardware monitoring channel, live"),
            QStringLiteral("sensors"), tr("Overview"), padded(sensors_)});
+  graphs_ = new GraphsPage(profile_, sampler_->chips(), sensorPrefs_, machine);
+  addPage({QStringLiteral("graphs"), tr("Graphs"), tr("Any sensors on charts, up to the last hour"),
+           QStringLiteral("chart"), tr("Overview"), padded(graphs_)});
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
@@ -350,9 +354,10 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"),  QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("memory"),
-          QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("network"),   QStringLiteral("board"),
-          QStringLiteral("devices"),  QStringLiteral("power"),   QStringLiteral("os"),        QStringLiteral("fans")};
+  return {QStringLiteral("summary"), QStringLiteral("sensors"),  QStringLiteral("graphs"),  QStringLiteral("processor"),
+          QStringLiteral("memory"),  QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("network"),
+          QStringLiteral("board"),   QStringLiteral("devices"),  QStringLiteral("power"),   QStringLiteral("os"),
+          QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -393,6 +398,7 @@ void MainWindow::setExpert(bool expert) {
 void MainWindow::onSnapshot(const Snapshot& s) {
   summary_->onSnapshot(s);
   sensors_->onSnapshot(s);
+  graphs_->onSnapshot(s);
   processor_->onSnapshot(s);
   memory_->onSnapshot(s);
   graphics_->onSnapshot(s);

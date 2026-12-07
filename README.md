@@ -29,6 +29,10 @@ back to how it was when lhwmon exits, crashes or stops answering.
   or chip to rename, hide or move it, or to correct its value (multiplier
   and offset) and set its decimals; saved per machine. Temperatures in °C
   or °F, switched at the bottom of the sidebar.
+- **Graphs**: drag any sensor, or CPU load and power, memory, GPU and
+  network traffic, onto charts; windows from 1 minute to 1 hour, wheel to
+  zoom, drag to go back in time, values under the cursor; save a chart as
+  PNG or its samples as CSV. The layout is kept per machine.
 - **Processor**: per-core load and clock, preferred cores, frequency driver,
   governor, energy preference and boost, idle states, caches, instruction-set
   extensions and x86-64 level, CPU vulnerabilities and mitigations, package
@@ -150,7 +154,7 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |

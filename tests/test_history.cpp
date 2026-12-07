@@ -1,0 +1,77 @@
+#include <clocale>
+#include <cmath>
+
+#include "History.h"
+#include "TestSupport.h"
+
+using lhw::History;
+
+TEST(history_ring_and_lookup) {
+  History h(2, 3);
+  CHECK(h.empty());
+  CHECK_EQ(h.lowerBound(5), size_t(0));
+  for (int t = 1; t <= 4; t++) h.push(t, {double(t * 10), double(-t)});
+  CHECK_EQ(h.size(), size_t(3));  // 1 dropped out
+  CHECK_NEAR(h.time(0), 2.0, 0);
+  CHECK_NEAR(h.value(0, 2), 40.0, 0);
+  CHECK_NEAR(h.value(1, 0), -2.0, 0);
+  CHECK(std::isnan(h.value(2, 0)));  // no such channel
+  CHECK(std::isnan(h.time(3)));
+  CHECK_EQ(h.lowerBound(0), size_t(0));
+  CHECK_EQ(h.lowerBound(3), size_t(1));
+  CHECK_EQ(h.lowerBound(3.5), size_t(2));
+  CHECK_EQ(h.lowerBound(9), size_t(3));
+  CHECK_EQ(h.nearest(3.4), size_t(1));
+  CHECK_EQ(h.nearest(3.6), size_t(2));
+  CHECK_EQ(h.nearest(100), size_t(2));
+  h.push(5, {50});  // short row: the rest is a gap
+  CHECK(std::isnan(h.value(1, 2)));
+  h.clear();
+  CHECK(h.empty());
+}
+
+TEST(history_buckets_and_range) {
+  History h(1, 100);
+  for (int t = 0; t < 10; t++) h.push(t, {t == 4 ? std::nan("") : double(t % 3)});
+  // Values 0 1 2 0 _ 2 0 1 2 0 in two columns: [0,5) and [5,10).
+  const auto b = lhw::bucketize(h, 0, 0, 10, 2);
+  CHECK_EQ(b.size(), size_t(2));
+  CHECK_NEAR(b[0].min, 0.0, 0);
+  CHECK_NEAR(b[0].max, 2.0, 0);
+  CHECK_NEAR(b[1].max, 2.0, 0);
+  // A column with no sample stays empty.
+  const auto wide = lhw::bucketize(h, 0, 0, 20, 4);
+  CHECK(std::isnan(wide[3].min));
+  CHECK(std::isnan(lhw::bucketize(h, 0, 5, 5, 3)[0].min));  // empty span
+  double lo = 0, hi = 0;
+  CHECK(lhw::rangeOf(h, 0, 3, 6, lo, hi));
+  CHECK_NEAR(lo, 0.0, 0);
+  CHECK_NEAR(hi, 2.0, 0);
+  CHECK(!lhw::rangeOf(h, 0, 4, 4, lo, hi));  // only the gap
+}
+
+TEST(history_nice_ticks) {
+  auto t = lhw::niceTicks(0, 100, 6);
+  CHECK_EQ(t.size(), size_t(6));
+  CHECK_NEAR(t[1], 20.0, 1e-9);
+  t = lhw::niceTicks(31.2, 48.9, 5);  // step 5: 35 40 45
+  CHECK_EQ(t.size(), size_t(3));
+  CHECK_NEAR(t[0], 35.0, 1e-9);
+  t = lhw::niceTicks(-0.3, 0.3, 4);  // step 0.2, with a clean zero
+  CHECK_EQ(t.size(), size_t(3));
+  CHECK_EQ(t[1], 0.0);
+  CHECK(lhw::niceTicks(5, 5, 4).empty());
+}
+
+TEST(history_csv) {
+  History h(2, 10);
+  h.push(100, {41.25, 1200});
+  h.push(101, {std::nan(""), 1210});
+  h.push(102, {43.0, 1220});
+  // A comma locale must not leak into the file.
+  const char* old = std::setlocale(LC_NUMERIC, "it_IT.UTF-8");
+  const std::string csv = lhw::historyCsv(h, {{0, "CPU, package [°F]", 1.8, 32, 1}, {1, "Fan 1 [RPM]", 1, 0, 0}}, 100.5,
+                                          102, [](double t) { return std::to_string(static_cast<int>(t)); });
+  if (old) std::setlocale(LC_NUMERIC, "C");
+  CHECK_EQ(csv, std::string("time,\"CPU, package [°F]\",Fan 1 [RPM]\n101,,1210\n102,109.4,1220\n"));
+}
