@@ -1079,480 +1079,480 @@
 <context>
     <name>DevicesPage</name>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="94"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="93"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="95"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="94"/>
         <source>PCI</source>
         <translation>PCI</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="96"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="95"/>
         <source>USB</source>
         <translation>USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="143"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="142"/>
         <source>Unclassified device</source>
         <translation>Dispositivo non classificato</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="147"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="146"/>
         <source>SCSI controller</source>
         <translation>Controller SCSI</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="149"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="148"/>
         <source>IDE controller</source>
         <translation>Controller IDE</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="151"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="150"/>
         <source>RAID controller</source>
         <translation>Controller RAID</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="153"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="152"/>
         <source>SATA controller</source>
         <translation>Controller SATA</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="155"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="154"/>
         <source>SAS controller</source>
         <translation>Controller SAS</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="157"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="156"/>
         <source>NVMe controller</source>
         <translation>Controller NVMe</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="157"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="156"/>
         <source>Memory card controller</source>
         <translation>Controller di memoria non volatile</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="159"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="158"/>
         <source>Storage controller</source>
         <translation>Controller di archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="162"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="161"/>
         <source>Ethernet controller</source>
         <translation>Controller Ethernet</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="162"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="161"/>
         <source>Network controller</source>
         <translation>Controller di rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="164"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="163"/>
         <source>Graphics controller</source>
         <translation>Controller grafico</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="165"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="164"/>
         <source>3D controller</source>
         <translation>Controller 3D</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="165"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="164"/>
         <source>Display controller</source>
         <translation>Controller video</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="167"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="166"/>
         <source>Video device</source>
         <translation>Dispositivo video</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="168"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="302"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="167"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="301"/>
         <source>Audio device</source>
         <translation>Dispositivo audio</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="168"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="167"/>
         <source>Multimedia controller</source>
         <translation>Controller multimediale</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="170"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="169"/>
         <source>Memory controller</source>
         <translation>Controller di memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="174"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="173"/>
         <source>Host bridge</source>
         <translation>Bridge host</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="176"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="175"/>
         <source>ISA bridge</source>
         <translation>Bridge ISA</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="178"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="177"/>
         <source>PCI bridge</source>
         <translation>Bridge PCI</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="180"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="179"/>
         <source>Bridge</source>
         <translation>Bridge</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="183"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="182"/>
         <source>Communication controller</source>
         <translation>Controller di comunicazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="185"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="184"/>
         <source>SD card reader</source>
         <translation>Lettore di schede SD</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="186"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="185"/>
         <source>IOMMU</source>
         <translation>IOMMU</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="186"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="185"/>
         <source>System peripheral</source>
         <translation>Periferica di sistema</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="188"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="187"/>
         <source>Input controller</source>
         <translation>Controller di input</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="192"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="191"/>
         <source>FireWire controller</source>
         <translation>Controller FireWire</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="194"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="193"/>
         <source>USB 3 controller</source>
         <translation>Controller USB 3</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="195"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="194"/>
         <source>USB4 controller</source>
         <translation>Controller USB4</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="196"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="195"/>
         <source>USB 2 controller</source>
         <translation>Controller USB 2</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="197"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="676"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="196"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="678"/>
         <source>USB controller</source>
         <translation>Controller USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="199"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="198"/>
         <source>SMBus controller</source>
         <translation>Controller SMBus</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="201"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="200"/>
         <source>Serial bus controller</source>
         <translation>Controller di bus seriale</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="204"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="203"/>
         <source>Wireless controller</source>
         <translation>Controller wireless</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="206"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="205"/>
         <source>Encryption controller</source>
         <translation>Controller di crittografia</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="208"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="207"/>
         <source>Signal processing controller</source>
         <translation>Controller di elaborazione del segnale</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="210"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="209"/>
         <source>Processing accelerator</source>
         <translation>Acceleratore di calcolo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="212"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="211"/>
         <source>Instrumentation function</source>
         <translation>Funzione di strumentazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="214"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="213"/>
         <source>Other device</source>
         <translation>Altro dispositivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="230"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="229"/>
         <source>Wi-Fi (%1)</source>
         <translation>Wi-Fi (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="230"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="229"/>
         <source>Network (%1)</source>
         <translation>Rete (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="233"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="232"/>
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="235"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="234"/>
         <source>Communications</source>
         <translation>Comunicazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="237"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="294"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="236"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="293"/>
         <source>Keyboard</source>
         <translation>Tastiera</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="238"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="295"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="237"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="294"/>
         <source>Mouse</source>
         <translation>Mouse</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="239"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="238"/>
         <source>Input</source>
         <translation>Input</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="241"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="240"/>
         <source>Force feedback</source>
         <translation>Ritorno di forza</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="243"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="242"/>
         <source>Camera or scanner</source>
         <translation>Fotocamera o scanner</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="245"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="244"/>
         <source>Printer</source>
         <translation>Stampante</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="247"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="306"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="246"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="305"/>
         <source>Storage</source>
         <translation>Archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="249"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="281"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="248"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="280"/>
         <source>Hub</source>
         <translation>Hub</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="251"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="250"/>
         <source>Data</source>
         <translation>Dati</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="253"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="252"/>
         <source>Smart card reader</source>
         <translation>Lettore di smart card</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="255"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="254"/>
         <source>Content protection</source>
         <translation>Protezione dei contenuti</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="257"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="256"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="259"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="258"/>
         <source>Health device</source>
         <translation>Dispositivo sanitario</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="261"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="417"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="260"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="416"/>
         <source>Audio and video</source>
         <translation>Audio e video</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="263"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="262"/>
         <source>USB-C information</source>
         <translation>Informazioni USB-C</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="265"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="264"/>
         <source>USB-C bridge</source>
         <translation>Bridge USB-C</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="267"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="266"/>
         <source>Diagnostics</source>
         <translation>Diagnostica</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="269"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="268"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="269"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="268"/>
         <source>Wireless</source>
         <translation>Wireless</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="271"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="270"/>
         <source>Miscellaneous</source>
         <translation>Varie</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="273"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="272"/>
         <source>Firmware update</source>
         <translation>Aggiornamento firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="273"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="272"/>
         <source>Application-specific</source>
         <translation>Specifico dell&apos;applicazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="275"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="274"/>
         <source>Vendor-specific</source>
         <translation>Specifico del produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="280"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="279"/>
         <source>Root hub</source>
         <translation>Hub principale</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="291"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="290"/>
         <source>Wi-Fi and Bluetooth</source>
         <translation>Wi-Fi e Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="291"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="290"/>
         <source>Wi-Fi adapter</source>
         <translation>Adattatore Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="292"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="291"/>
         <source>Network adapter</source>
         <translation>Scheda di rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="293"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="292"/>
         <source>Keyboard and mouse</source>
         <translation>Tastiera e mouse</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="296"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="295"/>
         <source>Bluetooth adapter</source>
         <translation>Adattatore Bluetooth</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="300"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="299"/>
         <source>Vendor-specific device</source>
         <translation>Dispositivo specifico del produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="304"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="303"/>
         <source>Input device</source>
         <translation>Dispositivo di input</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="308"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="307"/>
         <source>Camera</source>
         <translation>Videocamera</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="329"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="328"/>
         <source>USB %1 root hub</source>
         <translation>Hub principale USB %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="341"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="340"/>
         <source>On</source>
         <translation>Acceso</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="342"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="341"/>
         <source>Light sleep</source>
         <translation>Sospensione leggera</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="343"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="782"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="342"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="789"/>
         <source>Asleep (power saving)</source>
         <translation>In sospensione (risparmio energetico)</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="344"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="343"/>
         <source>Off (no power)</source>
         <translation>Spento (senza alimentazione)</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="368"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="367"/>
         <source>no driver</source>
         <translation>nessun driver</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="370"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="369"/>
         <source>driver %1</source>
         <translation>driver %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="375"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="374"/>
         <source>(can do %1)</source>
         <translation>(supporta %1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="378"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="377"/>
         <source>asleep</source>
         <translation>in sospensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="408"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="407"/>
         <source>Graphics</source>
         <translation>Grafica</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="411"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="410"/>
         <source>Storage controllers</source>
         <translation>Controller di archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="414"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="413"/>
         <source>Network</source>
         <translation>Rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="420"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="419"/>
         <source>USB controllers</source>
         <translation>Controller USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="423"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="422"/>
         <source>Other devices</source>
         <translation>Altri dispositivi</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="447"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="446"/>
         <source>Plugged into the USB ports</source>
         <translation>Collegati alle porte USB</translation>
     </message>
@@ -1562,211 +1562,211 @@
         <translation>Nessun dispositivo PCI trovato: questo computer non ha un bus PCI, oppure /sys/bus/pci non è leggibile.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="458"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="457"/>
         <source>Bridges and built-in system functions (%1) are listed only in the PCI tab, in Expert mode.</source>
         <translation>Bridge e funzioni di sistema integrate (%1) sono elencati solo nella scheda PCI, in modalità Esperto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="480"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="544"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="608"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="748"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="479"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="542"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="610"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="753"/>
         <source>Device</source>
         <translation>Dispositivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="480"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="547"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="608"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="750"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="479"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="545"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="610"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="755"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="480"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="560"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="479"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="557"/>
         <source>Driver</source>
         <translation>Driver</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="480"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="479"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="564"/>
         <location filename="../src/ui/DevicesPage.cpp" line="567"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="570"/>
         <source>Link</source>
         <translation>Collegamento</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="494"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="492"/>
         <source>none</source>
         <translation>nessuno</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="530"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="725"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="528"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="730"/>
         <source>Details</source>
         <translation>Dettagli</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="545"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="749"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="543"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="754"/>
         <source>Maker</source>
         <translation>Produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="546"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="544"/>
         <source>Model</source>
         <translation>Modello</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="551"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="548"/>
         <source>subsystem %1:%2</source>
         <translation>sottosistema %1:%2</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="552"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="549"/>
         <source>revision %1</source>
         <translation>revisione %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="553"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="757"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="550"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="762"/>
         <source>IDs</source>
         <translation>ID</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="554"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="551"/>
         <source>Address</source>
         <translation>Indirizzo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="557"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="554"/>
         <source>Connected to</source>
         <translation>Collegato a</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="560"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="557"/>
         <source>None: no driver is using this device</source>
         <translation>Nessuno: nessun driver sta usando questo dispositivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="566"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="563"/>
         <source>%1, can do %2</source>
         <translation>%1, supporta %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="568"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="565"/>
         <source>Many devices slow their link down while idle to save power, and speed it up again when busy.</source>
         <translation>Molti dispositivi rallentano il collegamento quando sono inattivi per risparmiare energia e lo riaccelerano quando lavorano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="570"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="567"/>
         <source>Not connected (can do %1)</source>
         <translation>Non collegato (supporta %1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="575"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="572"/>
         <source>Link power saving</source>
         <translation>Risparmio energetico</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="575"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="572"/>
         <source>Off</source>
         <translation>Disattivato</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="576"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="573"/>
         <source>Active State Power Management: low-power link states the device may enter when idle.</source>
         <translation>Active State Power Management: stati a basso consumo in cui il collegamento può entrare quando il dispositivo è inattivo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="578"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="575"/>
         <source>Power state</source>
         <translation>Stato di alimentazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="585"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="589"/>
         <source>Resizable BAR</source>
         <translation>Resizable BAR</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="586"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="590"/>
         <source>On, %1 window</source>
         <translation>Attivo, finestra da %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="587"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="591"/>
         <source>Off, %1 window (can be %2)</source>
         <translation>Disattivato, finestra da %1 (può arrivare a %2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="588"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="592"/>
         <source>Lets the processor reach all of the card&apos;s memory at once instead of through a small window. It is turned on in the firmware settings.</source>
         <translation>Permette al processore di accedere a tutta la memoria della scheda in una volta, invece che attraverso una piccola finestra. Si attiva nelle impostazioni del firmware.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="593"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="595"/>
         <source>Memory windows</source>
         <translation>Finestre di memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="594"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="596"/>
         <source>IOMMU group</source>
         <translation>Gruppo IOMMU</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="595"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="597"/>
         <source>NUMA node</source>
         <translation>Nodo NUMA</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="596"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="598"/>
         <source>Interrupt</source>
         <translation>Interrupt</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="597"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="599"/>
         <source>Startup screen</source>
         <translation>Schermata di avvio</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="597"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="599"/>
         <source>Shown on this card while the computer starts</source>
         <translation>Mostrata da questa scheda durante l&apos;avvio del computer</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="608"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="760"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="610"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="765"/>
         <source>Speed</source>
         <translation>Velocità</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="608"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="775"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="610"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="781"/>
         <source>Power</source>
         <translation>Alimentazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="644"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="646"/>
         <source>own power supply</source>
         <translation>alimentazione propria</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="646"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="648"/>
         <source>up to %1 mA</source>
         <translation>fino a %1 mA</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="650"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="652"/>
         <source>A USB %1 device working at USB 2 speed: a faster port, cable or hub would make it quicker.</source>
         <translation>Dispositivo USB %1 che funziona a velocità USB 2: una porta, un cavo o un hub più veloci lo renderebbero più rapido.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="657"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="659"/>
         <source>Nothing is plugged in.</source>
         <translation>Non è collegato niente.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/DevicesPage.cpp" line="658"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="660"/>
         <source>%n device(s)</source>
         <translation>
             <numerusform>%n dispositivo</numerusform>
@@ -1774,133 +1774,133 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="694"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="697"/>
         <source>Own supply</source>
         <translation>Propria</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="753"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="758"/>
         <source>Controller</source>
         <translation>Controller</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="756"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="761"/>
         <source>version %1</source>
         <translation>versione %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="759"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="764"/>
         <source>%1 lanes</source>
         <translation>%1 linee</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="761"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="766"/>
         <source>Made for</source>
         <translation>Progettato per</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="763"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="768"/>
         <source>Note</source>
         <translation>Nota</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="764"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="769"/>
         <source>This USB %1 device works at USB 2 speed: it is on a USB 2 port, or a USB 2 cable or hub is in between.</source>
         <translation>Questo dispositivo USB %1 funziona a velocità USB 2: è collegato a una porta USB 2, oppure c&apos;è di mezzo un cavo o un hub USB 2.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="771"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="776"/>
         <source>Plugged into</source>
         <translation>Collegato a</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="771"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="777"/>
         <source>Port %1</source>
         <translation>Porta %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="771"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="777"/>
         <source>Port %1 of %2</source>
         <translation>%2, porta %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="773"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="779"/>
         <source>Bus and address</source>
         <translation>Bus e indirizzo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="773"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="779"/>
         <source>Bus %1, device %2</source>
         <translation>Bus %1, dispositivo %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="776"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="782"/>
         <source>Own power supply</source>
         <translation>Alimentazione propria</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="777"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="783"/>
         <source>From the port, up to %1 mA</source>
         <translation>Dalla porta, fino a %1 mA</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="780"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="787"/>
         <source>Active</source>
         <translation>Attivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="784"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="791"/>
         <source>may sleep when idle</source>
         <translation>può sospendersi quando è inattivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="784"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="791"/>
         <source>always on</source>
         <translation>sempre acceso</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="785"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="792"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="786"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="793"/>
         <source>Can wake the computer</source>
         <translation>Può riattivare il computer</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="786"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="793"/>
         <source>Yes</source>
         <translation>Sì</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="788"/>
-        <location filename="../src/ui/DevicesPage.cpp" line="790"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="795"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="797"/>
         <source>Connection</source>
         <translation>Connessione</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="788"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="795"/>
         <source>External port</source>
         <translation>Porta esterna</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="790"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="797"/>
         <source>Built in</source>
         <translation>Integrato</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="791"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="798"/>
         <source>Ports</source>
         <translation>Porte</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="792"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="799"/>
         <source>Serial number</source>
         <translation>Numero di serie</translation>
     </message>
     <message>
-        <location filename="../src/ui/DevicesPage.cpp" line="799"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="806"/>
         <source>Functions and drivers</source>
         <translation>Funzioni e driver</translation>
     </message>
@@ -2977,7 +2977,17 @@
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="358"/>
+        <location filename="../src/ui/MainWindow.cpp" line="284"/>
+        <source>Buy me a coffee</source>
+        <translation>Offrimi un caffè</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="287"/>
+        <source>lhwmon is free. If it is useful to you, you can support its development.</source>
+        <translation>lhwmon è gratuito. Se ti è utile, puoi sostenerne lo sviluppo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="369"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>

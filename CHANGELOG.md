@@ -5,6 +5,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- A "Buy me a coffee" link at the bottom of the sidebar.
+
 ## [v0.3.0] - 2026-12-06
 
 ### Added
