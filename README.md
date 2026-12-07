@@ -61,6 +61,13 @@ back to how it was when lhwmon exits, crashes or stops answering.
   trees with every detail of the selected device (ids, link power saving,
   power state, Resizable BAR, IOMMU group; USB version, power, sleep state,
   functions and drivers). No administrator access needed.
+- **Power**: where the power comes from (mains, battery, UPS), the
+  battery's charge, rate, time left, health and charge limit, what the
+  processor and graphics card draw with history, the batteries of wireless
+  mice, keyboards and headsets, and the power-saving mode. Expert mode
+  adds every figure of each battery and adapter, and the power settings in
+  effect (firmware power mode, CPU governor and energy preference, sleep
+  mode, hibernation, PCIe, USB and audio power saving).
 - **Motherboard**: board, firmware version and age, Secure Boot, TPM and
   firmware startup time. Expert mode adds the UEFI boot entries, boot loader
   and boot times, the Super I/O sensor chip, TPM details, ACPI tables and

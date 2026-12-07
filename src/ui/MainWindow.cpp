@@ -22,6 +22,7 @@
 #include "Icons.h"
 #include "MemoryPage.h"
 #include "NetworkPage.h"
+#include "PowerPage.h"
 #include "Privileges.h"
 #include "ProcessorPage.h"
 #include "Sampler.h"
@@ -139,6 +140,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   devices_ = new DevicesPage(profile_);
   addPage({QStringLiteral("devices"), tr("Devices"), tr("PCI and USB devices, drivers and links"),
            QStringLiteral("plug"), tr("Hardware"), devices_});
+  power_ = new PowerPage(profile_);
+  addPage({QStringLiteral("power"), tr("Power"), tr("Battery, power draw and power saving"), QStringLiteral("bolt"),
+           tr("Hardware"), power_});
   // Settings follow the machine: a copied profile must not drive another board's fans.
   const auto& dmi = profile_.dmi;
   QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
@@ -319,7 +323,7 @@ void MainWindow::addPage(const Page& page) {
 QStringList MainWindow::pageIds() {
   return {QStringLiteral("summary"),  QStringLiteral("sensors"), QStringLiteral("processor"), QStringLiteral("memory"),
           QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("network"),   QStringLiteral("board"),
-          QStringLiteral("devices"),  QStringLiteral("fans")};
+          QStringLiteral("devices"),  QStringLiteral("power"),   QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -350,6 +354,7 @@ void MainWindow::setExpert(bool expert) {
   storage_->setExpert(expert);
   network_->setExpert(expert);
   devices_->setExpert(expert);
+  power_->setExpert(expert);
   board_->setExpert(expert);
   fans_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
@@ -364,6 +369,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   storage_->onSnapshot(s);
   network_->onSnapshot(s);
   devices_->onSnapshot(s);
+  power_->onSnapshot(s);
   fanManager_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")

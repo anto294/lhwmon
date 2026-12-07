@@ -305,5 +305,7 @@ void Sampler::tick() {
     }
     s.usb = usb_;
   }
+  s.supplies = lhw::readPowerSupplies(fs_);
+  s.power = lhw::readPowerSettings(fs_);
   emit sampled(s);
 }

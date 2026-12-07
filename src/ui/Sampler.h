@@ -14,6 +14,7 @@
 #include "Hwmon.h"
 #include "Memory.h"
 #include "Network.h"
+#include "Power.h"
 #include "ProcStats.h"
 #include "Rapl.h"
 #include "Smart.h"
@@ -91,6 +92,9 @@ struct Snapshot {
   // device plugged in right now (read again when one comes or goes).
   std::vector<lhw::PciLiveState> pci;
   std::vector<lhw::UsbDevice> usb;
+  // Batteries, adapters and UPS units, and the power-saving settings in effect.
+  std::vector<lhw::PowerSupply> supplies;
+  lhw::PowerSettings power;
 };
 Q_DECLARE_METATYPE(Snapshot)
 

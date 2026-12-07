@@ -13,6 +13,7 @@
 #include "Memory.h"
 #include "Network.h"
 #include "PciIds.h"
+#include "Rapl.h"
 #include "Storage.h"
 #include "SysFs.h"
 #include "SystemInfo.h"
@@ -30,6 +31,7 @@ struct SystemProfile {
   lhw::PlatformInfo platform;
   lhw::CpuInfo cpu;
   lhw::CpuPower cpuPower;
+  bool cpuEnergyMeter = false;        // RAPL package zones exist (readable or through the helper)
   std::vector<lhw::LogicalCpu> cpus;  // online, same order as the sampler's per-CPU arrays
   std::vector<lhw::Vulnerability> vulnerabilities;
   std::vector<lhw::GpuInfo> gpus;

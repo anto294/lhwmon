@@ -21,6 +21,7 @@ class BoardPage;
 class GraphicsPage;
 class NetworkPage;
 class DevicesPage;
+class PowerPage;
 class StoragePage;
 class FansPage;
 class FanManager;
@@ -69,6 +70,7 @@ class MainWindow : public QMainWindow {
   StoragePage* storage_ = nullptr;
   NetworkPage* network_ = nullptr;
   DevicesPage* devices_ = nullptr;
+  PowerPage* power_ = nullptr;
   FanManager* fanManager_ = nullptr;
   FansPage* fans_ = nullptr;
   Privileges* privileges_ = nullptr;

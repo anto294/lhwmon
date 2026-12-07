@@ -105,12 +105,16 @@ Guiding rules for every step:
     sleep state, serial, functions and drivers), live on hotplug. Names
     from `pci.ids` / `usb.ids`, both bundled in the AppImage. No root
     needed.
+13. **Power page.** Power source (mains, battery, UPS), battery charge,
+    rate, time left, health (wear), cycles and charge limit, processor
+    (RAPL) and graphics card power with history, wireless device
+    batteries, power-saving summary. Expert: every figure of each battery,
+    adapter (USB-C PD) and UPS, and the power settings (platform profile,
+    governor and energy preference, boost, sleep mode, hibernation, PCIe
+    ASPM, USB and audio autosuspend). No root needed.
 
 ## Next
 
-13. **Power page.** Batteries (wear level, cycles, charge/discharge rate),
-    AC state, UPS through `power_supply`, CPU/GPU package power where exposed
-    (RAPL, amdgpu `power1_average`).
 14. **Operating system page.** Distribution, kernel and command line,
     desktop and session, init system, loaded modules, uptime and boots.
 

@@ -2778,159 +2778,170 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="117"/>
+        <location filename="../src/ui/MainWindow.cpp" line="118"/>
         <source>Summary</source>
         <translation>Riepilogo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="117"/>
+        <location filename="../src/ui/MainWindow.cpp" line="118"/>
         <source>Your machine at a glance</source>
         <translation>Il tuo computer in un colpo d&apos;occhio</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="118"/>
-        <location filename="../src/ui/MainWindow.cpp" line="120"/>
+        <location filename="../src/ui/MainWindow.cpp" line="119"/>
+        <location filename="../src/ui/MainWindow.cpp" line="121"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="119"/>
+        <location filename="../src/ui/MainWindow.cpp" line="120"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="119"/>
+        <location filename="../src/ui/MainWindow.cpp" line="120"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="122"/>
+        <location filename="../src/ui/MainWindow.cpp" line="123"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="122"/>
+        <location filename="../src/ui/MainWindow.cpp" line="123"/>
         <source>Cores, clocks, caches and security</source>
         <translation>Core, frequenze, cache e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="123"/>
-        <location filename="../src/ui/MainWindow.cpp" line="126"/>
-        <location filename="../src/ui/MainWindow.cpp" line="129"/>
-        <location filename="../src/ui/MainWindow.cpp" line="132"/>
-        <location filename="../src/ui/MainWindow.cpp" line="135"/>
-        <location filename="../src/ui/MainWindow.cpp" line="138"/>
-        <location filename="../src/ui/MainWindow.cpp" line="141"/>
+        <location filename="../src/ui/MainWindow.cpp" line="124"/>
+        <location filename="../src/ui/MainWindow.cpp" line="127"/>
+        <location filename="../src/ui/MainWindow.cpp" line="130"/>
+        <location filename="../src/ui/MainWindow.cpp" line="133"/>
+        <location filename="../src/ui/MainWindow.cpp" line="136"/>
+        <location filename="../src/ui/MainWindow.cpp" line="139"/>
+        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="145"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="125"/>
+        <location filename="../src/ui/MainWindow.cpp" line="126"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="125"/>
+        <location filename="../src/ui/MainWindow.cpp" line="126"/>
         <source>Usage, modules, swap and compression</source>
         <translation>Utilizzo, moduli, swap e compressione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="128"/>
+        <location filename="../src/ui/MainWindow.cpp" line="129"/>
         <source>Graphics</source>
         <translation>Grafica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="128"/>
+        <location filename="../src/ui/MainWindow.cpp" line="129"/>
         <source>GPUs, clocks, temperatures and monitors</source>
         <translation>GPU, frequenze, temperature e monitor</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="131"/>
+        <location filename="../src/ui/MainWindow.cpp" line="132"/>
         <source>Storage</source>
         <translation>Archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="131"/>
+        <location filename="../src/ui/MainWindow.cpp" line="132"/>
         <source>Drives, file systems, activity and health</source>
         <translation>Unità, file system, attività e salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <location filename="../src/ui/MainWindow.cpp" line="135"/>
         <source>Network</source>
         <translation>Rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="134"/>
+        <location filename="../src/ui/MainWindow.cpp" line="135"/>
         <source>Connection, adapters, speed and Wi-Fi signal</source>
         <translation>Connessione, schede di rete, velocità e segnale Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="137"/>
+        <location filename="../src/ui/MainWindow.cpp" line="138"/>
         <source>Motherboard</source>
         <translation>Scheda madre</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="137"/>
+        <location filename="../src/ui/MainWindow.cpp" line="138"/>
         <source>Board, firmware, boot and security</source>
         <translation>Scheda, firmware, avvio e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="140"/>
+        <location filename="../src/ui/MainWindow.cpp" line="141"/>
         <source>Devices</source>
         <translation>Dispositivi</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="140"/>
+        <location filename="../src/ui/MainWindow.cpp" line="141"/>
         <source>PCI and USB devices, drivers and links</source>
         <translation>Dispositivi PCI e USB, driver e collegamenti</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="150"/>
+        <location filename="../src/ui/MainWindow.cpp" line="144"/>
+        <source>Power</source>
+        <translation>Alimentazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="144"/>
+        <source>Battery, power draw and power saving</source>
+        <translation>Batteria, consumi e risparmio energetico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="154"/>
         <source>Fans</source>
         <translation>Ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="150"/>
+        <location filename="../src/ui/MainWindow.cpp" line="154"/>
         <source>Speeds, profiles and curves</source>
         <translation>Velocità, profili e curve</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="150"/>
+        <location filename="../src/ui/MainWindow.cpp" line="154"/>
         <source>Control</source>
         <translation>Controllo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="172"/>
+        <location filename="../src/ui/MainWindow.cpp" line="176"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="173"/>
+        <location filename="../src/ui/MainWindow.cpp" line="177"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="175"/>
+        <location filename="../src/ui/MainWindow.cpp" line="179"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="175"/>
+        <location filename="../src/ui/MainWindow.cpp" line="179"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="177"/>
+        <location filename="../src/ui/MainWindow.cpp" line="181"/>
         <source>lhwmon runs as root: protected sensors, drive health and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti, salute delle unità e controllo delle ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="179"/>
+        <location filename="../src/ui/MainWindow.cpp" line="183"/>
         <source>Protected sensors, drive health and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti, salute delle unità e controllo delle ventole sono disponibili. Fai clic per rinunciare ai permessi di amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="184"/>
+        <location filename="../src/ui/MainWindow.cpp" line="188"/>
         <source>Some readings (CPU package power, drive health) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del processore, salute delle unità) e il controllo delle ventole richiedono i permessi di amministratore. Fai clic per autorizzare.</translation>
     </message>
@@ -2943,7 +2954,7 @@
         <translation type="vanished">Sensori protetti e controllo ventole sono disponibili. Fai clic per rinunciare all&apos;accesso da amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="182"/>
+        <location filename="../src/ui/MainWindow.cpp" line="186"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
@@ -2952,42 +2963,42 @@
         <translation type="vanished">Alcune letture (potenza del package CPU) e il controllo ventole richiedono l&apos;accesso da amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="213"/>
+        <location filename="../src/ui/MainWindow.cpp" line="217"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="266"/>
+        <location filename="../src/ui/MainWindow.cpp" line="270"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="266"/>
+        <location filename="../src/ui/MainWindow.cpp" line="270"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="267"/>
+        <location filename="../src/ui/MainWindow.cpp" line="271"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="267"/>
+        <location filename="../src/ui/MainWindow.cpp" line="271"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="284"/>
+        <location filename="../src/ui/MainWindow.cpp" line="288"/>
         <source>Buy me a coffee</source>
         <translation>Offrimi un caffè</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="287"/>
+        <location filename="../src/ui/MainWindow.cpp" line="291"/>
         <source>lhwmon is free. If it is useful to you, you can support its development.</source>
         <translation>lhwmon è gratuito. Se ti è utile, puoi sostenerne lo sviluppo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="369"/>
+        <location filename="../src/ui/MainWindow.cpp" line="375"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
@@ -4142,6 +4153,780 @@
         <location filename="../src/ui/NetworkPage.cpp" line="596"/>
         <source>active: %1</source>
         <translation>attiva: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PowerPage</name>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="49"/>
+        <location filename="../src/ui/PowerPage.cpp" line="527"/>
+        <location filename="../src/ui/PowerPage.cpp" line="550"/>
+        <source>Off</source>
+        <translation>Disattivato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="50"/>
+        <source>Right away</source>
+        <translation>Subito</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="51"/>
+        <source>After %1 s idle</source>
+        <translation>Dopo %1 s di inattività</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="55"/>
+        <source>suspend to idle</source>
+        <translation>sospensione inattiva</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="56"/>
+        <source>standby</source>
+        <translation>standby</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="57"/>
+        <source>suspend</source>
+        <translation>sospensione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="58"/>
+        <source>hibernate</source>
+        <translation>ibernazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="63"/>
+        <source>As the firmware set it</source>
+        <translation>Come impostato dal firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="64"/>
+        <source>Off (performance)</source>
+        <translation>Disattivato (prestazioni)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="65"/>
+        <location filename="../src/ui/PowerPage.cpp" line="124"/>
+        <location filename="../src/ui/PowerPage.cpp" line="205"/>
+        <source>Power saving</source>
+        <translation>Risparmio energetico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="66"/>
+        <source>Maximum power saving</source>
+        <translation>Massimo risparmio energetico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="75"/>
+        <source>USB port</source>
+        <translation>Porta USB</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="76"/>
+        <source>USB charger</source>
+        <translation>Caricatore USB</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="88"/>
+        <source>Overview</source>
+        <translation>Panoramica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="89"/>
+        <source>Batteries</source>
+        <translation>Batterie</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="90"/>
+        <source>Settings</source>
+        <translation>Impostazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="100"/>
+        <source>Charging</source>
+        <translation>In carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="101"/>
+        <source>Discharging</source>
+        <translation>In scarica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="102"/>
+        <location filename="../src/ui/PowerPage.cpp" line="152"/>
+        <source>Full</source>
+        <translation>Carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="103"/>
+        <source>Plugged in, not charging</source>
+        <translation>Collegato, non in carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="108"/>
+        <source>Power saver</source>
+        <translation>Risparmio energetico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="109"/>
+        <source>Cool</source>
+        <translation>Fresco</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="110"/>
+        <source>Quiet</source>
+        <translation>Silenzioso</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="111"/>
+        <source>Balanced</source>
+        <translation>Bilanciato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="112"/>
+        <location filename="../src/ui/PowerPage.cpp" line="121"/>
+        <source>Balanced, favour performance</source>
+        <translation>Bilanciato, a favore delle prestazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="113"/>
+        <location filename="../src/ui/PowerPage.cpp" line="120"/>
+        <source>Performance</source>
+        <translation>Prestazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="114"/>
+        <source>Maximum power</source>
+        <translation>Massima potenza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="115"/>
+        <location filename="../src/ui/PowerPage.cpp" line="125"/>
+        <source>Custom</source>
+        <translation>Personalizzato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="122"/>
+        <source>Default</source>
+        <translation>Predefinito</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="123"/>
+        <source>Balanced, favour battery</source>
+        <translation>Bilanciato, a favore della batteria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="126"/>
+        <source>Dynamic</source>
+        <translation>Dinamico</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="131"/>
+        <source>Modern standby (s2idle)</source>
+        <translation>Standby moderno (s2idle)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="132"/>
+        <source>Standby (S1)</source>
+        <translation>Standby (S1)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="133"/>
+        <source>Suspend to RAM (S3)</source>
+        <translation>Sospensione in RAM (S3)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="145"/>
+        <location filename="../src/ui/PowerPage.cpp" line="231"/>
+        <location filename="../src/ui/PowerPage.cpp" line="435"/>
+        <source>UPS</source>
+        <translation>UPS</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="146"/>
+        <location filename="../src/ui/PowerPage.cpp" line="439"/>
+        <source>USB power</source>
+        <translation>Alimentazione USB</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="146"/>
+        <location filename="../src/ui/PowerPage.cpp" line="437"/>
+        <source>Power adapter</source>
+        <translation>Alimentatore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="147"/>
+        <source>Wireless device</source>
+        <translation>Dispositivo wireless</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="147"/>
+        <location filename="../src/ui/PowerPage.cpp" line="170"/>
+        <location filename="../src/ui/PowerPage.cpp" line="236"/>
+        <location filename="../src/ui/PowerPage.cpp" line="371"/>
+        <location filename="../src/ui/PowerPage.cpp" line="389"/>
+        <location filename="../src/ui/PowerPage.cpp" line="433"/>
+        <source>Battery</source>
+        <translation>Batteria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="153"/>
+        <source>High</source>
+        <translation>Alta</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="154"/>
+        <location filename="../src/ui/PowerPage.cpp" line="480"/>
+        <source>Normal</source>
+        <translation>Normale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="155"/>
+        <source>Low</source>
+        <translation>Bassa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="156"/>
+        <source>Critical</source>
+        <translation>Critica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="168"/>
+        <source>Power source</source>
+        <translation>Alimentazione da</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="174"/>
+        <location filename="../src/ui/PowerPage.cpp" line="497"/>
+        <location filename="../src/ui/PowerPage.cpp" line="523"/>
+        <location filename="../src/ui/PowerPage.cpp" line="525"/>
+        <source>Processor</source>
+        <translation>Processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="175"/>
+        <source>Package power</source>
+        <translation>Consumo del package</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="177"/>
+        <source>Graphics</source>
+        <translation>Grafica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="184"/>
+        <source>Power draw</source>
+        <translation>Consumi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="201"/>
+        <source>Wireless devices</source>
+        <translation>Dispositivi wireless</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="234"/>
+        <source>Mains is out · %1 left</source>
+        <translation>Corrente assente · %1 rimanenti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="234"/>
+        <source>Mains is out</source>
+        <translation>Corrente assente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="239"/>
+        <source>%1 left</source>
+        <translation>%1 rimanenti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="239"/>
+        <source>Working out the time left…</source>
+        <translation>Calcolo del tempo rimanente…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="241"/>
+        <source>Mains</source>
+        <translation>Rete elettrica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="245"/>
+        <source>%1, up to %2</source>
+        <translation>%1, fino a %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="249"/>
+        <source>Through the UPS</source>
+        <translation>Tramite l&apos;UPS</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="251"/>
+        <source>No battery</source>
+        <translation>Nessuna batteria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="253"/>
+        <source>Power adapter plugged in</source>
+        <translation>Alimentatore collegato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="268"/>
+        <source>full in %1</source>
+        <translation>carica tra %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="276"/>
+        <source>Package · max %1</source>
+        <translation>Package · max %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="279"/>
+        <source>Needs administrator access</source>
+        <translation>Richiede l&apos;accesso da amministratore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="292"/>
+        <source>of %1 W limit</source>
+        <translation>su un limite di %1 W</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="301"/>
+        <source>%1 cards</source>
+        <translation>%1 schede</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="312"/>
+        <source>processor</source>
+        <translation>processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="313"/>
+        <source>graphics</source>
+        <translation>grafica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="314"/>
+        <source>battery</source>
+        <translation>batteria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="318"/>
+        <source>The processor and graphics card measure themselves; the rest of the computer (board, memory, drives, fans) has no meter, so the total at the wall is higher.</source>
+        <translation>Processore e scheda grafica misurano i propri consumi; il resto del computer (scheda madre, memoria, dischi, ventole) non ha un misuratore, quindi il consumo totale dalla presa è più alto.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="321"/>
+        <source>The battery line is what the whole computer draws from it.</source>
+        <translation>La linea della batteria è quanto assorbe da essa l&apos;intero computer.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="329"/>
+        <location filename="../src/ui/PowerPage.cpp" line="342"/>
+        <location filename="../src/ui/PowerPage.cpp" line="451"/>
+        <location filename="../src/ui/PowerPage.cpp" line="460"/>
+        <source>State</source>
+        <translation>Stato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="330"/>
+        <location filename="../src/ui/PowerPage.cpp" line="451"/>
+        <source>Plugged in</source>
+        <translation>Collegato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="330"/>
+        <location filename="../src/ui/PowerPage.cpp" line="451"/>
+        <source>Not plugged in</source>
+        <translation>Non collegato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="330"/>
+        <source>Unknown</source>
+        <translation>Sconosciuto</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="331"/>
+        <location filename="../src/ui/PowerPage.cpp" line="444"/>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="332"/>
+        <location filename="../src/ui/PowerPage.cpp" line="453"/>
+        <source>Can supply</source>
+        <translation>Può erogare</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="332"/>
+        <location filename="../src/ui/PowerPage.cpp" line="453"/>
+        <source>up to %1</source>
+        <translation>fino a %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="338"/>
+        <source>%1 of %2</source>
+        <translation>%1 di %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="339"/>
+        <location filename="../src/ui/PowerPage.cpp" line="461"/>
+        <source>Charge</source>
+        <translation>Carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="345"/>
+        <location filename="../src/ui/PowerPage.cpp" line="470"/>
+        <source>Full in</source>
+        <translation>Carica tra</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="345"/>
+        <location filename="../src/ui/PowerPage.cpp" line="470"/>
+        <source>Time left</source>
+        <translation>Tempo rimanente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="348"/>
+        <source>Health</source>
+        <translation>Salute</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="349"/>
+        <source>%1 % of its original capacity</source>
+        <translation>%1 % della capacità originale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="350"/>
+        <source>Holds %1 when full, %2 when new</source>
+        <translation>Contiene %1 a piena carica, %2 da nuova</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="351"/>
+        <location filename="../src/ui/PowerPage.cpp" line="467"/>
+        <source>Charge cycles</source>
+        <translation>Cicli di carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="353"/>
+        <source>charges from %1 % to %2 %</source>
+        <translation>carica dal %1 % al %2 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="354"/>
+        <source>stops at %1 %</source>
+        <translation>si ferma al %1 %</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="355"/>
+        <source>Charge limit</source>
+        <translation>Limite di carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="356"/>
+        <source>Keeps the battery below full to slow its wear</source>
+        <translation>Tiene la batteria sotto la carica piena per rallentarne l&apos;usura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="380"/>
+        <source>charging</source>
+        <translation>in carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="380"/>
+        <source>full</source>
+        <translation>carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="384"/>
+        <source>Connected</source>
+        <translation>Collegato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="417"/>
+        <source>The kernel reports no batteries, power adapters or UPS units: this is normal on a desktop computer. A UPS connected over USB is usually run by its own service (such as NUT or apcupsd) and does not show here.</source>
+        <translation>Il kernel non segnala batterie, alimentatori o UPS: è normale su un computer fisso. Un UPS collegato via USB di solito è gestito da un proprio servizio (come NUT o apcupsd) e non compare qui.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="433"/>
+        <source>Battery of a wireless device</source>
+        <translation>Batteria di un dispositivo wireless</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="441"/>
+        <source>Wireless charger</source>
+        <translation>Caricatore wireless</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="445"/>
+        <source>Kernel name</source>
+        <translation>Nome nel kernel</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="446"/>
+        <source>Maker</source>
+        <translation>Produttore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="447"/>
+        <source>Model</source>
+        <translation>Modello</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="448"/>
+        <source>Serial number</source>
+        <translation>Numero di serie</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="449"/>
+        <source>Chemistry</source>
+        <translation>Chimica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="452"/>
+        <source>Connection</source>
+        <translation>Collegamento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="454"/>
+        <location filename="../src/ui/PowerPage.cpp" line="471"/>
+        <source>Voltage</source>
+        <translation>Tensione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="462"/>
+        <source>Energy now</source>
+        <translation>Energia attuale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="463"/>
+        <source>Energy when full</source>
+        <translation>Energia a piena carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="464"/>
+        <source>Energy when new</source>
+        <translation>Energia da nuova</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="466"/>
+        <source>Wear</source>
+        <translation>Usura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="468"/>
+        <source>Charging at</source>
+        <translation>In carica a</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="468"/>
+        <source>Drawing</source>
+        <translation>Assorbimento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="472"/>
+        <source>Rated voltage</source>
+        <translation>Tensione nominale</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="473"/>
+        <source>Temperature</source>
+        <translation>Temperatura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="474"/>
+        <source>Condition</source>
+        <translation>Condizione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="475"/>
+        <source>Starts charging below</source>
+        <translation>Inizia a caricare sotto il</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="476"/>
+        <source>Stops charging at</source>
+        <translation>Smette di caricare al</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="482"/>
+        <source>Held: not charging</source>
+        <translation>Bloccata: non carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="484"/>
+        <source>Running from the battery even when plugged in</source>
+        <translation>Usa la batteria anche con l&apos;alimentatore collegato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="485"/>
+        <source>Charging mode</source>
+        <translation>Modalità di carica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="498"/>
+        <source>Firmware power mode</source>
+        <translation>Modalità energetica del firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="499"/>
+        <location filename="../src/ui/PowerPage.cpp" line="530"/>
+        <source>Sleep</source>
+        <translation>Sospensione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="500"/>
+        <source>Device power saving</source>
+        <translation>Risparmio energetico dei dispositivi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="503"/>
+        <source>These are set by the system (a power profile service, TLP, the kernel command line); lhwmon only shows them.</source>
+        <translation>Queste impostazioni sono decise dal sistema (un servizio di profili energetici, TLP, la riga di comando del kernel); lhwmon si limita a mostrarle.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="521"/>
+        <location filename="../src/ui/PowerPage.cpp" line="555"/>
+        <location filename="../src/ui/PowerPage.cpp" line="561"/>
+        <source>Power mode</source>
+        <translation>Modalità energetica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="525"/>
+        <source>%1 governor</source>
+        <translation>governor %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="527"/>
+        <location filename="../src/ui/PowerPage.cpp" line="550"/>
+        <source>Boost</source>
+        <translation>Boost</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="527"/>
+        <location filename="../src/ui/PowerPage.cpp" line="550"/>
+        <source>On</source>
+        <translation>Attivo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="528"/>
+        <source>Clocks above the base speed when there is headroom</source>
+        <translation>Frequenze sopra quella base quando c&apos;è margine</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="536"/>
+        <source>%1 mode</source>
+        <translation>modalità %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="537"/>
+        <source>Frequency driver</source>
+        <translation>Driver di frequenza</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="541"/>
+        <source>available: %1</source>
+        <translation>disponibili: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="542"/>
+        <source>Governor</source>
+        <translation>Governor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="545"/>
+        <source>Energy preference</source>
+        <translation>Preferenza energetica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="547"/>
+        <source>What the processor favours when it picks its own clocks</source>
+        <translation>Cosa privilegia il processore quando sceglie da solo le frequenze</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="549"/>
+        <location filename="../src/ui/PowerPage.cpp" line="558"/>
+        <location filename="../src/ui/PowerPage.cpp" line="573"/>
+        <source>Choices</source>
+        <translation>Scelte</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="556"/>
+        <source>The firmware&apos;s own fan and power limits for the whole machine</source>
+        <translation>Limiti di ventole e consumi del firmware per l&apos;intera macchina</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="561"/>
+        <source>Not offered by this computer</source>
+        <translation>Non offerta da questo computer</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="562"/>
+        <source>Common on laptops; most desktop boards set their limits in the firmware setup</source>
+        <translation>Comune sui portatili; la maggior parte delle schede madri fisse imposta i limiti nel setup del firmware</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="568"/>
+        <source>Sleep mode</source>
+        <translation>Modalità di sospensione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="570"/>
+        <source>The processor idles with the screen off; wakes fast, draws more than S3</source>
+        <translation>Il processore resta inattivo a schermo spento; si risveglia in fretta, consuma più di S3</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="571"/>
+        <source>Everything but the memory is switched off; draws the least</source>
+        <translation>Tutto tranne la memoria viene spento; consuma il minimo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="576"/>
+        <source>Supported</source>
+        <translation>Supportate</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="579"/>
+        <source>Not available</source>
+        <translation>Non disponibile</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="581"/>
+        <source>No resume device set: the system could not come back from it</source>
+        <translation>Nessun dispositivo di ripristino impostato: il sistema non potrebbe riprendere</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="583"/>
+        <source>Ready (%1)</source>
+        <translation>Pronta (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="584"/>
+        <source>Hibernation</source>
+        <translation>Ibernazione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="586"/>
+        <source>Turned off by the kernel, often because Secure Boot locks it down</source>
+        <translation>Disattivata dal kernel, spesso perché Secure Boot la blocca</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="592"/>
+        <source>PCIe links</source>
+        <translation>Collegamenti PCIe</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="593"/>
+        <source>Lets idle PCIe links drop into low-power states</source>
+        <translation>Permette ai collegamenti PCIe inattivi di passare a stati a basso consumo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="594"/>
+        <source>USB devices</source>
+        <translation>Dispositivi USB</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/PowerPage.cpp" line="596"/>
+        <source>Sound card</source>
+        <translation>Scheda audio</translation>
     </message>
 </context>
 <context>

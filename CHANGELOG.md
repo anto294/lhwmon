@@ -7,6 +7,17 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Power** page. Overview: where the power comes from (mains, battery or
+  UPS, with the USB-C adapter's rating), the battery's charge, charge or
+  discharge rate, time left, health against its original capacity, charge
+  cycles and charge limit; processor and graphics card power with a
+  history chart; the batteries of wireless mice, keyboards and headsets;
+  and the power-saving mode (firmware power mode, processor energy
+  preference, boost, sleep mode). Expert mode adds a Batteries tab with
+  every figure of each battery, adapter and UPS, and a Settings tab with
+  the power settings in effect (frequency driver and governor, energy
+  preference and its choices, sleep modes, hibernation, PCIe link, USB and
+  sound card power saving). No administrator access needed.
 - A "Buy me a coffee" link at the bottom of the sidebar.
 
 ## [v0.3.0] - 2026-12-06

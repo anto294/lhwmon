@@ -11,6 +11,7 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.dmi = lhw::readDmi(fs);
   p.cpu = lhw::readCpuInfo(fs);
   p.cpuPower = lhw::readCpuPower(fs);
+  for (const auto& z : lhw::readRaplZones(fs)) p.cpuEnergyMeter = p.cpuEnergyMeter || z.isPackage();
   p.cpus = lhw::readLogicalCpus(fs);
   p.vulnerabilities = lhw::readVulnerabilities(fs);
   p.gpus = lhw::readGpus(fs, pciIds);

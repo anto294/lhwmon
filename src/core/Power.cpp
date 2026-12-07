@@ -1,0 +1,161 @@
+#include "Power.h"
+
+#include <algorithm>
+#include <cmath>
+#include <sstream>
+
+namespace lhw {
+
+namespace {
+
+const char* const kSupplies = "/sys/class/power_supply/";
+
+std::string text(const SysFs& fs, const std::string& path) { return trim(fs.readText(path).value_or("")); }
+
+// A value in millionths (µWh, µAh, µV, µW, µA) as a plain unit; NaN when missing.
+double micro(const SysFs& fs, const std::string& path) {
+  auto v = fs.readInt(path);
+  return v ? static_cast<double>(*v) / 1e6 : kNaN;
+}
+
+int integer(const SysFs& fs, const std::string& path, int fallback = -1) {
+  auto v = fs.readInt(path);
+  return v ? static_cast<int>(*v) : fallback;
+}
+
+std::vector<std::string> words(const std::string& s) {
+  std::vector<std::string> out;
+  std::istringstream in(s);
+  for (std::string w; in >> w;) out.push_back(w);
+  return out;
+}
+
+int order(const PowerSupply& p) {
+  if (p.isPeripheral()) return 4;
+  if (p.isBattery()) return 0;
+  if (p.isUps()) return 1;
+  if (p.isAdapter()) return 2;
+  return 3;
+}
+
+}  // namespace
+
+double PowerSupply::wearPercent() const {
+  if (!std::isfinite(energyFull) || !std::isfinite(energyDesign) || energyDesign <= 0) return kNaN;
+  return std::max(0.0, 100.0 * (1.0 - energyFull / energyDesign));
+}
+
+double PowerSupply::remainingSeconds() const {
+  if (discharging()) {
+    if (std::isfinite(timeToEmpty)) return timeToEmpty;
+    if (std::isfinite(energyNow) && std::isfinite(powerW) && powerW > 0.05) return energyNow / powerW * 3600;
+  } else if (charging()) {
+    if (std::isfinite(timeToFull)) return timeToFull;
+    if (std::isfinite(energyNow) && std::isfinite(energyFull) && std::isfinite(powerW) && powerW > 0.05)
+      return std::max(0.0, energyFull - energyNow) / powerW * 3600;
+  }
+  return kNaN;
+}
+
+Choices parseChoices(const std::string& s) {
+  Choices c;
+  for (std::string w : words(s)) {
+    if (w.size() > 2 && w.front() == '[' && w.back() == ']') {
+      w = w.substr(1, w.size() - 2);
+      c.selected = w;
+    }
+    c.options.push_back(w);
+  }
+  return c;
+}
+
+PowerSupply readPowerSupply(const SysFs& fs, const std::string& name) {
+  const std::string dir = kSupplies + name + "/";
+  PowerSupply p;
+  p.name = name;
+  p.type = text(fs, dir + "type");
+  p.scope = text(fs, dir + "scope");
+  p.manufacturer = text(fs, dir + "manufacturer");
+  p.model = text(fs, dir + "model_name");
+  p.serial = text(fs, dir + "serial_number");
+  p.technology = text(fs, dir + "technology");
+  p.present = integer(fs, dir + "present", 1) != 0;
+  p.online = integer(fs, dir + "online");
+  p.status = text(fs, dir + "status");
+  p.capacityLevel = text(fs, dir + "capacity_level");
+  if (auto v = fs.readInt(dir + "capacity")) p.capacity = static_cast<double>(*v);
+  p.voltage = micro(fs, dir + "voltage_now");
+  p.voltageDesign = micro(fs, dir + "voltage_min_design");
+
+  p.energyNow = micro(fs, dir + "energy_now");
+  p.energyFull = micro(fs, dir + "energy_full");
+  p.energyDesign = micro(fs, dir + "energy_full_design");
+  // Charge-based batteries (Ah): convert with the design voltage, which is
+  // what the rated Wh figure uses; the present voltage moves with charge.
+  const double volts = std::isfinite(p.voltageDesign) ? p.voltageDesign : p.voltage;
+  if (std::isfinite(volts)) {
+    if (!std::isfinite(p.energyNow)) p.energyNow = micro(fs, dir + "charge_now") * volts;
+    if (!std::isfinite(p.energyFull)) p.energyFull = micro(fs, dir + "charge_full") * volts;
+    if (!std::isfinite(p.energyDesign)) p.energyDesign = micro(fs, dir + "charge_full_design") * volts;
+  }
+  if (!std::isfinite(p.capacity) && std::isfinite(p.energyNow) && std::isfinite(p.energyFull) && p.energyFull > 0)
+    p.capacity = std::min(100.0, 100.0 * p.energyNow / p.energyFull);
+
+  // Some firmware reports the rate as negative while discharging.
+  p.powerW = std::fabs(micro(fs, dir + "power_now"));
+  if (!std::isfinite(p.powerW)) {
+    const double amps = std::fabs(micro(fs, dir + "current_now"));
+    if (std::isfinite(amps) && std::isfinite(p.voltage)) p.powerW = amps * p.voltage;
+  }
+  // Only a battery that is moving charge has a meaningful rate.
+  if (p.isBattery() && !p.charging() && !p.discharging() && std::isfinite(p.powerW) && p.powerW < 0.05) p.powerW = kNaN;
+
+  p.cycles = integer(fs, dir + "cycle_count");
+  if (auto v = fs.readInt(dir + "time_to_empty_now")) p.timeToEmpty = static_cast<double>(*v);
+  if (auto v = fs.readInt(dir + "time_to_full_now")) p.timeToFull = static_cast<double>(*v);
+  p.chargeStart = integer(fs, dir + "charge_control_start_threshold");
+  if (p.chargeStart < 0) p.chargeStart = integer(fs, dir + "charge_start_threshold");
+  p.chargeEnd = integer(fs, dir + "charge_control_end_threshold");
+  if (p.chargeEnd < 0) p.chargeEnd = integer(fs, dir + "charge_stop_threshold");
+  p.chargeBehaviour = parseChoices(text(fs, dir + "charge_behaviour")).selected;
+  p.health = text(fs, dir + "health");
+  if (auto v = fs.readInt(dir + "temp")) p.temperature = static_cast<double>(*v) / 10.0;
+  p.usbType = parseChoices(text(fs, dir + "usb_type")).selected;
+  const double vmax = micro(fs, dir + "voltage_max");
+  const double imax = micro(fs, dir + "current_max");
+  if (p.isAdapter() && std::isfinite(vmax) && std::isfinite(imax) && vmax > 0 && imax > 0) p.maxPowerW = vmax * imax;
+  return p;
+}
+
+std::vector<PowerSupply> readPowerSupplies(const SysFs& fs) {
+  std::vector<PowerSupply> out;
+  for (const std::string& name : fs.list(kSupplies)) {
+    PowerSupply p = readPowerSupply(fs, name);
+    if (p.type.empty()) continue;
+    if (p.isBattery() && !p.present) continue;
+    out.push_back(std::move(p));
+  }
+  std::stable_sort(out.begin(), out.end(),
+                   [](const PowerSupply& a, const PowerSupply& b) { return order(a) < order(b); });
+  return out;
+}
+
+PowerSettings readPowerSettings(const SysFs& fs) {
+  PowerSettings s;
+  s.platformProfile = parseChoices(text(fs, "/sys/firmware/acpi/platform_profile_choices"));
+  s.platformProfile.selected = text(fs, "/sys/firmware/acpi/platform_profile");
+
+  s.cpu = readCpuPower(fs);
+
+  s.sleepMode = parseChoices(text(fs, "/sys/power/mem_sleep"));
+  s.sleepStates = words(text(fs, "/sys/power/state"));
+  s.hibernateMode = parseChoices(text(fs, "/sys/power/disk"));
+  const std::string resume = text(fs, "/sys/power/resume");
+  s.hibernateResume = !resume.empty() && resume != "0:0";
+  s.aspmPolicy = parseChoices(text(fs, "/sys/module/pcie_aspm/parameters/policy"));
+  if (auto v = fs.readInt("/sys/module/usbcore/parameters/autosuspend")) s.usbAutosuspend = static_cast<int>(*v);
+  if (auto v = fs.readInt("/sys/module/snd_hda_intel/parameters/power_save")) s.audioPowerSave = static_cast<int>(*v);
+  return s;
+}
+
+}  // namespace lhw
