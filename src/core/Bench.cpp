@@ -507,7 +507,7 @@ bool lzDecompress(const uint8_t* data, size_t size, uint8_t* out, size_t outSize
     size_t lit = token >> 4;
     if (lit == 15 && !getLength(p, end, lit)) return false;
     if (lit > static_cast<size_t>(end - p) || lit > outSize - op) return false;
-    std::memcpy(out + op, p, lit);
+    if (lit > 0) std::memcpy(out + op, p, lit);  // an empty output may have no buffer at all
     p += lit;
     op += lit;
     if (p == end) break;  // the last sequence: literals only
