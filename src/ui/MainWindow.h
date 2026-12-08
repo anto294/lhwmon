@@ -54,6 +54,7 @@ class MainWindow : public QMainWindow {
   bool expert() const { return expert_; }
   // "Start in the tray" is on and there is a tray to start in.
   bool startsInTray() const;
+  void showAbout();
 
  protected:
   void closeEvent(QCloseEvent* e) override;

@@ -66,6 +66,7 @@ class DesktopManager : public QObject {
   void settingsChanged();
   void panelShownChanged(bool shown);
   void pageRequested(const QString& id);  // show the window on this page
+  void aboutRequested();
 
  private:
   void save() const;

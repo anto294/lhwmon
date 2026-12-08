@@ -179,6 +179,7 @@ void DesktopManager::buildMenu() {
       logger_->start();
   });
   menu_->addAction(tr("Tray and panel settings…"), this, [this] { emit pageRequested(QStringLiteral("desktop")); });
+  menu_->addAction(tr("About lhwmon"), this, &DesktopManager::aboutRequested);
   menu_->addSeparator();
   menu_->addAction(tr("Quit lhwmon"), this, [this] {
     quitting_ = true;

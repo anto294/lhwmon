@@ -87,6 +87,7 @@ add_executable(lhwmon
     src/ui/LoggingPage.cpp
     src/ui/AlertManager.cpp
     src/ui/AlertsPage.cpp
+    src/ui/AboutDialog.cpp
     src/ui/ProcessorPage.cpp
     src/ui/MemoryPage.cpp
     src/ui/BoardPage.cpp

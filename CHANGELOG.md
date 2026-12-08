@@ -5,6 +5,13 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- **About** window, from the version number at the bottom of the sidebar
+  or the tray menu: version, build, system and desktop, where settings
+  are kept, licence and credits; links to the project, its issues and
+  releases, and how to support it; "Copy system details" for bug reports.
+
 ### Fixed
 
 - Faster start: the memory modules' SPD EEPROMs, which take over a second

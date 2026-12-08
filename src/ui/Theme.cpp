@@ -88,6 +88,8 @@ void apply(QApplication& app) {
     #AccessPill { color: %7; background: %4; border: 1px solid %5; border-radius: 14px; padding: 4px 12px 4px 9px;
                   font-weight: 600; }
     #AccessPill:hover { background: %12; color: %6; }
+    #AboutButton { color: %7; background: transparent; border: none; border-radius: 7px; padding: 3px 6px; }
+    #AboutButton:hover { color: %6; background: %12; }
     #AccessPill[elevated="true"] { color: %8; background: %10; border-color: transparent; }
 
     QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }

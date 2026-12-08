@@ -16,6 +16,7 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#include "AboutDialog.h"
 #include "AlertManager.h"
 #include "AlertsPage.h"
 #include "BoardPage.h"
@@ -157,6 +158,13 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   addPage({QStringLiteral("desktop"), tr("Tray and panel"),
            tr("Readings in the tray and in a small always-on-top panel"), QStringLiteral("panel"), tr("Overview"),
            padded(desktopPage_)});
+  connect(desktop_, &DesktopManager::aboutRequested, this, [this] {
+    show();
+    if (isMinimized()) showNormal();
+    raise();
+    activateWindow();
+    showAbout();
+  });
   connect(desktop_, &DesktopManager::pageRequested, this, [this](const QString& id) {
     show();
     if (isMinimized()) showNormal();
@@ -215,6 +223,11 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
 }
 
 MainWindow::~MainWindow() = default;
+
+void MainWindow::showAbout() {
+  AboutDialog dialog(this);
+  dialog.exec();
+}
 
 bool MainWindow::startsInTray() const { return desktop_->settings().startInTray && desktop_->trayShown(); }
 
@@ -340,9 +353,17 @@ QWidget* MainWindow::buildSidebar() {
 
   auto* foot = new QHBoxLayout;
   foot->setContentsMargins(6, 0, 12, 0);
-  auto* version = new QLabel(QStringLiteral("v%1").arg(QApplication::applicationVersion()));
-  version->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
-  foot->addWidget(version);
+  // Version: opens About.
+  auto* about = new QToolButton;
+  about->setObjectName(QStringLiteral("AboutButton"));
+  about->setText(QStringLiteral("v%1").arg(QApplication::applicationVersion()));
+  about->setIcon(icons::icon(QStringLiteral("info"), c.faint, c.text));
+  about->setIconSize(QSize(14, 14));
+  about->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  about->setToolTip(tr("About lhwmon: version, links, support"));
+  about->setCursor(Qt::PointingHandCursor);
+  connect(about, &QToolButton::clicked, this, &MainWindow::showAbout);
+  foot->addWidget(about);
   foot->addStretch();
   // °C / °F, for every page.
   auto* units = new QWidget;

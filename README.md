@@ -1,8 +1,17 @@
 # lhwmon
 
+[![Latest release](https://img.shields.io/github/v/release/anto294/lhwmon?label=release&color=2dd4bf)](https://github.com/anto294/lhwmon/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/anto294/lhwmon/total?color=2dd4bf)](https://github.com/anto294/lhwmon/releases)
+[![License: GPL v3+](https://img.shields.io/github/license/anto294/lhwmon?color=blue)](LICENSE)
+[![Platform: Linux](https://img.shields.io/badge/platform-Linux-informational?logo=linux&logoColor=white)](#download)
+[![AppImage: x86_64 | arm64](https://img.shields.io/badge/AppImage-x86__64%20%7C%20arm64-informational)](https://github.com/anto294/lhwmon/releases/latest)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)](#building)
+[![Qt 6](https://img.shields.io/badge/Qt-6-41CD52?logo=qt&logoColor=white)](#building)
+[![Languages: English | Italiano](https://img.shields.io/badge/languages-English%20%7C%20Italiano-informational)](#features)
 [![Build](https://github.com/anto294/lhwmon/actions/workflows/build.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/build.yml)
 [![Test](https://github.com/anto294/lhwmon/actions/workflows/test.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/test.yml)
 [![Lint](https://github.com/anto294/lhwmon/actions/workflows/lint.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/lint.yml)
+[![GitHub stars](https://img.shields.io/github/stars/anto294/lhwmon?style=social)](https://github.com/anto294/lhwmon/stargazers)
 
 **Linux Hardware Monitor**: system information and live hardware sensors in
 one modern desktop app, built with C++17 and Qt 6.
@@ -10,6 +19,8 @@ one modern desktop app, built with C++17 and Qt 6.
 It reads what the kernel already exposes to a normal user (`/sys`, `/proc`),
 so monitoring needs **no root access, no daemon and no extra system
 packages**, and the same AppImage runs on any recent distribution.
+
+<sub>If lhwmon is useful to you, a ⭐ on the repository helps others find it. Thank you!</sub>
 
 What does need root (CPU package power on most distributions, drive health, fan control) goes through `lhwmon-helper`, a small program started with pkexec when
 you click **Standard access** in the top-right corner, or directly when
@@ -191,6 +202,16 @@ the CI does.
   `src/core/Privileged.h`). System packages install it in `libexec` with a
   polkit action (`packaging/linux/*.policy.in`); the AppImage runs itself
   through pkexec with `--helper`.
+
+## Support the project
+
+lhwmon is free software, made in spare time. If it is useful to you, the
+simplest way to say so is to ⭐ **star the repository**: it helps other
+Linux users find it. To support its development, use the **Sponsor**
+button at the top of this page. Bug reports and ideas are welcome in the
+[issues](https://github.com/anto294/lhwmon/issues); **About** in the app
+(the version number at the bottom of the sidebar) copies the system
+details a report needs.
 
 ## License
 
