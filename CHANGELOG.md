@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.5.0] - 2026-12-08
+
 ### Added
 
 - **Flatpak**, for x86_64 and aarch64, from lhwmon's own signed repository
