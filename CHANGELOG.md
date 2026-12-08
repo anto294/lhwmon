@@ -7,6 +7,20 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Disk benchmark** page (Tools): sequential reads in 1 MiB blocks (8 in
+  flight and one), random reads in 4 KiB blocks (32 in flight and one) and
+  access time, read straight from the whole drive with direct I/O, so no
+  cache of the system flatters the result; IOPS, mean and slowest response
+  in Expert mode. Reading never changes anything; when the drive is not
+  readable by the user it goes through the helper (new `disk-read` request,
+  read-only, whole drives only, protocol version 3). Writing is off until
+  asked for twice, the box and then a confirmation at start, and goes only
+  to a temporary file in a folder on that drive, created already deleted
+  (O_TMPFILE) and with its space reserved up front, never past a safety
+  margin of free space; afterwards everything written is read back and
+  checked, and data that comes back different is reported as such. Runs are
+  saved and compared with the same drive's earlier ones; Expert mode picks
+  the tests, the time per test, the size of the test file and the folder.
 - **Benchmarks** page (Tools): memory read, write and copy bandwidth and
   latency; L1, L2 and L3 cache bandwidth and latency (sized from the
   processor's caches); integer and double-precision multiply-add speed on

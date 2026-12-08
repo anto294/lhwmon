@@ -32,6 +32,7 @@ class DiagnosticsPage;
 class ReportPage;
 class StabilityPage;
 class BenchmarkPage;
+class DiskBenchmarkPage;
 class FanManager;
 class SensorLogger;
 class LoggingPage;
@@ -105,6 +106,7 @@ class MainWindow : public QMainWindow {
   DiagnosticsPage* diagnostics_ = nullptr;
   StabilityPage* stability_ = nullptr;
   BenchmarkPage* benchmark_ = nullptr;
+  DiskBenchmarkPage* diskBenchmark_ = nullptr;
   ReportPage* report_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;

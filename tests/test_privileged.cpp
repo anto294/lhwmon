@@ -46,7 +46,7 @@ TEST(privileged_validation) {
   test::FakeRoot r;
   addFans(r);
   Executor ex{SysFs(r.root())};
-  CHECK_EQ(ex.handle("hello 2"), std::string("ok lhwmon-helper 2"));
+  CHECK_EQ(ex.handle("hello 3"), std::string("ok lhwmon-helper 3"));
   CHECK(ex.handle("hello 1").rfind("err ", 0) == 0);
   CHECK_EQ(ex.handle("ping"), std::string("ok"));
   for (const char* bad :

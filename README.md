@@ -18,7 +18,7 @@ packages**, and the same AppImage runs on any recent distribution.
 
 <sub>If lhwmon is useful to you, a ⭐ on the repository helps others find it. Thank you!</sub>
 
-What does need root (CPU package power on most distributions, drive health, fan control) goes through `lhwmon-helper`, a small program started with pkexec when
+What does need root (CPU package power on most distributions, drive health, fan control, reading a whole drive for the disk benchmark) goes through `lhwmon-helper`, a small program started with pkexec when
 you click **Standard access** in the top-right corner, or directly when
 lhwmon already runs as root. The helper accepts only a fixed list of
 validated requests (no paths, no commands), and every fan it touched goes
@@ -161,6 +161,16 @@ back to how it was when lhwmon exits, crashes or stops answering.
   deletes, imports and exports runs (to compare machines), picks the tests,
   the threads and the time per test. `lhwmon --benchmark` runs them all
   from the command line.
+- **Disk benchmark**: sequential reads in 1 MiB blocks (8 at a time and
+  one at a time), random reads in 4 KiB blocks (32 at a time and one at a
+  time) and access time, straight from the drive past every cache, with
+  IOPS and mean and slowest response in Expert mode. Reading never changes
+  the drive (through the helper when it is not readable directly). Writing
+  is measured only when asked for twice, and only in a temporary file in a
+  folder of that drive, created already deleted, so nothing is left behind
+  even after a crash; everything written is read back and checked. Runs are
+  saved and compared with the same drive's earlier ones; Expert mode picks
+  the tests, the time per test, the size of the test file and the folder.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -200,7 +210,7 @@ The KDE runtime comes from Flathub. The sandbox reads the same sensors and
 system information as the AppImage, with two exceptions: it never grants
 administrator access (no fan control, drive health or root-only sensors),
 and it does not see the system's mounts (no mount points or free space on
-the Storage page). For those, use the AppImage.
+the Storage page, no disk benchmark). For those, use the AppImage.
 
 ## Building
 

@@ -173,11 +173,13 @@ Guiding rules for every step:
     floating point on one and all threads, AES-256 and SHA3-256,
     compression; every result self-checked, runs saved and compared (any
     two side by side, import and export); `--benchmark`.
+25. **Disk benchmark.** Sequential and random reads at several depths and
+    access time, direct from the whole drive (through the helper when
+    needed); writes only after two confirmations, to an already-deleted
+    temporary file, read back and checked; runs saved and compared.
 
 ## Next: tools
 
-25. **Disk benchmark.** Read tests (sequential, random, access time); write
-    tests only on explicit, repeated confirmation.
 26. **Monitor test patterns.** Calibration, grid, colour and dead-pixel
     screens.
 

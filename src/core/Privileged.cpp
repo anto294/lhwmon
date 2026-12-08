@@ -19,6 +19,7 @@
 #include <cstring>
 #include <sstream>
 
+#include "DiskBench.h"
 #include "Smart.h"
 
 extern char** environ;
@@ -88,6 +89,26 @@ bool validHwmonName(const std::string& name) {
 bool validNvmeName(const std::string& name) {
   if (name.size() < 5 || name.size() > 7 || name.compare(0, 4, "nvme") != 0) return false;
   return std::all_of(name.begin() + 4, name.end(), [](char c) { return c >= '0' && c <= '9'; });
+}
+
+bool validBlockDiskName(const std::string& name) {
+  auto digits = [](const std::string& s, size_t from, size_t to) {
+    return to > from && to - from <= 3 && to <= s.size() &&
+           std::all_of(s.begin() + static_cast<long>(from), s.begin() + static_cast<long>(to),
+                       [](char c) { return c >= '0' && c <= '9'; });
+  };
+  auto letters = [](const std::string& s, size_t from) {
+    return s.size() > from && s.size() - from <= 3 &&
+           std::all_of(s.begin() + static_cast<long>(from), s.end(), [](char c) { return c >= 'a' && c <= 'z'; });
+  };
+  if (name.compare(0, 4, "nvme") == 0) {
+    const size_t n = name.find('n', 4);
+    return n != std::string::npos && digits(name, 4, n) && digits(name, n + 1, name.size());
+  }
+  if (name.compare(0, 6, "mmcblk") == 0) return digits(name, 6, name.size());
+  if (name.compare(0, 3, "xvd") == 0) return letters(name, 3);
+  if (name.compare(0, 2, "sd") == 0 || name.compare(0, 2, "vd") == 0) return letters(name, 2);
+  return false;
 }
 
 bool validScsiDiskName(const std::string& name) {
@@ -305,6 +326,24 @@ std::string Executor::readAtaSmart(const std::string& disk) const {
   return "ok " + toHex(data) + (thresholds.empty() ? std::string() : " " + toHex(thresholds));
 }
 
+std::string Executor::diskRead(const std::string& disk, const std::string& test, int ms, uint64_t start) const {
+  // A whole drive the kernel knows, opened read-only: nothing is written.
+  if (!fs_.exists("/sys/block/" + disk)) return err("no such drive");
+  std::string e;
+  DiskTarget target = openDiskForReading(fs_.resolve("/dev/" + disk), &e);
+  if (target.fd < 0) return err(e);
+  struct stat st{};
+  // Only a block device on the real system; test trees use a plain file.
+  if (::fstat(target.fd, &st) != 0 || (!S_ISBLK(st.st_mode) && !(fs_.root().size() > 0 && S_ISREG(st.st_mode)))) {
+    closeDiskTarget(target);
+    return err("not a drive");
+  }
+  const DiskSample s = runDiskTest(target, *diskSpec(test), ms / 1000.0, start);
+  closeDiskTarget(target);
+  if (!s.ok) return err(s.error);
+  return "ok " + formatDiskSample(s);
+}
+
 std::string Executor::handle(const std::string& line) {
   const auto w = words(line);
   if (w.empty()) return err("empty request");
@@ -341,6 +380,17 @@ std::string Executor::handle(const std::string& line) {
   if (op == "ata-smart" && w.size() == 2) {
     if (!validScsiDiskName(w[1])) return err("bad disk name");
     return readAtaSmart(w[1]);
+  }
+
+  if (op == "disk-read" && w.size() == 5) {
+    if (!validBlockDiskName(w[1])) return err("bad disk name");
+    const DiskTestSpec* spec = diskSpec(w[2]);
+    if (!spec || spec->write) return err("not a read test");
+    const auto ms = number(w[3]);
+    const auto start = number(w[4]);
+    if (!ms || *ms < 10 || *ms > 2000) return err("bad duration");
+    if (!start) return err("bad start");
+    return diskRead(w[1], w[2], static_cast<int>(*ms), *start);
   }
 
   if ((op == "pwm" || op == "pwm-mode") && w.size() == 4) {

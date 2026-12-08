@@ -28,6 +28,7 @@
 #include "DesktopPage.h"
 #include "DevicesPage.h"
 #include "DiagnosticsPage.h"
+#include "DiskBenchmarkPage.h"
 #include "FanManager.h"
 #include "FansPage.h"
 #include "GraphicsPage.h"
@@ -230,6 +231,10 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   addPage({QStringLiteral("benchmark"), tr("Benchmarks"),
            tr("Memory, caches, processor, encryption and compression speed, compared with earlier runs"),
            QStringLiteral("stopwatch"), tr("Tools"), benchmark_});
+  diskBenchmark_ = new DiskBenchmarkPage(profile_, privileges_);
+  addPage({QStringLiteral("disk-benchmark"), tr("Disk benchmark"),
+           tr("How fast a drive reads and writes, compared with earlier runs"), QStringLiteral("disk"), tr("Tools"),
+           diskBenchmark_});
   report_ = new ReportPage(
       [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
@@ -461,13 +466,13 @@ bool MainWindow::writeReport(const QString& file, bool privacy, QString* error) 
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"),   QStringLiteral("sensors"),     QStringLiteral("graphs"),
-          QStringLiteral("logging"),   QStringLiteral("alerts"),      QStringLiteral("desktop"),
-          QStringLiteral("processor"), QStringLiteral("memory"),      QStringLiteral("graphics"),
-          QStringLiteral("storage"),   QStringLiteral("network"),     QStringLiteral("board"),
-          QStringLiteral("devices"),   QStringLiteral("power"),       QStringLiteral("os"),
-          QStringLiteral("fans"),      QStringLiteral("diagnostics"), QStringLiteral("stability"),
-          QStringLiteral("benchmark"), QStringLiteral("report")};
+  return {QStringLiteral("summary"),   QStringLiteral("sensors"),        QStringLiteral("graphs"),
+          QStringLiteral("logging"),   QStringLiteral("alerts"),         QStringLiteral("desktop"),
+          QStringLiteral("processor"), QStringLiteral("memory"),         QStringLiteral("graphics"),
+          QStringLiteral("storage"),   QStringLiteral("network"),        QStringLiteral("board"),
+          QStringLiteral("devices"),   QStringLiteral("power"),          QStringLiteral("os"),
+          QStringLiteral("fans"),      QStringLiteral("diagnostics"),    QStringLiteral("stability"),
+          QStringLiteral("benchmark"), QStringLiteral("disk-benchmark"), QStringLiteral("report")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -508,6 +513,7 @@ void MainWindow::setExpert(bool expert) {
   diagnostics_->setExpert(expert);
   stability_->setExpert(expert);
   benchmark_->setExpert(expert);
+  diskBenchmark_->setExpert(expert);
   report_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }

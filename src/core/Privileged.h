@@ -31,6 +31,9 @@
 //   nvme-health <nvmeN>              -> ok <hex>          (SMART / health log page, 512 bytes)
 //   ata-smart <sdX>                  -> ok <hex> <hex>    (SMART data and thresholds, 512 bytes each;
 //                                                          "err standby" for a spun-down disk, left asleep)
+//   disk-read <disk> <test> <ms> <start>
+//                                    -> ok <sample>       (one chunk of a read test of DiskBench.h on
+//                                                          /dev/<disk>, opened read-only; ms 10..2000)
 //   quit                             -> ok, then exit
 //
 // Errors come back as "err <message>". Fans fail safe: the first time a
@@ -40,7 +43,7 @@
 // watchdog sees no request for a while.
 namespace lhw::priv {
 
-constexpr int kProtocolVersion = 2;
+constexpr int kProtocolVersion = 3;
 constexpr size_t kMaxLine = 256;
 
 // "hwmon0".."hwmon99999"; nothing else names a hwmon device.
@@ -49,6 +52,9 @@ bool validHwmonName(const std::string& name);
 bool validNvmeName(const std::string& name);
 // "sda".."sdzzz": SCSI-layer disks (SATA and USB drives).
 bool validScsiDiskName(const std::string& name);
+// Whole drives the disk benchmark may read: "nvme0n1", "sda", "mmcblk0",
+// "vda", "xvda" (no partitions, no device-mapper).
+bool validBlockDiskName(const std::string& name);
 // Registers the helper will read: thermal, RAPL and P-state status MSRs
 // of Intel and AMD CPUs. Everything else is refused.
 bool msrAllowed(uint32_t reg);
@@ -83,6 +89,7 @@ class Executor {
   std::string readMsr(int cpu, uint32_t reg) const;
   std::string readNvmeHealth(const std::string& controller) const;
   std::string readAtaSmart(const std::string& disk) const;
+  std::string diskRead(const std::string& disk, const std::string& test, int ms, uint64_t start) const;
 
   SysFs fs_;
   std::vector<Saved> saved_;
