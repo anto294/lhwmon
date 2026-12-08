@@ -36,7 +36,10 @@ back to how it was when lhwmon exits, crashes or stops answering.
 - **Sensors**: every hwmon channel (CPU, GPU, motherboard Super I/O, DIMMs,
   NVMe and SATA drives, Wi-Fi/Ethernet chips, batteries) grouped by device
   with readable names, current / min / max / average values and a live
-  history. Unconnected inputs are hidden by default. Right-click a sensor
+  history. Unconnected inputs are hidden by default. On over a hundred
+  known motherboards the Super I/O channels get the board's own names and
+  scaling ("+12V", "CPU_FAN"), from the board profiles of lm-sensors.
+  Right-click a sensor
   or chip to rename, hide or move it, or to correct its value (multiplier
   and offset) and set its decimals; saved per machine. Temperatures in °C
   or °F, switched at the bottom of the sidebar.
@@ -208,6 +211,10 @@ the CI does.
   `src/core/Privileged.h`). System packages install it in `libexec` with a
   polkit action (`packaging/linux/*.policy.in`); the AppImage runs itself
   through pkexec with `--helper`.
+- `tools/import-board-profiles.py` turns the board configurations of
+  [lm-sensors](https://github.com/lm-sensors/lm-sensors) (`configs/`, GPL)
+  into `src/core/BoardProfilesData.inc`: channel labels, linear scaling and
+  unwired inputs, matched by the DMI board vendor and name.
 
 ## Support the project
 

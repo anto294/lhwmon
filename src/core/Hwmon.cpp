@@ -5,6 +5,9 @@
 #include <filesystem>
 #include <map>
 
+#include "BoardProfiles.h"
+#include "SystemInfo.h"
+
 namespace lhw {
 
 namespace {
@@ -335,13 +338,15 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
   };
   std::stable_sort(chips.begin(), chips.end(),
                    [&](const Chip& a, const Chip& b) { return rank(a.chipClass) < rank(b.chipClass); });
+  const DmiInfo dmi = readDmi(fs);
+  applyBoardProfiles(dmi.boardVendor, dmi.boardName, chips);
   return chips;
 }
 
 std::optional<double> readSensor(const SysFs& fs, const Sensor& sensor) {
   auto raw = fs.readInt(sensor.inputPath);
   if (!raw) return std::nullopt;
-  return scaleRaw(sensor.kind, *raw);
+  return scaleRaw(sensor.kind, *raw) * sensor.factor + sensor.shift;
 }
 
 std::optional<SensorRef> findCpuTemperature(const std::vector<Chip>& chips) {

@@ -7,6 +7,14 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Board profiles**: on over a hundred known motherboards (ASRock, ASUS,
+  Biostar, Gigabyte, Intel, MSI, Supermicro) the Super I/O channels get
+  the board's own names and scaling, so `in4` reads "+12V" at 12 V instead
+  of "Voltage 4" at 1 V, and inputs the board does not wire are hidden
+  like unused channels. The profiles are the board configurations of
+  lm-sensors, converted by `tools/import-board-profiles.py`; names and
+  corrections you set still take precedence. The chip's tooltip and the
+  Motherboard page say which profile is in use.
 - **Diagnostics** page (new Tools group): why a sensor is missing, and how
   to fix it. One check per area, all without root: the processor
   temperature driver (k10temp, coretemp); the Super I/O chip of a desktop

@@ -28,6 +28,9 @@ struct Sensor {
   std::string inputPath;  // absolute (pre-root) path of the *_input file
   // Limits from the driver, in the same unit as the value (nullopt = none).
   std::optional<double> min, max, crit;
+  // From the board profile (BoardProfiles.h): reading = raw * factor + shift.
+  double factor = 1.0, shift = 0.0;
+  bool ignoredByProfile = false;  // not wired on this board: shown like an unused channel
 };
 
 struct Chip {
@@ -38,10 +41,12 @@ struct Chip {
   std::string devicePath;   // canonical device dir, "" for virtual chips
   std::string displayName;  // human name ("NVMe CT500P2SSD8", "AMD CPU", ...)
   ChipClass chipClass = ChipClass::Other;
+  std::string profile;  // board profile its labels come from ("Asus/PRIME-Z370-A.conf"), "" none
   std::vector<Sensor> sensors;
 };
 
-// Every /sys/class/hwmon chip with at least one readable channel.
+// Every /sys/class/hwmon chip with at least one readable channel, with the
+// board profile of the motherboard (DMI) applied to its Super I/O chips.
 std::vector<Chip> discoverHwmon(const SysFs& fs);
 
 // Current value of a channel, scaled (°C, V, W, ...). nullopt when the driver

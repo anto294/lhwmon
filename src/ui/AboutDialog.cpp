@@ -129,7 +129,9 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent) {
   addRow(tr("Desktop"), desktop.isEmpty() ? sessionName() : QStringLiteral("%1 · %2").arg(desktop, sessionName()));
   addRow(tr("Settings"), home(QSettings().fileName()));
   addRow(tr("Licence"), tr("GNU GPL version 3 or later: free to use, study, share and change"));
-  addRow(tr("Credits"), tr("Built with Qt. Device names from the pci.ids and usb.ids databases."));
+  addRow(
+      tr("Credits"),
+      tr("Built with Qt. Device names from the pci.ids and usb.ids databases; board sensor profiles from lm-sensors."));
   v->addWidget(details);
 
   // Links.

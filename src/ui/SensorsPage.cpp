@@ -172,13 +172,14 @@ void SensorModel::update(const Snapshot& s) {
       // Decided on the reading the chip reports: a correction must not make
       // an unconnected input look connected.
       const double raw = fi < s.rawSensors.size() ? s.rawSensors[fi] : v;
-      const auto kind = [&] {
+      const lhw::Sensor* sensor = [&]() -> const lhw::Sensor* {
         for (size_t ci = chips_.size(); ci-- > 0;) {
-          if (chipStart_[ci] <= fi) return chips_[ci].sensors[static_cast<size_t>(fi - chipStart_[ci])].kind;
+          if (chipStart_[ci] <= fi) return &chips_[ci].sensors[static_cast<size_t>(fi - chipStart_[ci])];
         }
-        return lhw::SensorKind::Temperature;
+        return nullptr;
       }();
-      active_[i] = std::isfinite(raw) && lhw::looksConnected(kind, raw);
+      // Inputs the board profile marks as not wired count as unused.
+      active_[i] = std::isfinite(raw) && sensor && !sensor->ignoredByProfile && lhw::looksConnected(sensor->kind, raw);
     }
   }
   for (int gi = 0; gi < static_cast<int>(groups_.size()); gi++) {
@@ -246,6 +247,9 @@ QVariant SensorModel::data(const QModelIndex& idx, int role) const {
         lines << tr("Driver: %1\nDevice: %2")
                      .arg(QString::fromStdString(chip.name),
                           chip.devicePath.empty() ? tr("virtual") : QString::fromStdString(chip.devicePath));
+        if (!chip.profile.empty())
+          lines << tr("Channel names and scaling: the lm-sensors profile of this board (%1)")
+                       .arg(QString::fromStdString(chip.profile));
         lines << tr("Right-click to rename, hide or move it");
         return lines.join('\n');
       }
@@ -875,7 +879,8 @@ void SensorsPage::setExpert(bool expert) {
 
 void SensorsPage::expandAll() {
   view_->expandAll();
-  count_->setText(tr("%n sensor(s)", nullptr, visibleSensorCount()));
+  const int n = visibleSensorCount();
+  count_->setText(n == 1 ? tr("1 sensor") : tr("%1 sensors").arg(n));
 }
 
 int SensorsPage::visibleSensorCount() const {

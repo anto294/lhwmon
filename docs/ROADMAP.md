@@ -150,13 +150,13 @@ Guiding rules for every step:
     resource conflict), `drivetemp` for SATA drives, root-only RAPL
     counters, NVIDIA without NVML, after a driver update or on nouveau;
     the fix as commands to copy. Linked from the Sensors page.
+21. **Board label profiles.** The board configurations of lm-sensors
+    (137 Super I/O profiles: ASRock, ASUS, Biostar, Gigabyte, Intel, MSI,
+    Supermicro) imported by a script: labels, linear scaling (limits
+    included) and unwired inputs, matched by DMI board vendor and name
+    (MSI by its MS-xxxx code); user names and corrections still win.
 
-## Next: monitoring features
-
-21. **Board label profiles.** Curated labels and scaling for common Super
-    I/O channels keyed by DMI board name (`in4` -> "+12V").
-
-## Tools
+## Next: tools
 
 22. **Report.** HTML, plain text and JSON report of every page, with a
     privacy option that leaves out serial numbers and MAC addresses.

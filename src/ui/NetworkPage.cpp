@@ -192,7 +192,7 @@ QString NetworkPage::wifiRateText(const lhw::WifiRate& r, bool sixGHz) {
   if (!has(r.mbps)) return {};
   QStringList bits;
   bits << wifiStandard(r.generation, sixGHz);
-  if (r.nss > 0) bits << tr("%n stream(s)", nullptr, r.nss);
+  if (r.nss > 0) bits << (r.nss == 1 ? tr("1 stream") : tr("%1 streams").arg(r.nss));
   if (r.mcs >= 0) bits << QStringLiteral("MCS %1").arg(r.mcs);
   bits << QStringLiteral("%1 MHz").arg(r.widthMHz);
   if (r.shortGi) bits << tr("short guard interval");

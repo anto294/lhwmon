@@ -491,6 +491,10 @@ QWidget* BoardPage::buildPlatform(const std::vector<lhw::Chip>& chips) {
     if (!extra.isEmpty()) value += QStringLiteral(" (") + extra.join(QStringLiteral(", ")) + QLatin1Char(')');
     addRow(sensors, tr("Super I/O"), value);
   }
+  for (const auto& chip : chips) {
+    if (!chip.profile.empty())
+      addRow(sensors, tr("Channel names"), tr("%1 from the lm-sensors profile %2").arg(q(chip.name), q(chip.profile)));
+  }
   if (profile_.superIo.empty())
     addRow(sensors, tr("Super I/O"),
            tr("No driver loaded. Board fans and voltages usually need nct6775 or it87; laptops report them through "
