@@ -145,7 +145,18 @@ back to how it was when lhwmon exits, crashes or stops answering.
   load, NVIDIA limit reasons); a safety stop at a temperature limit; then a
   verdict, the events and the minimum, average and maximum of the sensors.
   Expert mode sets threads, memory share, limit and stop on error.
-  `lhwmon --stability-test 600` runs one from the command line.
+  Besides a custom choice of parts there are targeted tests for
+  overclocking: most heat (small Fourier transforms in the caches with
+  fused multiply-add), large data (transforms bigger than the caches: memory
+  controller and memory), mixed, most power (register-blocked matrix
+  multiplication near the processor's peak), core by core (one core at a
+  time at its highest boost clock, with a result for each core, for
+  per-core curve offsets and undervolts), variable load (the full load
+  switched on and off for the power delivery), memory and caches, graphics
+  card, and the whole system at once. Expert mode picks the vector
+  instructions (AVX-512, AVX2 + FMA or SSE2) and the time per core.
+  `lhwmon --stability-test 600` runs one from the command line,
+  `--stability-preset` picks which.
 - **Benchmarks**: memory read, write, copy and latency; L1, L2 and L3
   cache bandwidth and latency; integer and floating-point speed on one and
   on all threads; AES-256 (with the processor's AES instructions) and
@@ -250,6 +261,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |
+| `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu` or `system` |
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |

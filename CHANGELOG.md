@@ -35,6 +35,20 @@ Notable changes to lhwmon, release by release. Format loosely follows
   at the first error, and shows the checked rounds of each load.
   `--stability-test <seconds>` runs one from the command line, with an exit
   code for scripts.
+- **Targeted stability tests** for overclocking, next to the custom choice
+  of parts: most heat (small Fourier transforms inside the caches, in turn
+  with fused multiply-add), large data (transforms bigger than the caches,
+  for the memory controller and the memory), mixed, most power (a
+  register-blocked matrix multiplication near the processor's peak
+  speed), core by core (a single thread moved from core to core, each at
+  its highest boost clock, with every core's time and errors on the
+  Results tab), variable load (the full load switched on and off in steps
+  from 0.1 to 2 seconds), memory and caches, graphics card, and the whole
+  system (processor and graphics card at once). The transforms are run
+  back and the matrix products checked against a checksum, so even a first
+  wrong answer counts. Expert mode chooses the vector instructions
+  (AVX-512, AVX2 + FMA or SSE2) and the time per core;
+  `--stability-preset` picks the test on the command line.
 
 ### Fixed
 

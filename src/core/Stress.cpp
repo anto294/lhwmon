@@ -1,5 +1,6 @@
 #include "Stress.h"
 
+#include <sched.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -9,7 +10,9 @@
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <iterator>
 #include <new>
+#include <thread>
 
 #include "SysFs.h"
 
@@ -24,6 +27,12 @@ constexpr int kFloatRounds = 4096;
 constexpr int kSeeds = 8;
 constexpr size_t kBlockWords = size_t{1} << 17;  // 1 MiB of memory between stop checks
 constexpr size_t kMaxLoggedErrors = 32;
+// Transform sizes in complex points, one per round in turn.
+constexpr size_t kSmallFft[] = {1u << 10, 1u << 11, 1u << 12, 1u << 13, 1u << 14};
+constexpr size_t kLargeFft[] = {1u << 16, 1u << 17, 1u << 18, 1u << 19};
+constexpr int kMatrixN = 384;
+// Variable load: on for a step, off for as long, through these steps (s).
+constexpr double kVariableSteps[] = {0.1, 0.25, 0.5, 1.0, 2.0};
 
 uint64_t splitmix(uint64_t x) {
   x += 0x9E3779B97F4A7C15ULL;
@@ -111,6 +120,338 @@ uint64_t floatKernel(uint64_t seed, int rounds) {
   return h;
 }
 
+// ---- Transforms and matrix: one body, compiled for each instruction set.
+
+namespace {
+
+#if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+#define LHW_STRESS_X86 1
+#endif
+#define LHW_INLINE inline __attribute__((always_inline))
+
+// One stage of the radix-2 transform below for a small, fixed stride S
+// (the first stages): the loop runs over p, whose data are consecutive,
+// so it vectorises where the general form's inner loop would be 1 or 2
+// long.
+template <size_t S>
+LHW_INLINE void fftStageSmall(const double* __restrict xr, const double* __restrict xi, double* __restrict yr,
+                              double* __restrict yi, const double* cr, const double* ci, size_t m, double sign) {
+  for (size_t p = 0; p < m; p++) {
+    const double c = cr[p];
+    const double sn = -sign * ci[p];
+    for (size_t q = 0; q < S; q++) {
+      const double ur = xr[q + S * p], ui = xi[q + S * p];
+      const double vr = xr[q + S * (p + m)], vi = xi[q + S * (p + m)];
+      yr[q + S * 2 * p] = ur + vr;
+      yi[q + S * 2 * p] = ui + vi;
+      const double dr = ur - vr, di = ui - vi;
+      yr[q + S * (2 * p + 1)] = dr * c - di * sn;
+      yi[q + S * (2 * p + 1)] = dr * sn + di * c;
+    }
+  }
+}
+
+// Radix-2 transform without the bit-reversal shuffle (Stockham's autosort
+// form): each stage reads one buffer and writes the other in order, so
+// the inner loops run over contiguous data and vectorise. `sign` -1
+// forward, +1 inverse (unscaled). The twiddles for a stage of half-size m
+// sit at m - 1 .. 2m - 2: e^(-i pi p / m).
+LHW_INLINE void fftBody(double* re, double* im, double* tre, double* tim, const double* wr, const double* wi, size_t n,
+                        double sign) {
+  double* xr = re;
+  double* xi = im;
+  double* yr = tre;
+  double* yi = tim;
+  size_t s = 1;
+  for (size_t len = n; len > 1; len >>= 1) {
+    const size_t m = len / 2;
+    const double* cr = wr + m - 1;
+    const double* ci = wi + m - 1;
+    if (s == 1) {
+      fftStageSmall<1>(xr, xi, yr, yi, cr, ci, m, sign);
+    } else if (s == 2) {
+      fftStageSmall<2>(xr, xi, yr, yi, cr, ci, m, sign);
+    } else {
+      for (size_t p = 0; p < m; p++) {
+        const double c = cr[p];
+        const double sn = -sign * ci[p];
+        const double* __restrict ar = xr + s * p;
+        const double* __restrict ai = xi + s * p;
+        const double* __restrict br = xr + s * (p + m);
+        const double* __restrict bi = xi + s * (p + m);
+        double* __restrict y0r = yr + s * 2 * p;
+        double* __restrict y0i = yi + s * 2 * p;
+        double* __restrict y1r = y0r + s;
+        double* __restrict y1i = y0i + s;
+        for (size_t q = 0; q < s; q++) {
+          const double ur = ar[q], ui = ai[q], vr = br[q], vi = bi[q];
+          y0r[q] = ur + vr;
+          y0i[q] = ui + vi;
+          const double dr = ur - vr, di = ui - vi;
+          y1r[q] = dr * c - di * sn;
+          y1i[q] = dr * sn + di * c;
+        }
+      }
+    }
+    s *= 2;
+    std::swap(xr, yr);
+    std::swap(xi, yi);
+  }
+  if (xr != re) {
+    std::memcpy(re, xr, n * sizeof(double));
+    std::memcpy(im, xi, n * sizeof(double));
+  }
+}
+
+// C = A x B with a register-blocked kernel: a 4 x (2 vectors) block of C
+// stays in registers over the whole of k, fed by two vector loads of B and
+// four broadcasts of A for eight fused multiply-adds: the arithmetic units,
+// not the caches, set the pace, as in tuned linear-algebra libraries. B's
+// column panel (n x 2 vectors) stays in the L1 cache across the rows.
+// `V` is a vector of `L` doubles: 2 (SSE2, NEON), 4 (AVX2), 8 (AVX-512).
+template <typename V, size_t L>
+LHW_INLINE void matrixBody(const double* a, const double* b, double* c, double* panel, int n) {
+  const auto un = static_cast<size_t>(n);
+  for (size_t j = 0; j + 2 * L <= un; j += 2 * L) {
+    // B's panel copied into consecutive memory: its rows are n doubles
+    // apart, which in place would crowd a few cache sets.
+    for (size_t k = 0; k < un; k++) std::memcpy(panel + k * 2 * L, b + k * un + j, 2 * L * sizeof(double));
+    for (size_t i = 0; i + 4 <= un; i += 4) {
+      V c00{}, c01{}, c10{}, c11{}, c20{}, c21{}, c30{}, c31{};
+      const double* r0 = a + i * un;
+      const double* r1 = r0 + un;
+      const double* r2 = r1 + un;
+      const double* r3 = r2 + un;
+      for (size_t k = 0; k < un; k++) {
+        V b0, b1;
+        std::memcpy(&b0, panel + k * 2 * L, sizeof b0);
+        std::memcpy(&b1, panel + k * 2 * L + L, sizeof b1);
+        // Each element of A spread over a vector (1.0 x a folds to a plain
+        // broadcast, where 0.0 + a would cost an addition).
+        const V one = V{} + 1.0;
+        const V a0 = one * r0[k], a1 = one * r1[k], a2 = one * r2[k], a3 = one * r3[k];
+        c00 += a0 * b0;
+        c01 += a0 * b1;
+        c10 += a1 * b0;
+        c11 += a1 * b1;
+        c20 += a2 * b0;
+        c21 += a2 * b1;
+        c30 += a3 * b0;
+        c31 += a3 * b1;
+      }
+      double* out = c + i * un + j;
+      std::memcpy(out, &c00, sizeof c00);
+      std::memcpy(out + L, &c01, sizeof c01);
+      std::memcpy(out + un, &c10, sizeof c10);
+      std::memcpy(out + un + L, &c11, sizeof c11);
+      std::memcpy(out + 2 * un, &c20, sizeof c20);
+      std::memcpy(out + 2 * un + L, &c21, sizeof c21);
+      std::memcpy(out + 3 * un, &c30, sizeof c30);
+      std::memcpy(out + 3 * un + L, &c31, sizeof c31);
+    }
+  }
+}
+
+using V2d = double __attribute__((vector_size(16)));
+using V4d = double __attribute__((vector_size(32)));
+using V8d = double __attribute__((vector_size(64)));
+
+void fftPlain(double* re, double* im, double* tre, double* tim, const double* wr, const double* wi, size_t n,
+              double sign) {
+  fftBody(re, im, tre, tim, wr, wi, n, sign);
+}
+void matrixPlain(const double* a, const double* b, double* c, double* p, int n) { matrixBody<V2d, 2>(a, b, c, p, n); }
+
+#if defined(LHW_STRESS_X86)
+#if defined(__clang__)
+#define LHW_AVX512 __attribute__((target("avx512f,avx512dq,avx512vl,avx2,fma")))
+#else
+// GCC keeps to 256-bit vectors on AVX-512 machines unless told otherwise.
+#define LHW_AVX512 __attribute__((target("avx512f,avx512dq,avx512vl,avx2,fma,prefer-vector-width=512")))
+#endif
+#define LHW_AVX2 __attribute__((target("avx2,fma")))
+LHW_AVX2 void fftAvx2(double* re, double* im, double* tre, double* tim, const double* wr, const double* wi, size_t n,
+                      double sign) {
+  fftBody(re, im, tre, tim, wr, wi, n, sign);
+}
+LHW_AVX2 void matrixAvx2(const double* a, const double* b, double* c, double* p, int n) {
+  matrixBody<V4d, 4>(a, b, c, p, n);
+}
+LHW_AVX512 void fftAvx512(double* re, double* im, double* tre, double* tim, const double* wr, const double* wi,
+                          size_t n, double sign) {
+  fftBody(re, im, tre, tim, wr, wi, n, sign);
+}
+LHW_AVX512 void matrixAvx512(const double* a, const double* b, double* c, double* p, int n) {
+  matrixBody<V8d, 8>(a, b, c, p, n);
+}
+#endif
+
+void runFft(StressIsa isa, FftWork& w, size_t n, double sign) {
+  double* re = w.re.data();
+  double* im = w.im.data();
+  double* tre = w.tempRe.data();
+  double* tim = w.tempIm.data();
+  const double* wr = w.twiddleRe.data();
+  const double* wi = w.twiddleIm.data();
+#if defined(LHW_STRESS_X86)
+  if (isa == StressIsa::Avx512) return fftAvx512(re, im, tre, tim, wr, wi, n, sign);
+  if (isa == StressIsa::Avx2) return fftAvx2(re, im, tre, tim, wr, wi, n, sign);
+#endif
+  (void)isa;
+  fftPlain(re, im, tre, tim, wr, wi, n, sign);
+}
+
+void runMatrix(StressIsa isa, MatrixWork& w, int n) {
+  const double* a = w.a.data();
+  const double* b = w.b.data();
+  double* c = w.c.data();
+  double* p = w.panel.data();
+#if defined(LHW_STRESS_X86)
+  if (isa == StressIsa::Avx512) return matrixAvx512(a, b, c, p, n);
+  if (isa == StressIsa::Avx2) return matrixAvx2(a, b, c, p, n);
+#endif
+  (void)isa;
+  matrixPlain(a, b, c, p, n);
+}
+
+uint64_t hashDoubles(const double* v, size_t n, uint64_t h) {
+  for (size_t i = 0; i < n; i++) {
+    uint64_t bits = 0;
+    std::memcpy(&bits, &v[i], sizeof bits);
+    h = (h ^ bits) * 0x100000001B3ULL;
+  }
+  return splitmix(h);
+}
+
+// A value in [-1, 1) for input element i of `seed`.
+double inputValue(uint64_t seed, size_t i) {
+  return static_cast<double>(splitmix(seed ^ (static_cast<uint64_t>(i) * 0x9E3779B97F4A7C15ULL)) >> 11) * 0x1p-52 - 1.0;
+}
+
+}  // namespace
+
+bool stressIsaAvailable(StressIsa isa) {
+#if defined(LHW_STRESS_X86)
+  __builtin_cpu_init();
+  switch (isa) {
+    case StressIsa::Auto:
+    case StressIsa::Sse2:
+      return true;
+    case StressIsa::Avx2:
+      return __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma");
+    case StressIsa::Avx512:
+      return __builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512dq") &&
+             __builtin_cpu_supports("avx512vl") && __builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma");
+  }
+  return false;
+#else
+  return isa == StressIsa::Auto;
+#endif
+}
+
+StressIsa resolveIsa(StressIsa isa) {
+#if defined(LHW_STRESS_X86)
+  if (isa != StressIsa::Auto && stressIsaAvailable(isa)) return isa;
+  for (StressIsa best : {StressIsa::Avx512, StressIsa::Avx2}) {
+    if (stressIsaAvailable(best)) return best;
+  }
+  return StressIsa::Sse2;
+#else
+  (void)isa;
+  return StressIsa::Auto;
+#endif
+}
+
+const char* stressIsaName(StressIsa isa) {
+  switch (isa) {
+    case StressIsa::Avx512:
+      return "AVX-512";
+    case StressIsa::Avx2:
+      return "AVX2 + FMA";
+    case StressIsa::Sse2:
+      return "SSE2";
+    case StressIsa::Auto:
+      break;
+  }
+  return "";
+}
+
+uint64_t fftKernel(uint64_t seed, size_t points, StressIsa isa, FftWork& w, double* error) {
+  if (points < 2 || (points & (points - 1)) != 0) return 0;
+  if (w.twiddleRe.size() < points - 1) {
+    // Stage tables for every size up to `points`: e^(-i pi k / h), k < h.
+    w.twiddleRe.resize(points - 1);
+    w.twiddleIm.resize(points - 1);
+    for (size_t half = 1; half < points; half <<= 1) {
+      for (size_t k = 0; k < half; k++) {
+        const double angle = -M_PI * static_cast<double>(k) / static_cast<double>(half);
+        w.twiddleRe[half - 1 + k] = std::cos(angle);
+        w.twiddleIm[half - 1 + k] = std::sin(angle);
+      }
+    }
+  }
+  w.re.resize(points);
+  w.im.resize(points);
+  w.tempRe.resize(points);
+  w.tempIm.resize(points);
+  for (size_t i = 0; i < points; i++) {
+    w.re[i] = inputValue(seed, 2 * i);
+    w.im[i] = inputValue(seed, 2 * i + 1);
+  }
+  // There and back a few times for the small ones: the transforms, not
+  // making the input, should take the time. Once for the large ones, which
+  // take long enough already.
+  const double scale = 1.0 / static_cast<double>(points);
+  const int passes = points <= (size_t{1} << 14) ? 4 : 1;
+  for (int pass = 0; pass < passes; pass++) {
+    runFft(isa, w, points, -1.0);
+    runFft(isa, w, points, 1.0);
+    for (size_t i = 0; i < points; i++) {
+      w.re[i] *= scale;
+      w.im[i] *= scale;
+    }
+  }
+  double worst = 0;
+  for (size_t i = 0; i < points; i++) {
+    worst = std::max(worst, std::abs(w.re[i] - inputValue(seed, 2 * i)));
+    worst = std::max(worst, std::abs(w.im[i] - inputValue(seed, 2 * i + 1)));
+  }
+  if (error) *error = worst;
+  return hashDoubles(w.im.data(), points, hashDoubles(w.re.data(), points, seed));
+}
+
+uint64_t matrixKernel(uint64_t seed, int n, StressIsa isa, MatrixWork& w, double* error) {
+  n = std::max(16, n / 16 * 16);  // whole register blocks for every vector width
+  const auto un = static_cast<size_t>(n);
+  w.a.resize(un * un);
+  w.b.resize(un * un);
+  w.c.resize(un * un);
+  w.panel.resize(un * 16);
+  // Positive values: the checksum's sums never cancel out.
+  for (size_t i = 0; i < un * un; i++) {
+    w.a[i] = 1.0 + 0.5 * inputValue(seed, i);
+    w.b[i] = 1.0 + 0.5 * inputValue(~seed, i);
+  }
+  // Several products of the same matrices: the multiplying, not making
+  // the input, takes the time. Each starts from a cleared C.
+  for (int pass = 0; pass < 12; pass++) runMatrix(isa, w, n);
+  // sum(C) = sum over k of (column k of A) x (row k of B).
+  std::vector<double> cols(un, 0.0);
+  for (size_t i = 0; i < un; i++) {
+    for (size_t k = 0; k < un; k++) cols[k] += w.a[i * un + k];
+  }
+  double expect = 0;
+  for (size_t k = 0; k < un; k++) {
+    double row = 0;
+    for (size_t j = 0; j < un; j++) row += w.b[k * un + j];
+    expect += cols[k] * row;
+  }
+  double sum = 0;
+  for (double v : w.c) sum += v;
+  if (error) *error = std::abs(sum - expect) / expect;
+  return hashDoubles(w.c.data(), un * un, seed);
+}
+
 uint64_t patternWord(size_t index, uint64_t seed) {
   return splitmix(seed ^ (static_cast<uint64_t>(index) * 0xD6E8FEB86659FD93ULL));
 }
@@ -147,6 +488,12 @@ bool StressEngine::start(const StressConfig& config, std::string* error) {
   }
   int n = config.threads > 0 ? config.threads : static_cast<int>(std::thread::hardware_concurrency());
   n = std::max(n, 1);
+  // Core by core: one thread, carried from core to core.
+  if (!config.cores.empty()) {
+    n = 1;
+    config_.coreSeconds = std::max(config.coreSeconds, 1.0);
+  }
+  isa_ = resolveIsa(config.isa);
 
   memory_.reset();
   memoryWords_ = 0;
@@ -169,7 +516,11 @@ bool StressEngine::start(const StressConfig& config, std::string* error) {
   {
     const std::lock_guard<std::mutex> lock(errorMutex_);
     errorLog_.clear();
+    coreRuns_.clear();
+    for (int cpu : config.cores) coreRuns_.push_back({cpu, 0, 0});
   }
+  currentCpu_ = -1;
+  started_ = std::chrono::steady_clock::now();
   stop_ = false;
   threadCount_ = n;
   workers_.reserve(static_cast<size_t>(n));
@@ -201,10 +552,69 @@ std::vector<StressError> StressEngine::errors() const {
   return errorLog_;
 }
 
-void StressEngine::report(const StressError& e, uint64_t count) {
+std::vector<CoreRun> StressEngine::coreRuns() const {
+  const std::lock_guard<std::mutex> lock(errorMutex_);
+  return coreRuns_;
+}
+
+void StressEngine::report(const StressError& error, uint64_t count) {
+  StressError e = error;
+  e.cpu = currentCpu_.load();
   errors_[static_cast<size_t>(e.kind)] += count;
   const std::lock_guard<std::mutex> lock(errorMutex_);
+  for (auto& c : coreRuns_) {
+    if (c.cpu == e.cpu) c.errors += count;
+  }
   if (errorLog_.size() < kMaxLoggedErrors) errorLog_.push_back(e);
+}
+
+bool StressEngine::pinTo(int cpu) {
+  if (cpu < 0 || cpu >= CPU_SETSIZE) return false;
+  cpu_set_t set;
+  CPU_ZERO(&set);
+  CPU_SET(static_cast<size_t>(cpu), &set);
+  return ::sched_setaffinity(0, sizeof set, &set) == 0;
+}
+
+bool StressEngine::resting() const {
+  double period = 0;
+  for (double step : kVariableSteps) period += 2 * step;
+  double t = std::fmod(std::chrono::duration<double>(std::chrono::steady_clock::now() - started_).count(), period);
+  for (double step : kVariableSteps) {
+    if (t < step) return false;     // running
+    if (t < 2 * step) return true;  // resting
+    t -= 2 * step;
+  }
+  return false;
+}
+
+// Compares a transform's or the matrix's result with the thread's
+// reference for the same input, first checking the result on its own.
+bool StressEngine::checked(int index, StressKind kind, uint64_t key, uint64_t got, double error, double limit,
+                           WorkerState& w) {
+  if (!(error <= limit)) {
+    StressError e;
+    e.kind = kind;
+    e.what = StressError::What::RoundTrip;
+    e.thread = index;
+    e.input = static_cast<int>(key & 0xFF);
+    e.deviation = error;
+    report(e, 1);
+    return false;
+  }
+  const auto [it, fresh] = w.refs.emplace(key, got);
+  if (!fresh && it->second != got) {
+    StressError e;
+    e.kind = kind;
+    e.what = StressError::What::Differs;
+    e.thread = index;
+    e.input = static_cast<int>(key & 0xFF);
+    e.expected = it->second;
+    e.read = got;
+    report(e, 1);
+    return false;
+  }
+  return true;
 }
 
 void StressEngine::worker(int index) {
@@ -215,15 +625,42 @@ void StressEngine::worker(int index) {
   size_t k = static_cast<size_t>(index) % enabled_.size();
   uint64_t round = static_cast<uint64_t>(index);
   const auto slice = std::chrono::milliseconds(std::max(config_.sliceMs, 10));
+  const bool cycling = !config_.cores.empty();
+  size_t slot = SIZE_MAX;
+  auto last = std::chrono::steady_clock::now();
+  // Core by core: on to the next core when its time is up; the time spent
+  // goes to the core it was spent on.
+  auto moveOn = [&] {
+    const auto now = std::chrono::steady_clock::now();
+    const double t = std::chrono::duration<double>(now - started_).count();
+    const size_t want = static_cast<size_t>(t / config_.coreSeconds) % config_.cores.size();
+    {
+      const std::lock_guard<std::mutex> lock(errorMutex_);
+      if (slot < coreRuns_.size()) coreRuns_[slot].seconds += std::chrono::duration<double>(now - last).count();
+    }
+    last = now;
+    if (want != slot) {
+      slot = want;
+      const int cpu = config_.cores[slot];
+      currentCpu_ = pinTo(cpu) ? cpu : -1;
+    }
+  };
+  if (cycling) moveOn();
   while (!stop_) {
+    if (config_.variableLoad && resting()) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(2));
+      continue;
+    }
     const StressKind kind = enabled_[k];
     const auto until = std::chrono::steady_clock::now() + slice;
     do {
       if (!runRound(index, kind, round, state)) break;
       round++;
-    } while (!stop_ && std::chrono::steady_clock::now() < until);
+      if (cycling) moveOn();
+    } while (!stop_ && std::chrono::steady_clock::now() < until && !(config_.variableLoad && resting()));
     k = (k + 1) % enabled_.size();
   }
+  if (cycling) moveOn();
 }
 
 bool StressEngine::runRound(int index, StressKind kind, uint64_t round, WorkerState& w) {
@@ -266,6 +703,30 @@ bool StressEngine::runRound(int index, StressKind kind, uint64_t round, WorkerSt
       }
       rounds_[ki]++;
       return true;
+    }
+    case StressKind::SmallFft:
+    case StressKind::LargeFft: {
+      const bool small = kind == StressKind::SmallFft;
+      const size_t sizes = small ? std::size(kSmallFft) : std::size(kLargeFft);
+      const size_t si = round % sizes;
+      const size_t points = small ? kSmallFft[si] : kLargeFft[si];
+      const uint64_t s = (round / sizes) % kSeeds;
+      double error = 0;
+      const uint64_t got = fftKernel(seedFor(s) ^ points, points, isa_, w.fft, &error);
+      const uint64_t key = (static_cast<uint64_t>(ki) << 56) | (static_cast<uint64_t>(si) << 8) | s;
+      // A healthy run comes back within about 1e-15.
+      checked(index, kind, key, got, error, 1e-9, w);
+      rounds_[ki]++;
+      return !stop_;
+    }
+    case StressKind::Matrix: {
+      const uint64_t s = round % kSeeds;
+      double error = 0;
+      const uint64_t got = matrixKernel(seedFor(s), kMatrixN, isa_, w.matrix, &error);
+      const uint64_t key = (static_cast<uint64_t>(ki) << 56) | s;
+      checked(index, kind, key, got, error, 1e-9, w);
+      rounds_[ki]++;
+      return !stop_;
     }
     case StressKind::Cache: {
       std::vector<uint64_t>& cache = w.cache;

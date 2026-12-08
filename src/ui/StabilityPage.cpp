@@ -10,6 +10,7 @@
 #include <QLabel>
 #include <QLocale>
 #include <QPushButton>
+#include <QSet>
 #include <QSettings>
 #include <QSpinBox>
 #include <QTimer>
@@ -29,6 +30,30 @@
 namespace {
 
 constexpr int kGpuLoad = 4;  // index of the GPU checkbox in loads_
+
+// The tests on offer. Kinds: Cpu, Fpu, Cache, Memory, SmallFft, LargeFft,
+// Matrix.
+struct PresetSpec {
+  const char* id;
+  std::array<bool, lhw::kStressKinds> kinds;
+  bool gpu;
+  bool variable;  // load switched on and off
+  bool cores;     // core by core
+};
+constexpr int kCustom = 0;
+const PresetSpec kPresets[] = {
+    {"custom", {}, false, false, false},
+    {"heat", {{false, true, false, false, true, false, false}}, false, false, false},
+    {"large", {{false, false, false, false, false, true, false}}, false, false, false},
+    {"blend", {{true, false, false, true, true, true, false}}, false, false, false},
+    {"power", {{false, false, false, false, false, false, true}}, false, false, false},
+    {"cores", {{false, true, false, false, true, false, false}}, false, false, true},
+    {"variable", {{false, false, false, false, false, false, true}}, false, true, false},
+    {"memory", {{false, false, true, true, false, false, false}}, false, false, false},
+    {"gpu", {}, true, false, false},
+    {"system", {{false, false, false, false, false, false, true}}, true, false, false},
+};
+constexpr int kPresetCount = static_cast<int>(std::size(kPresets));
 
 QLabel* label(const QString& text, const QColor& color, bool wrap = true) {
   auto* l = new QLabel(text);
@@ -105,6 +130,17 @@ StabilityPage::StabilityPage(ChannelCatalog* catalog, const SystemProfile& profi
     if (profile_.gpuDetails[i].bootVga) break;
   }
   hasThrottleCounters_ = lhw::readThrottleCount(fs_).has_value();
+  // Core by core: the first logical CPU of every physical core.
+  QSet<QString> seen;
+  for (const auto& cpu : profile_.cpus) {
+    const QString key = QStringLiteral("%1:%2:%3").arg(cpu.package).arg(cpu.die).arg(cpu.core);
+    if (seen.contains(key)) continue;
+    seen.insert(key);
+    coreCpus_.push_back(cpu.index);
+    QString name = tr("Core %1").arg(coreCpus_.size());
+    if (!cpu.coreType.empty()) name += QStringLiteral(" (%1)").arg(QString::fromStdString(cpu.coreType));
+    coreLabels_ << name;
+  }
   addTab(QStringLiteral("test"), tr("Test"), buildTest());
   addTab(QStringLiteral("results"), tr("Results"), buildResults());
   connect(gpu_, &GpuStress::failed, this, [this](const QString& reason) {
@@ -115,8 +151,155 @@ StabilityPage::StabilityPage(ChannelCatalog* catalog, const SystemProfile& profi
   timer_ = new QTimer(this);
   timer_->setInterval(500);
   connect(timer_, &QTimer::timeout, this, &StabilityPage::tick);
-  updateControls();
+  applyPreset();
   showVerdict();
+}
+
+QStringList StabilityPage::presetIds() {
+  QStringList ids;
+  for (const PresetSpec& p : kPresets) ids << QString::fromLatin1(p.id);
+  return ids;
+}
+
+bool StabilityPage::setPreset(const QString& id) {
+  const int i = presetBox_->findData(id);
+  if (i < 0) return false;
+  presetBox_->setCurrentIndex(i);
+  applyPreset();
+  return true;
+}
+
+QString StabilityPage::presetName(int index) const {
+  switch (index) {
+    case 0:
+      return tr("Custom: the parts you choose");
+    case 1:
+      return tr("Processor: most heat");
+    case 2:
+      return tr("Processor and memory: large data");
+    case 3:
+      return tr("Processor and memory: mixed");
+    case 4:
+      return tr("Processor: most power (linear algebra)");
+    case 5:
+      return tr("Core by core");
+    case 6:
+      return tr("Variable load");
+    case 7:
+      return tr("Memory and caches");
+    case 8:
+      return tr("Graphics card");
+    case 9:
+      return tr("Whole system: processor and graphics card");
+    default:
+      break;
+  }
+  return {};
+}
+
+QString StabilityPage::presetDescription(int index) const {
+  switch (index) {
+    case 0:
+      return tr("Integer and floating-point work, caches, memory and graphics card, as ticked below.");
+    case 1:
+      return tr(
+          "Small Fourier transforms that stay inside each core's caches, in turn with fused multiply-add: the "
+          "most heat per core. Finds a core voltage or clock that does not hold.");
+    case 2:
+      return tr(
+          "Large Fourier transforms that do not fit in the caches: the cores, the memory controller and the "
+          "memory work together. Finds unstable memory, memory-controller or fabric settings.");
+    case 3:
+      return tr(
+          "Small and large transforms, integer work and memory checks in turn: a bit of everything, for a "
+          "long run after the targeted tests.");
+    case 4:
+      return tr(
+          "Dense matrix multiplication close to the processor's peak speed: the highest power draw and heat. "
+          "Tests the power delivery, the power limits and the cooling.");
+    case 5:
+      return tr(
+          "A single thread on one core at a time, then the next: a core alone runs at its highest boost "
+          "clock, where per-core settings (curve offsets, undervolt) fail. The Results tab shows each core.");
+    case 6:
+      return tr(
+          "Full linear-algebra load switched on and off in steps from 0.1 to 2 seconds: sudden changes of "
+          "current that test the power delivery and the voltage regulation.");
+    case 7:
+      return tr(
+          "Writes and checks most of the free memory and every core's caches with changing patterns. Finds "
+          "faulty memory and unstable timings.");
+    case 8:
+      return tr(
+          "A heavy shader drawn off-screen with OpenGL, every frame checked: the graphics card's clock, "
+          "memory and cooling.");
+    case 9:
+      return tr(
+          "Linear algebra on the processor and the graphics card at full load at once: the highest total "
+          "power draw. Tests the power supply and the case cooling.");
+    default:
+      break;
+  }
+  return {};
+}
+
+QString StabilityPage::coreName(int cpu) const {
+  for (size_t i = 0; i < coreCpus_.size(); i++) {
+    if (coreCpus_[i] == cpu) return coreLabels_.value(static_cast<int>(i));
+  }
+  return tr("CPU %1").arg(cpu);
+}
+
+void StabilityPage::applyPreset() {
+  const int p = std::max(0, presetBox_->currentIndex());
+  const bool cores = kPresets[p].cores;
+  QString info = presetDescription(p);
+  if (cores && !coreCpus_.empty()) {
+    const int each = expert_ ? coreSeconds_->value() : 60;
+    info +=
+        QLatin1Char(' ') + tr("%n core(s), %1 each: one round takes %2.", nullptr, static_cast<int>(coreCpus_.size()))
+                               .arg(clockText(each), clockText(each * static_cast<double>(coreCpus_.size())));
+  }
+  presetInfo_->setText(info);
+  customLoads_->setVisible(p == kCustom);
+  coreSecondsLabel_->setVisible(cores);
+  coreSeconds_->setVisible(cores);
+  updateControls();
+}
+
+std::array<bool, lhw::kStressKinds> StabilityPage::chosenKinds(bool* gpu) const {
+  const int p = std::max(0, presetBox_->currentIndex());
+  if (p != kCustom) {
+    *gpu = kPresets[p].gpu;
+    return kPresets[p].kinds;
+  }
+  std::array<bool, lhw::kStressKinds> kinds{};
+  for (int k = 0; k < kGpuLoad; k++) kinds[static_cast<size_t>(k)] = loads_[k]->isChecked();
+  *gpu = loads_[kGpuLoad]->isChecked();
+  return kinds;
+}
+
+void StabilityPage::updateCores() {
+  coresCard_->setVisible(runCores_);
+  if (!runCores_) return;
+  const auto& c = theme::colors();
+  coresTree_->clear();
+  for (const lhw::CoreRun& r : engine_.coreRuns()) {
+    auto* item = new QTreeWidgetItem(coresTree_);
+    item->setText(0, coreName(r.cpu));
+    item->setText(1, QString::number(r.cpu));
+    item->setText(2, r.seconds > 0 ? clockText(r.seconds) : tr("not yet"));
+    item->setForeground(2, r.seconds > 0 ? c.text : c.faint);
+    item->setText(3, r.errors > 0    ? QLocale().toString(static_cast<qulonglong>(r.errors))
+                     : r.seconds > 0 ? tr("none")
+                                     : QStringLiteral("—"));
+    item->setForeground(3, r.errors > 0 ? c.danger : r.seconds > 0 ? c.ok : c.faint);
+    if (r.cpu == engine_.currentCpu() && running_) {
+      QFont f = item->font(0);
+      f.setBold(true);
+      for (int col = 0; col < 4; col++) item->setFont(col, f);
+    }
+  }
 }
 
 StabilityPage::~StabilityPage() {
@@ -137,7 +320,29 @@ QWidget* StabilityPage::buildTest() {
                       c.muted);
   card->body()->addWidget(intro);
 
-  auto* choices = new QHBoxLayout;
+  auto* presetRow = new QHBoxLayout;
+  presetRow->setSpacing(10);
+  presetRow->addWidget(label(tr("Test"), c.muted, false));
+  presetBox_ = new QComboBox;
+  for (int i = 0; i < kPresetCount; i++) {
+    presetBox_->addItem(presetName(i), QString::fromLatin1(kPresets[i].id));
+    presetBox_->setItemData(i, presetDescription(i), Qt::ToolTipRole);
+  }
+  presetBox_->setCurrentIndex(
+      std::max(0, presetBox_->findData(st.value(QStringLiteral("stability/preset"), QStringLiteral("custom")))));
+  connect(presetBox_, &QComboBox::currentIndexChanged, this, [this] {
+    saveSettings();
+    applyPreset();
+  });
+  presetRow->addWidget(presetBox_);
+  presetRow->addStretch(1);
+  card->body()->addLayout(presetRow);
+  presetInfo_ = label({}, c.muted);
+  card->body()->addWidget(presetInfo_);
+
+  customLoads_ = new QWidget;
+  auto* choices = new QHBoxLayout(customLoads_);
+  choices->setContentsMargins(0, 0, 0, 0);
   choices->setSpacing(18);
   const QStringList names = {tr("Processor"), tr("Floating point"), tr("Cache"), tr("Memory"), tr("Graphics card")};
   const QStringList tips = {
@@ -163,7 +368,7 @@ QWidget* StabilityPage::buildTest() {
     choices->addWidget(box);
   }
   choices->addStretch(1);
-  card->body()->addLayout(choices);
+  card->body()->addWidget(customLoads_);
 
   auto* row = new QHBoxLayout;
   row->setSpacing(10);
@@ -222,6 +427,35 @@ QWidget* StabilityPage::buildTest() {
   g->addWidget(label(tr("Stop above"), c.muted, false), 0, 4);
   g->addWidget(limit_, 0, 5);
   g->addWidget(stopOnError_, 0, 6);
+  isaBox_ = new QComboBox;
+  const lhw::StressIsa best = lhw::resolveIsa(lhw::StressIsa::Auto);
+  const QString bestName = QString::fromLatin1(lhw::stressIsaName(best));
+  isaBox_->addItem(bestName.isEmpty() ? tr("Automatic") : tr("Automatic (%1)").arg(bestName),
+                   static_cast<int>(lhw::StressIsa::Auto));
+  for (lhw::StressIsa isa : {lhw::StressIsa::Avx512, lhw::StressIsa::Avx2, lhw::StressIsa::Sse2}) {
+    if (lhw::stressIsaAvailable(isa) && !bestName.isEmpty())
+      isaBox_->addItem(QString::fromLatin1(lhw::stressIsaName(isa)), static_cast<int>(isa));
+  }
+  isaBox_->setCurrentIndex(std::max(0, isaBox_->findData(st.value(QStringLiteral("stability/isa"), 0).toInt())));
+  isaBox_->setToolTip(
+      tr("Vector instructions for the transforms and the linear algebra. Wider ones draw more power: a setting "
+         "that holds with one may fail with another, so overclockers test each."));
+  connect(isaBox_, &QComboBox::currentIndexChanged, this, [this] { saveSettings(); });
+  coreSeconds_ = new QSpinBox;
+  coreSeconds_->setRange(10, 1800);
+  coreSeconds_->setSingleStep(30);
+  coreSeconds_->setSuffix(QStringLiteral(" s"));
+  coreSeconds_->setValue(std::clamp(st.value(QStringLiteral("stability/coreSeconds"), 60).toInt(), 10, 1800));
+  coreSeconds_->setToolTip(tr("How long each core is tested before the next one."));
+  connect(coreSeconds_, &QSpinBox::valueChanged, this, [this] {
+    saveSettings();
+    applyPreset();
+  });
+  coreSecondsLabel_ = label(tr("Time per core"), c.muted, false);
+  g->addWidget(label(tr("Instructions"), c.muted, false), 1, 0);
+  g->addWidget(isaBox_, 1, 1, 1, 3);
+  g->addWidget(coreSecondsLabel_, 1, 4);
+  g->addWidget(coreSeconds_, 1, 5);
   g->setColumnStretch(7, 1);
   for (QSpinBox* s : {threads_, memoryPct_, limit_})
     connect(s, &QSpinBox::valueChanged, this, [this] { saveSettings(); });
@@ -318,6 +552,14 @@ QWidget* StabilityPage::buildResults() {
   eventsCard->body()->addWidget(events_);
   v->addWidget(eventsCard);
 
+  auto* coresCard = new SectionCard(QStringLiteral("cpu"), tr("Core by core"));
+  coresTree_ = makeTree({tr("Core"), tr("Logical CPU"), tr("Tested for"), tr("Errors")});
+  coresTree_->setMinimumHeight(std::max(160, 30 * static_cast<int>(coreCpus_.size()) + 40));
+  coresCard->body()->addWidget(coresTree_);
+  coresCard_ = coresCard;
+  coresCard_->hide();
+  v->addWidget(coresCard);
+
   auto* peaksCard = new SectionCard(QStringLiteral("chart"), tr("Peaks during the test"));
   peaksTree_ = makeTree({tr("Sensor"), tr("Minimum"), tr("Average"), tr("Maximum")});
   peaksTree_->setRootIsDecorated(true);
@@ -332,6 +574,7 @@ void StabilityPage::setExpert(bool expert) {
   expert_ = expert;
   settings_->setVisible(expert);
   countersCard_->setVisible(expert);
+  applyPreset();
   updatePeaks();
 }
 
@@ -345,13 +588,26 @@ QString StabilityPage::kindName(lhw::StressKind kind) const {
       return tr("Cache");
     case lhw::StressKind::Memory:
       return tr("Memory");
+    case lhw::StressKind::SmallFft:
+      return tr("Small transforms");
+    case lhw::StressKind::LargeFft:
+      return tr("Large transforms");
+    case lhw::StressKind::Matrix:
+      return tr("Linear algebra");
   }
   return {};
 }
 
 QString StabilityPage::errorText(const lhw::StressError& e) const {
-  QString where = tr("%1, thread %2").arg(kindName(e.kind)).arg(e.thread + 1);
+  QString where = e.cpu >= 0 ? tr("%1, %2").arg(kindName(e.kind), coreName(e.cpu))
+                             : tr("%1, thread %2").arg(kindName(e.kind)).arg(e.thread + 1);
   switch (e.what) {
+    case lhw::StressError::What::RoundTrip:
+      return e.kind == lhw::StressKind::Matrix
+                 ? tr("%1: a matrix product missed its checksum (off by %2)").arg(where).arg(e.deviation, 0, 'g', 3)
+                 : tr("%1: a transform run back did not give its input again (off by %2)")
+                       .arg(where)
+                       .arg(e.deviation, 0, 'g', 3);
     case lhw::StressError::What::Unrepeatable:
       return tr("%1: the same calculation, run twice, gave two different results").arg(where);
     case lhw::StressError::What::Differs:
@@ -375,18 +631,26 @@ void StabilityPage::startTest(double seconds) {
 void StabilityPage::start() {
   if (running_) return;
   lhw::StressConfig config;
-  bool any = false;
-  for (int k = 0; k < lhw::kStressKinds; k++) {
-    config.kinds[static_cast<size_t>(k)] = loads_[k]->isChecked();
-    any = any || loads_[k]->isChecked();
-  }
-  const bool wantGpu = loads_[kGpuLoad]->isChecked();
+  bool wantGpu = false;
+  config.kinds = chosenKinds(&wantGpu);
+  const bool any = std::any_of(config.kinds.begin(), config.kinds.end(), [](bool on) { return on; });
   if (!any && !wantGpu) {
     emit finished(2);
     return;
   }
+  const PresetSpec& preset = kPresets[std::max(0, presetBox_->currentIndex())];
   config.threads = expert_ ? threads_->value() : 0;
-  if (loads_[static_cast<int>(lhw::StressKind::Memory)]->isChecked()) {
+  config.isa = expert_ ? static_cast<lhw::StressIsa>(isaBox_->currentData().toInt()) : lhw::StressIsa::Auto;
+  config.variableLoad = preset.variable;
+  if (preset.cores) {
+    config.cores = coreCpus_;
+    config.coreSeconds = expert_ ? coreSeconds_->value() : 60;
+  }
+  runKinds_ = config.kinds;
+  runGpu_ = wantGpu;
+  runCores_ = preset.cores && !coreCpus_.empty();
+  lastCpu_ = -1;
+  if (config.kinds[static_cast<size_t>(lhw::StressKind::Memory)]) {
     const int pct = expert_ ? memoryPct_->value() : 60;
     config.memoryBytes = lastMemAvailable_ / 100 * static_cast<uint64_t>(pct);
   }
@@ -434,11 +698,20 @@ void StabilityPage::start() {
   durationOverride_ = -1;
   clock_.start();
   QStringList parts;
-  for (int k = 0; k < loads_.size(); k++) {
-    if (loads_[k]->isChecked() && (k != kGpuLoad || gpuRunning_)) parts << loads_[k]->text();
+  if (presetBox_->currentIndex() != kCustom)
+    parts << presetBox_->currentText();
+  else {
+    for (int k = 0; k < loads_.size(); k++) {
+      if (loads_[k]->isChecked() && (k != kGpuLoad || gpuRunning_)) parts << loads_[k]->text();
+    }
   }
   QString what = parts.join(QStringLiteral(", "));
-  if (engine_.running()) what += QStringLiteral(" · ") + tr("%n thread(s)", nullptr, engine_.threads());
+  if (engine_.running() && !runCores_) what += QStringLiteral(" · ") + tr("%n thread(s)", nullptr, engine_.threads());
+  const bool vectorLoad = runKinds_[static_cast<size_t>(lhw::StressKind::SmallFft)] ||
+                          runKinds_[static_cast<size_t>(lhw::StressKind::LargeFft)] ||
+                          runKinds_[static_cast<size_t>(lhw::StressKind::Matrix)];
+  if (engine_.running() && vectorLoad && *lhw::stressIsaName(engine_.isa()) != '\0')
+    what += QStringLiteral(" · ") + QString::fromLatin1(lhw::stressIsaName(engine_.isa()));
   if (engine_.memoryBytes() > 0)
     what += QStringLiteral(" · ") + tr("%1 of memory").arg(fmt::bytes(engine_.memoryBytes()));
   logEvent(tr("Started: %1").arg(what), theme::colors().text);
@@ -451,6 +724,7 @@ void StabilityPage::start() {
   }
   timer_->start();
   updateControls();
+  updateCores();
   tick();
 }
 
@@ -484,6 +758,7 @@ void StabilityPage::stop(End why, const QString& detail) {
   }
   updateControls();
   updatePeaks();
+  updateCores();
   showVerdict();
   setCurrent(1);
   const uint64_t errors = counts.totalErrors() + gpu_->errors();
@@ -516,7 +791,7 @@ void StabilityPage::refreshCounters() {
 
   counters_->clear();
   for (int k = 0; k < lhw::kStressKinds; k++) {
-    if (!loads_[k]->isChecked()) continue;
+    if (!runKinds_[static_cast<size_t>(k)]) continue;
     auto* item = new QTreeWidgetItem(counters_);
     item->setText(0, kindName(static_cast<lhw::StressKind>(k)));
     item->setText(1, QLocale().toString(static_cast<qulonglong>(n.rounds[static_cast<size_t>(k)])));
@@ -524,7 +799,7 @@ void StabilityPage::refreshCounters() {
     item->setText(2, QLocale().toString(static_cast<qulonglong>(e)));
     item->setForeground(2, e > 0 ? theme::colors().danger : theme::colors().ok);
   }
-  if (loads_[kGpuLoad]->isChecked()) {
+  if (runGpu_) {
     auto* item = new QTreeWidgetItem(counters_);
     item->setText(0, tr("Graphics card (frames)"));
     item->setText(1, QLocale().toString(static_cast<qulonglong>(gpu_->frames())));
@@ -542,6 +817,15 @@ void StabilityPage::tick() {
   status_->setText(durationSec_ > 0 ? tr("Running · %1 of %2").arg(clockText(t), clockText(durationSec_))
                                     : tr("Running · %1").arg(clockText(t)));
   QStringList detail;
+  if (runCores_) {
+    const int cpu = engine_.currentCpu();
+    if (cpu >= 0 && cpu != lastCpu_) {
+      logEvent(tr("Now testing %1 (logical CPU %2)").arg(coreName(cpu)).arg(cpu), theme::colors().muted);
+      lastCpu_ = cpu;
+    }
+    if (cpu >= 0) detail << coreName(cpu);
+    updateCores();
+  }
   detail << (errorCount == 0 ? tr("no errors so far") : tr("%n error(s)", nullptr, static_cast<int>(errorCount)));
   if (throttle_.throttled()) detail << tr("throttling");
   detail_->setText(detail.join(QStringLiteral(" · ")));
@@ -585,7 +869,10 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
   // Throttling: the processor's clock and counters, the GPU's reasons.
   lhw::LoadSample load;
   load.t = elapsed();
-  load.cpuMhz = std::isfinite(cpuMhz) ? cpuMhz : 0;
+  // Core by core and variable load change the average clock on purpose:
+  // only the throttle counters say anything there.
+  const bool steady = !runCores_ && !kPresets[std::max(0, presetBox_->currentIndex())].variable;
+  load.cpuMhz = steady && std::isfinite(cpuMhz) ? cpuMhz : 0;
   load.cpuTemp = cpuTemp;
   if (hasThrottleCounters_) load.throttleCount = lhw::readThrottleCount(fs_);
   if (engine_.running()) {
@@ -741,6 +1028,16 @@ void StabilityPage::showVerdict() {
     lines << tr("The graphics card held its power limit (normal under full load)");
   if (throttle_.drops() == 0 && throttle_.counterEvents() == 0 && (gpuThrottleSeen_ & lhw::kGpuHeatReasons) == 0)
     lines << tr("No throttling");
+  if (runCores_) {
+    QStringList failing;
+    int tested = 0;
+    for (const lhw::CoreRun& r : engine_.coreRuns()) {
+      if (r.seconds > 0) tested++;
+      if (r.errors > 0) failing << coreName(r.cpu);
+    }
+    lines << (failing.isEmpty() ? tr("%n core(s) tested, none with errors", nullptr, tested)
+                                : tr("Cores with errors: %1").arg(failing.join(QStringLiteral(", "))));
+  }
   if (errors > 0)
     lines << tr(
         "Errors under load mean the machine is not stable: check overclock and undervolt settings, memory "
@@ -752,13 +1049,16 @@ void StabilityPage::showVerdict() {
 }
 
 void StabilityPage::updateControls() {
-  bool any = false;
+  bool any = presetBox_->currentIndex() != kCustom;
   for (QCheckBox* b : loads_) any = any || b->isChecked();
   startStop_->setText(running_ ? tr("Stop") : tr("Start"));
   startStop_->setEnabled(running_ || any);
   startStop_->setIcon(running_ ? QIcon()
                                : icons::icon(QStringLiteral("flame"), theme::colors().window, theme::colors().window));
   for (QCheckBox* b : loads_) b->setEnabled(!running_);
+  presetBox_->setEnabled(!running_);
+  isaBox_->setEnabled(!running_);
+  coreSeconds_->setEnabled(!running_);
   durationBox_->setEnabled(!running_);
   for (QWidget* w : {static_cast<QWidget*>(threads_), static_cast<QWidget*>(memoryPct_)}) w->setEnabled(!running_);
 }
@@ -773,4 +1073,7 @@ void StabilityPage::saveSettings() const {
   st.setValue(QStringLiteral("stability/memoryPct"), memoryPct_->value());
   st.setValue(QStringLiteral("stability/limit"), limit_->value());
   st.setValue(QStringLiteral("stability/stopOnError"), stopOnError_->isChecked());
+  st.setValue(QStringLiteral("stability/preset"), presetBox_->currentData());
+  st.setValue(QStringLiteral("stability/isa"), isaBox_->currentData());
+  st.setValue(QStringLiteral("stability/coreSeconds"), coreSeconds_->value());
 }

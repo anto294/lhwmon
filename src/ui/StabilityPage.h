@@ -2,6 +2,7 @@
 
 #include <QElapsedTimer>
 #include <QList>
+#include <array>
 #include <memory>
 #include <vector>
 
@@ -27,8 +28,13 @@ struct Snapshot;
 // with live charts, throttling detection, a safety stop at a temperature
 // limit and, at the end, a verdict with the peaks of every sensor.
 //
-// Tabs: "Test" (choose, start, watch) and "Results" (verdict, events,
-// minimum / average / maximum of the sensors during the test).
+// The test is one of a list: a custom choice of parts, or a test made for
+// one purpose (most heat, memory controller, most power, core by core,
+// variable load, memory, graphics card, whole system), as overclockers
+// use them one after the other.
+//
+// Tabs: "Test" (choose, start, watch) and "Results" (verdict, events, the
+// cores one by one, minimum / average / maximum of the sensors).
 class StabilityPage : public TabbedPage {
   Q_OBJECT
  public:
@@ -40,6 +46,11 @@ class StabilityPage : public TabbedPage {
   // Starts a test of `seconds` with the loads chosen on the page (the
   // command line's --stability-test).
   void startTest(double seconds);
+  // Chooses the test by its id ("custom", "heat", "large", "blend",
+  // "power", "cores", "variable", "memory", "gpu", "system"); false when
+  // there is no such test.
+  bool setPreset(const QString& id);
+  static QStringList presetIds();
 
  signals:
   // A test ended: 0 no errors, 1 errors, 2 it could not run, 3 stopped at
@@ -51,6 +62,13 @@ class StabilityPage : public TabbedPage {
 
   QWidget* buildTest();
   QWidget* buildResults();
+  void applyPreset();
+  // The loads of the chosen test.
+  std::array<bool, lhw::kStressKinds> chosenKinds(bool* gpu) const;
+  QString presetName(int index) const;
+  QString presetDescription(int index) const;
+  QString coreName(int cpu) const;
+  void updateCores();
   void start();
   void stop(End why, const QString& detail = {});
   void tick();
@@ -95,7 +113,18 @@ class StabilityPage : public TabbedPage {
   lhw::Series cpuPower_{600}, gpuPower_{600}, cpuLoad_{600}, gpuLoad_{600};
   std::vector<lhw::Series> peaks_;
 
+  // The last run: its loads, and the cores when it went core by core.
+  std::array<bool, lhw::kStressKinds> runKinds_{};
+  bool runGpu_ = false;
+  bool runCores_ = false;
+  int lastCpu_ = -1;
+  std::vector<int> coreCpus_;  // one logical CPU per physical core
+  QStringList coreLabels_;     // "Core 3", "Core 3 (P)"
+
   // Test tab.
+  QComboBox* presetBox_;
+  QLabel* presetInfo_;
+  QWidget* customLoads_;
   QList<QCheckBox*> loads_;  // CPU, FPU, cache, memory, GPU
   QComboBox* durationBox_;
   QPushButton* startStop_;
@@ -106,6 +135,9 @@ class StabilityPage : public TabbedPage {
   QSpinBox* memoryPct_;
   QSpinBox* limit_;
   QCheckBox* stopOnError_;
+  QComboBox* isaBox_;
+  QLabel* coreSecondsLabel_;
+  QSpinBox* coreSeconds_;
   QWidget* countersCard_;
   QTreeWidget* counters_;
   QList<LiveChart*> charts_;
@@ -115,5 +147,7 @@ class StabilityPage : public TabbedPage {
   QLabel* verdict_;
   QLabel* verdictDetail_;
   QTreeWidget* events_;
+  QWidget* coresCard_;
+  QTreeWidget* coresTree_;
   QTreeWidget* peaksTree_;
 };

@@ -100,6 +100,12 @@ int main(int argc, char* argv[]) {
                               "then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot. With "
                               "--screenshot, the picture is taken at the end."),
       QStringLiteral("seconds"));
+  QCommandLineOption presetOpt(
+      QStringLiteral("stability-preset"),
+      QApplication::translate("main",
+                              "The test --stability-test runs: custom, heat, large, blend, power, cores, variable, "
+                              "memory, gpu or system (saved)."),
+      QStringLiteral("test"));
   QCommandLineOption benchmarkOpt(
       QStringLiteral("benchmark"),
       QApplication::translate("main",
@@ -107,7 +113,7 @@ int main(int argc, char* argv[]) {
                               "code 0 done, 1 a test computed wrong results, 2 it could not run. With --screenshot, "
                               "the picture is taken at the end."));
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
-                  benchmarkOpt});
+                  presetOpt, benchmarkOpt});
   cli.process(app);
 
   theme::apply(app);
@@ -195,6 +201,11 @@ int main(int argc, char* argv[]) {
     const double seconds = cli.value(stabilityOpt).toDouble(&okSeconds);
     if (!okSeconds || seconds <= 0) {
       std::fprintf(stderr, "%s\n", qPrintable(QApplication::translate("main", "Invalid --stability-test duration")));
+      return 2;
+    }
+    if (cli.isSet(presetOpt) && !w.stabilityPage()->setPreset(cli.value(presetOpt))) {
+      std::fprintf(stderr, "%s: %s\n", qPrintable(QApplication::translate("main", "Unknown stability test")),
+                   qPrintable(StabilityPage::presetIds().join(QStringLiteral(", "))));
       return 2;
     }
     if (!cli.isSet(pageOpt)) w.showPage(QStringLiteral("stability"));

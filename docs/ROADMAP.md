@@ -165,7 +165,10 @@ Guiding rules for every step:
     with AVX2/FMA), caches, memory and GPU (OpenGL off-screen), live charts,
     throttling detection (throttle counters, clock drop under load, NVIDIA
     reasons), safety stop at a temperature limit, verdict with events and
-    sensor peaks; `--stability-test <seconds>` with an exit code.
+    sensor peaks; `--stability-test <seconds>` with an exit code. Targeted
+    tests for overclocking: most heat, large data, mixed, most power
+    (linear algebra), core by core, variable load, memory, GPU, whole
+    system; vector instructions chosen in Expert mode.
 24. **Benchmarks.** Memory and cache bandwidth and latency, integer and
     floating point on one and all threads, AES-256 and SHA3-256,
     compression; every result self-checked, runs saved and compared (any

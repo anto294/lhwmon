@@ -1,5 +1,6 @@
 #include <chrono>
 #include <cmath>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -61,7 +62,7 @@ TEST(stress_engine_runs_and_stops) {
   engine.stop();
   CHECK(std::chrono::steady_clock::now() - stopAt < std::chrono::seconds(2));
   CHECK(!engine.running());
-  for (int k = 0; k < kStressKinds; k++) CHECK(n.rounds[static_cast<size_t>(k)] > 0);
+  for (int k = 0; k < 4; k++) CHECK(n.rounds[static_cast<size_t>(k)] > 0);
   CHECK_EQ(engine.counters().totalErrors(), uint64_t(0));
   CHECK(engine.errors().empty());
 }
@@ -144,4 +145,95 @@ TEST(gpu_throttle_new_reasons) {
   CHECK_EQ(newGpuThrottle(0, 0x24), uint64_t(0x24));  // power cap + thermal
   CHECK_EQ(newGpuThrottle(0x4, 0x24), uint64_t(0x20));
   CHECK_EQ(newGpuThrottle(0x20, 0x20), uint64_t(0));
+}
+
+// Transforms come back to their input, on every instruction set the
+// processor has, and the same input always gives the same answer.
+TEST(stress_fft_round_trip_every_isa) {
+  for (StressIsa isa : {StressIsa::Auto, StressIsa::Sse2, StressIsa::Avx2, StressIsa::Avx512}) {
+    if (!stressIsaAvailable(isa)) continue;
+    const StressIsa use = resolveIsa(isa);
+    FftWork w;
+    for (size_t points : {size_t{2}, size_t{1024}, size_t{1} << 14, size_t{1} << 17}) {
+      double error = 1;
+      const uint64_t a = fftKernel(5, points, use, w, &error);
+      CHECK(error < 1e-12);
+      double again = 1;
+      CHECK_EQ(fftKernel(5, points, use, w, &again), a);
+      CHECK(fftKernel(6, points, use, w, &again) != a);
+    }
+    double error = 0;
+    CHECK_EQ(fftKernel(5, 1000, use, w, &error), uint64_t(0));  // not a power of two
+  }
+}
+
+// The product of a few known matrices, and the checksum that catches a
+// wrong one.
+TEST(stress_matrix_checksum) {
+  for (StressIsa isa : {StressIsa::Auto, StressIsa::Sse2, StressIsa::Avx2, StressIsa::Avx512}) {
+    if (!stressIsaAvailable(isa)) continue;
+    MatrixWork w;
+    double error = 1;
+    const uint64_t a = matrixKernel(3, 64, resolveIsa(isa), w, &error);
+    CHECK(error < 1e-12);
+    CHECK_EQ(matrixKernel(3, 64, resolveIsa(isa), w, &error), a);
+    // C[0][0] by hand.
+    double c00 = 0;
+    for (size_t k = 0; k < 64; k++) c00 += w.a[k] * w.b[k * 64];
+    CHECK(std::abs(w.c[0] - c00) < 1e-9);
+  }
+  CHECK(stressIsaAvailable(StressIsa::Auto));
+  CHECK(resolveIsa(StressIsa::Auto) != StressIsa::Auto || std::string(stressIsaName(StressIsa::Auto)).empty());
+}
+
+// The overclocking loads run clean; core by core visits each core listed.
+TEST(stress_engine_fft_matrix_and_core_cycling) {
+  StressEngine engine;
+  StressConfig c;
+  c.kinds = {{false, false, false, false, true, true, true}};
+  c.threads = 2;
+  c.sliceMs = 50;
+  c.lowerPriority = false;
+  CHECK(engine.start(c));
+  const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+  StressCounters n;
+  do {
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    n = engine.counters();
+  } while ((n.rounds[4] == 0 || n.rounds[5] == 0 || n.rounds[6] == 0) && std::chrono::steady_clock::now() < until);
+  engine.stop();
+  CHECK(n.rounds[4] > 0 && n.rounds[5] > 0 && n.rounds[6] > 0);
+  CHECK_EQ(engine.counters().totalErrors(), uint64_t(0));
+
+  const int cpus = static_cast<int>(std::thread::hardware_concurrency());
+  StressConfig cc;
+  cc.kinds = {{false, false, false, false, true, false, false}};
+  cc.cores = {0, cpus > 1 ? 1 : 0};
+  cc.coreSeconds = 1;
+  cc.lowerPriority = false;
+  CHECK(engine.start(cc));
+  CHECK_EQ(engine.threads(), 1);
+  std::this_thread::sleep_for(std::chrono::milliseconds(2300));
+  const int now = engine.currentCpu();
+  engine.stop();
+  const auto runs = engine.coreRuns();
+  CHECK_EQ(runs.size(), size_t(2));
+  CHECK(now == 0 || now == cc.cores[1]);
+  for (const auto& r : runs) CHECK(r.seconds > 0.5);
+  CHECK_EQ(engine.counters().totalErrors(), uint64_t(0));
+}
+
+// Variable load: work still gets done, in bursts.
+TEST(stress_engine_variable_load) {
+  StressEngine engine;
+  StressConfig c;
+  c.kinds = {{true, false, false, false, false, false, false}};
+  c.threads = 2;
+  c.variableLoad = true;
+  c.sliceMs = 20;
+  c.lowerPriority = false;
+  CHECK(engine.start(c));
+  std::this_thread::sleep_for(std::chrono::milliseconds(400));
+  engine.stop();
+  CHECK(engine.counters().rounds[0] > 0);
 }
