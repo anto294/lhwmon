@@ -377,8 +377,8 @@ std::string toHex(const std::vector<uint8_t>& bytes) {
   std::string out;
   out.reserve(bytes.size() * 2);
   for (const uint8_t b : bytes) {
-    out += kDigits[b >> 4];
-    out += kDigits[b & 0x0F];
+    out += kDigits[static_cast<unsigned>(b) >> 4U];
+    out += kDigits[static_cast<unsigned>(b) & 0x0FU];
   }
   return out;
 }
