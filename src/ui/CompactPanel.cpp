@@ -90,7 +90,9 @@ QFont CompactPanel::valueFont() const {
   QFont f = font();
   f.setPointSizeF(f.pointSizeF() * (row_ ? 1.25 : 1.0) * scaleFactor(scale_));
   f.setBold(true);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
   f.setFeature(QFont::Tag("tnum"), 1);  // digits of equal width: values do not wobble
+#endif
   return f;
 }
 
