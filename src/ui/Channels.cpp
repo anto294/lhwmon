@@ -86,6 +86,18 @@ int ChannelCatalog::indexOf(const QString& id) const {
   return -1;
 }
 
+QStringList ChannelCatalog::defaultChannels() const {
+  QStringList ids;
+  for (const auto& ch : channels_) {
+    if (ch.id == QLatin1String("cpu:load") ||
+        (ch.id.startsWith(QLatin1String("gpu:")) &&
+         (ch.id.endsWith(QLatin1String(":temp")) || ch.id.endsWith(QLatin1String(":load")))))
+      ids << ch.id;
+  }
+  if (const int cpu = cpuTemperature(); cpu >= 0) ids.prepend(channels_[static_cast<size_t>(cpu)].id);
+  return ids;
+}
+
 int ChannelCatalog::cpuTemperature() const {
   const auto cpu = cpuTemperatureIndex(chips_);
   if (!cpu) return -1;

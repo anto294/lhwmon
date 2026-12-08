@@ -79,6 +79,15 @@ QList<Alert> AlertManager::fromJson(const QByteArray& json) {
   return out;
 }
 
+QStringList AlertManager::raisedChannels() const {
+  QStringList ids;
+  for (int i = 0; i < alerts_.size(); i++) {
+    if (alerts_[i].rule.enabled && trackers_[static_cast<size_t>(i)].phase() == lhw::AlertTracker::Phase::Raised)
+      ids << QString::fromStdString(alerts_[i].rule.channel);
+  }
+  return ids;
+}
+
 void AlertManager::save() const { QSettings().setValue(QStringLiteral("alerts/") + machineKey_, toJson(alerts_)); }
 
 void AlertManager::add(const Alert& alert) {

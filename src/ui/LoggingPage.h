@@ -3,6 +3,7 @@
 #include <QWidget>
 
 class ChannelCatalog;
+class ChannelPicker;
 class SensorLogger;
 class QCheckBox;
 class QComboBox;
@@ -10,11 +11,8 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 class QSpinBox;
-class QTreeWidget;
-class QTreeWidgetItem;
 
-// Recording sensors to files: what to record (any channel, ticked in a
-// list grouped like the Sensors page), how often, in which format and
+// Recording sensors to files: what to record (any channels), how often, in which format and
 // where, with rotation; plus start/stop, markers and the session status.
 class LoggingPage : public QWidget {
   Q_OBJECT
@@ -23,7 +21,6 @@ class LoggingPage : public QWidget {
   void setExpert(bool expert);
 
  private:
-  void fillList();
   void loadSettings();
   void saveSettings();
   void updateState();
@@ -42,11 +39,8 @@ class LoggingPage : public QWidget {
   QPushButton* startStop_;
   QPushButton* marker_;
   QPushButton* openFolder_;
-  QPushButton* clear_;
 
-  QLineEdit* filter_;
-  QTreeWidget* list_;
-  QLabel* count_;
+  ChannelPicker* picker_;
   QWidget* settingsBox_;
   QLabel* lockedNote_;
   QSpinBox* interval_;

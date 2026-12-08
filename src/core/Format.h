@@ -14,4 +14,10 @@ std::string formatDuration(double seconds);
 // Fixed decimals without trailing locale surprises ("42.4").
 std::string formatNumber(double value, int decimals);
 
+// A reading squeezed into at most `maxChars` characters, for a tray icon:
+// "45", "3.5", "1.2k", "12k", "1.5M". One decimal below 10, none above;
+// past `maxChars` digits it scales by 1000 with k, M, G, T. `point` is the
+// decimal separator. Non-finite values give "-".
+std::string formatCompact(double value, int maxChars, char point = '.');
+
 }  // namespace lhw

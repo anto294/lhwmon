@@ -33,6 +33,8 @@ class SensorLogger;
 class LoggingPage;
 class AlertManager;
 class AlertsPage;
+class DesktopManager;
+class DesktopPage;
 class Privileges;
 class QToolButton;
 
@@ -50,6 +52,11 @@ class MainWindow : public QMainWindow {
   // every tab and channel. Saved in the settings.
   void setExpert(bool expert);
   bool expert() const { return expert_; }
+  // "Start in the tray" is on and there is a tray to start in.
+  bool startsInTray() const;
+
+ protected:
+  void closeEvent(QCloseEvent* e) override;
 
  private:
   struct Page {
@@ -89,6 +96,8 @@ class MainWindow : public QMainWindow {
   LoggingPage* logging_ = nullptr;
   AlertManager* alerts_ = nullptr;
   AlertsPage* alertsPage_ = nullptr;
+  DesktopManager* desktop_ = nullptr;
+  DesktopPage* desktopPage_ = nullptr;
   Privileges* privileges_ = nullptr;
   QToolButton* access_ = nullptr;
   QToolButton* basicButton_ = nullptr;

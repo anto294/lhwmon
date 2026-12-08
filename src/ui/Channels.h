@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <functional>
 #include <vector>
 
@@ -45,6 +46,9 @@ class ChannelCatalog : public QObject {
   int indexOf(const QString& id) const;
   // The processor temperature the Summary page shows, or -1.
   int cpuTemperature() const;
+  // A first choice for lists of sensors: the processor temperature and
+  // load, and the graphics cards' temperature and load.
+  QStringList defaultChannels() const;
   // Reads every channel; emits appeared() when some had their first value.
   void update(const Snapshot& s);
   const std::vector<double>& values() const { return values_; }

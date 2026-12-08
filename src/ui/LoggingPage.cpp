@@ -13,14 +13,12 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QScrollBar>
-#include <QSet>
 #include <QSpinBox>
 #include <QStyle>
-#include <QTreeWidget>
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include "ChannelPicker.h"
 #include "Channels.h"
 #include "Format.h"
 #include "Icons.h"
@@ -92,26 +90,8 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
 
   // Channels.
   auto* channels = new SectionCard(QStringLiteral("sensors"), tr("What to record"));
-  filter_ = new QLineEdit;
-  filter_->setPlaceholderText(tr("Filter…"));
-  filter_->setClearButtonEnabled(true);
-  filter_->addAction(QIcon(icons::pixmap("search", c.faint, 16, devicePixelRatioF())), QLineEdit::LeadingPosition);
-  channels->body()->addWidget(filter_);
-  list_ = new QTreeWidget;
-  list_->setHeaderHidden(true);
-  list_->setRootIsDecorated(false);
-  list_->setIndentation(14);
-  list_->setIconSize(QSize(15, 15));
-  list_->setSelectionMode(QAbstractItemView::NoSelection);
-  list_->setMinimumHeight(320);
-  channels->body()->addWidget(list_, 1);
-  auto* countRow = new QHBoxLayout;
-  count_ = faintLabel();
-  countRow->addWidget(count_, 1);
-  clear_ = new QPushButton(tr("Clear"));
-  clear_->setToolTip(tr("Untick every sensor"));
-  countRow->addWidget(clear_);
-  channels->body()->addLayout(countRow);
+  picker_ = new ChannelPicker(catalog_);
+  channels->body()->addWidget(picker_, 1);
   h->addWidget(channels, 1);
 
   // Settings.
@@ -201,26 +181,9 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
     folder_->setToolTip(folder_->text());
     saveSettings();
   });
-  connect(clear_, &QPushButton::clicked, this, [this] {
+  connect(picker_, &ChannelPicker::chosenChanged, this, [this](const QStringList& ids) {
     LogSettings s = logger_->settings();
-    s.channels.clear();
-    logger_->setSettings(s);
-    fillList();
-  });
-  connect(filter_, &QLineEdit::textChanged, this, &LoggingPage::fillList);
-  connect(list_, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem* item) {
-    if (filling_ || item->data(0, Qt::UserRole).toString().isEmpty()) return;
-    LogSettings s = logger_->settings();
-    QSet<QString> chosen(s.channels.begin(), s.channels.end());
-    const QString id = item->data(0, Qt::UserRole).toString();
-    if (item->checkState(0) == Qt::Checked)
-      chosen.insert(id);
-    else
-      chosen.remove(id);
-    s.channels.clear();
-    for (const auto& ch : catalog_->channels()) {
-      if (chosen.contains(ch.id)) s.channels << ch.id;
-    }
+    s.channels = ids;
     logger_->setSettings(s);
     updateCount();
   });
@@ -229,14 +192,12 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   for (auto* combo : {format_, split_})
     connect(combo, qOverload<int>(&QComboBox::currentIndexChanged), this, &LoggingPage::saveSettings);
   connect(autoStart_, &QCheckBox::toggled, this, &LoggingPage::saveSettings);
-  connect(catalog_, &ChannelCatalog::appeared, this, &LoggingPage::fillList);
-  connect(catalog_, &ChannelCatalog::namesChanged, this, &LoggingPage::fillList);
   connect(logger_, &SensorLogger::stateChanged, this, &LoggingPage::updateState);
   connect(logger_, &SensorLogger::progressed, this, &LoggingPage::updateProgress);
   connect(logger_, &SensorLogger::settingsChanged, this, &LoggingPage::updateProgress);
 
   loadSettings();
-  fillList();
+  picker_->setChosen(logger_->settings().channels);
   updateState();
 }
 
@@ -272,55 +233,8 @@ void LoggingPage::saveSettings() {
   logger_->setSettings(s);
 }
 
-void LoggingPage::fillList() {
-  const auto& c = theme::colors();
-  const QString text = filter_->text().trimmed();
-  const QStringList& chosenList = logger_->settings().channels;
-  const QSet<QString> chosen(chosenList.begin(), chosenList.end());
-  const int scroll = list_->verticalScrollBar() ? list_->verticalScrollBar()->value() : 0;
-  filling_ = true;
-  list_->clear();
-  QTreeWidgetItem* group = nullptr;
-  QString groupName;
-  for (const auto& ch : catalog_->channels()) {
-    const bool on = chosen.contains(ch.id);
-    if (!on && (!ch.seen || ch.hidden)) continue;
-    if (!text.isEmpty() && !ch.name.contains(text, Qt::CaseInsensitive) &&
-        !ch.group.contains(text, Qt::CaseInsensitive))
-      continue;
-    if (!group || ch.group != groupName) {
-      group = new QTreeWidgetItem(list_, {ch.group});
-      group->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable | Qt::ItemIsAutoTristate);
-      QFont f = list_->font();
-      f.setBold(true);
-      group->setFont(0, f);
-      group->setForeground(0, c.text);
-      groupName = ch.group;
-    }
-    auto* item = new QTreeWidgetItem(group, {ch.name});
-    item->setData(0, Qt::UserRole, ch.id);
-    item->setIcon(0, QIcon(icons::pixmap(ch.icon, c.muted, 15, devicePixelRatioF())));
-    item->setForeground(0, c.muted);
-    item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
-    item->setCheckState(0, on ? Qt::Checked : Qt::Unchecked);
-    item->setToolTip(0, ch.seen ? QStringLiteral("%1 · %2").arg(ch.group, ch.name)
-                                : tr("%1 · %2\nNo reading at the moment").arg(ch.group, ch.name));
-  }
-  if (list_->topLevelItemCount() == 0) {
-    auto* empty = new QTreeWidgetItem(list_, {text.isEmpty() ? tr("No readings yet") : tr("Nothing matches")});
-    empty->setFlags(Qt::NoItemFlags);
-    empty->setForeground(0, c.faint);
-  }
-  list_->expandAll();
-  if (list_->verticalScrollBar()) list_->verticalScrollBar()->setValue(scroll);
-  filling_ = false;
-  updateCount();
-}
-
 void LoggingPage::updateCount() {
-  const int n = static_cast<int>(logger_->settings().channels.size());
-  count_->setText(n == 0 ? tr("Nothing chosen yet") : tr("%n sensor(s) chosen", nullptr, n));
-  if (!logger_->running()) startStop_->setEnabled(n > 0);
+  if (!logger_->running()) startStop_->setEnabled(!logger_->settings().channels.isEmpty());
 }
 
 void LoggingPage::updateState() {
@@ -334,9 +248,7 @@ void LoggingPage::updateState() {
   startStop_->style()->polish(startStop_);
   marker_->setVisible(on);
   settingsBox_->setEnabled(!on);
-  list_->setEnabled(!on);
-  filter_->setEnabled(!on);
-  clear_->setEnabled(!on);
+  picker_->setEnabled(!on);
   lockedNote_->setVisible(on);
   error_->setText(logger_->error());
   error_->setVisible(!logger_->error().isEmpty());

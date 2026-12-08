@@ -1,5 +1,6 @@
 #include "Format.h"
 
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 
@@ -49,6 +50,53 @@ std::string formatNumber(double value, int decimals) {
   char buf[64];
   std::snprintf(buf, sizeof buf, "%.*f", decimals < 0 ? 0 : decimals, value);
   return buf;
+}
+
+namespace {
+
+// One decimal below 10 (dropped when it is 0), none from 10 up.
+std::string compactDigits(double v, char point) {
+  const double tenths = std::round(v * 10) / 10;
+  char buf[64];
+  std::to_chars_result r{};
+  if (std::fabs(tenths) < 10 && tenths != std::round(tenths)) {
+    r = std::to_chars(buf, buf + sizeof buf, tenths, std::chars_format::fixed, 1);
+  } else {
+    r = std::to_chars(buf, buf + sizeof buf, std::round(v), std::chars_format::fixed, 0);
+  }
+  std::string s(buf, r.ptr);
+  if (s == "-0") s = "0";
+  for (char& c : s) {
+    if (c == '.') c = point;
+  }
+  return s;
+}
+
+}  // namespace
+
+std::string formatCompact(double value, int maxChars, char point) {
+  if (!std::isfinite(value)) return "-";
+  static const char kSuffix[] = {'\0', 'k', 'M', 'G', 'T'};
+  std::string best;
+  double v = value;
+  for (char suffix : kSuffix) {
+    std::string s = compactDigits(v, point);
+    if (suffix) s += suffix;
+    if (static_cast<int>(s.size()) <= maxChars) return s;
+    // Too long with a decimal: try without before scaling further.
+    if (s.find(point) != std::string::npos) {
+      char buf[64];
+      const auto r = std::to_chars(buf, buf + sizeof buf, std::round(v), std::chars_format::fixed, 0);
+      std::string whole(buf, r.ptr);
+      if (whole == "-0") whole = "0";
+      if (suffix) whole += suffix;
+      if (static_cast<int>(whole.size()) <= maxChars) return whole;
+      s = whole;
+    }
+    if (best.empty() || s.size() < best.size()) best = s;
+    v /= 1000;
+  }
+  return best;
 }
 
 }  // namespace lhw

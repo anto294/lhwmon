@@ -138,11 +138,15 @@ Guiding rules for every step:
     (org.freedesktop.Notifications), warning sound, a shell command with
     the reading in its environment; live state, recent history, markers
     in a running log.
+19. **Tray and compact panel.** Tray icon (StatusNotifierItem) drawing
+    any channel's reading, red while an alert is raised, chosen readings
+    in its tooltip, menu for the window, panel, recording and quit; close
+    to tray, start in tray. Borderless always-on-top panel with chosen
+    readings in a column or a row, three text sizes, background opacity,
+    dragged anywhere, position kept on X11.
 
 ## Next: monitoring features
 
-19. **Tray and compact widget.** Sensor values in the tray (StatusNotifier),
-    always-on-top compact panel.
 20. **Diagnostics: "why is this sensor missing?"** Detect Super I/O chips
     without a driver, ACPI resource conflicts, `drivetemp` not loaded, RAPL
     permissions, NVIDIA without NVML; show the fix.

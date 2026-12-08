@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include <QApplication>
+#include <QCloseEvent>
 #include <QDateTime>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -10,6 +11,7 @@
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QStyle>
+#include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -18,6 +20,8 @@
 #include "AlertsPage.h"
 #include "BoardPage.h"
 #include "Channels.h"
+#include "Desktop.h"
+#include "DesktopPage.h"
 #include "DevicesPage.h"
 #include "FanManager.h"
 #include "FansPage.h"
@@ -148,6 +152,18 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   alertsPage_ = new AlertsPage(alerts_, catalog_);
   addPage({QStringLiteral("alerts"), tr("Alerts"), tr("Thresholds that notify you, play a sound or run a command"),
            QStringLiteral("bell"), tr("Overview"), padded(alertsPage_)});
+  desktop_ = new DesktopManager(catalog_, alerts_, logger_, machine, this);
+  desktopPage_ = new DesktopPage(catalog_, desktop_);
+  addPage({QStringLiteral("desktop"), tr("Tray and panel"),
+           tr("Readings in the tray and in a small always-on-top panel"), QStringLiteral("panel"), tr("Overview"),
+           padded(desktopPage_)});
+  connect(desktop_, &DesktopManager::pageRequested, this, [this](const QString& id) {
+    show();
+    if (isMinimized()) showNormal();
+    raise();
+    activateWindow();
+    showPage(id);
+  });
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
@@ -199,6 +215,20 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
 }
 
 MainWindow::~MainWindow() = default;
+
+bool MainWindow::startsInTray() const { return desktop_->settings().startInTray && desktop_->trayShown(); }
+
+void MainWindow::closeEvent(QCloseEvent* e) {
+  if (desktop_->keepsRunning()) {
+    hide();
+    e->ignore();
+    desktop_->hiddenToTray();
+    return;
+  }
+  e->accept();
+  // The panel is a window of its own: closing this one ends the app.
+  QTimer::singleShot(0, qApp, &QApplication::quit);
+}
 
 void MainWindow::updateAccess() {
   const auto& c = theme::colors();
@@ -368,10 +398,10 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"),   QStringLiteral("sensors"), QStringLiteral("graphs"),   QStringLiteral("logging"),
-          QStringLiteral("processor"), QStringLiteral("memory"),  QStringLiteral("graphics"), QStringLiteral("storage"),
-          QStringLiteral("network"),   QStringLiteral("board"),   QStringLiteral("devices"),  QStringLiteral("power"),
-          QStringLiteral("os"),        QStringLiteral("fans")};
+  return {QStringLiteral("summary"),  QStringLiteral("sensors"), QStringLiteral("graphs"),    QStringLiteral("logging"),
+          QStringLiteral("alerts"),   QStringLiteral("desktop"), QStringLiteral("processor"), QStringLiteral("memory"),
+          QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("network"),   QStringLiteral("board"),
+          QStringLiteral("devices"),  QStringLiteral("power"),   QStringLiteral("os"),        QStringLiteral("fans")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -408,6 +438,7 @@ void MainWindow::setExpert(bool expert) {
   fans_->setExpert(expert);
   logging_->setExpert(expert);
   alertsPage_->setExpert(expert);
+  desktopPage_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 
@@ -419,6 +450,8 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   logger_->onSnapshot();
   alerts_->onSnapshot();
   alertsPage_->onSnapshot();
+  desktop_->onSnapshot();
+  desktopPage_->onSnapshot();
   processor_->onSnapshot(s);
   memory_->onSnapshot(s);
   graphics_->onSnapshot(s);

@@ -18,6 +18,9 @@ const QHash<QString, QString>& shapes() {
       {"chart", R"(<path d="M4 4v16h16"/><path d="m7 15 4-5 3 3 5-6"/>)"},
       {"record", R"(<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 15.5h7M9 19h4"/>)"},
       {"bell", R"(<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>)"},
+      {"tray", R"(<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16h18M14.5 18h3"/>)"},
+      {"panel",
+       R"(<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="6" width="6" height="7" rx="1.5"/>)"},
       {"check", R"(<path d="m5 12.5 4.5 4.5L19 7.5"/>)"},
       {"pulse", R"(<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>)"},
       {"cpu", R"(<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>

@@ -136,7 +136,9 @@ int main(int argc, char* argv[]) {
     else
       qWarning("Invalid --window-size '%s', expected WIDTHxHEIGHT", qPrintable(cli.value(sizeOpt)));
   }
-  w.show();
+  // The tray and the panel can outlive the window; MainWindow::closeEvent decides.
+  QApplication::setQuitOnLastWindowClosed(false);
+  if (!w.startsInTray() || cli.isSet(shotOpt) || cli.isSet(pageOpt)) w.show();
   samplerPtr->start(okInterval ? interval : 1000);
 
   if (cli.isSet(shotOpt)) {

@@ -1,4 +1,5 @@
 #include <clocale>
+#include <cmath>
 
 #include "Devices.h"
 #include "Format.h"
@@ -75,6 +76,26 @@ TEST(format_helpers) {
   CHECK_EQ(lhw::formatDuration(3 * 86400 + 4 * 3600 + 12 * 60), std::string("3d 4h 12m"));
   CHECK_EQ(lhw::formatDuration(750), std::string("12m 30s"));
   CHECK_EQ(lhw::formatDuration(-5), std::string("0m 00s"));
+}
+
+TEST(format_compact_fits_a_tray_icon) {
+  CHECK_EQ(lhw::formatCompact(45.4, 3), std::string("45"));
+  CHECK_EQ(lhw::formatCompact(45.6, 3), std::string("46"));
+  CHECK_EQ(lhw::formatCompact(3.46, 3), std::string("3.5"));
+  CHECK_EQ(lhw::formatCompact(3.46, 3, ','), std::string("3,5"));
+  CHECK_EQ(lhw::formatCompact(3.0, 3), std::string("3"));
+  CHECK_EQ(lhw::formatCompact(9.97, 3), std::string("10"));
+  CHECK_EQ(lhw::formatCompact(100, 3), std::string("100"));
+  CHECK_EQ(lhw::formatCompact(1234, 3), std::string("1k"));
+  CHECK_EQ(lhw::formatCompact(1234, 4), std::string("1234"));
+  CHECK_EQ(lhw::formatCompact(12345, 4), std::string("12k"));
+  CHECK_EQ(lhw::formatCompact(1500, 3), std::string("2k"));
+  CHECK_EQ(lhw::formatCompact(1500000, 4), std::string("1.5M"));
+  CHECK_EQ(lhw::formatCompact(-5.2, 3), std::string("-5"));
+  CHECK_EQ(lhw::formatCompact(-0.02, 3), std::string("0"));
+  CHECK_EQ(lhw::formatCompact(0.04, 3), std::string("0"));
+  CHECK_EQ(lhw::formatCompact(std::nan(""), 3), std::string("-"));
+  CHECK_EQ(lhw::formatCompact(1e18, 4), std::string("1000000T"));  // the shortest it has
 }
 
 TEST(parse_double_ignores_locale) {

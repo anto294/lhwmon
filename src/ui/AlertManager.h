@@ -56,6 +56,8 @@ class AlertManager : public QObject {
   void test(const Alert& alert);
 
   void onSnapshot();
+  // Ids of the channels with an alert raised right now.
+  QStringList raisedChannels() const;
 
   static QByteArray toJson(const QList<Alert>& alerts);
   static QList<Alert> fromJson(const QByteArray& json);

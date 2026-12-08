@@ -45,15 +45,7 @@ SensorLogger::SensorLogger(ChannelCatalog* catalog, QString machineKey, QObject*
     : QObject(parent), catalog_(catalog), machineKey_(std::move(machineKey)) {
   const QByteArray json = QSettings().value(QStringLiteral("logging/") + machineKey_).toByteArray();
   if (json.isEmpty()) {
-    // First visit: the processor temperature and load, and the graphics cards'.
-    const auto& all = catalog_->channels();
-    for (const auto& ch : all) {
-      if (ch.id == QLatin1String("cpu:load") ||
-          (ch.id.startsWith(QLatin1String("gpu:")) &&
-           (ch.id.endsWith(QLatin1String(":temp")) || ch.id.endsWith(QLatin1String(":load")))))
-        settings_.channels << ch.id;
-    }
-    if (const int cpu = catalog_->cpuTemperature(); cpu >= 0) settings_.channels.prepend(all[cpu].id);
+    settings_.channels = catalog_->defaultChannels();
   } else {
     settings_ = LogSettings::fromJson(json);
   }

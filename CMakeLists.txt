@@ -77,7 +77,11 @@ add_executable(lhwmon
     src/ui/SummaryPage.cpp
     src/ui/SensorsPage.cpp
     src/ui/SensorPrefs.cpp
+    src/ui/ChannelPicker.cpp
     src/ui/Channels.cpp
+    src/ui/CompactPanel.cpp
+    src/ui/Desktop.cpp
+    src/ui/DesktopPage.cpp
     src/ui/GraphsPage.cpp
     src/ui/SensorLogger.cpp
     src/ui/LoggingPage.cpp

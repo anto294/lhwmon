@@ -7,6 +7,15 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Tray and panel** page. A tray icon shows the reading of a sensor you
+  pick (the processor temperature at first) and turns red while an alert
+  is raised; hovering it lists the panel's readings. Click it to show or
+  hide the window, middle click for the panel; its menu also starts and
+  stops recording. Closing the window can keep lhwmon running in the
+  tray, and lhwmon can start there. The compact panel is a small
+  borderless window with the readings you tick, in a column or a row,
+  in three text sizes and with a see-through background; it stays on top
+  of other windows, is dragged anywhere and shows alerts in red.
 - **Alerts** page. An alert watches any sensor (or CPU, memory, GPU and
   network figure): above or below a threshold, for at least so many
   seconds. Then it shows a desktop notification, plays the warning sound

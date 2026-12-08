@@ -42,6 +42,11 @@ back to how it was when lhwmon exits, crashes or stops answering.
   command (with the reading in its environment). Hysteresis and a quiet
   time keep a reading that hovers around the threshold from firing again
   and again; a list keeps what happened.
+- **Tray and panel**: a tray icon that shows a reading of your choice
+  (red while an alert is raised) and more readings on hover, with a menu
+  to open the window, the panel or start recording; lhwmon can keep
+  running there when the window is closed, or start there. A small
+  borderless panel with a few readings stays on top of other windows.
 - **Processor**: per-core load and clock, preferred cores, frequency driver,
   governor, energy preference and boost, idle states, caches, instruction-set
   extensions and x86-64 level, CPU vulnerabilities and mitigations, package
@@ -163,7 +168,7 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `desktop`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
