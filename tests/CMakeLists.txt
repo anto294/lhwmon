@@ -27,6 +27,7 @@ add_executable(lhwcore_tests
     test_diagnostics.cpp
     test_boardprofiles.cpp
     test_report.cpp
+    test_stress.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 # End-to-end test spawns the real helper against a synthetic tree.

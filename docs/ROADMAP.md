@@ -161,11 +161,14 @@ Guiding rules for every step:
     parts chosen in Expert mode with a preview; a privacy option, on by
     default, that leaves out serial numbers, MAC addresses (also inside
     free text), UUIDs, host name, network addresses and Wi-Fi network name.
+23. **Stability test.** Checked loads on processor (integer, floating point
+    with AVX2/FMA), caches, memory and GPU (OpenGL off-screen), live charts,
+    throttling detection (throttle counters, clock drop under load, NVIDIA
+    reasons), safety stop at a temperature limit, verdict with events and
+    sensor peaks; `--stability-test <seconds>` with an exit code.
 
 ## Next: tools
 
-23. **Stability test.** CPU, FPU, cache, memory and GPU load with live
-    graphs, throttling detection and a summary of peaks.
 24. **Benchmarks.** Memory and cache bandwidth/latency, CPU integer, FPU,
     crypto (AES, SHA-3) and compression tests, with saved results to compare.
 25. **Disk benchmark.** Read tests (sequential, random, access time); write

@@ -144,6 +144,9 @@ jobs:
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page os/boots --screenshot smoke-os-boots.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page fans --screenshot smoke-fans.png
           QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode expert --page fans/tuning --screenshot smoke-fans-tuning.png
+          QT_QPA_PLATFORM=offscreen timeout 30 build/lhwmon --mode basic --page stability --screenshot smoke-stability.png
+          # A short real test: every load must run and find no errors (exit 0).
+          QT_QPA_PLATFORM=offscreen timeout 60 build/lhwmon --mode expert --stability-test 6 --screenshot smoke-stability-results.png
 
       - name: Package AppImage
         run: bash ci/package-appimage.sh build/lhwmon ${{ matrix.appimage_arch }} lhwmon-linux-${{ matrix.arch }}

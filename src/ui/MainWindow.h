@@ -30,6 +30,7 @@ class StoragePage;
 class FansPage;
 class DiagnosticsPage;
 class ReportPage;
+class StabilityPage;
 class FanManager;
 class SensorLogger;
 class LoggingPage;
@@ -60,6 +61,7 @@ class MainWindow : public QMainWindow {
   // Writes the whole report to `file`, the format from its extension
   // (--report on the command line). False with `error` set on failure.
   bool writeReport(const QString& file, bool privacy, QString* error) const;
+  StabilityPage* stabilityPage() const { return stability_; }
 
  protected:
   void closeEvent(QCloseEvent* e) override;
@@ -99,6 +101,7 @@ class MainWindow : public QMainWindow {
   FanManager* fanManager_ = nullptr;
   FansPage* fans_ = nullptr;
   DiagnosticsPage* diagnostics_ = nullptr;
+  StabilityPage* stability_ = nullptr;
   ReportPage* report_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;

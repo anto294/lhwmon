@@ -49,10 +49,12 @@ add_library(lhwcore STATIC
     src/core/Diagnostics.cpp
     src/core/BoardProfiles.cpp
     src/core/Report.cpp
+    src/core/Stress.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
-target_link_libraries(lhwcore PUBLIC ${CMAKE_DL_LIBS})
+find_package(Threads REQUIRED)
+target_link_libraries(lhwcore PUBLIC ${CMAKE_DL_LIBS} Threads::Threads)
 
 # The only part that runs as root (through pkexec): lhwcore and libc, no Qt.
 add_executable(lhwmon-helper src/helper/main.cpp)
@@ -109,6 +111,8 @@ add_executable(lhwmon
     src/ui/DiagnosticsPage.cpp
     src/ui/ReportBuilder.cpp
     src/ui/ReportPage.cpp
+    src/ui/GpuStress.cpp
+    src/ui/StabilityPage.cpp
     src/ui/MainWindow.cpp
     resources/resources.qrc
 )

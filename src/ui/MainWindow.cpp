@@ -45,6 +45,7 @@
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "SensorsPage.h"
+#include "StabilityPage.h"
 #include "StoragePage.h"
 #include "SummaryPage.h"
 #include "Theme.h"
@@ -220,6 +221,10 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   sensors_->setSuggestions(diagnostics_->problemCount());
   connect(diagnostics_, &DiagnosticsPage::problemsChanged, sensors_, &SensorsPage::setSuggestions);
   connect(sensors_, &SensorsPage::diagnosticsRequested, this, [this] { showPage(QStringLiteral("diagnostics")); });
+  stability_ = new StabilityPage(catalog_, profile_, sampler_->fs());
+  addPage({QStringLiteral("stability"), tr("Stability test"),
+           tr("Full load on processor, memory and graphics card, every result checked"), QStringLiteral("flame"),
+           tr("Tools"), stability_});
   report_ = new ReportPage(
       [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
@@ -456,7 +461,8 @@ QStringList MainWindow::pageIds() {
           QStringLiteral("processor"), QStringLiteral("memory"),      QStringLiteral("graphics"),
           QStringLiteral("storage"),   QStringLiteral("network"),     QStringLiteral("board"),
           QStringLiteral("devices"),   QStringLiteral("power"),       QStringLiteral("os"),
-          QStringLiteral("fans"),      QStringLiteral("diagnostics"), QStringLiteral("report")};
+          QStringLiteral("fans"),      QStringLiteral("diagnostics"), QStringLiteral("stability"),
+          QStringLiteral("report")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -495,6 +501,7 @@ void MainWindow::setExpert(bool expert) {
   alertsPage_->setExpert(expert);
   desktopPage_->setExpert(expert);
   diagnostics_->setExpert(expert);
+  stability_->setExpert(expert);
   report_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
@@ -522,6 +529,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   power_->onSnapshot(s);
   os_->onSnapshot(s);
   fanManager_->onSnapshot(s);
+  stability_->onSnapshot(s);
   statusLeft_->setText(
       tr("%1 sensors on %2 chips  ·  updated %3")
           .arg(sampler_->sensorCount())

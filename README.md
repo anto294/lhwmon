@@ -136,6 +136,16 @@ back to how it was when lhwmon exits, crashes or stops answering.
   Wi-Fi network name are left out unless you untick the option. Expert
   mode picks the parts and shows a preview. `lhwmon --report file.html`
   writes one without opening the window.
+- **Stability test**: full load on the processor (integer and floating
+  point, with AVX2/FMA where available), its caches, a large share of the
+  memory and the graphics card (OpenGL), and every result is checked, so an
+  unstable overclock, undervolt or faulty memory shows up as errors and not
+  only as heat. Live charts of temperature, clock, power and load;
+  throttling detection (thermal throttle counters, clock falling under
+  load, NVIDIA limit reasons); a safety stop at a temperature limit; then a
+  verdict, the events and the minimum, average and maximum of the sensors.
+  Expert mode sets threads, memory share, limit and stop on error.
+  `lhwmon --stability-test 600` runs one from the command line.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -230,6 +240,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
+| `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |
 | `--window-size <WxH>` | Initial window size, e.g. `1320x860` |

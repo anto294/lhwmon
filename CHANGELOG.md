@@ -5,6 +5,25 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- **Stability test** page (Tools): the processor (integer and floating
+  point, with AVX2 and FMA where the processor has them), its caches, a
+  large share of the free memory and the graphics card (an OpenGL shader
+  drawn off-screen) at full load, with every result checked: calculations
+  must give the same answer as at the start, memory and cache must read
+  back what was written, the GPU's picture must match its first frame.
+  Live charts of temperature, clock, power and load for processor and
+  graphics card; throttling detection (Intel thermal throttle counters, the
+  processor clock falling more than 10 % below its best under the same
+  load, NVIDIA clock limit reasons); a safety stop at a temperature limit
+  (95 °C by default). At the end a verdict, the events with their times and
+  the minimum, average and maximum of every sensor during the test. Expert
+  mode sets the threads, the share of memory, the limit and whether to stop
+  at the first error, and shows the checked rounds of each load.
+  `--stability-test <seconds>` runs one from the command line, with an exit
+  code for scripts.
+
 ## [v0.5.0] - 2026-12-08
 
 ### Added

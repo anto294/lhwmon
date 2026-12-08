@@ -22,6 +22,7 @@
 #include "SysFs.h"
 #include "Theme.h"
 #include "ui/MainWindow.h"
+#include "ui/StabilityPage.h"
 
 int main(int argc, char* argv[]) {
   // "pkexec lhwmon.AppImage --helper": root cannot enter the user's FUSE
@@ -91,7 +92,14 @@ int main(int argc, char* argv[]) {
       QStringLiteral("file"));
   QCommandLineOption identifiersOpt(QStringLiteral("report-identifiers"),
                                     QApplication::translate("main", "Keep identifiers in the --report file."));
-  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt});
+  QCommandLineOption stabilityOpt(
+      QStringLiteral("stability-test"),
+      QApplication::translate("main",
+                              "Run the stability test for this many seconds with the loads last chosen on its page, "
+                              "then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot. With "
+                              "--screenshot, the picture is taken at the end."),
+      QStringLiteral("seconds"));
+  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt});
   cli.process(app);
 
   theme::apply(app);
@@ -174,6 +182,29 @@ int main(int argc, char* argv[]) {
   if (!w.startsInTray() || cli.isSet(shotOpt) || cli.isSet(pageOpt)) w.show();
   samplerPtr->start(okInterval ? interval : 1000);
 
+  if (cli.isSet(stabilityOpt)) {
+    bool okSeconds = false;
+    const double seconds = cli.value(stabilityOpt).toDouble(&okSeconds);
+    if (!okSeconds || seconds <= 0) {
+      std::fprintf(stderr, "%s\n", qPrintable(QApplication::translate("main", "Invalid --stability-test duration")));
+      return 2;
+    }
+    if (!cli.isSet(pageOpt)) w.showPage(QStringLiteral("stability"));
+    const QString file = cli.isSet(shotOpt) ? cli.value(shotOpt) : QString();
+    QObject::connect(w.stabilityPage(), &StabilityPage::finished, &w, [&w, file](int result) {
+      // A moment for the results to paint.
+      QTimer::singleShot(600, &w, [&w, file, result] {
+        if (!file.isEmpty() && !w.grab().save(file)) {
+          QApplication::exit(2);
+          return;
+        }
+        QApplication::exit(result);
+      });
+    });
+    // After the first readings: free memory is known by then.
+    QTimer::singleShot(1500, &w, [&w, seconds] { w.stabilityPage()->startTest(seconds); });
+    return QApplication::exec();
+  }
   if (cli.isSet(shotOpt)) {
     const QString file = cli.value(shotOpt);
     QTimer::singleShot(4500, &w, [&w, file] {
