@@ -29,6 +29,7 @@ class OsPage;
 class StoragePage;
 class FansPage;
 class DiagnosticsPage;
+class ReportPage;
 class FanManager;
 class SensorLogger;
 class LoggingPage;
@@ -56,6 +57,9 @@ class MainWindow : public QMainWindow {
   // "Start in the tray" is on and there is a tray to start in.
   bool startsInTray() const;
   void showAbout();
+  // Writes the whole report to `file`, the format from its extension
+  // (--report on the command line). False with `error` set on failure.
+  bool writeReport(const QString& file, bool privacy, QString* error) const;
 
  protected:
   void closeEvent(QCloseEvent* e) override;
@@ -95,6 +99,7 @@ class MainWindow : public QMainWindow {
   FanManager* fanManager_ = nullptr;
   FansPage* fans_ = nullptr;
   DiagnosticsPage* diagnostics_ = nullptr;
+  ReportPage* report_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;
   AlertManager* alerts_ = nullptr;
@@ -106,4 +111,5 @@ class MainWindow : public QMainWindow {
   QToolButton* basicButton_ = nullptr;
   QToolButton* expertButton_ = nullptr;
   bool expert_ = false;
+  std::unique_ptr<Snapshot> last_;  // the latest readings, for the report
 };

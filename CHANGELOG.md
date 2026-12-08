@@ -7,6 +7,18 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Report** page (Tools): everything the pages show in one file, as a web
+  page (HTML, readable in light and dark), plain text (for a forum post or
+  an email) or JSON (for scripts): summary, operating system, motherboard
+  and firmware, processor, memory and its modules, graphics cards and
+  monitors, drives with their partitions and health, network, PCI and USB
+  devices, power, and every sensor reading. Save it or copy it. Serial
+  numbers, MAC addresses, UUIDs, the host name, network addresses and the
+  Wi-Fi network name are left out unless you untick the option (in JSON
+  their keys are dropped). Expert mode picks the parts and shows a preview
+  of exactly what will be saved. `--report <file>` writes one from the
+  command line without opening the window (`--report-identifiers` keeps
+  the identifiers).
 - **Board profiles**: on over a hundred known motherboards (ASRock, ASUS,
   Biostar, Gigabyte, Intel, MSI, Supermicro) the Super I/O channels get
   the board's own names and scaling, so `in4` reads "+12V" at 12 V instead

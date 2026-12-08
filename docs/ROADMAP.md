@@ -156,10 +156,14 @@ Guiding rules for every step:
     included) and unwired inputs, matched by DMI board vendor and name
     (MSI by its MS-xxxx code); user names and corrections still win.
 
+22. **Report.** Report page and `--report <file>`: every page's data as
+    self-contained HTML, aligned plain text or JSON (stable English keys),
+    parts chosen in Expert mode with a preview; a privacy option, on by
+    default, that leaves out serial numbers, MAC addresses (also inside
+    free text), UUIDs, host name, network addresses and Wi-Fi network name.
+
 ## Next: tools
 
-22. **Report.** HTML, plain text and JSON report of every page, with a
-    privacy option that leaves out serial numbers and MAC addresses.
 23. **Stability test.** CPU, FPU, cache, memory and GPU load with live
     graphs, throttling detection and a summary of peaks.
 24. **Benchmarks.** Memory and cache bandwidth/latency, CPU integer, FPU,

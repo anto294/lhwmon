@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDir>
+#include <QFileInfo>
 #include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
@@ -16,6 +17,7 @@
 
 #include "Hwmon.h"
 #include "PciIds.h"
+#include "Report.h"
 #include "Sampler.h"
 #include "SysFs.h"
 #include "Theme.h"
@@ -81,7 +83,15 @@ int main(int argc, char* argv[]) {
   QCommandLineOption modeOpt(QStringLiteral("mode"),
                              QApplication::translate("main", "Interface mode: basic or expert (saved)."),
                              QStringLiteral("mode"));
-  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt});
+  QCommandLineOption reportOpt(
+      QStringLiteral("report"),
+      QApplication::translate("main",
+                              "Write a report of the whole machine (.html, .txt or .json) without opening the window, "
+                              "then quit. Serial numbers, MAC addresses and other identifiers are left out."),
+      QStringLiteral("file"));
+  QCommandLineOption identifiersOpt(QStringLiteral("report-identifiers"),
+                                    QApplication::translate("main", "Keep identifiers in the --report file."));
+  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt});
   cli.process(app);
 
   theme::apply(app);
@@ -135,6 +145,29 @@ int main(int argc, char* argv[]) {
       w.resize(qMax(ww, w.minimumWidth()), qMax(hh, w.minimumHeight()));
     else
       qWarning("Invalid --window-size '%s', expected WIDTHxHEIGHT", qPrintable(cli.value(sizeOpt)));
+  }
+  if (cli.isSet(reportOpt)) {
+    // The second round of readings has rates (traffic, load) as well.
+    const QString file = cli.value(reportOpt);
+    if (!lhw::reportFormatFromExtension(QFileInfo(file).suffix().toStdString(), nullptr)) {
+      std::fprintf(stderr, "%s\n",
+                   qPrintable(QApplication::translate("main", "Unknown report format: use .html, .txt or .json")));
+      return 2;
+    }
+    const bool privacy = !cli.isSet(identifiersOpt);
+    auto rounds = std::make_shared<int>(0);
+    QObject::connect(samplerPtr, &Sampler::sampled, &w, [&w, file, privacy, rounds] {
+      if (++*rounds != 2) return;
+      QString error;
+      if (!w.writeReport(file, privacy, &error)) {
+        std::fprintf(stderr, "%s: %s\n", qPrintable(file), qPrintable(error));
+        QApplication::exit(1);
+        return;
+      }
+      QApplication::exit(0);
+    });
+    samplerPtr->start(1000);
+    return QApplication::exec();
   }
   // The tray and the panel can outlive the window; MainWindow::closeEvent decides.
   QApplication::setQuitOnLastWindowClosed(false);

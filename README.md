@@ -129,6 +129,12 @@ back to how it was when lhwmon exits, crashes or stops answering.
   (`drivetemp`), the processor's energy counters and NVIDIA readings
   (management library missing, reboot after a driver update, nouveau),
   and gives the commands to copy. The Sensors page links to it.
+- **Report**: everything the pages show in one file, as a web page (HTML),
+  plain text or JSON, saved or copied to paste into a forum post. Serial
+  numbers, MAC addresses, UUIDs, the host name, network addresses and the
+  Wi-Fi network name are left out unless you untick the option. Expert
+  mode picks the parts and shows a preview. `lhwmon --report file.html`
+  writes one without opening the window.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -188,9 +194,11 @@ the CI does.
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `desktop`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `fans`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `desktop`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `report`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
+| `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
+| `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |
 | `--window-size <WxH>` | Initial window size, e.g. `1320x860` |

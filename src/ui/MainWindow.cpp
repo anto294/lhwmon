@@ -3,9 +3,11 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDateTime>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
 #include <QStackedWidget>
@@ -37,6 +39,8 @@
 #include "PowerPage.h"
 #include "Privileges.h"
 #include "ProcessorPage.h"
+#include "ReportBuilder.h"
+#include "ReportPage.h"
 #include "Sampler.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
@@ -216,6 +220,10 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   sensors_->setSuggestions(diagnostics_->problemCount());
   connect(diagnostics_, &DiagnosticsPage::problemsChanged, sensors_, &SensorsPage::setSuggestions);
   connect(sensors_, &SensorsPage::diagnosticsRequested, this, [this] { showPage(QStringLiteral("diagnostics")); });
+  report_ = new ReportPage(
+      [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); });
+  addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
+           QStringLiteral("report"), tr("Tools"), scrolled(report_)});
 
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);
@@ -425,13 +433,29 @@ void MainWindow::addPage(const Page& page) {
   group->setExpanded(true);
 }
 
+bool MainWindow::writeReport(const QString& file, bool privacy, QString* error) const {
+  lhw::ReportFormat format{};
+  if (!lhw::reportFormatFromExtension(QFileInfo(file).suffix().toStdString(), &format)) {
+    if (error) *error = tr("Unknown report format: use .html, .txt or .json");
+    return false;
+  }
+  const lhw::Report report = ReportBuilder(profile_, last_.get(), catalog_).build();
+  const QByteArray data = QByteArray::fromStdString(lhw::renderReport(report, format, ReportBuilder::options(privacy)));
+  QSaveFile out(file);
+  if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit()) {
+    if (error) *error = out.errorString();
+    return false;
+  }
+  return true;
+}
+
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"),   QStringLiteral("sensors"),    QStringLiteral("graphs"),
-          QStringLiteral("logging"),   QStringLiteral("alerts"),     QStringLiteral("desktop"),
-          QStringLiteral("processor"), QStringLiteral("memory"),     QStringLiteral("graphics"),
-          QStringLiteral("storage"),   QStringLiteral("network"),    QStringLiteral("board"),
-          QStringLiteral("devices"),   QStringLiteral("power"),      QStringLiteral("os"),
-          QStringLiteral("fans"),      QStringLiteral("diagnostics")};
+  return {QStringLiteral("summary"),   QStringLiteral("sensors"),     QStringLiteral("graphs"),
+          QStringLiteral("logging"),   QStringLiteral("alerts"),      QStringLiteral("desktop"),
+          QStringLiteral("processor"), QStringLiteral("memory"),      QStringLiteral("graphics"),
+          QStringLiteral("storage"),   QStringLiteral("network"),     QStringLiteral("board"),
+          QStringLiteral("devices"),   QStringLiteral("power"),       QStringLiteral("os"),
+          QStringLiteral("fans"),      QStringLiteral("diagnostics"), QStringLiteral("report")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -470,10 +494,15 @@ void MainWindow::setExpert(bool expert) {
   alertsPage_->setExpert(expert);
   desktopPage_->setExpert(expert);
   diagnostics_->setExpert(expert);
+  report_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 
 void MainWindow::onSnapshot(const Snapshot& s) {
+  if (last_)
+    *last_ = s;
+  else
+    last_ = std::make_unique<Snapshot>(s);
   catalog_->update(s);
   summary_->onSnapshot(s);
   sensors_->onSnapshot(s);
