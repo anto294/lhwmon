@@ -7,6 +7,18 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Benchmarks** page (Tools): memory read, write and copy bandwidth and
+  latency; L1, L2 and L3 cache bandwidth and latency (sized from the
+  processor's caches); integer and double-precision multiply-add speed on
+  one thread and on all; AES-256 in counter mode (AES-NI or the ARMv8
+  crypto extension where present) and SHA3-256; LZ77 compression and
+  decompression. Every test checks its own results, so a machine that
+  computes wrong gets "Wrong result" and not a number. Each finished run is
+  saved and compared with an earlier one, test by test, as a percentage
+  (better in green, worse in red); the Saved tab puts any two runs side by
+  side. Expert mode picks the groups, the threads and the time per test,
+  and names, deletes, imports and exports runs to compare machines.
+  `--benchmark` runs them all from the command line and prints the results.
 - **Stability test** page (Tools): the processor (integer and floating
   point, with AVX2 and FMA where the processor has them), its caches, a
   large share of the free memory and the graphics card (an OpenGL shader
@@ -23,6 +35,13 @@ Notable changes to lhwmon, release by release. Format loosely follows
   at the first error, and shows the checked rounds of each load.
   `--stability-test <seconds>` runs one from the command line, with an exit
   code for scripts.
+
+### Fixed
+
+- The AVX2/FMA code of the stability test's floating-point load was only
+  picked on processors the compiler knew as Haswell or newer Intel ones:
+  AMD processors ran the plain copy. It is now chosen by the instructions
+  the processor has.
 
 ## [v0.5.0] - 2026-12-08
 

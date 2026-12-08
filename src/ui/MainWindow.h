@@ -31,6 +31,7 @@ class FansPage;
 class DiagnosticsPage;
 class ReportPage;
 class StabilityPage;
+class BenchmarkPage;
 class FanManager;
 class SensorLogger;
 class LoggingPage;
@@ -62,6 +63,7 @@ class MainWindow : public QMainWindow {
   // (--report on the command line). False with `error` set on failure.
   bool writeReport(const QString& file, bool privacy, QString* error) const;
   StabilityPage* stabilityPage() const { return stability_; }
+  BenchmarkPage* benchmarkPage() const { return benchmark_; }
 
  protected:
   void closeEvent(QCloseEvent* e) override;
@@ -102,6 +104,7 @@ class MainWindow : public QMainWindow {
   FansPage* fans_ = nullptr;
   DiagnosticsPage* diagnostics_ = nullptr;
   StabilityPage* stability_ = nullptr;
+  BenchmarkPage* benchmark_ = nullptr;
   ReportPage* report_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;

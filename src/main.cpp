@@ -21,6 +21,7 @@
 #include "Sampler.h"
 #include "SysFs.h"
 #include "Theme.h"
+#include "ui/BenchmarkPage.h"
 #include "ui/MainWindow.h"
 #include "ui/StabilityPage.h"
 
@@ -99,7 +100,14 @@ int main(int argc, char* argv[]) {
                               "then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot. With "
                               "--screenshot, the picture is taken at the end."),
       QStringLiteral("seconds"));
-  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt});
+  QCommandLineOption benchmarkOpt(
+      QStringLiteral("benchmark"),
+      QApplication::translate("main",
+                              "Run every benchmark, print the results, save them with the others, then quit: exit "
+                              "code 0 done, 1 a test computed wrong results, 2 it could not run. With --screenshot, "
+                              "the picture is taken at the end."));
+  cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
+                  benchmarkOpt});
   cli.process(app);
 
   theme::apply(app);
@@ -203,6 +211,23 @@ int main(int argc, char* argv[]) {
     });
     // After the first readings: free memory is known by then.
     QTimer::singleShot(1500, &w, [&w, seconds] { w.stabilityPage()->startTest(seconds); });
+    return QApplication::exec();
+  }
+  if (cli.isSet(benchmarkOpt)) {
+    if (!cli.isSet(pageOpt)) w.showPage(QStringLiteral("benchmark"));
+    const QString file = cli.isSet(shotOpt) ? cli.value(shotOpt) : QString();
+    QObject::connect(w.benchmarkPage(), &BenchmarkPage::finished, &w, [&w, file](int result) {
+      std::printf("%s\n", qPrintable(w.benchmarkPage()->resultsText()));
+      std::fflush(stdout);
+      QTimer::singleShot(600, &w, [&w, file, result] {
+        if (!file.isEmpty() && !w.grab().save(file)) {
+          QApplication::exit(2);
+          return;
+        }
+        QApplication::exit(result);
+      });
+    });
+    QTimer::singleShot(1500, &w, [&w] { w.benchmarkPage()->runAll(); });
     return QApplication::exec();
   }
   if (cli.isSet(shotOpt)) {

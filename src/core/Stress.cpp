@@ -81,7 +81,7 @@ uint64_t integerKernel(uint64_t seed, int rounds) {
 // heats a modern core the most. Each thread compares with itself, so the
 // two copies giving different (equally valid) results does not matter.
 #if defined(__x86_64__) && defined(__GNUC__) && !defined(__clang__) && defined(__linux__)
-__attribute__((target_clones("arch=haswell", "default")))
+__attribute__((target_clones("arch=x86-64-v3", "default")))
 #endif
 uint64_t floatKernel(uint64_t seed, int rounds) {
   constexpr int kLanes = 128;

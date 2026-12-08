@@ -146,6 +146,15 @@ back to how it was when lhwmon exits, crashes or stops answering.
   verdict, the events and the minimum, average and maximum of the sensors.
   Expert mode sets threads, memory share, limit and stop on error.
   `lhwmon --stability-test 600` runs one from the command line.
+- **Benchmarks**: memory read, write, copy and latency; L1, L2 and L3
+  cache bandwidth and latency; integer and floating-point speed on one and
+  on all threads; AES-256 (with the processor's AES instructions) and
+  SHA3-256; compression and decompression. Every test checks its own
+  results. Each run is saved and compared with an earlier one, test by
+  test; the Saved tab puts any two side by side, and Expert mode names,
+  deletes, imports and exports runs (to compare machines), picks the tests,
+  the threads and the time per test. `lhwmon --benchmark` runs them all
+  from the command line.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -240,6 +249,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
+| `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |

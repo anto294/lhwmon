@@ -166,11 +166,13 @@ Guiding rules for every step:
     throttling detection (throttle counters, clock drop under load, NVIDIA
     reasons), safety stop at a temperature limit, verdict with events and
     sensor peaks; `--stability-test <seconds>` with an exit code.
+24. **Benchmarks.** Memory and cache bandwidth and latency, integer and
+    floating point on one and all threads, AES-256 and SHA3-256,
+    compression; every result self-checked, runs saved and compared (any
+    two side by side, import and export); `--benchmark`.
 
 ## Next: tools
 
-24. **Benchmarks.** Memory and cache bandwidth/latency, CPU integer, FPU,
-    crypto (AES, SHA-3) and compression tests, with saved results to compare.
 25. **Disk benchmark.** Read tests (sequential, random, access time); write
     tests only on explicit, repeated confirmation.
 26. **Monitor test patterns.** Calibration, grid, colour and dead-pixel
