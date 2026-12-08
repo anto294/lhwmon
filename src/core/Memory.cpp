@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <sstream>
 
 namespace lhw {
@@ -369,14 +370,109 @@ std::optional<MemoryModule> decodeSpd(const std::vector<uint8_t>& spd) {
   return m;
 }
 
-std::vector<MemoryModule> readMemoryModules(const SysFs& fs) {
+namespace {
+
+std::string toHex(const std::vector<uint8_t>& bytes) {
+  static const char kDigits[] = "0123456789abcdef";
+  std::string out;
+  out.reserve(bytes.size() * 2);
+  for (const uint8_t b : bytes) {
+    out += kDigits[b >> 4];
+    out += kDigits[b & 0x0F];
+  }
+  return out;
+}
+
+std::optional<std::vector<uint8_t>> fromHex(const std::string& text) {
+  if (text.size() % 2 != 0) return std::nullopt;
+  const auto digit = [](char c) -> int {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+  };
+  std::vector<uint8_t> out(text.size() / 2);
+  for (size_t i = 0; i < out.size(); i++) {
+    const int hi = digit(text[2 * i]), lo = digit(text[2 * i + 1]);
+    if (hi < 0 || lo < 0) return std::nullopt;
+    out[i] = static_cast<uint8_t>(hi * 16 + lo);
+  }
+  return out;
+}
+
+constexpr const char* kSpdCacheHeader = "lhwmon-spd-cache 1";
+
+}  // namespace
+
+SpdCache SpdCache::load(const std::string& file) {
+  SpdCache cache;
+  std::ifstream in(file);
+  std::string line;
+  if (!std::getline(in, line) || line != kSpdCacheHeader) return cache;
+  while (std::getline(in, line)) {
+    std::istringstream fields(line);
+    std::string dev, identity, image;
+    if (!(fields >> dev >> identity >> image)) return {};
+    auto id = fromHex(identity), img = fromHex(image);
+    if (!id || !img || id->empty() || img->empty()) return {};
+    cache.entries[dev] = {std::move(*id), std::move(*img)};
+  }
+  return cache;
+}
+
+bool SpdCache::save(const std::string& file) const {
+  // Written aside and renamed: a crash never leaves half a cache.
+  const std::string tmp = file + ".tmp";
+  {
+    std::ofstream out(tmp, std::ios::trunc);
+    if (!out) return false;
+    out << kSpdCacheHeader << '\n';
+    for (const auto& [dev, e] : entries) out << dev << ' ' << toHex(e.identity) << ' ' << toHex(e.image) << '\n';
+    if (!out.flush()) return false;
+  }
+  return std::rename(tmp.c_str(), file.c_str()) == 0;
+}
+
+std::vector<uint8_t> spdIdentity(const SysFs& fs, const std::string& eepromPath) {
+  const auto type = fs.readBytesAt(eepromPath, 2, 1);
+  if (!type || type->size() != 1) return {};
+  std::vector<std::pair<size_t, size_t>> ranges;  // offset, count
+  if ((*type)[0] == 0x0C) {
+    // DDR4: CRCs of blocks 0 and 1, then maker, location, date, serial, part number.
+    ranges = {{126, 2}, {254, 2}, {320, 29}};
+  } else if ((*type)[0] == 0x12) {
+    // DDR5: CRC of the base block, then the same manufacturing fields.
+    ranges = {{510, 2}, {512, 39}};
+  } else {
+    return {};
+  }
+  std::vector<uint8_t> id = *type;
+  for (const auto& [offset, count] : ranges) {
+    const auto part = fs.readBytesAt(eepromPath, offset, count);
+    if (!part || part->size() != count) return {};
+    id.insert(id.end(), part->begin(), part->end());
+  }
+  return id;
+}
+
+std::vector<MemoryModule> readMemoryModules(const SysFs& fs, SpdCache* cache, bool* cacheChanged) {
   std::vector<MemoryModule> out;
+  std::map<std::string, SpdCache::Entry> seen;
   const std::string base = "/sys/bus/i2c/devices/";
   for (const std::string& dev : fs.list(base)) {
     const std::string name = fs.readText(base + dev + "/name").value_or("");
     if (name != "ee1004" && name != "spd5118") continue;
-    auto bytes = fs.readBytes(base + dev + "/eeprom", 1024);
+    const std::string eeprom = base + dev + "/eeprom";
+    std::optional<std::vector<uint8_t>> bytes;
+    std::vector<uint8_t> identity;
+    if (cache) {
+      identity = spdIdentity(fs, eeprom);
+      const auto hit = cache->entries.find(dev);
+      if (!identity.empty() && hit != cache->entries.end() && hit->second.identity == identity)
+        bytes = hit->second.image;
+    }
+    if (!bytes) bytes = fs.readBytes(eeprom, 1024);
     if (!bytes) continue;
+    if (cache && !identity.empty()) seen[dev] = {identity, *bytes};
     auto m = decodeSpd(*bytes);
     if (!m) continue;
     m->device = dev;
@@ -403,6 +499,17 @@ std::vector<MemoryModule> readMemoryModules(const SysFs& fs) {
   std::sort(out.begin(), out.end(), [](const MemoryModule& a, const MemoryModule& b) {
     return a.device.size() != b.device.size() ? a.device.size() < b.device.size() : a.device < b.device;
   });
+  if (cache) {
+    // Only the modules present now: a removed one leaves the cache too.
+    const auto same = [](const auto& a, const auto& b) {
+      return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](const auto& x, const auto& y) {
+               return x.first == y.first && x.second.identity == y.second.identity && x.second.image == y.second.image;
+             });
+    };
+    const bool changed = !same(cache->entries, seen);
+    cache->entries = std::move(seen);
+    if (cacheChanged) *cacheChanged = changed;
+  }
   return out;
 }
 

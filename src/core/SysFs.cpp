@@ -1,5 +1,8 @@
 #include "SysFs.h"
 
+#include <fcntl.h>
+#include <unistd.h>
+
 #include <algorithm>
 #include <cctype>
 #include <cerrno>
@@ -51,6 +54,28 @@ std::optional<std::vector<uint8_t>> SysFs::readBytes(const std::string& path, si
   in.read(reinterpret_cast<char*>(data.data()), static_cast<std::streamsize>(maxBytes));
   if (in.bad()) return std::nullopt;
   data.resize(static_cast<size_t>(in.gcount()));
+  return data;
+}
+
+std::optional<std::vector<uint8_t>> SysFs::readBytesAt(const std::string& path, size_t offset, size_t count) const {
+  // pread, not a stream: a stream fills its whole buffer, and on an SPD
+  // EEPROM every byte read costs milliseconds.
+  const int fd = ::open(resolve(path).c_str(), O_RDONLY | O_CLOEXEC);
+  if (fd < 0) return std::nullopt;
+  std::vector<uint8_t> data(count);
+  size_t got = 0;
+  while (got < count) {
+    const ssize_t n = ::pread(fd, data.data() + got, count - got, static_cast<off_t>(offset + got));
+    if (n < 0 && errno == EINTR) continue;
+    if (n < 0) {
+      ::close(fd);
+      return std::nullopt;
+    }
+    if (n == 0) break;
+    got += static_cast<size_t>(n);
+  }
+  ::close(fd);
+  data.resize(got);
   return data;
 }
 

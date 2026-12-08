@@ -1,3 +1,5 @@
+#include <filesystem>
+
 #include "Memory.h"
 #include "TestSupport.h"
 
@@ -224,4 +226,69 @@ TEST(zram_and_zswap) {
   CHECK(zs->enabled);
   CHECK_EQ(zs->compressor, std::string("zstd"));
   CHECK_EQ(zs->maxPoolPercent, 20);
+}
+
+TEST(spd_cache_reads_only_the_identity_of_known_modules) {
+  test::FakeRoot root;
+  const auto image = ddr4Spd();
+  const auto putImage = [&root](const std::vector<uint8_t>& spd) {
+    root.put("/sys/bus/i2c/devices/1-0050/eeprom", std::string(spd.begin(), spd.end()), false);
+  };
+  root.put("/sys/bus/i2c/devices/1-0050/name", "ee1004");
+  putImage(image);
+  const SysFs fs(root.root());
+  const uint64_t size = readMemoryModules(fs).at(0).sizeBytes;
+  CHECK(size > 0);
+
+  // First start: read in full, remembered.
+  SpdCache cache;
+  bool changed = false;
+  CHECK_EQ(readMemoryModules(fs, &cache, &changed).size(), size_t(1));
+  CHECK(changed);
+  CHECK_EQ(cache.entries.size(), size_t(1));
+  CHECK(cache.entries.at("1-0050").image == image);
+
+  // A byte outside the identity changes: the cached image is used.
+  auto edited = image;
+  edited[4] = static_cast<uint8_t>(edited[4] + 1);  // density
+  putImage(edited);
+  auto mods = readMemoryModules(fs, &cache, &changed);
+  CHECK(!changed);
+  CHECK_EQ(mods.at(0).sizeBytes, size);
+  CHECK(readMemoryModules(fs).at(0).sizeBytes != size);  // what a full read gives
+
+  // Another module (part number differs): read in full again.
+  edited[340] = 'X';
+  putImage(edited);
+  mods = readMemoryModules(fs, &cache, &changed);
+  CHECK(changed);
+  CHECK(mods.at(0).sizeBytes != size);
+  CHECK(cache.entries.at("1-0050").image == edited);
+
+  // Saved and loaded back; a damaged file is an empty cache.
+  const std::string file = root.root() + "/spd.cache";
+  CHECK(cache.save(file));
+  const SpdCache loaded = SpdCache::load(file);
+  CHECK_EQ(loaded.entries.size(), size_t(1));
+  CHECK(loaded.entries.at("1-0050").identity == cache.entries.at("1-0050").identity);
+  CHECK(loaded.entries.at("1-0050").image == edited);
+  root.put("/spd.cache", "lhwmon-spd-cache 1\n1-0050 zz 00");
+  CHECK(SpdCache::load(file).entries.empty());
+  CHECK(SpdCache::load(root.root() + "/missing").entries.empty());
+
+  // The module is gone: so is its entry.
+  std::filesystem::remove_all(root.root() + "/sys/bus/i2c/devices/1-0050");
+  CHECK(readMemoryModules(fs, &cache, &changed).empty());
+  CHECK(changed);
+  CHECK(cache.entries.empty());
+}
+
+TEST(spd_identity_of_unknown_types_is_empty) {
+  test::FakeRoot root;
+  std::vector<uint8_t> ddr3(256, 0);
+  ddr3[2] = 0x0B;
+  root.put("/eeprom", std::string(ddr3.begin(), ddr3.end()), false);
+  const SysFs fs(root.root());
+  CHECK(spdIdentity(fs, "/eeprom").empty());
+  CHECK(spdIdentity(fs, "/missing").empty());
 }

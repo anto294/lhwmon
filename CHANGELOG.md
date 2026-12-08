@@ -5,6 +5,14 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Faster start: the memory modules' SPD EEPROMs, which take over a second
+  each to read, are kept in the user's cache (`~/.cache/lhwmon`); later
+  starts only check a few identifying bytes of each module (about 0.1 s)
+  and read it again in full only when it changed. On a PC with four DDR4
+  modules the window now appears in about 1 second instead of 6.
+
 ## [v0.4.0] - 2026-12-08
 
 ### Added

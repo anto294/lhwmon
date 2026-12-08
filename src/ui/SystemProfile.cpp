@@ -1,5 +1,8 @@
 #include "SystemProfile.h"
 
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
 #include <QSysInfo>
 
 #include "ProcStats.h"
@@ -50,7 +53,19 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.pciDevices = lhw::readPciDevices(fs, pciIds);
   p.usbDevices = lhw::readUsbDevices(fs, usbIds);
   if (auto m = lhw::readMemInfo(fs)) p.memTotal = m->total;
-  p.modules = lhw::readMemoryModules(fs);
+  if (fs.root().empty()) {
+    // SPD EEPROMs are slow (over a second per module): keep their images in
+    // the user's cache, so later starts only check that they are the same.
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    const std::string file = QDir(dir).filePath(QStringLiteral("spd.cache")).toStdString();
+    auto cache = lhw::SpdCache::load(file);
+    bool changed = false;
+    p.modules = lhw::readMemoryModules(fs, &cache, &changed);
+    if (changed && QDir().mkpath(dir) && cache.save(file))
+      QFile::setPermissions(QString::fromStdString(file), QFile::ReadOwner | QFile::WriteOwner);
+  } else {
+    p.modules = lhw::readMemoryModules(fs);
+  }
   p.dmiFields = lhw::readDmiFields(fs);
   p.firmware = lhw::readFirmware(fs);
   p.tpm = lhw::readTpm(fs);

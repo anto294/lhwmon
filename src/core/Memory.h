@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -82,8 +83,30 @@ struct MemoryModule {
 // Decodes a DDR4 or DDR5 SPD image; other types come back with only `type`
 // filled. nullopt for something that is not an SPD.
 std::optional<MemoryModule> decodeSpd(const std::vector<uint8_t>& spd);
+// SPD images read before. An EEPROM is slow to read (about 1.3 s for a
+// DDR4 module's 512 bytes over SMBus), so later starts read only the few
+// bytes that identify the image and take the rest from here when they match.
+struct SpdCache {
+  struct Entry {
+    std::vector<uint8_t> identity;  // spdIdentity() when it was read
+    std::vector<uint8_t> image;
+  };
+  std::map<std::string, Entry> entries;  // by i2c device, "1-0050"
+
+  // A missing or damaged file gives an empty cache.
+  static SpdCache load(const std::string& file);
+  bool save(const std::string& file) const;
+};
+
+// The bytes that tell one SPD image from another: its type, the CRCs of
+// its blocks, maker, date, serial and part number. Empty for a type
+// without a known layout (then the image is always read in full).
+std::vector<uint8_t> spdIdentity(const SysFs& fs, const std::string& eepromPath);
+
 // Every module whose SPD the kernel exposes (ee1004, spd5118 drivers).
-std::vector<MemoryModule> readMemoryModules(const SysFs& fs);
+// With a cache, unchanged images come from it, and it is updated to the
+// modules found (returns whether it changed through `cacheChanged`).
+std::vector<MemoryModule> readMemoryModules(const SysFs& fs, SpdCache* cache = nullptr, bool* cacheChanged = nullptr);
 
 // "Corsair" for a JEDEC JEP106 manufacturer code as SPD stores it (number
 // of continuation codes, then the id byte; parity bits included).

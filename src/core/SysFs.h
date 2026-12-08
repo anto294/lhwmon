@@ -30,6 +30,8 @@ class SysFs {
   std::optional<int64_t> readInt(const std::string& path) const;
   // Raw bytes (EDID blobs and the like), at most `maxBytes`.
   std::optional<std::vector<uint8_t>> readBytes(const std::string& path, size_t maxBytes = 64 * 1024) const;
+  // `count` bytes from `offset` (fewer at the end of the file).
+  std::optional<std::vector<uint8_t>> readBytesAt(const std::string& path, size_t offset, size_t count) const;
 
   bool exists(const std::string& path) const;
   bool isDir(const std::string& path) const;
