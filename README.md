@@ -5,6 +5,7 @@
 [![License: GPL v3+](https://img.shields.io/github/license/anto294/lhwmon?color=blue)](LICENSE)
 [![Platform: Linux](https://img.shields.io/badge/platform-Linux-informational?logo=linux&logoColor=white)](#download)
 [![AppImage: x86_64 | arm64](https://img.shields.io/badge/AppImage-x86__64%20%7C%20arm64-informational)](https://github.com/anto294/lhwmon/releases/latest)
+[![Flatpak: x86_64 | aarch64](https://img.shields.io/badge/Flatpak-x86__64%20%7C%20aarch64-informational?logo=flatpak&logoColor=white)](#flatpak)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)](#building)
 [![Qt 6](https://img.shields.io/badge/Qt-6-41CD52?logo=qt&logoColor=white)](#building)
 [![Languages: English | Italiano](https://img.shields.io/badge/languages-English%20%7C%20Italiano-informational)](#features)
@@ -158,6 +159,24 @@ or newer (Ubuntu 24.04+, Debian 13+, Fedora 40+, openSUSE Tumbleweed, Arch,
 ...). On distributions without FUSE 2, run them with
 `--appimage-extract-and-run`.
 
+### Flatpak
+
+lhwmon has its own Flatpak repository, signed, for x86_64 and aarch64
+([install page](https://anto294.github.io/lhwmon/)). Add it once; updates
+then come with `flatpak update`:
+
+```sh
+flatpak remote-add --user --if-not-exists lhwmon https://anto294.github.io/lhwmon/lhwmon.flatpakrepo
+flatpak install --user lhwmon io.github.anto294.lhwmon
+flatpak run io.github.anto294.lhwmon
+```
+
+The KDE runtime comes from Flathub. The sandbox reads the same sensors and
+system information as the AppImage, with two exceptions: it never grants
+administrator access (no fan control, drive health or root-only sensors),
+and it does not see the system's mounts (no mount points or free space on
+the Storage page). For those, use the AppImage.
+
 ## Building
 
 Prerequisites: CMake >= 3.20, a C++17 compiler, Qt >= 6.4 (`Widgets`, `Svg`,
@@ -189,6 +208,18 @@ writes `dist/lhwmon-linux-x86_64.AppImage` (downloads linuxdeploy on first
 use; set `LINUXDEPLOY_CACHE_DIR` to keep it). For an AppImage meant for
 other machines, build on the oldest distribution you want to support, as
 the CI does.
+
+### Flatpak build
+
+```sh
+flatpak install --user flathub org.kde.Sdk//6.11 org.flatpak.Builder
+flatpak run org.flatpak.Builder --user --install --force-clean \
+  build-flatpak packaging/flatpak/io.github.anto294.lhwmon.yml
+```
+
+`ci/flatpak-publish.sh` turns the builds into the signed repository the
+Flatpak workflow deploys to GitHub Pages; the key's public half is
+`packaging/flatpak/lhwmon-repo.asc`.
 
 ### Command line
 

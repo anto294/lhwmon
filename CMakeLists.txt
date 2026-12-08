@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(LHWMON_BUILD_APP "Build the Qt application (needs Qt6)" ON)
+# Off for the Flatpak: no new privileges in the sandbox, so the helper and
+# its polkit action would only be dead weight.
+option(LHWMON_INSTALL_HELPER "Install lhwmon-helper and its polkit action" ON)
 include(CTest)  # BUILD_TESTING, on by default
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -129,9 +132,12 @@ set(LHWMON_APP_ID io.github.anto294.lhwmon)
 install(TARGETS lhwmon RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 # System packages: the helper in libexec plus a polkit action naming it, so
 # the password prompt says what it is for and is remembered for a while.
-install(TARGETS lhwmon-helper RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-configure_file(packaging/linux/${LHWMON_APP_ID}.policy.in ${CMAKE_CURRENT_BINARY_DIR}/${LHWMON_APP_ID}.policy @ONLY)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${LHWMON_APP_ID}.policy DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
+if(LHWMON_INSTALL_HELPER)
+    install(TARGETS lhwmon-helper RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
+    configure_file(packaging/linux/${LHWMON_APP_ID}.policy.in ${CMAKE_CURRENT_BINARY_DIR}/${LHWMON_APP_ID}.policy @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${LHWMON_APP_ID}.policy
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
+endif()
 install(FILES packaging/linux/${LHWMON_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES packaging/linux/${LHWMON_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES resources/icons/app.svg

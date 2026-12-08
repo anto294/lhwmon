@@ -122,3 +122,31 @@ TEST(parse_double_ignores_locale) {
   CHECK_NEAR(lhw::parseLinkSpeed("2.5 GT/s PCIe"), 2.5, 1e-12);
   if (switched) std::setlocale(LC_NUMERIC, "C");
 }
+
+// Inside a Flatpak, /etc, /usr and /lib are the runtime's: the host's copies
+// under /run/host win when they exist, everything else reads as usual.
+TEST(sysfs_flatpak_reads_host_paths) {
+  test::FakeRoot r;
+  r.put("/etc/os-release", "NAME=\"KDE Runtime\"");
+  r.put("/run/host/os-release", "NAME=\"Arch Linux\"");
+  r.put("/usr/share/hwdata/pci.ids", "runtime");
+  r.put("/run/host/usr/share/hwdata/pci.ids", "host");
+  r.put("/usr/share/only-in-runtime", "runtime");
+  r.put("/lib/modules/6.1/modules.dep", "runtime");
+  r.put("/run/host/lib/modules/7.3/modules.dep", "host");
+  r.put("/sys/class/hwmon/hwmon0/name", "k10temp");
+
+  SysFs plain(r.root());
+  CHECK(!plain.sandboxed());
+  CHECK_EQ(plain.readText("/etc/os-release").value(), std::string("NAME=\"KDE Runtime\""));
+
+  SysFs fs(r.root());
+  fs.setHostRoot("/run/host");
+  CHECK(fs.sandboxed());
+  CHECK_EQ(fs.readText("/etc/os-release").value(), std::string("NAME=\"Arch Linux\""));
+  CHECK_EQ(fs.readText("/usr/share/hwdata/pci.ids").value(), std::string("host"));
+  CHECK_EQ(fs.readText("/usr/share/only-in-runtime").value(), std::string("runtime"));
+  CHECK_EQ(fs.list("/lib/modules").size(), size_t(1));
+  CHECK_EQ(fs.list("/lib/modules")[0], std::string("7.3"));
+  CHECK_EQ(fs.readText("/sys/class/hwmon/hwmon0/name").value(), std::string("k10temp"));
+}

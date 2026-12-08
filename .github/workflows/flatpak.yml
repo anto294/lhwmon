@@ -1,0 +1,169 @@
+name: Flatpak
+
+# Builds the Flatpak for x86_64 and aarch64. A version tag (or a manual run
+# with "publish") also signs both builds into one OSTree repository and
+# deploys it to GitHub Pages, where users add it with
+#   flatpak remote-add lhwmon https://anto294.github.io/lhwmon/lhwmon.flatpakrepo
+#
+# Signing needs the repository secret FLATPAK_GPG_PRIVATE_KEY (an armoured,
+# passphrase-less private key): its public half is in every .flatpakrepo
+# already given to users, so it must never change.
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [master]
+    paths:
+      - packaging/flatpak/**
+      - ci/flatpak-publish.sh
+      - .github/workflows/flatpak.yml
+  pull_request:
+    paths:
+      - packaging/flatpak/**
+      - ci/flatpak-publish.sh
+      - .github/workflows/flatpak.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the build to the Flatpak repository on GitHub Pages
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  APP_ID: io.github.anto294.lhwmon
+  MANIFEST: packaging/flatpak/io.github.anto294.lhwmon.yml
+
+jobs:
+  build:
+    name: Flatpak (${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            os: ubuntu-24.04
+          - arch: aarch64
+            os: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      # Ubuntu 24.04 keeps unprivileged user namespaces from unconfined
+      # programs, and bwrap (the sandbox flatpak-builder builds in) needs them.
+      - name: Install flatpak-builder
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Build
+        run: >-
+          flatpak-builder --user --install-deps-from=flathub --disable-rofiles-fuse
+          --force-clean --default-branch=stable --repo=repo build-dir "$MANIFEST"
+
+      # The installed app, headless, on the runner's (virtual) hardware: the
+      # sandbox permissions are the part a plain build cannot check.
+      - name: Smoke test
+        run: |
+          flatpak remote-add --user --no-gpg-verify local repo
+          flatpak install --user -y --noninteractive local "$APP_ID"
+          for page in sensors summary os storage network board; do
+            timeout 60 flatpak run --env=QT_QPA_PLATFORM=offscreen --filesystem="$PWD" "$APP_ID" \
+              --mode expert --page "$page" --screenshot "$PWD/flatpak-${page}.png"
+          done
+          timeout 60 flatpak run --env=QT_QPA_PLATFORM=offscreen --filesystem="$PWD" "$APP_ID" \
+            --report "$PWD/flatpak-report.json"
+          python3 -m json.tool flatpak-report.json > /dev/null
+
+      - name: Bundle
+        run: >-
+          flatpak build-bundle repo lhwmon-${{ matrix.arch }}.flatpak "$APP_ID" stable
+          --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Archive the repository
+        run: tar -C repo -cf flatpak-repo-${{ matrix.arch }}.tar .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flatpak-repo-${{ matrix.arch }}
+          path: flatpak-repo-${{ matrix.arch }}.tar
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lhwmon-${{ matrix.arch }}-flatpak
+          path: lhwmon-${{ matrix.arch }}.flatpak
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: flatpak-smoke-${{ matrix.arch }}
+          path: |
+            flatpak-*.png
+            flatpak-report.json
+          if-no-files-found: ignore
+
+  publish:
+    name: Publish repository
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak ostree gnupg
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: flatpak-repo-*
+          path: artifacts
+
+      - name: Unpack the builds
+        run: |
+          for t in artifacts/*/*.tar; do
+            d=repos/$(basename "$t" .tar)
+            mkdir -p "$d"
+            tar -C "$d" -xf "$t"
+          done
+
+      - name: Import the signing key
+        env:
+          FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --import
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+          echo "KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')" >> "$GITHUB_ENV"
+
+      - name: Build the site
+        run: bash ci/flatpak-publish.sh site "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" "$KEY_ID" repos/*
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5

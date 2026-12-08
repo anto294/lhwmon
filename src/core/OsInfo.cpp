@@ -206,7 +206,8 @@ std::string systemdVersionFromLibrary(const std::string& fileName) {
 
 InitSystem readInitSystem(const SysFs& fs) {
   InitSystem i;
-  const std::string comm = text(fs, "/proc/1/comm");
+  // In a sandbox pid 1 is the sandbox's own (bwrap), not the host's init.
+  const std::string comm = fs.sandboxed() ? std::string() : text(fs, "/proc/1/comm");
   if (comm == "systemd" || fs.isDir("/run/systemd/system")) {
     i.name = "systemd";
     for (const char* dir : {"/usr/lib/systemd", "/lib/systemd", "/usr/lib64/systemd",

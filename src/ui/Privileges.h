@@ -26,6 +26,12 @@ class Privileges : public QObject {
   // Shared with the sampler thread; requests are thread-safe.
   std::shared_ptr<lhw::priv::HelperClient> client() const { return client_; }
 
+  // False in a Flatpak: the sandbox runs with no new privileges, so neither
+  // pkexec nor the helper can work there.
+  static bool available();
+  // Why available() is false, for the UI.
+  static QString unavailableReason();
+
   // Asks for the password (polkit) and starts the helper, asynchronously.
   void unlock();
   // Stops the helper: every fan it touched goes back to its saved state.

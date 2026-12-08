@@ -108,7 +108,9 @@ MountIndex indexMounts(const SysFs& fs) {
     if (rest.find('/') != std::string::npos) return fs.linkName(source);  // /dev/disk/by-uuid/...
     return rest;
   };
-  idx.entries = parseMounts(fs.readText("/proc/self/mounts", size_t{1024} * 1024).value_or(""));
+  // A sandbox's mount table lists its own bind mounts (the runtime on /usr,
+  // ...), not the host's: no mount points rather than wrong ones.
+  if (!fs.sandboxed()) idx.entries = parseMounts(fs.readText("/proc/self/mounts", size_t{1024} * 1024).value_or(""));
   for (size_t i = 0; i < idx.entries.size(); i++) {
     const std::string n = toName(idx.entries[i].source);
     if (!n.empty()) idx.byName[n].push_back(i);

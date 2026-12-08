@@ -274,9 +274,10 @@ void MainWindow::updateAccess() {
                                  "administrator access; fans go back to how they were."));
   } else {
     access_->setText(tr("Standard access"));
-    access_->setToolTip(
-        tr("Some readings (CPU package power, drive health) and fan control need administrator access. "
-           "Click to authorise."));
+    access_->setToolTip(Privileges::available()
+                            ? tr("Some readings (CPU package power, drive health) and fan control need "
+                                 "administrator access. Click to authorise.")
+                            : Privileges::unavailableReason());
   }
   access_->setIcon(
       icons::icon(elevated ? QStringLiteral("unlock") : QStringLiteral("lock"), elevated ? c.accent : c.muted, c.text));

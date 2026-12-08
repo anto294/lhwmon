@@ -149,6 +149,26 @@ void record(std::vector<uint8_t>& out, short type, const char* user, const char*
 
 }  // namespace
 
+// In a Flatpak pid 1 is bwrap: systemd is told by /run/systemd/system and
+// its version comes from the host's /usr under /run/host.
+TEST(os_init_in_flatpak) {
+  test::FakeRoot r;
+  r.put("/proc/1/comm", "bwrap");
+  r.mkdir("/run/systemd/system");
+  r.put("/run/host/usr/lib/systemd/libsystemd-shared-258.2-1.so", "");
+  SysFs fs(r.root());
+  fs.setHostRoot("/run/host");
+  const auto init = readInitSystem(fs);
+  CHECK_EQ(init.name, std::string("systemd"));
+  CHECK_EQ(init.version, std::string("258.2"));
+
+  test::FakeRoot bare;
+  bare.put("/proc/1/comm", "bwrap");
+  SysFs bfs(bare.root());
+  bfs.setHostRoot("/run/host");
+  CHECK(readInitSystem(bfs).name.empty());
+}
+
 TEST(os_boot_history) {
   std::vector<uint8_t> w;
   record(w, BOOT_TIME, "reboot", "6.11.1", 1000);

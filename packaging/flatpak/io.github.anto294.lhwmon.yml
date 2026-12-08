@@ -1,0 +1,71 @@
+# Flatpak build of lhwmon, published to the project's own repository
+# (https://anto294.github.io/lhwmon/) by .github/workflows/flatpak.yml.
+#
+# Local build, from the repository root:
+#   flatpak run org.flatpak.Builder --user --install --force-clean \
+#     build-flatpak packaging/flatpak/io.github.anto294.lhwmon.yml
+id: io.github.anto294.lhwmon
+runtime: org.kde.Platform
+runtime-version: "6.11"
+sdk: org.kde.Sdk
+command: lhwmon
+
+finish-args:
+  # Display.
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # The host's network namespace: the Network page lists the real adapters,
+  # addresses and Wi-Fi signal (a private one would show only loopback).
+  - --share=network
+  # GPUs (NVML talks to /dev/nvidia*), drives and CPU devices.
+  - --device=all
+  # Alert sounds.
+  - --socket=pulseaudio
+  # Read-only hardware information the sandbox hides by default. /sys/class,
+  # /sys/bus and /sys/devices are already visible.
+  - --filesystem=/sys/firmware:ro        # ACPI tables, EFI, boot performance
+  - --filesystem=/sys/module:ro          # driver versions and parameters
+  - --filesystem=/sys/power:ro           # sleep states and statistics
+  - --filesystem=/sys/kernel/security:ro # lockdown, security modules
+  - --filesystem=/run/udev:ro            # drive, partition and filesystem details
+  - --filesystem=/run/systemd/system:ro  # tells systemd as the init system
+  # The host's /usr and /lib under /run/host: kernel modules, systemd
+  # version, desktop version, the newest pci.ids / usb.ids, sound theme.
+  - --filesystem=host-os:ro
+  # Boot history on the OS page.
+  - --filesystem=/var/log/wtmp:ro
+  # Installed package counts on the OS page.
+  - --filesystem=/var/lib/pacman/local:ro
+  - --filesystem=/var/lib/dpkg/status:ro
+  - --filesystem=/var/lib/flatpak/app:ro
+  - --filesystem=~/.local/share/flatpak/app:ro
+  # Alert notifications and the tray icon.
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.kde.StatusNotifierWatcher
+
+build-options:
+  no-debuginfo: true
+
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+
+modules:
+  - name: lhwmon
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+      - -DLHWMON_INSTALL_HELPER=OFF
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - build
+          - build-release
+          - build-core
+          - build-flatpak
+          - .flatpak-builder
+          - dist

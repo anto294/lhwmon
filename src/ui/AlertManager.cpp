@@ -213,7 +213,9 @@ void AlertManager::playSound() {
     QProcess::startDetached(canberra, {QStringLiteral("-i"), QStringLiteral("dialog-warning")});
     return;
   }
-  const QString file = QStringLiteral("/usr/share/sounds/freedesktop/stereo/dialog-warning.oga");
+  // In a Flatpak the sound theme is the host's, under /run/host.
+  QString file = QStringLiteral("/usr/share/sounds/freedesktop/stereo/dialog-warning.oga");
+  if (!QFile::exists(file)) file.prepend(QStringLiteral("/run/host"));
   if (QFile::exists(file)) {
     for (const char* player : {"pw-play", "paplay"}) {
       const QString exe = QStandardPaths::findExecutable(QString::fromLatin1(player));

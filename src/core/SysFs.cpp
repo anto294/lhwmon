@@ -18,9 +18,26 @@ namespace lhw {
 
 SysFs::SysFs(std::string root) : root_(std::move(root)) {
   while (!root_.empty() && root_.back() == '/') root_.pop_back();
+  if (root_.empty() && inFlatpak()) hostRoot_ = "/run/host";
 }
 
-std::string SysFs::resolve(const std::string& path) const { return root_ + path; }
+bool SysFs::inFlatpak() {
+  static const bool flatpak = ::access("/.flatpak-info", F_OK) == 0;
+  return flatpak;
+}
+
+std::string SysFs::resolve(const std::string& path) const {
+  if (!hostRoot_.empty()) {
+    if (path == "/etc/os-release") return root_ + hostRoot_ + "/os-release";
+    if (startsWith(path, "/usr/") || startsWith(path, "/lib/") || startsWith(path, "/lib64/") ||
+        startsWith(path, "/etc/")) {
+      std::string host = root_ + hostRoot_ + path;
+      std::error_code ec;
+      if (fs::exists(host, ec)) return host;
+    }
+  }
+  return root_ + path;
+}
 
 std::optional<std::string> SysFs::readText(const std::string& path, size_t maxBytes) const {
   std::ifstream in(resolve(path), std::ios::binary);

@@ -125,7 +125,7 @@ bool writeAttribute(const SysFs& fs, const std::string& path, const std::string&
     return false;
   }
   // Regular files in the test trees keep old bytes past the new value.
-  (void)::ftruncate(fd, 0);
+  [[maybe_unused]] const int truncated = ::ftruncate(fd, 0);
   const bool ok = writeAll(fd, text + "\n");
   const int savedErrno = errno;
   ::close(fd);

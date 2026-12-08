@@ -10,6 +10,7 @@
 #include <thread>
 
 #include "Privileged.h"
+#include "SysFs.h"
 
 namespace {
 
@@ -55,8 +56,20 @@ void Privileges::setState(State s) {
   emit stateChanged(s);
 }
 
+bool Privileges::available() { return !lhw::SysFs::inFlatpak(); }
+
+QString Privileges::unavailableReason() {
+  return tr(
+      "Administrator access is not available in the Flatpak version: the sandbox does not allow it. For fan "
+      "control and the sensors that need root, use the AppImage.");
+}
+
 void Privileges::unlock() {
   if (state_ != State::Standard) return;
+  if (!available()) {
+    emit failed(unavailableReason());
+    return;
+  }
   const QString helper = helperPath();
   const QString appImage = qEnvironmentVariable("APPIMAGE");
   if (helper.isEmpty() && appImage.isEmpty()) {

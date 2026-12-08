@@ -17,6 +17,7 @@
 #include "Icons.h"
 #include "Privileges.h"
 #include "Sampler.h"
+#include "SysFs.h"
 #include "Theme.h"
 
 namespace {
@@ -299,15 +300,20 @@ QWidget* StoragePage::buildOverview() {
   bl->setContentsMargins(16, 12, 12, 12);
   auto* lockIcon = new QLabel;
   lockIcon->setPixmap(icons::pixmap(QStringLiteral("lock"), c.warn, 20, devicePixelRatioF()));
-  auto* unlock = new QPushButton(tr("Unlock"));
-  unlock->setCursor(Qt::PointingHandCursor);
-  connect(unlock, &QPushButton::clicked, privileges_, &Privileges::unlock);
   bl->addWidget(lockIcon);
-  bl->addWidget(label(tr("Drive health (wear, hours in use, errors) is read from the drives themselves, which "
-                         "needs administrator access."),
+  bl->addWidget(label(Privileges::available()
+                          ? tr("Drive health (wear, hours in use, errors) is read from the drives themselves, "
+                               "which needs administrator access.")
+                          : tr("Drive health (wear, hours in use, errors) is read from the drives themselves, "
+                               "which the Flatpak version cannot do: use the AppImage to see it."),
                       c.muted),
                 1);
-  bl->addWidget(unlock);
+  if (Privileges::available()) {
+    auto* unlock = new QPushButton(tr("Unlock"));
+    unlock->setCursor(Qt::PointingHandCursor);
+    connect(unlock, &QPushButton::clicked, privileges_, &Privileges::unlock);
+    bl->addWidget(unlock);
+  }
   banner->hide();
   lockBanner_ = banner;
   v->addWidget(banner);
@@ -414,7 +420,11 @@ QWidget* StoragePage::buildOverview() {
       g.card->body()->addWidget(sep);
       g.card->body()->addLayout(fsGrid);
     } else if (d.transport != "Optical") {
-      g.card->body()->addWidget(label(tr("No file system of this drive is mounted."), c.faint));
+      g.card->body()->addWidget(label(lhw::SysFs::inFlatpak()
+                                          ? tr("Mounted file systems and free space are not visible from the "
+                                               "Flatpak sandbox.")
+                                          : tr("No file system of this drive is mounted."),
+                                      c.faint));
     }
     g.card->setNote(QStringLiteral("<span style='color:%1'>■</span> %2 &nbsp; <span style='color:%3'>■</span> %4")
                         .arg(c.accent.name(), tr("read"), c.pink.name(), tr("write")));

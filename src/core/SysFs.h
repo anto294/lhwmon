@@ -16,6 +16,13 @@ namespace lhw {
 // Every read is bounded and never throws: a missing file, a permission
 // error or a driver that fails the read (EIO from a sleeping sensor, ...)
 // all come back as std::nullopt / an empty list.
+//
+// Inside a Flatpak sandbox /etc, /usr and /lib belong to the runtime, not to
+// the host: the host's copies are mounted under /run/host (os-release
+// always, /usr and /lib with the host-os permission). The default SysFs
+// notices the sandbox and reads those paths from /run/host when the host
+// has them, so the OS name, kernel modules, systemd version, hwdata and
+// desktop version describe the machine rather than the runtime.
 class SysFs {
  public:
   explicit SysFs(std::string root = "");
@@ -23,6 +30,16 @@ class SysFs {
   const std::string& root() const { return root_; }
   // `path` is absolute ("/sys/class/hwmon"); the result has the root prefix.
   std::string resolve(const std::string& path) const;
+
+  // Where the host's /usr, /lib and os-release are mounted ("/run/host" in a
+  // Flatpak, else empty); relative to root(). Set by the constructor for the
+  // real system, by the tests for a synthetic one.
+  const std::string& hostRoot() const { return hostRoot_; }
+  void setHostRoot(std::string hostRoot) { hostRoot_ = std::move(hostRoot); }
+  // True inside a sandbox: /proc/self/mounts and /proc/1 are the sandbox's.
+  bool sandboxed() const { return !hostRoot_.empty(); }
+  // The process runs in a Flatpak sandbox (/.flatpak-info exists).
+  static bool inFlatpak();
 
   // Whole file (at most `maxBytes`), trailing whitespace/newlines trimmed.
   std::optional<std::string> readText(const std::string& path, size_t maxBytes = 64 * 1024) const;
@@ -46,6 +63,7 @@ class SysFs {
 
  private:
   std::string root_;
+  std::string hostRoot_;
 };
 
 // "hwmon2" < "hwmon10", "cpu9" < "cpu10": digit runs compare by value.

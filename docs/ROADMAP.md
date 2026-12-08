@@ -178,4 +178,4 @@ Guiding rules for every step:
 27. Remote monitoring: a headless mode with an authenticated HTTP/JSON and
     Prometheus endpoint.
 28. Light theme and theme following the desktop.
-29. `.deb`, `.rpm`, Flatpak and AUR packages.
+29. `.deb`, `.rpm` and AUR packages (the Flatpak is done).

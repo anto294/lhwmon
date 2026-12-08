@@ -7,6 +7,16 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Flatpak**, for x86_64 and aarch64, from lhwmon's own signed repository
+  on GitHub Pages: `flatpak remote-add --user lhwmon
+  https://anto294.github.io/lhwmon/lhwmon.flatpakrepo`, then `flatpak
+  install --user lhwmon io.github.anto294.lhwmon`, or one click on the
+  install page. It reads the host's OS release, kernel modules, systemd,
+  hardware databases and package counts, not the runtime's. Fan control,
+  drive health and root-only sensors need administrator access, which a
+  sandbox never grants: the app says so and points to the AppImage. The
+  sandbox does not see mount points or free space either.
+
 - **Report** page (Tools): everything the pages show in one file, as a web
   page (HTML, readable in light and dark), plain text (for a forum post or
   an email) or JSON (for scripts): summary, operating system, motherboard

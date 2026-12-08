@@ -376,13 +376,20 @@ QWidget* FansPage::buildOverview() {
   bl->setContentsMargins(16, 12, 12, 12);
   auto* lockIcon = new QLabel;
   lockIcon->setPixmap(icons::pixmap(QStringLiteral("lock"), c.warn, 20, devicePixelRatioF()));
-  auto* lockText = muted(tr("Fan speeds stay live, but changing them needs administrator access."));
-  auto* unlock = new QPushButton(tr("Unlock"));
-  unlock->setCursor(Qt::PointingHandCursor);
-  connect(unlock, &QPushButton::clicked, privileges_, &Privileges::unlock);
+  auto* lockText =
+      muted(Privileges::available() ? tr("Fan speeds stay live, but changing them needs administrator access.")
+                                    : tr("Fan speeds stay live, but the Flatpak version cannot change them: the "
+                                         "sandbox does not allow administrator access. Use the AppImage for fan "
+                                         "control."));
+  lockText->setWordWrap(true);
   bl->addWidget(lockIcon);
   bl->addWidget(lockText, 1);
-  bl->addWidget(unlock);
+  if (Privileges::available()) {
+    auto* unlock = new QPushButton(tr("Unlock"));
+    unlock->setCursor(Qt::PointingHandCursor);
+    connect(unlock, &QPushButton::clicked, privileges_, &Privileges::unlock);
+    bl->addWidget(unlock);
+  }
   v->addWidget(lockBanner_);
 
   // Profiles.

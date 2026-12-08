@@ -187,7 +187,8 @@ QWidget* DiagnosticsPage::card(const lhw::Diagnosis& d) {
     card->body()->addWidget(wrapped(drives.join(QStringLiteral("  ·  ")), c.faint));
   }
   for (const auto& cmd : d.commands) card->body()->addWidget(commandRow(q(cmd)));
-  if (d.code == "rapl-root-only" && privileges_ && privileges_->state() == Privileges::State::Standard) {
+  if (d.code == "rapl-root-only" && privileges_ && Privileges::available() &&
+      privileges_->state() == Privileges::State::Standard) {
     auto* unlock =
         new QPushButton(icons::icon(QStringLiteral("unlock"), c.window, c.window), tr("Unlock administrator access"));
     unlock->setObjectName(QStringLiteral("Primary"));

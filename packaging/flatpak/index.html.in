@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lhwmon Flatpak repository</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: light dark; --bg: #f6f7f9; --fg: #1b1f24; --muted: #5b6470; --card: #fff; --line: #dde1e6; --accent: #0f8b7d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e1116; --fg: #e6e9ee; --muted: #9aa4b1; --card: #171b22; --line: #2a303a; --accent: #3fc1b0; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  header img { width: 64px; height: 64px; }
+  h1 { font-size: 1.8rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+  p, li { color: var(--muted); }
+  a { color: var(--accent); }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; color: var(--fg); }
+  code { font: 14px/1.5 ui-monospace, monospace; }
+  .button { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; margin-right: 8px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <h1>lhwmon</h1>
+      <p style="margin:0">System information and live hardware sensors for Linux &middot; version @VERSION@</p>
+    </div>
+  </header>
+
+  <h2>Install</h2>
+  <p>Open the file with your software centre (GNOME Software, KDE Discover):</p>
+  <p><a class="button" href="lhwmon.flatpakref">Install lhwmon</a></p>
+  <p>Or from a terminal: add the repository once, then install. Updates then come with <code>flatpak update</code>.</p>
+  <pre><code>flatpak remote-add --user --if-not-exists lhwmon @BASE@/lhwmon.flatpakrepo
+flatpak install --user lhwmon io.github.anto294.lhwmon</code></pre>
+  <p>The KDE runtime it needs comes from Flathub: add it first if your system does not have it.</p>
+  <pre><code>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo</code></pre>
+
+  <h2>Run</h2>
+  <pre><code>flatpak run io.github.anto294.lhwmon</code></pre>
+
+  <h2>What the Flatpak cannot do</h2>
+  <div class="note">
+    <p>The sandbox never grants administrator access, so fan control, drive health and the sensors that only root
+      may read are not available. Mount points and free space of volumes are not shown either: the sandbox does not
+      see the system's mounts. For those, use the
+      <a href="https://github.com/anto294/lhwmon/releases/latest">AppImage</a>.</p>
+  </div>
+
+  <h2>Remove</h2>
+  <pre><code>flatpak uninstall --user io.github.anto294.lhwmon
+flatpak remote-delete --user lhwmon</code></pre>
+
+  <p style="margin-top:40px"><a href="https://github.com/anto294/lhwmon">Source code, issues and releases on GitHub</a></p>
+</main>
+</body>
+</html>
