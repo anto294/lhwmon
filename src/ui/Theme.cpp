@@ -62,7 +62,7 @@ void apply(QApplication& app) {
     #Brand { color: %6; font-size: 15pt; font-weight: 700; }
     #BrandSub { color: %7; font-size: 8.5pt; letter-spacing: 1px; }
     #NavTree { background: transparent; border: none; outline: 0; color: %7; }
-    #NavTree::item { padding: 7px 6px; border-radius: 8px; margin: 1px 8px 1px 4px; }
+    #NavTree::item { padding: 5px 6px; border-radius: 8px; margin: 1px 8px 1px 4px; }
     #NavTree::item:hover { background: %4; color: %6; }
     #NavTree::item:selected { background: %9; color: %6; }
     #NavTree::branch { background: transparent; image: none; border-image: none; }

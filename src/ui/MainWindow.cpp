@@ -14,6 +14,8 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+#include "AlertManager.h"
+#include "AlertsPage.h"
 #include "BoardPage.h"
 #include "Channels.h"
 #include "DevicesPage.h"
@@ -142,6 +144,10 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   logging_ = new LoggingPage(catalog_, logger_);
   addPage({QStringLiteral("logging"), tr("Logging"), tr("Record sensors to CSV or JSON files"),
            QStringLiteral("record"), tr("Overview"), padded(logging_)});
+  alerts_ = new AlertManager(catalog_, logger_, machine, this);
+  alertsPage_ = new AlertsPage(alerts_, catalog_);
+  addPage({QStringLiteral("alerts"), tr("Alerts"), tr("Thresholds that notify you, play a sound or run a command"),
+           QStringLiteral("bell"), tr("Overview"), padded(alertsPage_)});
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
@@ -401,6 +407,7 @@ void MainWindow::setExpert(bool expert) {
   board_->setExpert(expert);
   fans_->setExpert(expert);
   logging_->setExpert(expert);
+  alertsPage_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 
@@ -410,6 +417,8 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   sensors_->onSnapshot(s);
   graphs_->onSnapshot();
   logger_->onSnapshot();
+  alerts_->onSnapshot();
+  alertsPage_->onSnapshot();
   processor_->onSnapshot(s);
   memory_->onSnapshot(s);
   graphics_->onSnapshot(s);

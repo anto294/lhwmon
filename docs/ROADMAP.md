@@ -133,11 +133,14 @@ Guiding rules for every step:
     CSV or JSON Lines, every 1-3600 s; a file per session with start/end
     events and user markers; split daily or by size, oldest deleted past
     a count; optional start with the app.
+18. **Alerts.** Alerts page: any channel above/below a threshold for a
+    duration, with hysteresis and a quiet time; desktop notification
+    (org.freedesktop.Notifications), warning sound, a shell command with
+    the reading in its environment; live state, recent history, markers
+    in a running log.
 
 ## Next: monitoring features
 
-18. **Alerts.** Per-sensor thresholds with hysteresis, duration and
-    cooldown; actions: desktop notification, sound, run a command.
 19. **Tray and compact widget.** Sensor values in the tray (StatusNotifier),
     always-on-top compact panel.
 20. **Diagnostics: "why is this sensor missing?"** Detect Super I/O chips

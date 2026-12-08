@@ -7,6 +7,15 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Alerts** page. An alert watches any sensor (or CPU, memory, GPU and
+  network figure): above or below a threshold, for at least so many
+  seconds. Then it shows a desktop notification, plays the warning sound
+  and/or runs a command, which gets the sensor, value and threshold in
+  its environment; optionally again when the reading is back to normal.
+  "Ends when back by" (hysteresis) and a quiet time keep a hovering
+  reading from firing again and again. The page shows each alert's
+  reading and state live, and what happened recently; alerts also go
+  into a running log as markers.
 - **Logging** page. Tick any sensors (the same list as the Graphs page)
   and record them to CSV, for spreadsheets, or JSON Lines, for scripts:
   one row every 1 to 3600 seconds, with local times and the names,

@@ -31,6 +31,8 @@ class FansPage;
 class FanManager;
 class SensorLogger;
 class LoggingPage;
+class AlertManager;
+class AlertsPage;
 class Privileges;
 class QToolButton;
 
@@ -85,6 +87,8 @@ class MainWindow : public QMainWindow {
   FansPage* fans_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;
+  AlertManager* alerts_ = nullptr;
+  AlertsPage* alertsPage_ = nullptr;
   Privileges* privileges_ = nullptr;
   QToolButton* access_ = nullptr;
   QToolButton* basicButton_ = nullptr;

@@ -41,6 +41,7 @@ add_library(lhwcore STATIC
     src/core/SensorSettings.cpp
     src/core/History.cpp
     src/core/SensorLog.cpp
+    src/core/Alerts.cpp
     src/core/Smart.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
@@ -63,7 +64,7 @@ endif()
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg DBus LinguistTools)
 
 add_executable(lhwmon
     src/main.cpp
@@ -80,6 +81,8 @@ add_executable(lhwmon
     src/ui/GraphsPage.cpp
     src/ui/SensorLogger.cpp
     src/ui/LoggingPage.cpp
+    src/ui/AlertManager.cpp
+    src/ui/AlertsPage.cpp
     src/ui/ProcessorPage.cpp
     src/ui/MemoryPage.cpp
     src/ui/BoardPage.cpp
@@ -96,7 +99,7 @@ add_executable(lhwmon
     resources/resources.qrc
 )
 target_include_directories(lhwmon PRIVATE src src/ui)
-target_link_libraries(lhwmon PRIVATE lhwcore Qt6::Widgets Qt6::Svg)
+target_link_libraries(lhwmon PRIVATE lhwcore Qt6::Widgets Qt6::Svg Qt6::DBus)
 # Single source of the version number (project() above).
 target_compile_definitions(lhwmon PRIVATE LHWMON_VERSION="${PROJECT_VERSION}")
 add_dependencies(lhwmon lhwmon-helper)
