@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.4.0] - 2026-12-08
+
 ### Added
 
 - **Tray and panel** page. A tray icon shows the reading of a sensor you
