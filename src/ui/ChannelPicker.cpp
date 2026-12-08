@@ -122,6 +122,6 @@ void ChannelPicker::fill() {
 
 void ChannelPicker::updateCount() {
   const int n = static_cast<int>(chosen_.size());
-  count_->setText(n == 0 ? tr("Nothing chosen yet") : tr("%n sensor(s) chosen", nullptr, n));
+  count_->setText(n == 0 ? tr("Nothing chosen yet") : n == 1 ? tr("1 sensor chosen") : tr("%1 sensors chosen").arg(n));
   clear_->setEnabled(n > 0);
 }

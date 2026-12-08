@@ -28,6 +28,8 @@ const QHash<QString, QString>& shapes() {
       {"panel",
        R"(<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="6" width="6" height="7" rx="1.5"/>)"},
       {"check", R"(<path d="m5 12.5 4.5 4.5L19 7.5"/>)"},
+      {"diagnose",
+       R"(<path d="M5 3.5H4v5a4.5 4.5 0 0 0 9 0v-5h-1"/><path d="M8.5 13v2.5a5 5 0 0 0 10 0V13"/><circle cx="18.5" cy="10.5" r="2.5"/>)"},
       {"pulse", R"(<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>)"},
       {"cpu", R"(<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>
                  <path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/>)"},

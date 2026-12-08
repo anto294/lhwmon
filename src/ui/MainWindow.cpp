@@ -24,6 +24,7 @@
 #include "Desktop.h"
 #include "DesktopPage.h"
 #include "DevicesPage.h"
+#include "DiagnosticsPage.h"
 #include "FanManager.h"
 #include "FansPage.h"
 #include "GraphicsPage.h"
@@ -209,6 +210,12 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   connect(sensorPrefs_, &SensorPrefs::temperatureUnitChanged, fans_, &FansPage::updateTemperatureUnit);
   addPage({QStringLiteral("fans"), tr("Fans"), tr("Speeds, profiles and curves"), QStringLiteral("fan"), tr("Control"),
            fans_});
+  diagnostics_ = new DiagnosticsPage(sampler_->fs(), profile_.nvmlStatus, privileges_);
+  addPage({QStringLiteral("diagnostics"), tr("Diagnostics"), tr("Why a sensor is missing, and how to fix it"),
+           QStringLiteral("diagnose"), tr("Tools"), scrolled(diagnostics_)});
+  sensors_->setSuggestions(diagnostics_->problemCount());
+  connect(diagnostics_, &DiagnosticsPage::problemsChanged, sensors_, &SensorsPage::setSuggestions);
+  connect(sensors_, &SensorsPage::diagnosticsRequested, this, [this] { showPage(QStringLiteral("diagnostics")); });
 
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);
@@ -419,10 +426,12 @@ void MainWindow::addPage(const Page& page) {
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"),  QStringLiteral("sensors"), QStringLiteral("graphs"),    QStringLiteral("logging"),
-          QStringLiteral("alerts"),   QStringLiteral("desktop"), QStringLiteral("processor"), QStringLiteral("memory"),
-          QStringLiteral("graphics"), QStringLiteral("storage"), QStringLiteral("network"),   QStringLiteral("board"),
-          QStringLiteral("devices"),  QStringLiteral("power"),   QStringLiteral("os"),        QStringLiteral("fans")};
+  return {QStringLiteral("summary"),   QStringLiteral("sensors"),    QStringLiteral("graphs"),
+          QStringLiteral("logging"),   QStringLiteral("alerts"),     QStringLiteral("desktop"),
+          QStringLiteral("processor"), QStringLiteral("memory"),     QStringLiteral("graphics"),
+          QStringLiteral("storage"),   QStringLiteral("network"),    QStringLiteral("board"),
+          QStringLiteral("devices"),   QStringLiteral("power"),      QStringLiteral("os"),
+          QStringLiteral("fans"),      QStringLiteral("diagnostics")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -460,6 +469,7 @@ void MainWindow::setExpert(bool expert) {
   logging_->setExpert(expert);
   alertsPage_->setExpert(expert);
   desktopPage_->setExpert(expert);
+  diagnostics_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 

@@ -120,6 +120,12 @@ back to how it was when lhwmon exits, crashes or stops answering.
   finds which speed reading belongs to which output. Settings are kept per
   machine; above 90 °C every controlled fan runs flat out, and fans go back
   to firmware control when lhwmon closes.
+- **Diagnostics**: why a sensor is missing, and how to fix it. Checks the
+  processor temperature driver, the motherboard's Super I/O chip (driver
+  not loaded, or blocked by an ACPI resource conflict), drive temperatures
+  (`drivetemp`), the processor's energy counters and NVIDIA readings
+  (management library missing, reboot after a driver update, nouveau),
+  and gives the commands to copy. The Sensors page links to it.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the

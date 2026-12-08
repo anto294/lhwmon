@@ -28,6 +28,7 @@ class PowerPage;
 class OsPage;
 class StoragePage;
 class FansPage;
+class DiagnosticsPage;
 class FanManager;
 class SensorLogger;
 class LoggingPage;
@@ -93,6 +94,7 @@ class MainWindow : public QMainWindow {
   OsPage* os_ = nullptr;
   FanManager* fanManager_ = nullptr;
   FansPage* fans_ = nullptr;
+  DiagnosticsPage* diagnostics_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;
   AlertManager* alerts_ = nullptr;

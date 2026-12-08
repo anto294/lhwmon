@@ -7,6 +7,17 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Diagnostics** page (new Tools group): why a sensor is missing, and how
+  to fix it. One check per area, all without root: the processor
+  temperature driver (k10temp, coretemp); the Super I/O chip of a desktop
+  board, with its likely driver (it87 on Gigabyte, nct6775 on ASUS, MSI,
+  ASRock) or, when the driver is loaded and found nothing, the ACPI
+  resource conflict and its fix; `drivetemp` for SATA drives; energy
+  counters only the administrator can read; NVIDIA cards without the
+  management library (with the install command on Arch, Debian, Ubuntu
+  and Fedora), waiting for a reboot after a driver update, or on nouveau.
+  Fixes are shown as commands to copy; "Check again" runs the checks after
+  you apply them. The Sensors page shows how many fixes there are.
 - **About** window, from the version number at the bottom of the sidebar
   or the tray menu: version, build, system and desktop, where settings
   are kept, licence and credits; links to the project, its issues and

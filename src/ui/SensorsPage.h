@@ -21,6 +21,7 @@ class QComboBox;
 class QDoubleSpinBox;
 class QLabel;
 class QToolButton;
+class QPushButton;
 
 // Tree model of every hwmon channel, grouped by chip: Sensor | Current |
 // Min | Max | Average | History. Min/Max/Average are the values observed
@@ -149,6 +150,11 @@ class SensorsPage : public QWidget {
   // Opens the customisation dialog of a sensor ("chip id/attr"); for tests
   // and screenshots. False if there is no such sensor.
   bool customiseSensor(const QString& id);
+  // Fixes the Diagnostics page found, shown on the "Missing a sensor?" button.
+  void setSuggestions(int count);
+
+ signals:
+  void diagnosticsRequested();
 
  private:
   void expandAll();
@@ -166,5 +172,6 @@ class SensorsPage : public QWidget {
   QCheckBox* showUnused_;
   QCheckBox* showHidden_;
   QLabel* count_;
+  QPushButton* missing_;
   QVector<double> raw_;  // last readings as reported, for the dialog's preview
 };

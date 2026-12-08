@@ -674,6 +674,13 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   bar->addWidget(showHidden_);
   bar->addStretch(1);
   bar->addWidget(count_);
+  missing_ = new QPushButton;
+  missing_->setFlat(true);
+  missing_->setCursor(Qt::PointingHandCursor);
+  missing_->setToolTip(tr("Why a sensor may be missing, and how to fix it"));
+  connect(missing_, &QPushButton::clicked, this, &SensorsPage::diagnosticsRequested);
+  setSuggestions(0);
+  bar->addWidget(missing_);
   bar->addWidget(reset);
   v->addLayout(bar);
 
@@ -880,4 +887,15 @@ int SensorsPage::visibleSensorCount() const {
 void SensorsPage::onSnapshot(const Snapshot& s) {
   raw_ = s.rawSensors;
   model_->update(s);
+}
+
+void SensorsPage::setSuggestions(int count) {
+  const auto& c = theme::colors();
+  if (count > 0) {
+    missing_->setText(count == 1 ? tr("A fix for missing sensors") : tr("%1 fixes for missing sensors").arg(count));
+    missing_->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.warn.name()));
+  } else {
+    missing_->setText(tr("Missing a sensor?"));
+    missing_->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
+  }
 }

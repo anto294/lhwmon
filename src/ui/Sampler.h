@@ -124,6 +124,8 @@ class Sampler : public QObject {
   Q_OBJECT
  public:
   explicit Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips);
+  // The tree everything is read from ("" = this machine, or --sysroot).
+  const lhw::SysFs& fs() const { return fs_; }
   ~Sampler() override;
 
   // Topology discovered at startup (never changes while running; read-only,

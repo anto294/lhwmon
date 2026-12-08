@@ -144,12 +144,15 @@ Guiding rules for every step:
     to tray, start in tray. Borderless always-on-top panel with chosen
     readings in a column or a row, three text sizes, background opacity,
     dragged anywhere, position kept on X11.
+20. **Diagnostics: "why is this sensor missing?"** Diagnostics page, one
+    check per area without root: CPU temperature driver, Super I/O chip of
+    a desktop board (driver not loaded, or loaded and blocked by an ACPI
+    resource conflict), `drivetemp` for SATA drives, root-only RAPL
+    counters, NVIDIA without NVML, after a driver update or on nouveau;
+    the fix as commands to copy. Linked from the Sensors page.
 
 ## Next: monitoring features
 
-20. **Diagnostics: "why is this sensor missing?"** Detect Super I/O chips
-    without a driver, ACPI resource conflicts, `drivetemp` not loaded, RAPL
-    permissions, NVIDIA without NVML; show the fix.
 21. **Board label profiles.** Curated labels and scaling for common Super
     I/O channels keyed by DMI board name (`in4` -> "+12V").
 

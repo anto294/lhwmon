@@ -1505,13 +1505,15 @@ Nessuna lettura al momento</translation>
         <source>Nothing chosen yet</source>
         <translation>Ancora nessuna scelta</translation>
     </message>
-    <message numerus="yes">
+    <message>
         <location filename="../src/ui/ChannelPicker.cpp" line="125"/>
-        <source>%n sensor(s) chosen</source>
-        <translation>
-            <numerusform>%n sensore scelto</numerusform>
-            <numerusform>%n sensori scelti</numerusform>
-        </translation>
+        <source>1 sensor chosen</source>
+        <translation>1 sensore scelto</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/ChannelPicker.cpp" line="125"/>
+        <source>%1 sensors chosen</source>
+        <translation>%1 sensori scelti</translation>
     </message>
 </context>
 <context>
@@ -2773,6 +2775,250 @@ Nessuna lettura al momento</translation>
         <location filename="../src/ui/DevicesPage.cpp" line="806"/>
         <source>Functions and drivers</source>
         <translation>Funzioni e driver</translation>
+    </message>
+</context>
+<context>
+    <name>DiagnosticsPage</name>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="62"/>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="67"/>
+        <source>Copy</source>
+        <translation>Copia</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="66"/>
+        <source>Copied</source>
+        <translation>Copiato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="94"/>
+        <source>Check again</source>
+        <translation>Controlla di nuovo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="96"/>
+        <source>Runs every check again, for example after loading a driver</source>
+        <translation>Ripete tutti i controlli, per esempio dopo aver caricato un driver</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="140"/>
+        <source>Nothing is missing</source>
+        <translation>Non manca niente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="142"/>
+        <source>lhwmon found a driver for every sensor it knows how to look for.</source>
+        <translation>lhwmon ha trovato un driver per ogni sensore che sa cercare.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="144"/>
+        <source>One way to see more sensors</source>
+        <translation>Un modo per vedere più sensori</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="145"/>
+        <source>%1 ways to see more sensors</source>
+        <translation>%1 modi per vedere più sensori</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="148"/>
+        <source>Each card says what is missing and how to fix it. The commands need administrator rights: run them in a terminal, then press Check again.</source>
+        <translation>Ogni scheda dice cosa manca e come rimediare. I comandi richiedono i permessi di amministratore: eseguili in un terminale, poi premi Controlla di nuovo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="165"/>
+        <source>Working</source>
+        <translation>Funziona</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="169"/>
+        <source>Note</source>
+        <translation>Nota</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="173"/>
+        <source>Fix available</source>
+        <translation>Soluzione disponibile</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="177"/>
+        <source>Not present</source>
+        <translation>Non presente</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="191"/>
+        <source>Unlock administrator access</source>
+        <translation>Sblocca l&apos;accesso amministratore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="206"/>
+        <source>Processor temperature</source>
+        <translation>Temperatura del processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="208"/>
+        <source>Motherboard sensors</source>
+        <translation>Sensori della scheda madre</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="210"/>
+        <source>Drive temperatures</source>
+        <translation>Temperature delle unità</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="212"/>
+        <source>Processor power</source>
+        <translation>Consumo del processore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="216"/>
+        <source>NVIDIA graphics</source>
+        <translation>Grafica NVIDIA</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="225"/>
+        <source>Not an x86 processor: its temperatures come from the kernel&apos;s thermal zones.</source>
+        <translation>Non è un processore x86: le sue temperature arrivano dalle zone termiche del kernel.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="227"/>
+        <source>No Super I/O chip is expected here: laptops and mini PCs read fans and temperatures through their embedded controller.</source>
+        <translation>Qui non è previsto un chip Super I/O: portatili e mini PC leggono ventole e temperature tramite il loro controller integrato.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="231"/>
+        <source>No SATA drives. NVMe drives report their temperature without an extra driver.</source>
+        <translation>Nessuna unità SATA. Le unità NVMe riportano la temperatura senza driver aggiuntivi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="233"/>
+        <source>This processor has no energy counters the kernel exposes.</source>
+        <translation>Questo processore non ha contatori di energia esposti dal kernel.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="237"/>
+        <source>No NVIDIA graphics card.</source>
+        <translation>Nessuna scheda grafica NVIDIA.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="242"/>
+        <source>No temperature driver is loaded for the processor. %1 reads it; load it now and at every start:</source>
+        <translation>Nessun driver di temperatura è caricato per il processore. La legge %1; caricalo ora e a ogni avvio:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="245"/>
+        <source>%1 is loaded but does not recognise this processor, which is newer than the running kernel. A kernel update usually adds it.</source>
+        <translation>%1 è caricato ma non riconosce questo processore, più recente del kernel in uso. Di solito un aggiornamento del kernel lo aggiunge.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="249"/>
+        <source>The processor&apos;s temperature is read through %1.</source>
+        <translation>La temperatura del processore è letta tramite %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="253"/>
+        <source>This desktop board shows no fan, voltage or board temperature sensors: the driver of its Super I/O chip is not loaded. On boards of this maker it is usually %1:</source>
+        <translation>Questa scheda desktop non mostra sensori di ventole, tensioni o temperature della scheda: il driver del suo chip Super I/O non è caricato. Sulle schede di questo produttore di solito è %1:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="259"/>
+        <source>The it87 driver is loaded but did not take the chip: the firmware&apos;s ACPI tables reserve its ports (an ACPI resource conflict). The driver can share them, which is safe on most boards:</source>
+        <translation>Il driver it87 è caricato ma non ha preso il chip: le tabelle ACPI del firmware ne riservano le porte (un conflitto di risorse ACPI). Il driver può condividerle, cosa sicura sulla maggior parte delle schede:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="263"/>
+        <source>The %1 driver is loaded and ACPI conflicts are already allowed, but it found no chip: the chip may be newer than the driver. sensors-detect, from lm_sensors, can name it:</source>
+        <translation>Il driver %1 è caricato e i conflitti ACPI sono già permessi, ma non ha trovato nessun chip: il chip potrebbe essere più recente del driver. sensors-detect, di lm_sensors, può identificarlo:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="267"/>
+        <source>The %1 driver is loaded but did not find the chip. Usually the firmware&apos;s ACPI tables reserve its ports (an ACPI resource conflict). A newer kernel often reads ASUS boards through the firmware instead; otherwise add acpi_enforce_resources=lax to the kernel command line in your boot loader, which lets the driver share the ports and is safe on most boards.</source>
+        <translation>Il driver %1 è caricato ma non ha trovato il chip. Di solito le tabelle ACPI del firmware ne riservano le porte (un conflitto di risorse ACPI). Un kernel più recente spesso legge le schede ASUS tramite il firmware; altrimenti aggiungi acpi_enforce_resources=lax alla riga di comando del kernel nel boot loader: permette al driver di condividere le porte ed è sicuro sulla maggior parte delle schede.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="275"/>
+        <source>This desktop board shows no fan, voltage or board temperature sensors, and lhwmon cannot tell which driver its chip needs. sensors-detect, from the lm_sensors package, probes the chip and names it:</source>
+        <translation>Questa scheda desktop non mostra sensori di ventole, tensioni o temperature della scheda, e lhwmon non sa dire quale driver serva al suo chip. sensors-detect, del pacchetto lm_sensors, esamina il chip e lo identifica:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="281"/>
+        <source>Fans, voltages and board temperatures are read from %1.</source>
+        <translation>Ventole, tensioni e temperature della scheda sono lette da %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="286"/>
+        <source>SATA drives report their temperature through the drivetemp driver, which is not loaded. Load it now and at every start:</source>
+        <translation>Le unità SATA riportano la temperatura tramite il driver drivetemp, che non è caricato. Caricalo ora e a ogni avvio:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="290"/>
+        <source>drivetemp is loaded, but these drives do not report a temperature.</source>
+        <translation>drivetemp è caricato, ma queste unità non riportano la temperatura.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="292"/>
+        <source>SATA drives report their temperature through the drivetemp driver, which this kernel does not include.</source>
+        <translation>Le unità SATA riportano la temperatura tramite il driver drivetemp, che questo kernel non include.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="295"/>
+        <source>Drive temperatures are read through drivetemp.</source>
+        <translation>Le temperature delle unità sono lette tramite drivetemp.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="299"/>
+        <source>The processor&apos;s energy counters, which give its power draw, can be read only by the administrator: a security measure of the kernel. Unlock administrator access to see the power draw; the lhwmon window itself never runs as root.</source>
+        <translation>I contatori di energia del processore, da cui si ricava il consumo, sono leggibili solo dall&apos;amministratore: è una misura di sicurezza del kernel. Sblocca l&apos;accesso amministratore per vedere il consumo; la finestra di lhwmon non gira mai come root.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="303"/>
+        <source>The energy counters are read through administrator access.</source>
+        <translation>I contatori di energia sono letti tramite l&apos;accesso amministratore.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="304"/>
+        <source>The processor&apos;s energy counters are readable, so its power draw is shown.</source>
+        <translation>I contatori di energia del processore sono leggibili, quindi il consumo viene mostrato.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="311"/>
+        <source>Live readings of NVIDIA cards need the NVIDIA management library (libnvidia-ml), part of the NVIDIA utilities package of your distribution.</source>
+        <translation>I dati in tempo reale delle schede NVIDIA richiedono la libreria di gestione NVIDIA (libnvidia-ml), inclusa nel pacchetto delle utilità NVIDIA della tua distribuzione.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="313"/>
+        <source>Live readings of NVIDIA cards need the NVIDIA management library (libnvidia-ml). On this distribution it is installed with:</source>
+        <translation>I dati in tempo reale delle schede NVIDIA richiedono la libreria di gestione NVIDIA (libnvidia-ml). Su questa distribuzione si installa con:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="316"/>
+        <source>The NVIDIA driver was updated, but the previous version is still running. Restart the computer to see live readings:</source>
+        <translation>Il driver NVIDIA è stato aggiornato, ma è ancora in uso la versione precedente. Riavvia il computer per vedere i dati in tempo reale:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="320"/>
+        <source>No driver is loaded for the NVIDIA card. Install the NVIDIA driver of your distribution.</source>
+        <translation>Nessun driver è caricato per la scheda NVIDIA. Installa il driver NVIDIA della tua distribuzione.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="322"/>
+        <source>The NVIDIA management library refused access to the card: your user cannot open /dev/nvidia*.</source>
+        <translation>La libreria di gestione NVIDIA ha rifiutato l&apos;accesso alla scheda: il tuo utente non può aprire /dev/nvidia*.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="323"/>
+        <source>The NVIDIA management library could not start.</source>
+        <translation>La libreria di gestione NVIDIA non è riuscita ad avviarsi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="325"/>
+        <source>The card runs on nouveau, the open driver, which reports few readings and keeps many cards at low clocks. The NVIDIA driver adds load, clocks, memory, power and fan.</source>
+        <translation>La scheda usa nouveau, il driver open source, che riporta pochi dati e tiene molte schede a frequenze basse. Il driver NVIDIA aggiunge carico, frequenze, memoria, consumo e ventola.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/DiagnosticsPage.cpp" line="328"/>
+        <source>Live readings come from the NVIDIA management library.</source>
+        <translation>I dati in tempo reale arrivano dalla libreria di gestione NVIDIA.</translation>
     </message>
 </context>
 <context>
@@ -4068,279 +4314,294 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="140"/>
+        <location filename="../src/ui/MainWindow.cpp" line="141"/>
         <source>Summary</source>
         <translation>Riepilogo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="140"/>
+        <location filename="../src/ui/MainWindow.cpp" line="141"/>
         <source>Your machine at a glance</source>
         <translation>Il tuo computer in un colpo d&apos;occhio</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="141"/>
-        <location filename="../src/ui/MainWindow.cpp" line="143"/>
-        <location filename="../src/ui/MainWindow.cpp" line="147"/>
-        <location filename="../src/ui/MainWindow.cpp" line="151"/>
-        <location filename="../src/ui/MainWindow.cpp" line="155"/>
-        <location filename="../src/ui/MainWindow.cpp" line="159"/>
+        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="144"/>
+        <location filename="../src/ui/MainWindow.cpp" line="148"/>
+        <location filename="../src/ui/MainWindow.cpp" line="152"/>
+        <location filename="../src/ui/MainWindow.cpp" line="156"/>
+        <location filename="../src/ui/MainWindow.cpp" line="160"/>
         <source>Overview</source>
         <translation>Panoramica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="143"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="142"/>
+        <location filename="../src/ui/MainWindow.cpp" line="143"/>
         <source>Every hardware monitoring channel, live</source>
         <translation>Tutti i canali di monitoraggio hardware, in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="146"/>
+        <location filename="../src/ui/MainWindow.cpp" line="147"/>
         <source>Graphs</source>
         <translation>Grafici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="146"/>
+        <location filename="../src/ui/MainWindow.cpp" line="147"/>
         <source>Any sensors on charts, up to the last hour</source>
         <translation>Qualsiasi sensore nei grafici, fino all&apos;ultima ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="150"/>
+        <location filename="../src/ui/MainWindow.cpp" line="151"/>
         <source>Logging</source>
         <translation>Registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="150"/>
+        <location filename="../src/ui/MainWindow.cpp" line="151"/>
         <source>Record sensors to CSV or JSON files</source>
         <translation>Registra i sensori in file CSV o JSON</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="154"/>
+        <location filename="../src/ui/MainWindow.cpp" line="155"/>
         <source>Alerts</source>
         <translation>Avvisi</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="154"/>
+        <location filename="../src/ui/MainWindow.cpp" line="155"/>
         <source>Thresholds that notify you, play a sound or run a command</source>
         <translation>Soglie che ti avvisano, suonano o eseguono un comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="158"/>
+        <location filename="../src/ui/MainWindow.cpp" line="159"/>
         <source>Tray and panel</source>
         <translation>Vassoio e pannello</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="159"/>
+        <location filename="../src/ui/MainWindow.cpp" line="160"/>
         <source>Readings in the tray and in a small always-on-top panel</source>
         <translation>Letture nel vassoio di sistema e in un piccolo pannello sempre in primo piano</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="176"/>
+        <location filename="../src/ui/MainWindow.cpp" line="177"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="176"/>
+        <location filename="../src/ui/MainWindow.cpp" line="177"/>
         <source>Cores, clocks, caches and security</source>
         <translation>Core, frequenze, cache e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="177"/>
-        <location filename="../src/ui/MainWindow.cpp" line="180"/>
-        <location filename="../src/ui/MainWindow.cpp" line="183"/>
-        <location filename="../src/ui/MainWindow.cpp" line="186"/>
-        <location filename="../src/ui/MainWindow.cpp" line="189"/>
-        <location filename="../src/ui/MainWindow.cpp" line="192"/>
-        <location filename="../src/ui/MainWindow.cpp" line="195"/>
-        <location filename="../src/ui/MainWindow.cpp" line="198"/>
+        <location filename="../src/ui/MainWindow.cpp" line="178"/>
+        <location filename="../src/ui/MainWindow.cpp" line="181"/>
+        <location filename="../src/ui/MainWindow.cpp" line="184"/>
+        <location filename="../src/ui/MainWindow.cpp" line="187"/>
+        <location filename="../src/ui/MainWindow.cpp" line="190"/>
+        <location filename="../src/ui/MainWindow.cpp" line="193"/>
+        <location filename="../src/ui/MainWindow.cpp" line="196"/>
+        <location filename="../src/ui/MainWindow.cpp" line="199"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="179"/>
+        <location filename="../src/ui/MainWindow.cpp" line="180"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="179"/>
+        <location filename="../src/ui/MainWindow.cpp" line="180"/>
         <source>Usage, modules, swap and compression</source>
         <translation>Utilizzo, moduli, swap e compressione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="182"/>
+        <location filename="../src/ui/MainWindow.cpp" line="183"/>
         <source>Graphics</source>
         <translation>Grafica</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="182"/>
+        <location filename="../src/ui/MainWindow.cpp" line="183"/>
         <source>GPUs, clocks, temperatures and monitors</source>
         <translation>GPU, frequenze, temperature e monitor</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="185"/>
+        <location filename="../src/ui/MainWindow.cpp" line="186"/>
         <source>Storage</source>
         <translation>Archiviazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="185"/>
+        <location filename="../src/ui/MainWindow.cpp" line="186"/>
         <source>Drives, file systems, activity and health</source>
         <translation>Unità, file system, attività e salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="188"/>
+        <location filename="../src/ui/MainWindow.cpp" line="189"/>
         <source>Network</source>
         <translation>Rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="188"/>
+        <location filename="../src/ui/MainWindow.cpp" line="189"/>
         <source>Connection, adapters, speed and Wi-Fi signal</source>
         <translation>Connessione, schede di rete, velocità e segnale Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="191"/>
+        <location filename="../src/ui/MainWindow.cpp" line="192"/>
         <source>Motherboard</source>
         <translation>Scheda madre</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="191"/>
+        <location filename="../src/ui/MainWindow.cpp" line="192"/>
         <source>Board, firmware, boot and security</source>
         <translation>Scheda, firmware, avvio e sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="194"/>
+        <location filename="../src/ui/MainWindow.cpp" line="195"/>
         <source>Devices</source>
         <translation>Dispositivi</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="194"/>
+        <location filename="../src/ui/MainWindow.cpp" line="195"/>
         <source>PCI and USB devices, drivers and links</source>
         <translation>Dispositivi PCI e USB, driver e collegamenti</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="197"/>
+        <location filename="../src/ui/MainWindow.cpp" line="198"/>
         <source>Power</source>
         <translation>Alimentazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="197"/>
+        <location filename="../src/ui/MainWindow.cpp" line="198"/>
         <source>Battery, power draw and power saving</source>
         <translation>Batteria, consumi e risparmio energetico</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="200"/>
+        <location filename="../src/ui/MainWindow.cpp" line="201"/>
         <source>Operating system</source>
         <translation>Sistema operativo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="200"/>
+        <location filename="../src/ui/MainWindow.cpp" line="201"/>
         <source>Distribution, kernel, desktop, modules and boots</source>
         <translation>Distribuzione, kernel, desktop, moduli e avvii</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="201"/>
+        <location filename="../src/ui/MainWindow.cpp" line="202"/>
         <source>Software</source>
         <translation>Software</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="210"/>
+        <location filename="../src/ui/MainWindow.cpp" line="211"/>
         <source>Fans</source>
         <translation>Ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="210"/>
+        <location filename="../src/ui/MainWindow.cpp" line="211"/>
         <source>Speeds, profiles and curves</source>
         <translation>Velocità, profili e curve</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="210"/>
+        <location filename="../src/ui/MainWindow.cpp" line="211"/>
         <source>Control</source>
         <translation>Controllo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="251"/>
+        <location filename="../src/ui/MainWindow.cpp" line="214"/>
+        <source>Diagnostics</source>
+        <translation>Diagnostica</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="214"/>
+        <source>Why a sensor is missing, and how to fix it</source>
+        <translation>Perché manca un sensore, e come rimediare</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="215"/>
+        <source>Tools</source>
+        <translation>Strumenti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="258"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="252"/>
+        <location filename="../src/ui/MainWindow.cpp" line="259"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="254"/>
+        <location filename="../src/ui/MainWindow.cpp" line="261"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="254"/>
+        <location filename="../src/ui/MainWindow.cpp" line="261"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="256"/>
+        <location filename="../src/ui/MainWindow.cpp" line="263"/>
         <source>lhwmon runs as root: protected sensors, drive health and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti, salute delle unità e controllo delle ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="258"/>
+        <location filename="../src/ui/MainWindow.cpp" line="265"/>
         <source>Protected sensors, drive health and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti, salute delle unità e controllo delle ventole sono disponibili. Fai clic per rinunciare ai permessi di amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="263"/>
+        <location filename="../src/ui/MainWindow.cpp" line="270"/>
         <source>Some readings (CPU package power, drive health) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del processore, salute delle unità) e il controllo delle ventole richiedono i permessi di amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="261"/>
+        <location filename="../src/ui/MainWindow.cpp" line="268"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="292"/>
+        <location filename="../src/ui/MainWindow.cpp" line="299"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="345"/>
+        <location filename="../src/ui/MainWindow.cpp" line="352"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="345"/>
+        <location filename="../src/ui/MainWindow.cpp" line="352"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="346"/>
+        <location filename="../src/ui/MainWindow.cpp" line="353"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="346"/>
+        <location filename="../src/ui/MainWindow.cpp" line="353"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="363"/>
+        <location filename="../src/ui/MainWindow.cpp" line="370"/>
         <source>About lhwmon: version, links, support</source>
         <translation>Informazioni su lhwmon: versione, link, supporto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="388"/>
+        <location filename="../src/ui/MainWindow.cpp" line="395"/>
         <source>Temperatures in degrees Celsius</source>
         <translation>Temperature in gradi Celsius</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="389"/>
+        <location filename="../src/ui/MainWindow.cpp" line="396"/>
         <source>Temperatures in degrees Fahrenheit</source>
         <translation>Temperature in gradi Fahrenheit</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="486"/>
+        <location filename="../src/ui/MainWindow.cpp" line="495"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
@@ -7780,94 +8041,114 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Azzera min/max</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="742"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="680"/>
+        <source>Why a sensor may be missing, and how to fix it</source>
+        <translation>Perché un sensore può mancare, e come rimediare</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SensorsPage.cpp" line="749"/>
         <source>Hidden (%1)</source>
         <translation>Nascosti (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="760"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="767"/>
         <source>Customise…</source>
         <translation>Personalizza…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="761"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="768"/>
         <source>Show</source>
         <translation>Mostra</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="761"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="768"/>
         <source>Hide</source>
         <translation>Nascondi</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="766"/>
-        <location filename="../src/ui/SensorsPage.cpp" line="789"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="773"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="796"/>
         <source>Move up</source>
         <translation>Sposta su</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="769"/>
-        <location filename="../src/ui/SensorsPage.cpp" line="792"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="776"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="799"/>
         <source>Move down</source>
         <translation>Sposta giù</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="775"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="782"/>
         <source>Reset</source>
         <translation>Ripristina</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="783"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="790"/>
         <source>Rename…</source>
         <translation>Rinomina…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="784"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="791"/>
         <source>Show the whole chip</source>
         <translation>Mostra tutto il chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="784"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="791"/>
         <source>Hide the whole chip</source>
         <translation>Nascondi tutto il chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="799"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="806"/>
         <source>Reset name and order</source>
         <translation>Ripristina nome e ordine</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="808"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="815"/>
         <source>Reset every customisation…</source>
         <translation>Ripristina tutte le personalizzazioni…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="809"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="816"/>
         <source>Reset every customisation</source>
         <translation>Ripristina tutte le personalizzazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="810"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="817"/>
         <source>Every sensor and chip gets back its detected name, order, value and visibility. The temperature unit stays as it is.</source>
         <translation>Ogni sensore e chip torna al nome, all&apos;ordine, al valore e alla visibilità rilevati. L&apos;unità di temperatura resta com&apos;è.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="851"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="858"/>
         <source>Rename chip</source>
         <translation>Rinomina chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="852"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="859"/>
         <source>Name for %1 (empty for the detected name):</source>
         <translation>Nome per %1 (vuoto per quello rilevato):</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/SensorsPage.cpp" line="871"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="878"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensore</numerusform>
             <numerusform>%n sensori</numerusform>
         </translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SensorsPage.cpp" line="895"/>
+        <source>A fix for missing sensors</source>
+        <translation>Una soluzione per sensori mancanti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SensorsPage.cpp" line="895"/>
+        <source>%1 fixes for missing sensors</source>
+        <translation>%1 soluzioni per sensori mancanti</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SensorsPage.cpp" line="898"/>
+        <source>Missing a sensor?</source>
+        <translation>Manca un sensore?</translation>
     </message>
 </context>
 <context>
