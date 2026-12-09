@@ -21,7 +21,6 @@ class SettingsPage : public QWidget {
  signals:
   void expertRequested(bool expert);
   void intervalChanged(int ms);
-  void pageRequested(const QString& id);
   // Close and start again (a new language; after a reset).
   void restartRequested();
 

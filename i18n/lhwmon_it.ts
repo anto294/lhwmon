@@ -5384,42 +5384,42 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Applicazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="295"/>
+        <location filename="../src/ui/MainWindow.cpp" line="294"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="296"/>
+        <location filename="../src/ui/MainWindow.cpp" line="295"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="298"/>
+        <location filename="../src/ui/MainWindow.cpp" line="297"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="298"/>
+        <location filename="../src/ui/MainWindow.cpp" line="297"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="300"/>
+        <location filename="../src/ui/MainWindow.cpp" line="299"/>
         <source>lhwmon runs as root: protected sensors, drive health and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti, salute delle unità e controllo delle ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="302"/>
+        <location filename="../src/ui/MainWindow.cpp" line="301"/>
         <source>Protected sensors, drive health and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti, salute delle unità e controllo delle ventole sono disponibili. Fai clic per rinunciare ai permessi di amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="307"/>
+        <location filename="../src/ui/MainWindow.cpp" line="306"/>
         <source>Some readings (CPU package power, drive health) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del processore, salute delle unità) e il controllo delle ventole richiedono i permessi di amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="305"/>
+        <location filename="../src/ui/MainWindow.cpp" line="304"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
@@ -5429,47 +5429,47 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Tema, lingua, aggiornamento, avvio all&apos;accesso, vassoio e pannello, dati e ripristino di lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="337"/>
+        <location filename="../src/ui/MainWindow.cpp" line="336"/>
         <source>LINUX HARDWARE MONITOR</source>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="394"/>
+        <location filename="../src/ui/MainWindow.cpp" line="393"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="394"/>
+        <location filename="../src/ui/MainWindow.cpp" line="393"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="395"/>
+        <location filename="../src/ui/MainWindow.cpp" line="394"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="395"/>
+        <location filename="../src/ui/MainWindow.cpp" line="394"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="413"/>
+        <location filename="../src/ui/MainWindow.cpp" line="412"/>
         <source>About lhwmon: version, links, support</source>
         <translation>Informazioni su lhwmon: versione, link, supporto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="441"/>
+        <location filename="../src/ui/MainWindow.cpp" line="440"/>
         <source>Click to close or open this section</source>
         <translation>Clic per chiudere o aprire questa sezione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="469"/>
+        <location filename="../src/ui/MainWindow.cpp" line="468"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="566"/>
+        <location filename="../src/ui/MainWindow.cpp" line="565"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
@@ -10768,107 +10768,102 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Avvia lhwmon quando accedo</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="142"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="141"/>
         <source>Whether it starts in the tray, without the window, is set with the tray.</source>
         <translation>Se parte nel vassoio, senza finestra, si sceglie in Vassoio e pannello.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="143"/>
-        <source>Tray and panel…</source>
-        <translation>Vassoio e pannello…</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="151"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="146"/>
         <source>Data</source>
         <translation>Dati</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="159"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="154"/>
         <source>Open</source>
         <translation>Apri</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="166"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="161"/>
         <source>Settings</source>
         <translation>Impostazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="167"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="162"/>
         <source>Saved results</source>
         <translation>Risultati salvati</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="168"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="163"/>
         <source>Recordings</source>
         <translation>Registrazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="171"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="166"/>
         <source>Settings hold everything chosen in lhwmon, per machine where it matters: sensor names and corrections, graphs, alerts, recording, tray and panel, fan profiles. Saved results are the benchmark and disk benchmark runs.</source>
         <translation>Le impostazioni contengono tutto ciò che si sceglie in lhwmon, per macchina dove conta: nomi e correzioni dei sensori, grafici, avvisi, registrazione, vassoio e pannello, profili delle ventole. I risultati salvati sono le esecuzioni dei benchmark e dei benchmark dei dischi.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="177"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="172"/>
         <source>Reset app</source>
         <translation>Reimposta l&apos;app</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="179"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="174"/>
         <source>Puts lhwmon back as it was on its first start: theme, mode, language, sensor names and corrections, graphs, alerts, recording, tray and panel, fan profiles and the choices of every test. Fans go back to how the firmware runs them. Recorded files are never touched.</source>
         <translation>Riporta lhwmon com&apos;era al primo avvio: tema, modalità, lingua, nomi e correzioni dei sensori, grafici, avvisi, registrazione, vassoio e pannello, profili delle ventole e le scelte di ogni test. Le ventole tornano a come le gestisce il firmware. I file registrati non vengono mai toccati.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="182"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="177"/>
         <source>Also delete the saved benchmark and disk benchmark results</source>
         <translation>Elimina anche i risultati salvati dei benchmark e dei benchmark dei dischi</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="183"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="178"/>
         <source>Also delete the remote monitoring token</source>
         <translation>Elimina anche il token del monitoraggio remoto</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="184"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="179"/>
         <source>Prometheus and anything else reading lhwmon --serve will need the new one</source>
         <translation>Prometheus e chiunque legga lhwmon --serve avranno bisogno di quello nuovo</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="187"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="182"/>
         <source>Reset and restart…</source>
         <translation>Reimposta e riavvia…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="246"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="241"/>
         <source>It starts this AppImage: if you move or rename the file, turn this on again.</source>
         <translation>Avvia questa AppImage: se sposti o rinomini il file, riattiva l&apos;opzione.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="251"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="246"/>
         <source>In the Flatpak, add lhwmon to the apps started at login in your desktop&apos;s settings.</source>
         <translation>Nel Flatpak, aggiungi lhwmon alle app avviate all&apos;accesso dalle impostazioni del desktop.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="256"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="251"/>
         <source>Start at login</source>
         <translation>Avvio all&apos;accesso</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="296"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="290"/>
         <source>Reset lhwmon?</source>
         <translation>Reimpostare lhwmon?</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="297"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="291"/>
         <source>lhwmon closes, removes what it stored and starts again as on its first start.</source>
         <translation>lhwmon si chiude, rimuove ciò che ha salvato e riparte come al primo avvio.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="299"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="293"/>
         <source>Removed:</source>
         <translation>Verrà rimosso:</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="301"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="295"/>
         <source>Reset and restart</source>
         <translation>Reimposta e riavvia</translation>
     </message>

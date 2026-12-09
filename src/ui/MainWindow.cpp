@@ -242,7 +242,6 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
            QStringLiteral("settings"), tr("Application"), settingsTabs});
   connect(settings_, &SettingsPage::expertRequested, this, &MainWindow::setExpert);
   connect(settings_, &SettingsPage::intervalChanged, this, [this](int ms) { sampler_->setInterval(ms); });
-  connect(settings_, &SettingsPage::pageRequested, this, [this](const QString& id) { showPage(id); });
   // A restart (new language, reset) happens in main() once the window is gone.
   connect(settings_, &SettingsPage::restartRequested, desktop_, &DesktopManager::quit);
 

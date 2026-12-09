@@ -137,13 +137,8 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* pa
   startCard->body()->addWidget(autostart_);
   autostartNote_ = faintLabel();
   startCard->body()->addWidget(autostartNote_);
-  auto* trayRow = new QHBoxLayout;
-  trayRow->setContentsMargins(0, 0, 0, 0);
-  trayRow->addWidget(faintLabel(tr("Whether it starts in the tray, without the window, is set with the tray.")), 1);
-  auto* trayButton = new QPushButton(tr("Tray and panel…"));
-  trayButton->setCursor(Qt::PointingHandCursor);
-  trayRow->addWidget(trayButton);
-  startCard->body()->addLayout(trayRow);
+  startCard->body()->addWidget(
+      faintLabel(tr("Whether it starts in the tray, without the window, is set with the tray.")));
   left->addWidget(startCard);
   left->addStretch(1);
 
@@ -258,7 +253,6 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* pa
       autostart_->setChecked(app::autostartEnabled());
     }
   });
-  connect(trayButton, &QPushButton::clicked, this, [this] { emit pageRequested(QStringLiteral("settings/tray")); });
   connect(resetButton, &QPushButton::clicked, this, &SettingsPage::confirmReset);
   updateData();
 }
