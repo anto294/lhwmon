@@ -55,6 +55,9 @@ class MainWindow : public QMainWindow {
   static QStringList pageIds();
   // "processor" or "processor/details" (page/tab).
   bool showPage(const QString& id);
+  // Brings the window forward (from the tray or minimised), on `page` if
+  // one is given.
+  void present(const QString& page = {});
   // Basic: the essentials (overview tabs, temperatures and fans). Expert:
   // every tab and channel. Saved in the settings.
   void setExpert(bool expert);

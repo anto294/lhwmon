@@ -13,6 +13,9 @@
 namespace app {
 
 lhw::LaunchContext launchContext();
+// Where the single-copy lock and socket live: the runtime directory, or in
+// the Flatpak its per-app part, which every copy of the sandbox shares.
+QString instanceDir();
 
 // "ui/language"; applied at the next start.
 lhw::UiLanguage language();

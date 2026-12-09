@@ -122,6 +122,15 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Changed
 
+- **One window per user**: starting lhwmon again (from the menu, a
+  terminal, at login) brings the running window forward, out of the tray
+  or minimised, on the page given with `--page`, and quits, instead of
+  opening a second copy with its own sensors, alerts and fan control. A
+  test run from the command line (`--stability-test`, `--benchmark`,
+  `--monitor-test`) says lhwmon is already running and exits with 2;
+  `--report`, `--screenshot`, `--sysroot` and `--serve` run apart. The lock
+  is let go by the system when lhwmon exits or crashes, and works across
+  the Flatpak's sandboxes.
 - The temperature unit is chosen only in Settings: the °C / °F switch
   at the bottom of the sidebar is gone.
 

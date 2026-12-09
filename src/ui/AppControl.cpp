@@ -44,6 +44,13 @@ lhw::LaunchContext launchContext() {
   return {env("APPIMAGE"), env("FLATPAK_ID"), QCoreApplication::applicationFilePath().toStdString()};
 }
 
+QString instanceDir() {
+  const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
+  const QString flatpak = qEnvironmentVariable("FLATPAK_ID");
+  if (!flatpak.isEmpty() && !runtime.isEmpty()) return runtime + QStringLiteral("/app/") + flatpak;
+  return QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+}
+
 lhw::UiLanguage language() {
   return lhw::parseUiLanguage(QSettings().value(QStringLiteral("ui/language")).toString().toStdString())
       .value_or(lhw::UiLanguage::System);

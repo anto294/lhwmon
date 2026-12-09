@@ -36,6 +36,17 @@ after the administrator password is given; the polkit action is
 Every setting is in the window: the Settings page holds the theme, mode,
 language, refresh interval, start at login, and resetting lhwmon to how it
 was on its first start.
+.PP
+One window per user: starting lhwmon again brings the running one forward
+(on the page given with
+.BR \-\-page ,
+if any) and quits.
+.BR \-\-report ,
+.BR \-\-screenshot ,
+.B \-\-sysroot
+and
+.B \-\-serve
+run apart from it.
 .SH OPTIONS
 .TP
 .BR \-h ", " \-\-help ", " \-?
@@ -143,10 +154,12 @@ With
 .BR \-\-stability\-test ,
 errors were found; with
 .BR \-\-benchmark ,
-a test computed wrong results; without a display, the window cannot open.
+a test computed wrong results; without a display, the window cannot open;
+lhwmon is already running but does not answer.
 .TP
 .B 2
-The test or the server could not run (bad option value, port in use, ...).
+The test or the server could not run (bad option value, port in use,
+lhwmon already running, ...).
 .TP
 .B 3
 With
@@ -177,6 +190,11 @@ Saved benchmark and disk benchmark results.
 .TP
 .I ~/.config/autostart/io.github.anto294.lhwmon.desktop
 Present while lhwmon starts at login.
+.TP
+.I $XDG_RUNTIME_DIR/io.github.anto294.lhwmon.lock
+.TQ
+.I $XDG_RUNTIME_DIR/io.github.anto294.lhwmon.socket
+Held and listened on by the running window, so a second start finds it.
 .SH EXAMPLES
 .TP
 .B lhwmon \-\-page fans \-\-mode expert

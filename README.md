@@ -195,6 +195,8 @@ back to how it was when lhwmon exits, crashes or stops answering.
   and **Reset app**, which puts everything back as on the first start
   (optionally deleting saved results and the remote token too; recorded
   files are never touched) and starts lhwmon again.
+- **One window**: starting lhwmon while it runs brings its window forward
+  (out of the tray, on `--page` if given) instead of opening a second copy.
 - English and Italian UI: the desktop's language, or one chosen in
   Settings.
 

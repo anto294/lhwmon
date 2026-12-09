@@ -171,13 +171,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
     activateWindow();
     showAbout();
   });
-  connect(desktop_, &DesktopManager::pageRequested, this, [this](const QString& id) {
-    show();
-    if (isMinimized()) showNormal();
-    raise();
-    activateWindow();
-    showPage(id);
-  });
+  connect(desktop_, &DesktopManager::pageRequested, this, [this](const QString& id) { present(id); });
   processor_ = new ProcessorPage(profile_, sampler_->chips());
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
@@ -268,6 +262,14 @@ MainWindow::~MainWindow() = default;
 void MainWindow::showAbout() {
   AboutDialog dialog(this);
   dialog.exec();
+}
+
+void MainWindow::present(const QString& page) {
+  show();
+  if (isMinimized()) showNormal();
+  raise();
+  activateWindow();
+  if (!page.isEmpty()) showPage(page);
 }
 
 bool MainWindow::startsInTray() const { return desktop_->settings().startInTray && desktop_->trayShown(); }

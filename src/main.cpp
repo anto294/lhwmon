@@ -9,6 +9,7 @@
 #include <QLocale>
 #include <QPointer>
 #include <QScreen>
+#include <QSocketNotifier>
 #include <QTimer>
 #include <QTranslator>
 #include <cstdio>
@@ -23,6 +24,7 @@
 #include "PciIds.h"
 #include "Report.h"
 #include "Sampler.h"
+#include "SingleInstance.h"
 #include "SysFs.h"
 #include "Theme.h"
 #include "ui/AppControl.h"
@@ -65,6 +67,10 @@ int main(int argc, char* argv[]) {
     std::perror("lhwmon-helper");
     return 127;
   }
+
+  // The desktop's token for raising a window, meant for the copy already
+  // running if there is one; read before Qt can take it.
+  const std::string activationToken = std::getenv("XDG_ACTIVATION_TOKEN") ? std::getenv("XDG_ACTIVATION_TOKEN") : "";
 
   // --serve runs with no window: no display needed, as on a server. Nor
   // do --version and --help, which print and quit before any window.
@@ -200,6 +206,32 @@ int main(int argc, char* argv[]) {
   if (cli.isSet(versionOpt)) cli.showVersion();
   if (cli.isSet(helpOpt)) cli.showHelp(0);
 
+  // One window per user: a second start brings the first one forward (on
+  // --page, if given) and quits. Runs that only write a file (--report,
+  // --screenshot) or read another tree (--sysroot) stay apart.
+  std::unique_ptr<lhw::SingleInstance> instance;
+  if (!headless && !cli.isSet(reportOpt) && !cli.isSet(shotOpt) && !cli.isSet(rootOpt)) {
+    instance = std::make_unique<lhw::SingleInstance>(app::instanceDir().toStdString(), "io.github.anto294.lhwmon");
+    if (instance->start() == lhw::SingleInstance::Role::Other) {
+      if (cli.isSet(stabilityOpt) || cli.isSet(benchmarkOpt) || cli.isSet(monitorOpt)) {
+        std::fprintf(stderr, "%s\n",
+                     qPrintable(QApplication::translate("main", "lhwmon is already running: close it first.")));
+        return 2;
+      }
+      lhw::InstanceRequest request;
+      request.page = cli.value(pageOpt).toStdString();
+      request.activationToken = activationToken;
+      if (instance->send(lhw::encodeInstanceRequest(request), 3000)) {
+        std::fprintf(stderr, "%s\n",
+                     qPrintable(QApplication::translate("main", "lhwmon is already running: its window is shown.")));
+        return 0;
+      }
+      std::fprintf(stderr, "%s\n",
+                   qPrintable(QApplication::translate("main", "lhwmon is already running, but does not answer.")));
+      return 1;
+    }
+  }
+
   if (!headless) {
     std::optional<lhw::ThemeChoice> themeChoice;
     if (cli.isSet(themeOpt)) {
@@ -293,6 +325,19 @@ int main(int argc, char* argv[]) {
     samplerPtr->start(1000);
     return QApplication::exec();
   }
+  // A later start asks this window forward.
+  if (instance && instance->listenFd() >= 0) {
+    auto* notifier = new QSocketNotifier(instance->listenFd(), QSocketNotifier::Read, &w);
+    QObject::connect(notifier, &QSocketNotifier::activated, &w, [&w, inst = instance.get()] {
+      while (const auto message = inst->receive()) {
+        const lhw::InstanceRequest request = lhw::decodeInstanceRequest(*message);
+        // Wayland: Qt raises the window with the token in the environment.
+        if (!request.activationToken.empty())
+          qputenv("XDG_ACTIVATION_TOKEN", QByteArray::fromStdString(request.activationToken));
+        w.present(QString::fromStdString(request.page));
+      }
+    });
+  }
   // The tray and the panel can outlive the window; MainWindow::closeEvent decides.
   QApplication::setQuitOnLastWindowClosed(false);
   if (!w.startsInTray() || cli.isSet(shotOpt) || cli.isSet(pageOpt)) w.show();
@@ -371,6 +416,8 @@ int main(int argc, char* argv[]) {
   // Settings' restart and reset: with the window gone, nothing writes its
   // settings back, and the fans are already handed back to the firmware.
   window.reset();
+  // Let the lock go first, so the copy started again can take it.
+  instance.reset();
   if (!app::finish())
     std::fprintf(stderr, "%s\n",
                  qPrintable(QApplication::translate("main", "lhwmon could not start again: start it yourself.")));

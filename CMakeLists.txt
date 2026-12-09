@@ -56,6 +56,7 @@ add_library(lhwcore STATIC
     src/core/Remote.cpp
     src/core/Palette.cpp
     src/core/AppSettings.cpp
+    src/core/SingleInstance.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
