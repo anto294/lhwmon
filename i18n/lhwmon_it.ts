@@ -5475,22 +5475,12 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Informazioni su lhwmon: versione, link, supporto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="460"/>
-        <source>Temperatures in degrees Celsius</source>
-        <translation>Temperature in gradi Celsius</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="461"/>
-        <source>Temperatures in degrees Fahrenheit</source>
-        <translation>Temperature in gradi Fahrenheit</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="496"/>
+        <location filename="../src/ui/MainWindow.cpp" line="471"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="590"/>
+        <location filename="../src/ui/MainWindow.cpp" line="565"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>

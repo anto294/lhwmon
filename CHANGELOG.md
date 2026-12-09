@@ -120,6 +120,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
   (AVX-512, AVX2 + FMA or SSE2) and the time per core;
   `--stability-preset` picks the test on the command line.
 
+### Changed
+
+- The temperature unit is chosen only in Settings: the °C / °F switch
+  at the bottom of the sidebar is gone.
+
 ### Fixed
 
 - `--help` and `--version` describe themselves in Italian too (Qt's own

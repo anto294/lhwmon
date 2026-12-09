@@ -112,9 +112,6 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
                   font-weight: 600; }
     #ModeButton:hover { color: %6; }
     #ModeButton:checked { color: %6; background: %9; }
-    #UnitButton { color: %7; background: transparent; border: none; border-radius: 7px; padding: 2px 7px; }
-    #UnitButton:hover { color: %6; }
-    #UnitButton:checked { color: %6; background: %9; }
     #ThemeButton { background: transparent; border: none; border-radius: 7px; padding: 4px 5px; }
     #ThemeButton:checked { background: %9; }
     #AccessPill { color: %7; background: %4; border: 1px solid %5; border-radius: 14px; padding: 4px 12px 4px 9px;

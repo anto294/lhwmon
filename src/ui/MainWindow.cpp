@@ -435,31 +435,6 @@ QWidget* MainWindow::buildSidebar() {
   connect(about, &QToolButton::clicked, this, &MainWindow::showAbout);
   foot->addWidget(about);
   foot->addStretch();
-  // °C / °F, for every page.
-  auto* units = new QWidget;
-  units->setObjectName(QStringLiteral("ModeSwitch"));
-  units->setAttribute(Qt::WA_StyledBackground, true);
-  auto* ul = new QHBoxLayout(units);
-  ul->setContentsMargins(2, 2, 2, 2);
-  ul->setSpacing(2);
-  auto unitButton = [&](const QString& text, const QString& tip, lhw::TemperatureUnit unit) {
-    auto* b = new QToolButton;
-    b->setObjectName(QStringLiteral("UnitButton"));
-    b->setText(text);
-    b->setToolTip(tip);
-    b->setCheckable(true);
-    b->setAutoExclusive(true);
-    b->setCursor(Qt::PointingHandCursor);
-    b->setChecked(sensorPrefs_->temperatureUnit() == unit);
-    connect(b, &QToolButton::clicked, this, [this, unit] { sensorPrefs_->setTemperatureUnit(unit); });
-    connect(sensorPrefs_, &SensorPrefs::temperatureUnitChanged, b,
-            [this, b, unit] { b->setChecked(sensorPrefs_->temperatureUnit() == unit); });
-    ul->addWidget(b);
-    return b;
-  };
-  unitButton(QStringLiteral("°C"), tr("Temperatures in degrees Celsius"), lhw::TemperatureUnit::Celsius);
-  unitButton(QStringLiteral("°F"), tr("Temperatures in degrees Fahrenheit"), lhw::TemperatureUnit::Fahrenheit);
-  foot->addWidget(units);
   v->addLayout(foot);
   return side;
 }

@@ -38,7 +38,7 @@ back to how it was when lhwmon exits, crashes or stops answering.
   Right-click a sensor
   or chip to rename, hide or move it, or to correct its value (multiplier
   and offset) and set its decimals; saved per machine. Temperatures in °C
-  or °F, switched at the bottom of the sidebar.
+  or °F, chosen in Settings.
 - **Graphs**: drag any sensor, or CPU load and power, memory, GPU and
   network traffic, onto charts; windows from 1 minute to 1 hour, wheel to
   zoom, drag to go back in time, values under the cursor; save a chart as
