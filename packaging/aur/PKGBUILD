@@ -18,7 +18,7 @@ optdepends=('polkit: fan control, drive health and root-only sensors'
             'hwdata: names of PCI, USB and display devices'
             'qt6-wayland: native Wayland window')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
-sha256sums=('772455b1ac798df83b42970fb68733e2c327ccaadcd0ed138b2e2169e9650cb0')
+sha256sums=('b22b2d041a988e3e4cffe9dac7fbcfe9590dee0434c9470c7ff108c81f3ebac0')
 
 build() {
   # Arch keeps no libexec: the helper goes in /usr/lib/lhwmon, where the

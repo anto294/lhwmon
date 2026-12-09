@@ -227,9 +227,9 @@ Qt from the distribution:
 
 | Distribution | Package | Install |
 |---|---|---|
-| Debian 13 | `lhwmon_<version>-1~debian13_<arch>.deb` | `sudo apt install ./lhwmon_*~debian13_amd64.deb` |
-| Ubuntu 24.04 | `lhwmon_<version>-1~ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*~ubuntu24.04_amd64.deb` |
-| Ubuntu 26.04 | `lhwmon_<version>-1~ubuntu26.04_<arch>.deb` | `sudo apt install ./lhwmon_*~ubuntu26.04_amd64.deb` |
+| Debian 13 | `lhwmon_<version>-1.debian13_<arch>.deb` | `sudo apt install ./lhwmon_*debian13_amd64.deb` |
+| Ubuntu 24.04 | `lhwmon_<version>-1.ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu24.04_amd64.deb` |
+| Ubuntu 26.04 | `lhwmon_<version>-1.ubuntu26.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu26.04_amd64.deb` |
 | Fedora | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.rpm` |
 | Arch Linux | `lhwmon-<version>-aur.tar.gz` (the `PKGBUILD`) | `tar xf lhwmon-*-aur.tar.gz && cd lhwmon && makepkg -si` |
 
