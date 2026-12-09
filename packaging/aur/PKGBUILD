@@ -5,7 +5,7 @@
 # to the GitHub release, ready to push to the AUR.
 
 pkgname=lhwmon
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc='Hardware monitor: sensors, fans and system information'
 arch=('x86_64' 'aarch64')

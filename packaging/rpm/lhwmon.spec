@@ -7,7 +7,7 @@
 %global app_id io.github.anto294.lhwmon
 
 Name:           lhwmon
-Version:        0.5.0
+Version:        0.6.0
 Release:        1%{?snapshot:.%{snapshot}}%{?dist}
 Summary:        Hardware monitor: sensors, fans and system information
 
@@ -72,5 +72,8 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xm
 %{_datadir}/polkit-1/actions/%{app_id}.policy
 
 %changelog
+* Wed Dec 09 2026 anto294 <10341813+anto294@users.noreply.github.com> - 0.6.0-1
+- New upstream release
+
 * Tue Dec 08 2026 anto294 <10341813+anto294@users.noreply.github.com> - 0.5.0-1
 - New upstream release

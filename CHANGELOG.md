@@ -5,11 +5,14 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.6.0] - 2026-12-09
+
 ### Added
 
 - **Settings page** (under Application in the sidebar): theme, mode,
   language, temperature unit, refresh interval, starting at login and
-  where lhwmon keeps its data, in one place. The interface language can be
+  where lhwmon keeps its data, in one place, with Tray and panel as its
+  second tab. The interface language can be
   chosen (the desktop's, English or Italian) instead of always following
   the desktop; the refresh interval, until now only `--interval`, is saved
   and applies at once; starting at login writes the desktop's autostart
@@ -25,16 +28,17 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - **Distribution packages**: `.deb` for Debian 13, Ubuntu 24.04 and
   26.04, `.rpm` for Fedora (x86_64 and arm64 each) and the Arch package,
   attached to every release next to the AppImages, with the Arch
-  `PKGBUILD` ready for the AUR. They install the administrator helper where the system
-  keeps such programs, with its polkit action, so fan control and
-  root-only sensors ask for the password through the desktop's own prompt.
+  `PKGBUILD` ready for the AUR. They install the administrator helper
+  where the system keeps such programs, with its polkit action, so fan
+  control and root-only sensors ask for the password through the
+  desktop's own prompt.
   Each is built in a container of its distribution, with the unit tests,
   then installed in a fresh one with only the dependencies it declares
   and run there.
 - **Light theme**, and a theme that follows the desktop's light or dark
   setting (through the desktop portal, which Flatpak, GNOME and KDE all
-  offer), switching as soon as the desktop does: a three-way switch under
-  the sidebar (desktop, light, dark), or `--theme system|light|dark`. The
+  offer), switching as soon as the desktop does: chosen in Settings
+  (desktop, light, dark), or with `--theme system|light|dark`. The
   theme changes in place, without restarting. The colours of both are
   checked by the tests for contrast: body text at least 7:1, secondary
   text 4.5:1, status colours 3:1, on every background.
@@ -135,8 +139,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
   `--report`, `--screenshot`, `--sysroot` and `--serve` run apart. The lock
   is let go by the system when lhwmon exits or crashes, and works across
   the Flatpak's sandboxes.
-- The theme and the temperature unit are chosen only in Settings: their
-  switches at the bottom of the sidebar are gone.
+- The temperature unit is chosen in Settings: its switch at the bottom of
+  the sidebar is gone.
 - **Tray and panel** moved into Settings, as its second tab
   (`--page settings/tray`; `--page desktop` still leads there).
 

@@ -189,15 +189,20 @@ Guiding rules for every step:
 28. **Light theme.** Light, dark or the desktop's setting, followed live
     through the desktop portal; contrast checked by the tests; `--theme`.
 
-29. **Distribution packages.** `.deb` for Debian 13 and Ubuntu 24.04,
-    `.rpm` for Fedora, the AUR package for Arch, each built in its
+29. **Distribution packages.** `.deb` for Debian 13 and Ubuntu 24.04 and
+    26.04 (the Ubuntu in development built and run too, as an early
+    warning), `.rpm` for Fedora, the AUR package for Arch, each built in its
     distribution's container with the tests, installed in a fresh one and
     run; attached to every release, the PKGBUILD ready for the AUR.
 
 30. **Settings.** One page for the app's own settings: theme, mode,
-    language, units, refresh interval, start at login, data folders;
-    Reset app back to the first start; a manual page kept in step with
-    `--help` by the tests.
+    language, units, refresh interval, start at login, data folders, and
+    Tray and panel as its second tab; Reset app back to the first start; a
+    manual page kept in step with `--help` by the tests.
+
+31. **One window, tidy sidebar.** Starting lhwmon again brings the running
+    window forward instead of opening a second copy; the sidebar's
+    sections close and open and stay as left.
 
 ## Next
 
