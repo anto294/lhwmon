@@ -7,6 +7,18 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Remote monitoring**: `--serve [host:]port` runs with no window and no
+  display and serves the readings over HTTP: `/metrics` in the Prometheus
+  text format (processor load, clocks, temperature and power, memory and
+  swap, every hardware monitoring sensor that is wired, graphics cards,
+  drives and file systems, network traffic, batteries; base units,
+  counters for totals), `/api/v1/metrics` the same as JSON,
+  `/api/v1/sensors` every sensor as the app names it, `/api/v1/report` the
+  whole machine without identifiers, `/health` for health checks. Every
+  other request needs the token, as a Bearer token or a browser's password;
+  it is made at random on first use in `~/.config/lhwmon/remote-token`
+  (owner only), or taken from `LHWMON_TOKEN`; `--serve-new-token` replaces
+  it. IPv4 and IPv6, one request per connection, size and time limits.
 - **Monitor test** page (Tools): full-screen patterns on the chosen screen,
   drawn in device pixels so a line is one pixel of the panel at any
   scaling: black level and white level (16 near-black and near-white

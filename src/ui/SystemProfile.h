@@ -62,5 +62,8 @@ struct SystemProfile {
   int64_t bootTime = 0;                // Unix seconds
   std::vector<lhw::BootRecord> boots;  // newest first
 
+  // Settings are kept per machine: the board's maker and model.
+  QString machineKey() const;
+
   static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds);
 };

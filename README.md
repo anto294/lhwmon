@@ -178,6 +178,11 @@ back to how it was when lhwmon exits, crashes or stops answering.
   uniformity and backlight bleed, and moving blocks with the frame rate
   actually shown. Each pattern says what to look for. `lhwmon
   --monitor-test <pattern>` opens one from the command line.
+- **Remote monitoring**: `lhwmon --serve 9100` runs without a window (no
+  display needed) and serves every reading over HTTP, for Prometheus
+  (`/metrics`) and as JSON (`/api/v1/metrics`, `/api/v1/sensors` named as in
+  the app, `/api/v1/report` for the whole machine without identifiers).
+  Every request needs a token. See [Remote monitoring](#remote-monitoring).
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -276,9 +281,53 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--monitor-test <pattern>` | Open a monitor test pattern full screen (black-level, gamma, grid, red, motion, ...); with `--screenshot`, the picture is of the pattern |
 | `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu` or `system` |
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
+| `--serve <[host:]port>` | Remote monitoring: no window, serve the readings over HTTP until stopped (see below) |
+| `--serve-new-token` | With `--serve`: make a new token, replacing the old |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |
 | `--window-size <WxH>` | Initial window size, e.g. `1320x860` |
+
+### Remote monitoring
+
+```sh
+lhwmon --serve 9100              # every interface
+lhwmon --serve 127.0.0.1:9100    # this machine only
+```
+
+No window and no display are needed, so it runs on a server too. The first
+start makes a random token in `~/.config/lhwmon/remote-token` (readable by
+its owner only); `LHWMON_TOKEN` in the environment takes its place, and
+`--serve-new-token` replaces it. Every request carries the token, as
+`Authorization: Bearer <token>` or as the password of a browser's login
+(any user name):
+
+```sh
+curl -H "Authorization: Bearer $(cat ~/.config/lhwmon/remote-token)" http://host:9100/metrics
+```
+
+| Path | |
+|---|---|
+| `/metrics` | Every reading in the Prometheus text format: processor load, clocks, temperature and power; memory and swap; every hardware monitoring sensor; graphics cards; drives and file systems; network traffic; batteries |
+| `/api/v1/metrics` | The same as JSON |
+| `/api/v1/sensors` | Every sensor as the app names and groups it, with its unit and value |
+| `/api/v1/report` | The whole machine with the latest readings, as the report's JSON, identifiers left out |
+| `/health` | `ok`, with no token: for health checks |
+
+A Prometheus job:
+
+```yaml
+scrape_configs:
+  - job_name: lhwmon
+    authorization:
+      credentials_file: /etc/prometheus/lhwmon-token
+    static_configs:
+      - targets: ["host:9100"]
+```
+
+The server speaks plain HTTP: on a network you do not trust, listen on
+`127.0.0.1` and reach it through an SSH tunnel or a reverse proxy with
+HTTPS. Processor power, on machines where its counters are readable by
+root only, is served only when lhwmon runs as root.
 
 ## How it works
 

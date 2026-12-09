@@ -86,11 +86,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   setMinimumSize(980, 640);
 
   // Settings follow the machine: a copied profile must not drive another board's fans.
-  const auto& dmi = profile_.dmi;
-  QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
-  if (machine.isEmpty()) machine = QString::fromStdString(dmi.sysVendor + " " + dmi.productName).simplified();
-  if (machine.isEmpty()) machine = QStringLiteral("default");
-  machine.replace(QLatin1Char('/'), QLatin1Char('_'));
+  const QString machine = profile_.machineKey();
   sensorPrefs_ = new SensorPrefs(machine, this);
   sampler_->setCorrections(sensorPrefs_->settings());
 

@@ -25,6 +25,7 @@
 #include "ui/BenchmarkPage.h"
 #include "ui/MainWindow.h"
 #include "ui/MonitorTestPage.h"
+#include "ui/RemoteService.h"
 #include "ui/StabilityPage.h"
 
 int main(int argc, char* argv[]) {
@@ -45,23 +46,31 @@ int main(int argc, char* argv[]) {
     return 127;
   }
 
-  QApplication app(argc, argv);
-  QApplication::setApplicationName(QStringLiteral("lhwmon"));
-  QApplication::setApplicationDisplayName(QStringLiteral("lhwmon"));
-  QApplication::setOrganizationName(QStringLiteral("lhwmon"));
-  QApplication::setApplicationVersion(QStringLiteral(LHWMON_VERSION));
-  // Matches the installed .desktop file, so Wayland compositors pick the
-  // right icon and group the window with its launcher.
-  QApplication::setDesktopFileName(QStringLiteral("io.github.anto294.lhwmon"));
-  QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app.svg")));
+  // --serve runs with no window: no display needed, as on a server.
+  bool headless = false;
+  for (int i = 1; i < argc; i++)
+    if (std::strcmp(argv[i], "--serve") == 0 || std::strncmp(argv[i], "--serve=", 8) == 0) headless = true;
+  std::unique_ptr<QCoreApplication> appHolder(headless ? new QCoreApplication(argc, argv)
+                                                       : new QApplication(argc, argv));
+  QCoreApplication& app = *appHolder;
+  QCoreApplication::setApplicationName(QStringLiteral("lhwmon"));
+  QCoreApplication::setOrganizationName(QStringLiteral("lhwmon"));
+  QCoreApplication::setApplicationVersion(QStringLiteral(LHWMON_VERSION));
+  if (!headless) {
+    QApplication::setApplicationDisplayName(QStringLiteral("lhwmon"));
+    // Matches the installed .desktop file, so Wayland compositors pick the
+    // right icon and group the window with its launcher.
+    QApplication::setDesktopFileName(QStringLiteral("io.github.anto294.lhwmon"));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app.svg")));
+  }
 
   // English is the source language; Italian ships embedded as a resource.
   QTranslator translator, qtTranslator;
   if (translator.load(QLocale(), QStringLiteral("lhwmon"), QStringLiteral("_"), QStringLiteral(":/i18n")))
-    QApplication::installTranslator(&translator);
+    QCoreApplication::installTranslator(&translator);
   if (qtTranslator.load(QLocale(), QStringLiteral("qtbase"), QStringLiteral("_"),
                         QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
-    QApplication::installTranslator(&qtTranslator);
+    QCoreApplication::installTranslator(&qtTranslator);
 
   QCommandLineParser cli;
   cli.setApplicationDescription(QApplication::translate("main", "Linux hardware monitor"));
@@ -122,11 +131,21 @@ int main(int argc, char* argv[]) {
                               "blue, cyan, magenta, yellow, gray) or motion. With --screenshot, the picture is of "
                               "the pattern."),
       QStringLiteral("pattern"));
+  QCommandLineOption serveOpt(
+      QStringLiteral("serve"),
+      QApplication::translate("main",
+                              "Remote monitoring: no window, serve the readings over HTTP on this port (every "
+                              "interface) or HOST:PORT until stopped: /metrics for Prometheus, /api/v1/metrics, "
+                              "/api/v1/sensors and /api/v1/report as JSON. Every request needs the token kept in "
+                              "~/.config/lhwmon/remote-token (made on first use) or given in LHWMON_TOKEN."),
+      QStringLiteral("address"));
+  QCommandLineOption newTokenOpt(QStringLiteral("serve-new-token"),
+                                 QApplication::translate("main", "With --serve: make a new token, replacing the old."));
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
-                  presetOpt, benchmarkOpt, monitorOpt});
+                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt});
   cli.process(app);
 
-  theme::apply(app);
+  if (!headless) theme::apply(static_cast<QApplication&>(app));
 
   const lhw::SysFs fs(cli.value(rootOpt).toStdString());
   // pci.ids / usb.ids: the distro's copy first; the AppImage carries its
@@ -158,6 +177,10 @@ int main(int argc, char* argv[]) {
   }
   bool okInterval = false;
   const int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), 60000);
+
+  if (headless)
+    return runRemoteServer(profile, std::move(sampler), okInterval ? interval : 1000, cli.value(serveOpt),
+                           cli.isSet(newTokenOpt));
 
   MainWindow w(std::move(profile), std::move(sampler));
   if (cli.isSet(modeOpt)) {

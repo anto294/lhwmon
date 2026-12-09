@@ -182,10 +182,11 @@ Guiding rules for every step:
     sharpness, grid, edges (overscan), colour bars and ramps, solid colours
     for dead pixels and uniformity, motion with the measured frame rate;
     `--monitor-test <pattern>`.
+27. **Remote monitoring.** `--serve [host:]port`: no window, every reading
+    over HTTP for Prometheus (`/metrics`) and as JSON (metrics, sensors,
+    report), with a token on every request.
 
 ## Next
 
-27. Remote monitoring: a headless mode with an authenticated HTTP/JSON and
-    Prometheus endpoint.
 28. Light theme and theme following the desktop.
 29. `.deb`, `.rpm` and AUR packages (the Flatpak is done).

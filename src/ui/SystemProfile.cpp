@@ -85,3 +85,11 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.boots = lhw::readBootHistory(fs, p.bootTime);
   return p;
 }
+
+QString SystemProfile::machineKey() const {
+  QString machine = QString::fromStdString(dmi.boardVendor + " " + dmi.boardName).simplified();
+  if (machine.isEmpty()) machine = QString::fromStdString(dmi.sysVendor + " " + dmi.productName).simplified();
+  if (machine.isEmpty()) machine = QStringLiteral("default");
+  machine.replace(QLatin1Char('/'), QLatin1Char('_'));
+  return machine;
+}
