@@ -30,6 +30,7 @@ class StoragePage;
 class FansPage;
 class DiagnosticsPage;
 class ReportPage;
+class SettingsPage;
 class StabilityPage;
 class BenchmarkPage;
 class DiskBenchmarkPage;
@@ -111,6 +112,7 @@ class MainWindow : public QMainWindow {
   DiskBenchmarkPage* diskBenchmark_ = nullptr;
   MonitorTestPage* monitorTest_ = nullptr;
   ReportPage* report_ = nullptr;
+  SettingsPage* settings_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;
   AlertManager* alerts_ = nullptr;

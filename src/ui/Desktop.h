@@ -54,6 +54,8 @@ class DesktopManager : public QObject {
   void hiddenToTray();
   // Quit from the tray menu: closing the window really quits then.
   bool quitting() const { return quitting_; }
+  // Quits for real, even when closing would keep lhwmon in the tray.
+  void quit();
 
   bool panelShown() const;
   void showPanel(bool show);

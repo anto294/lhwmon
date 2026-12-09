@@ -1,0 +1,194 @@
+.\" Manual page of lhwmon. Every option of "lhwmon --help" must be here:
+.\" tests/check-manpage.sh fails the build otherwise.
+.TH LHWMON 1 "2026-12-09" "lhwmon" "User Commands"
+.SH NAME
+lhwmon \- Linux hardware monitor: sensors, fans and system information
+.SH SYNOPSIS
+.B lhwmon
+.RI [ options ]
+.br
+.B lhwmon \-\-serve
+.RI [ host :] port
+.br
+.B lhwmon \-\-report
+.I file
+.SH DESCRIPTION
+.B lhwmon
+shows what is inside the computer and how it is doing right now: processor,
+motherboard, memory, graphics, storage and network, and every hardware
+sensor the kernel exposes (temperatures, fans, voltages, power) with live
+values, minimum, maximum, average and history.
+.PP
+It also records sensors to CSV or JSON Lines files, raises alerts, shows
+readings in the tray and in a small panel, controls fans with curves,
+checks drive health, runs stability tests, benchmarks and monitor test
+patterns, writes reports of the whole machine and serves its readings over
+HTTP for remote monitoring.
+.PP
+The window never runs as root. Fan control, drive health and root-only
+sensors go through
+.BR lhwmon-helper ,
+started with
+.BR pkexec (1)
+after the administrator password is given; the polkit action is
+.IR io.github.anto294.lhwmon.helper .
+.PP
+Every setting is in the window: the Settings page holds the theme, mode,
+language, refresh interval, start at login, and resetting lhwmon to how it
+was on its first start.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help ", " \-?
+Show the options, then quit.
+.TP
+.BR \-v ", " \-\-version
+Show the version, then quit.
+.TP
+.BI \-\-page " id"
+Open a page:
+.BR summary ", " sensors ", " graphs ", " logging ", " alerts ", " desktop ", "
+.BR processor ", " memory ", " graphics ", " storage ", " network ", " board ", "
+.BR devices ", " power ", " os ", " fans ", " diagnostics ", " stability ", "
+.BR benchmark ", " disk\-benchmark ", " monitor\-test ", " report " or " settings ;
+or a tab of one, such as
+.BR processor/details " or " storage/health .
+.TP
+.BI \-\-mode " mode"
+Interface mode,
+.BR basic " or " expert ;
+saved for the next start.
+.TP
+.BI \-\-theme " theme"
+.B system
+(follow the desktop's light or dark setting),
+.BR light " or " dark ;
+saved for the next start.
+.TP
+.BI \-\-interval " ms"
+Refresh interval in milliseconds, for this run only; otherwise the one
+chosen in Settings (1000 at first).
+.TP
+.BI \-\-window\-size " WxH"
+Initial window size, for example
+.BR 1320x860 .
+.TP
+.BI \-\-screenshot " file"
+Save a PNG picture of the window after a few samples, then quit.
+.TP
+.BI \-\-report " file"
+Write a report of the whole machine without opening the window, then quit.
+The extension chooses the format:
+.BR .html ", " .txt " or " .json .
+Serial numbers, MAC addresses and other identifiers are left out.
+.TP
+.B \-\-report\-identifiers
+Keep the identifiers in the
+.B \-\-report
+file.
+.TP
+.BI \-\-stability\-test " seconds"
+Run the stability test for this many seconds with the loads last chosen on
+its page, then quit.
+.TP
+.BI \-\-stability\-preset " test"
+The test
+.B \-\-stability\-test
+runs:
+.BR custom ", " heat ", " large ", " blend ", " power ", " cores ", " variable ", "
+.BR memory ", " gpu " or " system ;
+saved.
+.TP
+.B \-\-benchmark
+Run every benchmark, print the results and save them with the earlier
+ones, then quit.
+.TP
+.BI \-\-monitor\-test " pattern"
+Open a monitor test pattern full screen:
+.BR black\-level ", " white\-level ", " gamma ", " gray\-ramp ", " sharpness ", "
+.BR grid ", " edges ", " bars ", " color\-ramps ", " motion ,
+or a solid colour
+.RB ( white ", " black ", " red ", " green ", " blue ", " cyan ", " magenta ", "
+.BR yellow ", " gray ).
+.TP
+.BI \-\-serve " \fR[\fPhost\fR:]\fPport"
+Remote monitoring: no window and no display needed; serve the readings over
+HTTP until stopped. Without a host, on every interface.
+.B /metrics
+is in the Prometheus text format;
+.BR /api/v1/metrics ", " /api/v1/sensors " and " /api/v1/report
+are JSON;
+.B /health
+needs no token. Every other request needs the token, as
+.B Authorization: Bearer
+or as the password of a browser's login.
+.TP
+.B \-\-serve\-new\-token
+With
+.BR \-\-serve :
+make a new token, replacing the old one.
+.TP
+.BI \-\-sysroot " dir"
+Read
+.IR /sys " and " /proc
+under this directory instead (testing).
+.SH EXIT STATUS
+.TP
+.B 0
+Done; with
+.BR \-\-stability\-test ,
+no errors.
+.TP
+.B 1
+With
+.BR \-\-stability\-test ,
+errors were found; with
+.BR \-\-benchmark ,
+a test computed wrong results; without a display, the window cannot open.
+.TP
+.B 2
+The test or the server could not run (bad option value, port in use, ...).
+.TP
+.B 3
+With
+.BR \-\-stability\-test ,
+it stopped because the processor got too hot.
+.SH ENVIRONMENT
+.TP
+.B LHWMON_TOKEN
+The token
+.B \-\-serve
+asks for, instead of the one kept in the token file.
+.TP
+.B QT_QPA_PLATFORM
+.B offscreen
+lets
+.BR \-\-report " and " \-\-screenshot
+run without a display.
+.SH FILES
+.TP
+.I ~/.config/lhwmon/lhwmon.conf
+Every setting, per machine where it matters.
+.TP
+.I ~/.config/lhwmon/remote-token
+The remote monitoring token (owner only).
+.TP
+.I ~/.local/share/lhwmon/lhwmon/
+Saved benchmark and disk benchmark results.
+.TP
+.I ~/.config/autostart/io.github.anto294.lhwmon.desktop
+Present while lhwmon starts at login.
+.SH EXAMPLES
+.TP
+.B lhwmon \-\-page fans \-\-mode expert
+Open the Fans page with every detail.
+.TP
+.B lhwmon \-\-serve 127.0.0.1:9100
+Serve this machine's readings to a Prometheus on the same machine.
+.TP
+.B QT_QPA_PLATFORM=offscreen lhwmon \-\-report machine.html
+Write a report over SSH.
+.SH SEE ALSO
+.BR sensors (1),
+.BR pkexec (1)
+.PP
+https://github.com/anto294/lhwmon

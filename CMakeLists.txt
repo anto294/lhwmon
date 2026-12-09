@@ -55,6 +55,7 @@ add_library(lhwcore STATIC
     src/core/MonitorTest.cpp
     src/core/Remote.cpp
     src/core/Palette.cpp
+    src/core/AppSettings.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
@@ -122,6 +123,8 @@ add_executable(lhwmon
     src/ui/DiskBenchmarkPage.cpp
     src/ui/MonitorTestPage.cpp
     src/ui/RemoteService.cpp
+    src/ui/AppControl.cpp
+    src/ui/SettingsPage.cpp
     src/ui/MainWindow.cpp
     resources/resources.qrc
 )
@@ -151,6 +154,7 @@ if(LHWMON_INSTALL_HELPER)
     install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${LHWMON_APP_ID}.policy
             DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
 endif()
+install(FILES packaging/linux/lhwmon.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 install(FILES packaging/linux/${LHWMON_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES packaging/linux/${LHWMON_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 install(FILES resources/icons/app.svg
@@ -159,3 +163,12 @@ foreach(size 16 32 48 64 128 256 512)
     install(FILES img/icon/${size}.png
             DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps RENAME ${LHWMON_APP_ID}.png)
 endforeach()
+
+# The manual page documents every option of --help, and only those.
+if(BUILD_TESTING)
+    add_test(NAME manpage
+             COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/check-manpage.sh
+                     $<TARGET_FILE:lhwmon> ${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/lhwmon.1)
+    # --help reads the saved language: a settings folder of the build's own.
+    set_tests_properties(manpage PROPERTIES ENVIRONMENT "XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/test-config")
+endif()

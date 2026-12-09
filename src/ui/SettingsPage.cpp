@@ -1,0 +1,307 @@
+#include "SettingsPage.h"
+
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QLocale>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QShowEvent>
+#include <QSignalBlocker>
+#include <QUrl>
+#include <QVBoxLayout>
+#include <functional>
+
+#include "AppControl.h"
+#include "Format.h"
+#include "SensorLogger.h"
+#include "SensorPrefs.h"
+#include "Theme.h"
+#include "Widgets.h"
+
+namespace {
+
+QLabel* faintLabel(const QString& text = {}) {
+  auto* l = new QLabel(text);
+  l->setWordWrap(true);
+  l->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().faint.name()));
+  return l;
+}
+
+QGridLayout* formGrid() {
+  auto* g = new QGridLayout;
+  g->setContentsMargins(0, 0, 0, 0);
+  g->setHorizontalSpacing(12);
+  g->setVerticalSpacing(10);
+  g->setColumnStretch(1, 1);
+  return g;
+}
+
+QLabel* fieldLabel(const QString& text) {
+  auto* l = new QLabel(text);
+  l->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().muted.name()));
+  return l;
+}
+
+// "~/.config/lhwmon/lhwmon.conf"
+QString home(const QString& path) {
+  const QString h = QDir::homePath();
+  return path.startsWith(h + QLatin1Char('/')) ? QStringLiteral("~") + path.mid(h.size()) : path;
+}
+
+void openFolder(const QString& path) {
+  const QFileInfo info(path);
+  QString folder = info.isDir() ? path : info.absolutePath();
+  QDir().mkpath(folder);
+  QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
+}
+
+}  // namespace
+
+SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* parent)
+    : QWidget(parent), prefs_(prefs), logger_(logger) {
+  const auto& c = theme::colors();
+  auto* h = new QHBoxLayout(this);
+  h->setContentsMargins(0, 0, 0, 0);
+  h->setSpacing(16);
+  auto* left = new QVBoxLayout;
+  left->setSpacing(16);
+  auto* right = new QVBoxLayout;
+  right->setSpacing(16);
+
+  // Appearance.
+  auto* lookCard = new SectionCard(QStringLiteral("contrast"), tr("Appearance"));
+  auto* lg = formGrid();
+  int row = 0;
+  theme_ = new QComboBox;
+  theme_->addItem(tr("Follow the desktop"), static_cast<int>(lhw::ThemeChoice::System));
+  theme_->addItem(tr("Light"), static_cast<int>(lhw::ThemeChoice::Light));
+  theme_->addItem(tr("Dark"), static_cast<int>(lhw::ThemeChoice::Dark));
+  theme_->setToolTip(tr("Following the desktop, lhwmon turns light or dark when the desktop does"));
+  lg->addWidget(fieldLabel(tr("Theme")), row, 0);
+  lg->addWidget(theme_, row++, 1);
+  mode_ = new QComboBox;
+  mode_->addItem(tr("Basic: the essentials"));
+  mode_->addItem(tr("Expert: everything"));
+  lg->addWidget(fieldLabel(tr("Mode")), row, 0);
+  lg->addWidget(mode_, row++, 1);
+  language_ = new QComboBox;
+  language_->addItem(tr("The desktop's"), static_cast<int>(lhw::UiLanguage::System));
+  language_->addItem(QStringLiteral("English"), static_cast<int>(lhw::UiLanguage::English));
+  language_->addItem(QStringLiteral("Italiano"), static_cast<int>(lhw::UiLanguage::Italian));
+  lg->addWidget(fieldLabel(tr("Language")), row, 0);
+  lg->addWidget(language_, row++, 1);
+  // Shown while the chosen language differs from the running one.
+  languageNote_ = new QWidget;
+  auto* noteRow = new QHBoxLayout(languageNote_);
+  noteRow->setContentsMargins(0, 0, 0, 0);
+  noteRow->addWidget(faintLabel(tr("The new language applies when lhwmon starts again.")), 1);
+  restart_ = new QPushButton(tr("Restart now"));
+  restart_->setCursor(Qt::PointingHandCursor);
+  noteRow->addWidget(restart_);
+  lg->addWidget(languageNote_, row++, 0, 1, 2);
+  unit_ = new QComboBox;
+  unit_->addItem(tr("Celsius (°C)"), static_cast<int>(lhw::TemperatureUnit::Celsius));
+  unit_->addItem(tr("Fahrenheit (°F)"), static_cast<int>(lhw::TemperatureUnit::Fahrenheit));
+  lg->addWidget(fieldLabel(tr("Temperatures")), row, 0);
+  lg->addWidget(unit_, row++, 1);
+  lookCard->body()->addLayout(lg);
+  lookCard->body()->addWidget(faintLabel(tr("Theme, mode and units are also at the bottom of the sidebar.")));
+  left->addWidget(lookCard);
+
+  // Readings.
+  auto* readCard = new SectionCard(QStringLiteral("clock"), tr("Readings"));
+  auto* rg = formGrid();
+  interval_ = new QComboBox;
+  for (const int ms : lhw::refreshIntervals()) {
+    interval_->addItem(ms == 1000 ? tr("Every second") : tr("Every %1 s").arg(QLocale().toString(ms / 1000.0, 'g', 3)),
+                       ms);
+  }
+  rg->addWidget(fieldLabel(tr("Refresh")), 0, 0);
+  rg->addWidget(interval_, 0, 1);
+  readCard->body()->addLayout(rg);
+  readCard->body()->addWidget(
+      faintLabel(tr("Values, graphs, alerts and the tray follow this beat. More often costs a little more "
+                    "processor time; the graphs keep the same number of points, so a shorter beat covers a "
+                    "shorter span. --interval on the command line overrides it for one run.")));
+  left->addWidget(readCard);
+
+  // Start.
+  auto* startCard = new SectionCard(QStringLiteral("power"), tr("Start"));
+  autostart_ = new QCheckBox(tr("Start lhwmon when I log in"));
+  startCard->body()->addWidget(autostart_);
+  autostartNote_ = faintLabel();
+  startCard->body()->addWidget(autostartNote_);
+  auto* trayRow = new QHBoxLayout;
+  trayRow->setContentsMargins(0, 0, 0, 0);
+  trayRow->addWidget(faintLabel(tr("Whether it starts in the tray, without the window, is set with the tray.")), 1);
+  auto* trayButton = new QPushButton(tr("Tray and panel…"));
+  trayButton->setCursor(Qt::PointingHandCursor);
+  trayRow->addWidget(trayButton);
+  startCard->body()->addLayout(trayRow);
+  left->addWidget(startCard);
+  left->addStretch(1);
+
+  // Data.
+  auto* dataCard = new SectionCard(QStringLiteral("layers"), tr("Data"));
+  dataCard_ = dataCard;
+  auto* dg = formGrid();
+  row = 0;
+  const auto pathRow = [&](const QString& name, QLabel*& value, const std::function<QString()>& path) {
+    value = new QLabel;
+    value->setWordWrap(true);
+    value->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    auto* open = new QPushButton(tr("Open"));
+    open->setCursor(Qt::PointingHandCursor);
+    connect(open, &QPushButton::clicked, this, [path] { openFolder(path()); });
+    dg->addWidget(fieldLabel(name), row, 0, Qt::AlignTop);
+    dg->addWidget(value, row, 1);
+    dg->addWidget(open, row++, 2, Qt::AlignTop);
+  };
+  pathRow(tr("Settings"), settingsPath_, [] { return app::settingsFile(); });
+  pathRow(tr("Saved results"), resultsPath_, [] { return app::resultsFolder(); });
+  pathRow(tr("Recordings"), logsPath_, [this] { return logger_->settings().directory; });
+  dataCard->body()->addLayout(dg);
+  dataCard->body()->addWidget(faintLabel(
+      tr("Settings hold everything chosen in lhwmon, per machine where it matters: sensor names and corrections, "
+         "graphs, alerts, recording, tray and panel, fan profiles. Saved results are the benchmark and disk "
+         "benchmark runs.")));
+  right->addWidget(dataCard);
+
+  // Reset.
+  auto* resetCard = new SectionCard(QStringLiteral("reset"), tr("Reset app"));
+  resetCard->body()->addWidget(faintLabel(
+      tr("Puts lhwmon back as it was on its first start: theme, mode, language, sensor names and corrections, "
+         "graphs, alerts, recording, tray and panel, fan profiles and the choices of every test. Fans go back to "
+         "how the firmware runs them. Recorded files are never touched.")));
+  resetResults_ = new QCheckBox(tr("Also delete the saved benchmark and disk benchmark results"));
+  resetToken_ = new QCheckBox(tr("Also delete the remote monitoring token"));
+  resetToken_->setToolTip(tr("Prometheus and anything else reading lhwmon --serve will need the new one"));
+  resetCard->body()->addWidget(resetResults_);
+  resetCard->body()->addWidget(resetToken_);
+  auto* resetButton = new QPushButton(tr("Reset and restart…"));
+  resetButton->setCursor(Qt::PointingHandCursor);
+  resetButton->setStyleSheet(
+      QStringLiteral("QPushButton { color: %1; border-color: %1; font-weight: 600; }").arg(c.danger.name()));
+  auto* resetRow = new QHBoxLayout;
+  resetRow->addWidget(resetButton);
+  resetRow->addStretch(1);
+  resetCard->body()->addLayout(resetRow);
+  right->addWidget(resetCard);
+  right->addStretch(1);
+
+  auto* leftBox = new QWidget;
+  leftBox->setLayout(left);
+  left->setContentsMargins(0, 0, 0, 0);
+  auto* rightBox = new QWidget;
+  rightBox->setLayout(right);
+  right->setContentsMargins(0, 0, 0, 0);
+  h->addWidget(leftBox, 1);
+  h->addWidget(rightBox, 1);
+
+  // Current values, then follow changes made elsewhere (the sidebar).
+  const auto syncTheme = [this] { theme_->setCurrentIndex(theme_->findData(static_cast<int>(theme::choice()))); };
+  syncTheme();
+  connect(theme::notifier(), &theme::Notifier::choiceChanged, this, syncTheme);
+  connect(theme_, qOverload<int>(&QComboBox::activated), this,
+          [this] { theme::setChoice(static_cast<lhw::ThemeChoice>(theme_->currentData().toInt())); });
+
+  connect(mode_, qOverload<int>(&QComboBox::activated), this, [this](int i) { emit expertRequested(i == 1); });
+
+  language_->setCurrentIndex(language_->findData(static_cast<int>(app::language())));
+  connect(language_, qOverload<int>(&QComboBox::activated), this, [this] {
+    app::setLanguage(static_cast<lhw::UiLanguage>(language_->currentData().toInt()));
+    updateLanguageNote();
+  });
+  connect(restart_, &QPushButton::clicked, this, [this] {
+    app::requestRestart();
+    emit restartRequested();
+  });
+  updateLanguageNote();
+
+  const auto syncUnit = [this] {
+    unit_->setCurrentIndex(unit_->findData(static_cast<int>(prefs_->temperatureUnit())));
+  };
+  syncUnit();
+  connect(prefs_, &SensorPrefs::temperatureUnitChanged, this, syncUnit);
+  connect(unit_, qOverload<int>(&QComboBox::activated), this,
+          [this] { prefs_->setTemperatureUnit(static_cast<lhw::TemperatureUnit>(unit_->currentData().toInt())); });
+
+  interval_->setCurrentIndex(interval_->findData(app::refreshInterval()));
+  connect(interval_, qOverload<int>(&QComboBox::activated), this, [this] {
+    const int ms = interval_->currentData().toInt();
+    app::setRefreshInterval(ms);
+    emit intervalChanged(ms);
+  });
+
+  if (app::autostartAvailable()) {
+    autostart_->setChecked(app::autostartEnabled());
+    autostartNote_->setVisible(false);
+    if (!app::launchContext().appImage.empty()) {
+      autostartNote_->setText(tr("It starts this AppImage: if you move or rename the file, turn this on again."));
+      autostartNote_->setVisible(true);
+    }
+  } else {
+    autostart_->setEnabled(false);
+    autostartNote_->setText(tr("In the Flatpak, add lhwmon to the apps started at login in your desktop's settings."));
+  }
+  connect(autostart_, &QCheckBox::toggled, this, [this](bool on) {
+    QString error;
+    if (!app::setAutostart(on, &error)) {
+      QMessageBox::warning(this, tr("Start at login"), error);
+      const QSignalBlocker block(autostart_);
+      autostart_->setChecked(app::autostartEnabled());
+    }
+  });
+  connect(trayButton, &QPushButton::clicked, this, [this] { emit pageRequested(QStringLiteral("desktop")); });
+  connect(resetButton, &QPushButton::clicked, this, &SettingsPage::confirmReset);
+  updateData();
+}
+
+void SettingsPage::setExpert(bool expert) {
+  expert_ = expert;
+  mode_->setCurrentIndex(expert ? 1 : 0);
+  dataCard_->setVisible(expert);
+}
+
+void SettingsPage::showEvent(QShowEvent* e) {
+  QWidget::showEvent(e);
+  updateData();
+}
+
+void SettingsPage::updateLanguageNote() {
+  const bool changed = app::language() != app::startedLanguage();
+  languageNote_->setVisible(changed);
+}
+
+void SettingsPage::updateData() {
+  settingsPath_->setText(home(app::settingsFile()));
+  const quint64 results = lhw::diskUsage(app::resultsFolder().toStdString());
+  resultsPath_->setText(results > 0 ? QStringLiteral("%1  ·  %2").arg(home(app::resultsFolder()), fmt::bytes(results))
+                                    : home(app::resultsFolder()));
+  logsPath_->setText(home(logger_->settings().directory));
+}
+
+void SettingsPage::confirmReset() {
+  app::ResetOptions options;
+  options.results = resetResults_->isChecked();
+  options.token = resetToken_->isChecked();
+  QStringList removed;
+  for (const QString& p : app::resetPaths(options)) removed << QStringLiteral("• ") + home(p).toHtmlEscaped();
+  QMessageBox box(QMessageBox::Warning, tr("Reset lhwmon?"),
+                  tr("lhwmon closes, removes what it stored and starts again as on its first start."),
+                  QMessageBox::Cancel, this);
+  box.setInformativeText(tr("Removed:") + QStringLiteral("<br>") + removed.join(QStringLiteral("<br>")));
+  box.setTextFormat(Qt::PlainText);
+  auto* ok = box.addButton(tr("Reset and restart"), QMessageBox::DestructiveRole);
+  box.setDefaultButton(QMessageBox::Cancel);
+  box.exec();
+  if (box.clickedButton() != ok) return;
+  app::requestReset(options);
+  emit restartRequested();
+}

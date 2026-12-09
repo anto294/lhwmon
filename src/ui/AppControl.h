@@ -1,0 +1,58 @@
+#pragma once
+
+// App-wide settings that are not about one page (interface language,
+// refresh interval, starting at login) and the two ways the app ends to
+// start again: a restart (a new language) and "Reset app", which removes
+// everything lhwmon stored first. Both run after the window is gone, from
+// main(), so nothing writes its settings back afterwards.
+
+#include <QString>
+
+#include "AppSettings.h"
+
+namespace app {
+
+lhw::LaunchContext launchContext();
+
+// "ui/language"; applied at the next start.
+lhw::UiLanguage language();
+void setLanguage(lhw::UiLanguage language);
+// The language the running window was started in.
+lhw::UiLanguage startedLanguage();
+void setStartedLanguage(lhw::UiLanguage language);
+
+// "ui/interval", in milliseconds: one of lhw::refreshIntervals().
+int refreshInterval();
+void setRefreshInterval(int ms);
+
+// ~/.config/autostart/io.github.anto294.lhwmon.desktop
+QString autostartFile();
+// False inside the Flatpak: the desktop's own settings start apps there.
+bool autostartAvailable();
+bool autostartEnabled();
+bool setAutostart(bool enabled, QString* error);
+
+// Where lhwmon keeps what it stores.
+QString settingsFile();   // every setting, per machine where it matters
+QString resultsFolder();  // benchmark and disk benchmark runs
+QString cacheFolder();    // rebuilt as needed
+
+struct ResetOptions {
+  bool results = false;  // the saved benchmark and disk benchmark runs
+  bool token = false;    // the remote monitoring token
+};
+// What a reset removes, for the confirmation.
+QStringList resetPaths(const ResetOptions& options);
+
+// Ask main() to start the app again once the window has closed; with a
+// reset, after removing what lhwmon stored.
+void requestRestart();
+void requestReset(const ResetOptions& options);
+bool restartRequested();
+
+// Called by main() after the window is destroyed: performs a requested
+// reset, then starts the new copy. Problems go to stderr; returns false
+// when the new copy could not be started.
+bool finish();
+
+}  // namespace app

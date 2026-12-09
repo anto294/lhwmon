@@ -64,6 +64,7 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xm
 %license LICENSE
 %doc README.md CHANGELOG.md
 %{_bindir}/lhwmon
+%{_mandir}/man1/lhwmon.1*
 %{_libexecdir}/lhwmon-helper
 %{_datadir}/applications/%{app_id}.desktop
 %{_metainfodir}/%{app_id}.metainfo.xml

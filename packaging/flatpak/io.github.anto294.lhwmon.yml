@@ -49,6 +49,7 @@ build-options:
 
 cleanup:
   - /include
+  - /share/man
   - /lib/cmake
   - /lib/pkgconfig
 

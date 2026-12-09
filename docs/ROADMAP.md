@@ -194,6 +194,11 @@ Guiding rules for every step:
     distribution's container with the tests, installed in a fresh one and
     run; attached to every release, the PKGBUILD ready for the AUR.
 
+30. **Settings.** One page for the app's own settings: theme, mode,
+    language, units, refresh interval, start at login, data folders;
+    Reset app back to the first start; a manual page kept in step with
+    `--help` by the tests.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the

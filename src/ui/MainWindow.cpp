@@ -48,6 +48,7 @@
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "SensorsPage.h"
+#include "SettingsPage.h"
 #include "StabilityPage.h"
 #include "StoragePage.h"
 #include "SummaryPage.h"
@@ -240,6 +241,15 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
       [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
            QStringLiteral("report"), tr("Tools"), scrolled(report_)});
+  settings_ = new SettingsPage(sensorPrefs_, logger_);
+  addPage({QStringLiteral("settings"), tr("Settings"),
+           tr("Theme, language, refresh, start at login, data, and resetting lhwmon"), QStringLiteral("settings"),
+           tr("Application"), scrolled(settings_)});
+  connect(settings_, &SettingsPage::expertRequested, this, &MainWindow::setExpert);
+  connect(settings_, &SettingsPage::intervalChanged, this, [this](int ms) { sampler_->setInterval(ms); });
+  connect(settings_, &SettingsPage::pageRequested, this, [this](const QString& id) { showPage(id); });
+  // A restart (new language, reset) happens in main() once the window is gone.
+  connect(settings_, &SettingsPage::restartRequested, desktop_, &DesktopManager::quit);
 
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);
@@ -442,6 +452,8 @@ QWidget* MainWindow::buildSidebar() {
     b->setCursor(Qt::PointingHandCursor);
     b->setChecked(sensorPrefs_->temperatureUnit() == unit);
     connect(b, &QToolButton::clicked, this, [this, unit] { sensorPrefs_->setTemperatureUnit(unit); });
+    connect(sensorPrefs_, &SensorPrefs::temperatureUnitChanged, b,
+            [this, b, unit] { b->setChecked(sensorPrefs_->temperatureUnit() == unit); });
     ul->addWidget(b);
     return b;
   };
@@ -502,7 +514,7 @@ QStringList MainWindow::pageIds() {
           QStringLiteral("devices"),   QStringLiteral("power"),          QStringLiteral("os"),
           QStringLiteral("fans"),      QStringLiteral("diagnostics"),    QStringLiteral("stability"),
           QStringLiteral("benchmark"), QStringLiteral("disk-benchmark"), QStringLiteral("monitor-test"),
-          QStringLiteral("report")};
+          QStringLiteral("report"),    QStringLiteral("settings")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -546,6 +558,7 @@ void MainWindow::setExpert(bool expert) {
   diskBenchmark_->setExpert(expert);
   monitorTest_->setExpert(expert);
   report_->setExpert(expert);
+  settings_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 

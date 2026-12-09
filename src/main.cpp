@@ -18,12 +18,14 @@
 #include <optional>
 #include <string>
 
+#include "AppSettings.h"
 #include "Hwmon.h"
 #include "PciIds.h"
 #include "Report.h"
 #include "Sampler.h"
 #include "SysFs.h"
 #include "Theme.h"
+#include "ui/AppControl.h"
 #include "ui/BenchmarkPage.h"
 #include "ui/MainWindow.h"
 #include "ui/MonitorTestPage.h"
@@ -71,7 +73,7 @@ int main(int argc, char* argv[]) {
     const char* a = argv[i];
     if (std::strcmp(a, "--") == 0) break;
     if (std::strcmp(a, "--serve") == 0 || std::strncmp(a, "--serve=", 8) == 0) headless = true;
-    for (const char* info : {"-v", "--version", "-h", "--help", "--help-all", "-?"})
+    for (const char* info : {"-v", "--version", "-h", "--help", "-?"})
       if (std::strcmp(a, info) == 0) headless = true;
   }
   // Without one, Qt would abort (and dump core) on opening the window.
@@ -96,17 +98,30 @@ int main(int argc, char* argv[]) {
   }
 
   // English is the source language; Italian ships embedded as a resource.
+  // The language is the desktop's unless one is chosen in Settings.
+  const lhw::UiLanguage language = app::language();
+  app::setStartedLanguage(language);
+  const std::optional<std::string> chosen = lhw::uiLanguageTranslation(language);
+  const QLocale uiLocale = chosen ? QLocale(QString::fromStdString(chosen.value())) : QLocale();
   QTranslator translator, qtTranslator;
-  if (translator.load(QLocale(), QStringLiteral("lhwmon"), QStringLiteral("_"), QStringLiteral(":/i18n")))
-    QCoreApplication::installTranslator(&translator);
-  if (qtTranslator.load(QLocale(), QStringLiteral("qtbase"), QStringLiteral("_"),
-                        QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
-    QCoreApplication::installTranslator(&qtTranslator);
+  if (!chosen || !chosen->empty()) {
+    if (translator.load(uiLocale, QStringLiteral("lhwmon"), QStringLiteral("_"), QStringLiteral(":/i18n")))
+      QCoreApplication::installTranslator(&translator);
+    if (qtTranslator.load(uiLocale, QStringLiteral("qtbase"), QStringLiteral("_"),
+                          QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+      QCoreApplication::installTranslator(&qtTranslator);
+  }
 
   QCommandLineParser cli;
   cli.setApplicationDescription(QApplication::translate("main", "Linux hardware monitor"));
-  cli.addHelpOption();
-  cli.addVersionOption();
+  // Our own --help and --version: Qt's built-in ones describe themselves
+  // in English only.
+  const QCommandLineOption helpOpt({QStringLiteral("h"), QStringLiteral("help"), QStringLiteral("?")},
+                                   QApplication::translate("main", "Show this help, then quit."));
+  const QCommandLineOption versionOpt({QStringLiteral("v"), QStringLiteral("version")},
+                                      QApplication::translate("main", "Show the version, then quit."));
+  cli.addOption(helpOpt);
+  cli.addOption(versionOpt);
   QCommandLineOption pageOpt(QStringLiteral("page"),
                              QApplication::translate("main", "Page to open: %1; a tab too, e.g. processor/details.")
                                  .arg(MainWindow::pageIds().join(QStringLiteral(", "))),
@@ -118,9 +133,12 @@ int main(int argc, char* argv[]) {
   QCommandLineOption rootOpt(QStringLiteral("sysroot"),
                              QApplication::translate("main", "Read /sys and /proc under this directory (testing)."),
                              QStringLiteral("dir"));
-  QCommandLineOption intervalOpt(QStringLiteral("interval"),
-                                 QApplication::translate("main", "Refresh interval in milliseconds (default 1000)."),
-                                 QStringLiteral("ms"), QStringLiteral("1000"));
+  QCommandLineOption intervalOpt(
+      QStringLiteral("interval"),
+      QApplication::translate("main",
+                              "Refresh interval in milliseconds, for this run (otherwise the one "
+                              "chosen in Settings, 1000 at first)."),
+      QStringLiteral("ms"));
   QCommandLineOption sizeOpt(QStringLiteral("window-size"),
                              QApplication::translate("main", "Initial window size, e.g. 1320x860."),
                              QStringLiteral("WxH"));
@@ -179,6 +197,8 @@ int main(int argc, char* argv[]) {
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
                   presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt, themeOpt});
   cli.process(app);
+  if (cli.isSet(versionOpt)) cli.showVersion();
+  if (cli.isSet(helpOpt)) cli.showHelp(0);
 
   if (!headless) {
     std::optional<lhw::ThemeChoice> themeChoice;
@@ -218,14 +238,20 @@ int main(int argc, char* argv[]) {
   for (size_t i = 0; i < profile.gpus.size(); i++) {
     if (profile.gpus[i].vramBytes == 0) profile.gpus[i].vramBytes = profile.gpuDetails[i].vramTotal;
   }
+  // --interval for this run only; otherwise the one chosen in Settings.
   bool okInterval = false;
-  const int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), 60000);
+  int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), 60000);
+  if (!cli.isSet(intervalOpt) || !okInterval) {
+    interval = app::refreshInterval();
+    okInterval = true;
+  }
 
   if (headless)
     return runRemoteServer(profile, std::move(sampler), okInterval ? interval : 1000, cli.value(serveOpt),
                            cli.isSet(newTokenOpt));
 
-  MainWindow w(std::move(profile), std::move(sampler));
+  auto window = std::make_unique<MainWindow>(std::move(profile), std::move(sampler));
+  MainWindow& w = *window;
   if (cli.isSet(modeOpt)) {
     const QString m = cli.value(modeOpt);
     if (m == QLatin1String("basic") || m == QLatin1String("expert"))
@@ -341,5 +367,12 @@ int main(int argc, char* argv[]) {
       QApplication::exit(ok ? 0 : 1);
     });
   }
-  return QApplication::exec();
+  const int code = QApplication::exec();
+  // Settings' restart and reset: with the window gone, nothing writes its
+  // settings back, and the fans are already handed back to the firmware.
+  window.reset();
+  if (!app::finish())
+    std::fprintf(stderr, "%s\n",
+                 qPrintable(QApplication::translate("main", "lhwmon could not start again: start it yourself.")));
+  return code;
 }

@@ -190,7 +190,13 @@ back to how it was when lhwmon exits, crashes or stops answering.
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
   top (Ctrl+PgUp / Ctrl+PgDown).
-- English and Italian UI.
+- **Settings** in one page: theme, mode, language, temperature unit, how
+  often readings refresh, starting at login, where lhwmon keeps its data,
+  and **Reset app**, which puts everything back as on the first start
+  (optionally deleting saved results and the remote token too; recorded
+  files are never touched) and starts lhwmon again.
+- English and Italian UI: the desktop's language, or one chosen in
+  Settings.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
@@ -294,12 +300,14 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 
 ### Command line
 
+`man lhwmon` describes them all, once lhwmon is installed from a package.
+
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `desktop`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `report`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `desktop`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `stability`, `benchmark`, `disk-benchmark`, `monitor-test`, `report`, `settings`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--theme <system\|light\|dark>` | Theme: follow the desktop, light or dark (saved for the next start) |
-| `--interval <ms>` | Refresh interval (default 1000) |
+| `--interval <ms>` | Refresh interval for this run (otherwise the one chosen in Settings, 1000 at first) |
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |

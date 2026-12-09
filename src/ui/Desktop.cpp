@@ -139,6 +139,11 @@ bool DesktopManager::trayAvailable() { return QSystemTrayIcon::isSystemTrayAvail
 
 bool DesktopManager::trayShown() const { return tray_ && tray_->isVisible(); }
 
+void DesktopManager::quit() {
+  quitting_ = true;
+  QApplication::quit();
+}
+
 bool DesktopManager::keepsRunning() const { return !quitting_ && settings_.closeToTray && trayShown(); }
 
 void DesktopManager::hiddenToTray() {
@@ -181,10 +186,7 @@ void DesktopManager::buildMenu() {
   menu_->addAction(tr("Tray and panel settings…"), this, [this] { emit pageRequested(QStringLiteral("desktop")); });
   menu_->addAction(tr("About lhwmon"), this, &DesktopManager::aboutRequested);
   menu_->addSeparator();
-  menu_->addAction(tr("Quit lhwmon"), this, [this] {
-    quitting_ = true;
-    QApplication::quit();
-  });
+  menu_->addAction(tr("Quit lhwmon"), this, &DesktopManager::quit);
   connect(menu_, &QMenu::aboutToShow, this, [this] {
     windowAction_->setText(window_->isVisible() && !window_->isMinimized() ? tr("Hide lhwmon") : tr("Open lhwmon"));
     panelAction_->setChecked(panelShown());

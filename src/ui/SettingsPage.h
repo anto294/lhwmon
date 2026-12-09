@@ -1,0 +1,55 @@
+#pragma once
+
+#include <QWidget>
+
+class SensorLogger;
+class SensorPrefs;
+class QCheckBox;
+class QComboBox;
+class QLabel;
+class QPushButton;
+
+// The app's own settings in one place: theme, mode, language and units;
+// how often readings refresh; starting at login; where lhwmon keeps its
+// data; and resetting it to how it was on its first start.
+class SettingsPage : public QWidget {
+  Q_OBJECT
+ public:
+  SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* parent = nullptr);
+  void setExpert(bool expert);
+
+ signals:
+  void expertRequested(bool expert);
+  void intervalChanged(int ms);
+  void pageRequested(const QString& id);
+  // Close and start again (a new language; after a reset).
+  void restartRequested();
+
+ protected:
+  void showEvent(QShowEvent* e) override;
+
+ private:
+  void updateLanguageNote();
+  void updateData();
+  void confirmReset();
+
+  SensorPrefs* prefs_;
+  SensorLogger* logger_;
+  bool expert_ = false;
+
+  QComboBox* theme_;
+  QComboBox* mode_;
+  QComboBox* language_;
+  QWidget* languageNote_;
+  QPushButton* restart_;
+  QComboBox* unit_;
+  QComboBox* interval_;
+  QCheckBox* autostart_;
+  QLabel* autostartNote_;
+  QWidget* dataCard_;
+  QLabel* settingsPath_;
+  QLabel* resultsPath_;
+  QLabel* logsPath_;
+  QCheckBox* resetResults_;
+  QCheckBox* resetToken_;
+};

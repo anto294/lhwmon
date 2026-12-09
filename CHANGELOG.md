@@ -7,6 +7,21 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Settings page** (under Application in the sidebar): theme, mode,
+  language, temperature unit, refresh interval, starting at login and
+  where lhwmon keeps its data, in one place. The interface language can be
+  chosen (the desktop's, English or Italian) instead of always following
+  the desktop; the refresh interval, until now only `--interval`, is saved
+  and applies at once; starting at login writes the desktop's autostart
+  entry (for the AppImage, the AppImage file; in the Flatpak, the desktop's
+  own settings do it).
+- **Reset app**: puts lhwmon back as on its first start (every setting,
+  per-machine sensor names, graphs, alerts, recording, tray, panel and fan
+  profiles, the cache, starting at login), optionally the saved benchmark
+  results and the remote monitoring token too, then starts it again.
+  Recorded files are never touched; fans go back to the firmware first.
+- **Manual page** (`man lhwmon`), installed by the .deb, .rpm and Arch
+  packages; a test keeps it in step with `--help`.
 - **Distribution packages**: `.deb` for Debian 13 and Ubuntu 24.04, `.rpm`
   for Fedora (x86_64 and arm64 each) and the Arch package, attached to
   every release next to the AppImages, with the Arch `PKGBUILD` ready
@@ -107,6 +122,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
+- `--help` and `--version` describe themselves in Italian too (Qt's own
+  descriptions were English only).
 - `--version` and `--help` work without a display (over SSH, in a
   container), and starting the window without one now says so and exits
   instead of aborting with a core dump.

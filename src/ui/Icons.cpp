@@ -67,6 +67,10 @@ const QHash<QString, QString>& shapes() {
       {"stopwatch", R"(<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18 6.5l1.6-1.6"/>)"},
       {"bolt", R"(<path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/>)"},
       {"power", R"(<path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/>)"},
+      {"settings",
+       R"(<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1
+                   M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>)"},
+      {"reset", R"(<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3.5v4.5h4.5"/>)"},
       {"search", R"(<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20.5 20.5-5.2-5.2"/>)"},
       {"clock", R"(<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>)"},
       {"gauge", R"(<path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 13 4-5"/><circle cx="12" cy="13.5" r="1.3"/>)"},
