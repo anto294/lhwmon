@@ -178,12 +178,12 @@ Guiding rules for every step:
     needed); writes only after two confirmations, to an already-deleted
     temporary file, read back and checked; runs saved and compared.
 
-## Next: tools
+26. **Monitor test patterns.** Black and white level, gamma, grey ramps,
+    sharpness, grid, edges (overscan), colour bars and ramps, solid colours
+    for dead pixels and uniformity, motion with the measured frame rate;
+    `--monitor-test <pattern>`.
 
-26. **Monitor test patterns.** Calibration, grid, colour and dead-pixel
-    screens.
-
-## Later
+## Next
 
 27. Remote monitoring: a headless mode with an authenticated HTTP/JSON and
     Prometheus endpoint.

@@ -52,6 +52,7 @@ add_library(lhwcore STATIC
     src/core/Stress.cpp
     src/core/Bench.cpp
     src/core/DiskBench.cpp
+    src/core/MonitorTest.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
@@ -117,6 +118,7 @@ add_executable(lhwmon
     src/ui/StabilityPage.cpp
     src/ui/BenchmarkPage.cpp
     src/ui/DiskBenchmarkPage.cpp
+    src/ui/MonitorTestPage.cpp
     src/ui/MainWindow.cpp
     resources/resources.qrc
 )

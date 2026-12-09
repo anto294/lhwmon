@@ -30,6 +30,7 @@ add_executable(lhwcore_tests
     test_stress.cpp
     test_bench.cpp
     test_diskbench.cpp
+    test_monitortest.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 # End-to-end test spawns the real helper against a synthetic tree.

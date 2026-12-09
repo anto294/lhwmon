@@ -36,6 +36,7 @@
 #include "Icons.h"
 #include "LoggingPage.h"
 #include "MemoryPage.h"
+#include "MonitorTestPage.h"
 #include "NetworkPage.h"
 #include "OsPage.h"
 #include "PowerPage.h"
@@ -235,6 +236,10 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   addPage({QStringLiteral("disk-benchmark"), tr("Disk benchmark"),
            tr("How fast a drive reads and writes, compared with earlier runs"), QStringLiteral("disk"), tr("Tools"),
            diskBenchmark_});
+  monitorTest_ = new MonitorTestPage(profile_);
+  addPage({QStringLiteral("monitor-test"), tr("Monitor test"),
+           tr("Patterns for brightness, contrast, gamma, geometry, dead pixels and motion"), QStringLiteral("display"),
+           tr("Tools"), scrolled(monitorTest_)});
   report_ = new ReportPage(
       [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
@@ -472,7 +477,8 @@ QStringList MainWindow::pageIds() {
           QStringLiteral("storage"),   QStringLiteral("network"),        QStringLiteral("board"),
           QStringLiteral("devices"),   QStringLiteral("power"),          QStringLiteral("os"),
           QStringLiteral("fans"),      QStringLiteral("diagnostics"),    QStringLiteral("stability"),
-          QStringLiteral("benchmark"), QStringLiteral("disk-benchmark"), QStringLiteral("report")};
+          QStringLiteral("benchmark"), QStringLiteral("disk-benchmark"), QStringLiteral("monitor-test"),
+          QStringLiteral("report")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -514,6 +520,7 @@ void MainWindow::setExpert(bool expert) {
   stability_->setExpert(expert);
   benchmark_->setExpert(expert);
   diskBenchmark_->setExpert(expert);
+  monitorTest_->setExpert(expert);
   report_->setExpert(expert);
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }

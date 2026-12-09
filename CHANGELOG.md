@@ -7,6 +7,19 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Monitor test** page (Tools): full-screen patterns on the chosen screen,
+  drawn in device pixels so a line is one pixel of the panel at any
+  scaling: black level and white level (16 near-black and near-white
+  steps), gamma (1-pixel stripes around patches for 1.8 to 2.6), grey ramps
+  (smooth and in 64, 32 and 16 bands), sharpness (1-pixel lines and checks,
+  text from 20 to 8 pixels), grid and circles fitted to the resolution,
+  edges with marks every 10 pixels for overscan, colour bars, colour ramps,
+  nine solid colours for dead or stuck pixels, uniformity and backlight
+  bleed, and moving blocks at three speeds with the frame rate actually
+  shown next to the screen's. A help line says what to look for; arrows,
+  clicks and Esc move through them. Expert mode shows the screen's scale,
+  size and pixel density. `--monitor-test <pattern>` opens one from the
+  command line.
 - **Disk benchmark** page (Tools): sequential reads in 1 MiB blocks (8 in
   flight and one), random reads in 4 KiB blocks (32 in flight and one) and
   access time, read straight from the whole drive with direct I/O, so no

@@ -7,6 +7,7 @@
 #include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
+#include <QPointer>
 #include <QScreen>
 #include <QTimer>
 #include <QTranslator>
@@ -23,6 +24,7 @@
 #include "Theme.h"
 #include "ui/BenchmarkPage.h"
 #include "ui/MainWindow.h"
+#include "ui/MonitorTestPage.h"
 #include "ui/StabilityPage.h"
 
 int main(int argc, char* argv[]) {
@@ -112,8 +114,16 @@ int main(int argc, char* argv[]) {
                               "Run every benchmark, print the results, save them with the others, then quit: exit "
                               "code 0 done, 1 a test computed wrong results, 2 it could not run. With --screenshot, "
                               "the picture is taken at the end."));
+  QCommandLineOption monitorOpt(
+      QStringLiteral("monitor-test"),
+      QApplication::translate("main",
+                              "Open a monitor test pattern full screen: black-level, white-level, gamma, gray-ramp, "
+                              "sharpness, grid, edges, bars, color-ramps, a solid colour (white, black, red, green, "
+                              "blue, cyan, magenta, yellow, gray) or motion. With --screenshot, the picture is of "
+                              "the pattern."),
+      QStringLiteral("pattern"));
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
-                  presetOpt, benchmarkOpt});
+                  presetOpt, benchmarkOpt, monitorOpt});
   cli.process(app);
 
   theme::apply(app);
@@ -240,6 +250,23 @@ int main(int argc, char* argv[]) {
     });
     QTimer::singleShot(1500, &w, [&w] { w.benchmarkPage()->runAll(); });
     return QApplication::exec();
+  }
+  if (cli.isSet(monitorOpt)) {
+    if (!cli.isSet(pageOpt)) w.showPage(QStringLiteral("monitor-test"));
+    QPointer<PatternWindow> pattern = w.monitorTestPage()->open(cli.value(monitorOpt));
+    if (!pattern) {
+      std::fprintf(stderr, "%s: %s\n", qPrintable(QApplication::translate("main", "Unknown monitor test pattern")),
+                   qPrintable(cli.value(monitorOpt)));
+      return 2;
+    }
+    if (cli.isSet(shotOpt)) {
+      const QString file = cli.value(shotOpt);
+      QTimer::singleShot(2500, &w, [pattern, file] {
+        const bool ok = pattern && pattern->grab().save(file);
+        QApplication::exit(ok ? 0 : 1);
+      });
+      return QApplication::exec();
+    }
   }
   if (cli.isSet(shotOpt)) {
     const QString file = cli.value(shotOpt);

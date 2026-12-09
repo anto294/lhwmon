@@ -33,6 +33,7 @@ class ReportPage;
 class StabilityPage;
 class BenchmarkPage;
 class DiskBenchmarkPage;
+class MonitorTestPage;
 class FanManager;
 class SensorLogger;
 class LoggingPage;
@@ -65,6 +66,7 @@ class MainWindow : public QMainWindow {
   bool writeReport(const QString& file, bool privacy, QString* error) const;
   StabilityPage* stabilityPage() const { return stability_; }
   BenchmarkPage* benchmarkPage() const { return benchmark_; }
+  MonitorTestPage* monitorTestPage() const { return monitorTest_; }
 
  protected:
   void closeEvent(QCloseEvent* e) override;
@@ -107,6 +109,7 @@ class MainWindow : public QMainWindow {
   StabilityPage* stability_ = nullptr;
   BenchmarkPage* benchmark_ = nullptr;
   DiskBenchmarkPage* diskBenchmark_ = nullptr;
+  MonitorTestPage* monitorTest_ = nullptr;
   ReportPage* report_ = nullptr;
   SensorLogger* logger_ = nullptr;
   LoggingPage* logging_ = nullptr;

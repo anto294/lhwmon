@@ -171,6 +171,13 @@ back to how it was when lhwmon exits, crashes or stops answering.
   even after a crash; everything written is read back and checked. Runs are
   saved and compared with the same drive's earlier ones; Expert mode picks
   the tests, the time per test, the size of the test file and the folder.
+- **Monitor test**: full-screen patterns on any screen, drawn in the
+  panel's own pixels at any scaling: black and white level, gamma (1.8 to
+  2.6), grey ramps, sharpness and small text, grid and circles, edges
+  (overscan), colour bars and ramps, solid colours for dead or stuck pixels,
+  uniformity and backlight bleed, and moving blocks with the frame rate
+  actually shown. Each pattern says what to look for. `lhwmon
+  --monitor-test <pattern>` opens one from the command line.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -266,6 +273,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |
+| `--monitor-test <pattern>` | Open a monitor test pattern full screen (black-level, gamma, grid, red, motion, ...); with `--screenshot`, the picture is of the pattern |
 | `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu` or `system` |
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
