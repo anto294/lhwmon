@@ -226,7 +226,8 @@ Qt from the distribution:
 | Distribution | Package | Install |
 |---|---|---|
 | Debian 13 | `lhwmon_<version>-1~debian13_<arch>.deb` | `sudo apt install ./lhwmon_*~debian13_amd64.deb` |
-| Ubuntu 24.04 and newer | `lhwmon_<version>-1~ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*~ubuntu24.04_amd64.deb` |
+| Ubuntu 24.04 | `lhwmon_<version>-1~ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*~ubuntu24.04_amd64.deb` |
+| Ubuntu 26.04 | `lhwmon_<version>-1~ubuntu26.04_<arch>.deb` | `sudo apt install ./lhwmon_*~ubuntu26.04_amd64.deb` |
 | Fedora | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.rpm` |
 | Arch Linux | `lhwmon-<version>-aur.tar.gz` (the `PKGBUILD`) | `tar xf lhwmon-*-aur.tar.gz && cd lhwmon && makepkg -si` |
 
@@ -236,7 +237,10 @@ desktop's own prompt, which says what it is for and remembers it for a
 few minutes. The Arch package builds from the release's source on your
 machine, like an AUR package. The packaging is in `packaging/debian`, `packaging/rpm` and
 `packaging/aur`; `ci/build-deb.sh`, `ci/build-rpm.sh` and
-`ci/build-aur.sh` build them in a container of the distribution.
+`ci/build-aur.sh` build them in a container of the distribution. The
+Ubuntu still in development is built and run as well, so a coming release
+that breaks the package shows up before it is out; between releases the
+AppImage and the Flatpak run there too.
 
 ### Flatpak
 

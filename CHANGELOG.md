@@ -22,10 +22,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
   Recorded files are never touched; fans go back to the firmware first.
 - **Manual page** (`man lhwmon`), installed by the .deb, .rpm and Arch
   packages; a test keeps it in step with `--help`.
-- **Distribution packages**: `.deb` for Debian 13 and Ubuntu 24.04, `.rpm`
-  for Fedora (x86_64 and arm64 each) and the Arch package, attached to
-  every release next to the AppImages, with the Arch `PKGBUILD` ready
-  for the AUR. They install the administrator helper where the system
+- **Distribution packages**: `.deb` for Debian 13, Ubuntu 24.04 and
+  26.04, `.rpm` for Fedora (x86_64 and arm64 each) and the Arch package,
+  attached to every release next to the AppImages, with the Arch
+  `PKGBUILD` ready for the AUR. They install the administrator helper where the system
   keeps such programs, with its polkit action, so fan control and
   root-only sensors ask for the password through the desktop's own prompt.
   Each is built in a container of its distribution, with the unit tests,

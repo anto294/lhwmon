@@ -50,8 +50,12 @@ jobs:
             arch=${a%%:*}; os=${a#*:}
             packages="$packages{\"name\":\"Debian 13\",\"kind\":\"deb\",\"image\":\"debian:trixie\",\"suffix\":\"debian13\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"Ubuntu 24.04\",\"kind\":\"deb\",\"image\":\"ubuntu:24.04\",\"suffix\":\"ubuntu24.04\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+            packages="$packages{\"name\":\"Ubuntu 26.04\",\"kind\":\"deb\",\"image\":\"ubuntu:26.04\",\"suffix\":\"ubuntu26.04\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"Fedora\",\"kind\":\"rpm\",\"image\":\"fedora:latest\",\"suffix\":\"fedora\",\"arch\":\"$arch\",\"os\":\"$os\"},"
           done
+          # The next Ubuntu, still in development: built and run as a warning
+          # of what will break, never attached to a release nor failing it.
+          packages="$packages{\"name\":\"Ubuntu in development\",\"kind\":\"deb\",\"image\":\"ubuntu:devel\",\"suffix\":\"ubuntudevel\",\"arch\":\"x86_64\",\"os\":\"ubuntu-24.04\",\"preview\":true},"
           packages="$packages{\"name\":\"Arch Linux (AUR)\",\"kind\":\"aur\",\"image\":\"archlinux:latest\",\"suffix\":\"arch\",\"arch\":\"x86_64\",\"os\":\"ubuntu-24.04\"}"
           echo "packages=[$packages]" >> "$GITHUB_OUTPUT"
 
@@ -197,6 +201,7 @@ jobs:
     needs: matrix-config
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    continue-on-error: ${{ matrix.preview == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -227,6 +232,7 @@ jobs:
             bash ci/test-package.sh "$pkg"
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !matrix.preview }}
         with:
           name: lhwmon-${{ matrix.suffix }}-${{ matrix.arch }}-package
           path: dist/*
