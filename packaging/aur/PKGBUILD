@@ -1,0 +1,41 @@
+# Maintainer: anto294 <10341813+anto294@users.noreply.github.com>
+#
+# Arch User Repository package of lhwmon. The release workflow fills in the
+# checksum of each tagged version and attaches this file and its .SRCINFO
+# to the GitHub release, ready to push to the AUR.
+
+pkgname=lhwmon
+pkgver=0.5.0
+pkgrel=1
+pkgdesc='Hardware monitor: sensors, fans and system information'
+arch=('x86_64' 'aarch64')
+url='https://github.com/anto294/lhwmon'
+license=('GPL-3.0-or-later' 'GPL-2.0-or-later' 'CC0-1.0')
+depends=('qt6-base' 'qt6-svg' 'hicolor-icon-theme' 'glibc' 'libgcc' 'libstdc++')
+makedepends=('cmake' 'ninja' 'qt6-tools')
+checkdepends=('desktop-file-utils' 'appstream')
+optdepends=('polkit: fan control, drive health and root-only sensors'
+            'hwdata: names of PCI, USB and display devices'
+            'qt6-wayland: native Wayland window')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('772455b1ac798df83b42970fb68733e2c327ccaadcd0ed138b2e2169e9650cb0')
+
+build() {
+  # Arch keeps no libexec: the helper goes in /usr/lib/lhwmon, where the
+  # app looks for it and the polkit action names it.
+  cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBEXECDIR=lib/lhwmon
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+  desktop-file-validate "$pkgname-$pkgver/packaging/linux/io.github.anto294.lhwmon.desktop"
+  appstreamcli validate --no-net "$pkgname-$pkgver/packaging/linux/io.github.anto294.lhwmon.metainfo.xml"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

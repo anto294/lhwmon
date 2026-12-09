@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Installs a built package in a fresh container of its distribution, with
+# the dependencies it declares and nothing else, and runs it there:
+#
+#   ci/test-package.sh dist/lhwmon_0.5.0-1~debian13_amd64.deb
+set -euo pipefail
+
+pkg="$1"
+case "$pkg" in
+  *.deb)
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y "./$pkg" ;;
+  *.rpm)
+    dnf -y install "./$pkg" ;;
+  *.pkg.tar.zst)
+    pacman -Syu --noconfirm
+    pacman -U --noconfirm "$pkg" ;;
+  *)
+    echo "unknown package: $pkg" >&2; exit 2 ;;
+esac
+
+# No display in the container.
+export QT_QPA_PLATFORM=offscreen
+lhwmon --version
+
+# The polkit action must name the helper the package installed.
+policy=/usr/share/polkit-1/actions/io.github.anto294.lhwmon.policy
+helper=$(sed -n 's|.*exec.path">\(.*\)</annotate>.*|\1|p' "$policy")
+echo "helper: $helper"
+test -x "$helper"
+for dir in /usr/libexec /usr/lib/lhwmon; do
+  [ "$helper" = "$dir/lhwmon-helper" ] && found=1
+done
+[ -n "${found:-}" ] || { echo "the app does not look for the helper at $helper" >&2; exit 1; }
+
+test -f /usr/share/applications/io.github.anto294.lhwmon.desktop
+test -f /usr/share/metainfo/io.github.anto294.lhwmon.metainfo.xml
+test -f /usr/share/icons/hicolor/scalable/apps/io.github.anto294.lhwmon.svg
+
+# The installed app: a report of the container's machine.
+lhwmon --report /tmp/report.json
+test -s /tmp/report.json
+lhwmon --report /tmp/report.html
+test -s /tmp/report.html
+echo "installed and ran: $pkg"

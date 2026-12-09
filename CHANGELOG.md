@@ -7,6 +7,15 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Distribution packages**: `.deb` for Debian 13 and Ubuntu 24.04, `.rpm`
+  for Fedora (x86_64 and arm64 each) and the Arch package, attached to
+  every release next to the AppImages, with the Arch `PKGBUILD` ready
+  for the AUR. They install the administrator helper where the system
+  keeps such programs, with its polkit action, so fan control and
+  root-only sensors ask for the password through the desktop's own prompt.
+  Each is built in a container of its distribution, with the unit tests,
+  then installed in a fresh one with only the dependencies it declares
+  and run there.
 - **Light theme**, and a theme that follows the desktop's light or dark
   setting (through the desktop portal, which Flatpak, GNOME and KDE all
   offer), switching as soon as the desktop does: a three-way switch under

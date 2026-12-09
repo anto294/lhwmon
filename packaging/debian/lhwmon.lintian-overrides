@@ -1,0 +1,2 @@
+# Read-only: the OS page counts the installed packages from the status file.
+lhwmon: uses-dpkg-database-directly [usr/bin/lhwmon]

@@ -189,6 +189,12 @@ Guiding rules for every step:
 28. **Light theme.** Light, dark or the desktop's setting, followed live
     through the desktop portal; contrast checked by the tests; `--theme`.
 
+29. **Distribution packages.** `.deb` for Debian 13 and Ubuntu 24.04,
+    `.rpm` for Fedora, the AUR package for Arch, each built in its
+    distribution's container with the tests, installed in a fresh one and
+    run; attached to every release, the PKGBUILD ready for the AUR.
+
 ## Next
 
-29. `.deb`, `.rpm` and AUR packages (the Flatpak is done).
+Every planned step is done. New ideas and requests go to the
+[issues](https://github.com/anto294/lhwmon/issues).

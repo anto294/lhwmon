@@ -1,0 +1,42 @@
+Source: lhwmon
+Section: utils
+Priority: optional
+Maintainer: anto294 <10341813+anto294@users.noreply.github.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.20),
+ ninja-build,
+ qt6-base-dev (>= 6.4),
+ qt6-svg-dev,
+ qt6-tools-dev,
+ qt6-l10n-tools,
+ desktop-file-utils,
+ appstream,
+Standards-Version: 4.7.0
+Homepage: https://github.com/anto294/lhwmon
+Vcs-Browser: https://github.com/anto294/lhwmon
+Vcs-Git: https://github.com/anto294/lhwmon.git
+Rules-Requires-Root: no
+
+Package: lhwmon
+Architecture: linux-any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ hwdata,
+ pkexec,
+ qt6-svg-plugins,
+ qt6-wayland,
+Description: hardware monitor: sensors, fans and system information
+ lhwmon shows what is inside the computer and how it is doing right now:
+ processor, motherboard, memory, graphics, storage and network at a glance,
+ and every hardware sensor the kernel exposes (temperatures, fans, voltages,
+ power) with live values, minimum, maximum, average and history.
+ .
+ It also logs sensors to CSV, raises alerts, controls fans with curves,
+ checks drive health, runs stability tests and benchmarks, writes reports
+ and serves its readings over HTTP for remote monitoring.
+ .
+ The window never runs as root: fan control and root-only sensors go
+ through a small helper that asks for the administrator password first.

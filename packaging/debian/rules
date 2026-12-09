@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake+ninja
+
+# The helper goes in /usr/lib/lhwmon (Debian keeps no libexec), where the
+# app looks for it and the polkit action names it.
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_LIBEXECDIR=lib/lhwmon
+
+execute_after_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	desktop-file-validate packaging/linux/io.github.anto294.lhwmon.desktop
+	appstreamcli validate --no-net packaging/linux/io.github.anto294.lhwmon.metainfo.xml
+endif

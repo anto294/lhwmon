@@ -209,6 +209,27 @@ or newer (Ubuntu 24.04+, Debian 13+, Fedora 40+, openSUSE Tumbleweed, Arch,
 ...). On distributions without FUSE 2, run them with
 `--appimage-extract-and-run`.
 
+### Distribution packages
+
+Each [release](https://github.com/anto294/lhwmon/releases) also carries
+packages for x86_64 and arm64, which install like any other and pull in
+Qt from the distribution:
+
+| Distribution | Package | Install |
+|---|---|---|
+| Debian 13 | `lhwmon_<version>-1~debian13_<arch>.deb` | `sudo apt install ./lhwmon_*~debian13_amd64.deb` |
+| Ubuntu 24.04 and newer | `lhwmon_<version>-1~ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*~ubuntu24.04_amd64.deb` |
+| Fedora | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.rpm` |
+| Arch Linux | `lhwmon-<version>-aur.tar.gz` (the `PKGBUILD`) | `tar xf lhwmon-*-aur.tar.gz && cd lhwmon && makepkg -si` |
+
+Unlike the AppImage, they install the administrator helper with its polkit
+action: fan control and root-only sensors ask for the password through the
+desktop's own prompt, which says what it is for and remembers it for a
+few minutes. The Arch package builds from the release's source on your
+machine, like an AUR package. The packaging is in `packaging/debian`, `packaging/rpm` and
+`packaging/aur`; `ci/build-deb.sh`, `ci/build-rpm.sh` and
+`ci/build-aur.sh` build them in a container of the distribution.
+
 ### Flatpak
 
 lhwmon has its own Flatpak repository, signed, for x86_64 and aarch64
@@ -346,7 +367,8 @@ root only, is served only when lhwmon runs as root.
   read) and hands a snapshot to the pages.
 - `src/helper/` (`lhwmon-helper`): the only code that runs as root, a line
   protocol on stdin/stdout over `lhw::priv::Executor` (see
-  `src/core/Privileged.h`). System packages install it in `libexec` with a
+  `src/core/Privileged.h`). System packages install it in `libexec` (`/usr/lib/lhwmon` on Debian
+  and Arch) with a
   polkit action (`packaging/linux/*.policy.in`); the AppImage runs itself
   through pkexec with `--helper`.
 - `tools/import-board-profiles.py` turns the board configurations of

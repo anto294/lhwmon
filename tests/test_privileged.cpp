@@ -198,6 +198,14 @@ TEST(privileged_helper_process_end_to_end) {
   CHECK(!bad.request("ping"));
 
   HelperClient client;
+  if (::geteuid() == 0) {
+    // As root the helper refuses a test tree (it would let the caller
+    // redirect its writes), so a build as root (package builders in a
+    // container) checks the refusal instead.
+    CHECK(!client.start({LHWMON_HELPER_PATH, "--root", r.root()}, 5000, &error));
+    CHECK(!client.running());
+    return;
+  }
   CHECK(client.start({LHWMON_HELPER_PATH, "--root", r.root()}, 5000, &error));
   CHECK(client.running());
   CHECK(client.request("ping").has_value());

@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       linux: ${{ steps.set.outputs.linux }}
+      packages: ${{ steps.set.outputs.packages }}
     steps:
       - id: set
         run: |
@@ -37,6 +38,22 @@ jobs:
             linux='[{"arch":"x86_64","appimage_arch":"x86_64","os":"ubuntu-24.04"},{"arch":"arm64","appimage_arch":"aarch64","os":"ubuntu-24.04-arm"}]'
           fi
           echo "linux=$linux" >> "$GITHUB_OUTPUT"
+
+          # System packages: one per distribution and architecture. Arch
+          # Linux publishes no arm64 container, so the AUR build is x86_64.
+          arches='x86_64:ubuntu-24.04'
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            arches="$arches arm64:ubuntu-24.04-arm"
+          fi
+          packages=""
+          for a in $arches; do
+            arch=${a%%:*}; os=${a#*:}
+            packages="$packages{\"name\":\"Debian 13\",\"kind\":\"deb\",\"image\":\"debian:trixie\",\"suffix\":\"debian13\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+            packages="$packages{\"name\":\"Ubuntu 24.04\",\"kind\":\"deb\",\"image\":\"ubuntu:24.04\",\"suffix\":\"ubuntu24.04\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+            packages="$packages{\"name\":\"Fedora\",\"kind\":\"rpm\",\"image\":\"fedora:latest\",\"suffix\":\"fedora\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+          done
+          packages="$packages{\"name\":\"Arch Linux (AUR)\",\"kind\":\"aur\",\"image\":\"archlinux:latest\",\"suffix\":\"arch\",\"arch\":\"x86_64\",\"os\":\"ubuntu-24.04\"}"
+          echo "packages=[$packages]" >> "$GITHUB_OUTPUT"
 
   # Built on Ubuntu 24.04 on purpose: an AppImage runs on distributions with
   # the same glibc or newer, so the oldest supported base sets the floor
@@ -169,9 +186,53 @@ jobs:
           path: smoke-*.png
           if-no-files-found: ignore
 
+  # .deb, .rpm and the AUR package, each built in a container of its
+  # distribution with that distribution's own Qt and compiler (the package
+  # tests run there too), then installed in a fresh container, with only
+  # the dependencies it declares, and run. Between releases the version
+  # carries the commit: 0.5.0+git20261209.777101f.
+  packages:
+    name: ${{ matrix.name }} (${{ matrix.arch }})
+    needs: matrix-config
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.matrix-config.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check package versions
+        run: ci/package-version.sh check
+
+      - name: Build
+        run: |
+          snapshot=$(ci/package-version.sh snapshot)
+          case "${{ matrix.kind }}" in
+            deb) args=("${{ matrix.suffix }}" "$snapshot") ;;
+            rpm) args=("$snapshot") ;;
+            aur) if [ -z "$snapshot" ]; then args=(release); else args=(); fi ;;
+          esac
+          docker run --rm -v "$PWD:/src" -w /src "${{ matrix.image }}" \
+            bash ci/build-${{ matrix.kind }}.sh "${args[@]}"
+
+      - name: Install and run in a fresh container
+        run: |
+          pkg=$(find dist -name '*.deb' -o -name '*.rpm' -o -name '*.pkg.tar.zst' | head -n1)
+          docker run --rm -v "$PWD:/src" -w /src "${{ matrix.image }}" \
+            bash ci/test-package.sh "$pkg"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lhwmon-${{ matrix.suffix }}-${{ matrix.arch }}-package
+          path: dist/*
+
   release:
     name: Publish draft release
-    needs: [linux-appimage]
+    needs: [linux-appimage, packages]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -187,7 +248,9 @@ jobs:
       - name: Collect release files
         run: |
           mkdir -p release
-          find artifacts -type f -name "*.AppImage" -exec cp {} release/ \;
+          find artifacts -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" \
+            -o -name "*.pkg.tar.zst" -o -name "*-aur.tar.gz" \) -exec cp {} release/ \;
+          ls -l release
 
       # This tag's own CHANGELOG.md section becomes the release body; falls
       # back to GitHub's generated notes when the tag has no section.
@@ -213,3 +276,45 @@ jobs:
           generate_release_notes: ${{ steps.changelog.outputs.found != 'true' }}
           body_path: ${{ steps.changelog.outputs.found == 'true' && 'release-notes.md' || null }}
           files: release/*
+
+  # Pushes the release's PKGBUILD and .SRCINFO to the AUR. Runs only once
+  # the repository secret AUR_SSH_PRIVATE_KEY holds the private half of an
+  # SSH key registered with the AUR account that maintains "lhwmon".
+  aur:
+    name: Publish to the AUR
+    needs: [packages]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: lhwmon-arch-x86_64-package
+          path: artifacts
+
+      - name: Push to the AUR
+        run: |
+          if [ -z "$AUR_SSH_PRIVATE_KEY" ]; then
+            echo "::notice::AUR_SSH_PRIVATE_KEY is not set: the PKGBUILD is attached to the release only."
+            exit 0
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/aur
+          chmod 600 ~/.ssh/aur
+          ssh-keyscan -t ed25519 aur.archlinux.org >> ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur -o IdentitiesOnly=yes"
+          git clone ssh://aur@aur.archlinux.org/lhwmon.git aur
+          tar -xzf artifacts/lhwmon-*-aur.tar.gz
+          cp lhwmon/PKGBUILD lhwmon/.SRCINFO aur/
+          cd aur
+          git config user.name "anto294"
+          git config user.email "10341813+anto294@users.noreply.github.com"
+          git add PKGBUILD .SRCINFO
+          if git diff --cached --quiet; then
+            echo "The AUR already has this version."
+            exit 0
+          fi
+          git commit -m "Update to ${GITHUB_REF_NAME#v}"
+          git push origin HEAD:master
