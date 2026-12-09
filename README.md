@@ -57,6 +57,7 @@ back to how it was when lhwmon exits, crashes or stops answering.
   to open the window, the panel or start recording; lhwmon can keep
   running there when the window is closed, or start there. A small
   borderless panel with a few readings stays on top of other windows.
+  Set up in Settings, on its Tray and panel tab.
 - **Processor**: per-core load and clock, preferred cores, frequency driver,
   governor, energy preference and boost, idle states, caches, instruction-set
   extensions and x86-64 level, CPU vulnerabilities and mitigations, package
@@ -184,7 +185,7 @@ back to how it was when lhwmon exits, crashes or stops answering.
   the app, `/api/v1/report` for the whole machine without identifiers).
   Every request needs a token. See [Remote monitoring](#remote-monitoring).
 - **Light and dark themes**, or the one the desktop is set to, followed
-  as it changes (the switch under the sidebar, or `--theme`). The colours
+  as it changes (chosen in Settings, or `--theme`). The colours
   are checked for contrast: text stays readable on every background.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
@@ -310,7 +311,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `desktop`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `stability`, `benchmark`, `disk-benchmark`, `monitor-test`, `report`, `settings`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `stability`, `benchmark`, `disk-benchmark`, `monitor-test`, `report`, `settings`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, `settings/tray`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--theme <system\|light\|dark>` | Theme: follow the desktop, light or dark (saved for the next start) |
 | `--interval <ms>` | Refresh interval for this run (otherwise the one chosen in Settings, 1000 at first) |

@@ -108,7 +108,8 @@ DesktopManager::DesktopManager(ChannelCatalog* catalog, AlertManager* alerts, Se
 
   panel_ = new CompactPanel(catalog_);
   connect(panel_, &CompactPanel::openRequested, this, &DesktopManager::showWindow);
-  connect(panel_, &CompactPanel::chooseRequested, this, [this] { emit pageRequested(QStringLiteral("desktop")); });
+  connect(panel_, &CompactPanel::chooseRequested, this,
+          [this] { emit pageRequested(QStringLiteral("settings/tray")); });
   connect(panel_, &CompactPanel::closeRequested, this, [this] { showPanel(false); });
   connect(panel_, &CompactPanel::onTopToggled, this, [this](bool on) {
     DesktopSettings s = settings_;
@@ -183,7 +184,8 @@ void DesktopManager::buildMenu() {
     else
       logger_->start();
   });
-  menu_->addAction(tr("Tray and panel settings…"), this, [this] { emit pageRequested(QStringLiteral("desktop")); });
+  menu_->addAction(tr("Tray and panel settings…"), this,
+                   [this] { emit pageRequested(QStringLiteral("settings/tray")); });
   menu_->addAction(tr("About lhwmon"), this, &DesktopManager::aboutRequested);
   menu_->addSeparator();
   menu_->addAction(tr("Quit lhwmon"), this, &DesktopManager::quit);

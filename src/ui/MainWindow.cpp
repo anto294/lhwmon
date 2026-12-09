@@ -160,10 +160,8 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   addPage({QStringLiteral("alerts"), tr("Alerts"), tr("Thresholds that notify you, play a sound or run a command"),
            QStringLiteral("bell"), tr("Overview"), padded(alertsPage_)});
   desktop_ = new DesktopManager(catalog_, alerts_, logger_, machine, this);
+  // Shown in Settings, as its "Tray and panel" tab.
   desktopPage_ = new DesktopPage(catalog_, desktop_);
-  addPage({QStringLiteral("desktop"), tr("Tray and panel"),
-           tr("Readings in the tray and in a small always-on-top panel"), QStringLiteral("panel"), tr("Overview"),
-           padded(desktopPage_)});
   connect(desktop_, &DesktopManager::aboutRequested, this, [this] {
     show();
     if (isMinimized()) showNormal();
@@ -236,9 +234,12 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
            QStringLiteral("report"), tr("Tools"), scrolled(report_)});
   settings_ = new SettingsPage(sensorPrefs_, logger_);
+  auto* settingsTabs = new TabbedPage;
+  settingsTabs->addTab(QStringLiteral("general"), tr("General"), settings_);
+  settingsTabs->addTab(QStringLiteral("tray"), tr("Tray and panel"), desktopPage_, true);
   addPage({QStringLiteral("settings"), tr("Settings"),
-           tr("Theme, language, refresh, start at login, data, and resetting lhwmon"), QStringLiteral("settings"),
-           tr("Application"), scrolled(settings_)});
+           tr("Theme, language, refresh, start at login, tray and panel, data, and resetting lhwmon"),
+           QStringLiteral("settings"), tr("Application"), settingsTabs});
   connect(settings_, &SettingsPage::expertRequested, this, &MainWindow::setExpert);
   connect(settings_, &SettingsPage::intervalChanged, this, [this](int ms) { sampler_->setInterval(ms); });
   connect(settings_, &SettingsPage::pageRequested, this, [this](const QString& id) { showPage(id); });
@@ -390,37 +391,10 @@ QWidget* MainWindow::buildSidebar() {
   expertButton_ = modeButton(tr("Expert"), tr("Everything: all tabs, every sensor channel, technical details"));
   connect(basicButton_, &QToolButton::clicked, this, [this] { setExpert(false); });
   connect(expertButton_, &QToolButton::clicked, this, [this] { setExpert(true); });
-  // Theme: follow the desktop, light or dark.
-  auto* themes = new QWidget;
-  themes->setObjectName(QStringLiteral("ModeSwitch"));
-  themes->setAttribute(Qt::WA_StyledBackground, true);
-  auto* tl = new QHBoxLayout(themes);
-  tl->setContentsMargins(2, 2, 2, 2);
-  tl->setSpacing(2);
-  auto themeButton = [&](const QString& icon, const QString& tip, lhw::ThemeChoice choice) {
-    auto* b = new QToolButton;
-    b->setObjectName(QStringLiteral("ThemeButton"));
-    b->setIcon(icons::icon(icon, c.muted, c.text));
-    b->setIconSize(QSize(14, 14));
-    b->setToolTip(tip);
-    b->setCheckable(true);
-    b->setAutoExclusive(true);
-    b->setCursor(Qt::PointingHandCursor);
-    b->setChecked(theme::choice() == choice);
-    connect(b, &QToolButton::clicked, this, [choice] { theme::setChoice(choice); });
-    connect(theme::notifier(), &theme::Notifier::choiceChanged, b,
-            [b, choice] { b->setChecked(theme::choice() == choice); });
-    tl->addWidget(b);
-  };
-  themeButton(QStringLiteral("contrast"), tr("Theme: follow the desktop's light or dark setting"),
-              lhw::ThemeChoice::System);
-  themeButton(QStringLiteral("sun"), tr("Light theme"), lhw::ThemeChoice::Light);
-  themeButton(QStringLiteral("moon"), tr("Dark theme"), lhw::ThemeChoice::Dark);
   auto* modeRow = new QHBoxLayout;
   modeRow->setContentsMargins(4, 0, 12, 0);
   modeRow->setSpacing(6);
   modeRow->addWidget(mode, 1);
-  modeRow->addWidget(themes);
   v->addLayout(modeRow);
 
   auto* foot = new QHBoxLayout;
@@ -484,19 +458,21 @@ bool MainWindow::writeReport(const QString& file, bool privacy, QString* error) 
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"),   QStringLiteral("sensors"),        QStringLiteral("graphs"),
-          QStringLiteral("logging"),   QStringLiteral("alerts"),         QStringLiteral("desktop"),
-          QStringLiteral("processor"), QStringLiteral("memory"),         QStringLiteral("graphics"),
-          QStringLiteral("storage"),   QStringLiteral("network"),        QStringLiteral("board"),
-          QStringLiteral("devices"),   QStringLiteral("power"),          QStringLiteral("os"),
-          QStringLiteral("fans"),      QStringLiteral("diagnostics"),    QStringLiteral("stability"),
-          QStringLiteral("benchmark"), QStringLiteral("disk-benchmark"), QStringLiteral("monitor-test"),
-          QStringLiteral("report"),    QStringLiteral("settings")};
+  return {QStringLiteral("summary"),        QStringLiteral("sensors"),      QStringLiteral("graphs"),
+          QStringLiteral("logging"),        QStringLiteral("alerts"),       QStringLiteral("processor"),
+          QStringLiteral("memory"),         QStringLiteral("graphics"),     QStringLiteral("storage"),
+          QStringLiteral("network"),        QStringLiteral("board"),        QStringLiteral("devices"),
+          QStringLiteral("power"),          QStringLiteral("os"),           QStringLiteral("fans"),
+          QStringLiteral("diagnostics"),    QStringLiteral("stability"),    QStringLiteral("benchmark"),
+          QStringLiteral("disk-benchmark"), QStringLiteral("monitor-test"), QStringLiteral("report"),
+          QStringLiteral("settings")};
 }
 
 bool MainWindow::showPage(const QString& id) {
-  const QString page = id.section(QLatin1Char('/'), 0, 0);
-  const QString tab = id.section(QLatin1Char('/'), 1);
+  // Tray and panel was a page of its own before it moved into Settings.
+  const QString target = id == QLatin1String("desktop") ? QStringLiteral("settings/tray") : id;
+  const QString page = target.section(QLatin1Char('/'), 0, 0);
+  const QString tab = target.section(QLatin1Char('/'), 1);
   for (int g = 0; g < nav_->topLevelItemCount(); g++) {
     QTreeWidgetItem* group = nav_->topLevelItem(g);
     for (int i = 0; i < group->childCount(); i++) {

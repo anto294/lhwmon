@@ -131,8 +131,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
   `--report`, `--screenshot`, `--sysroot` and `--serve` run apart. The lock
   is let go by the system when lhwmon exits or crashes, and works across
   the Flatpak's sandboxes.
-- The temperature unit is chosen only in Settings: the °C / °F switch
-  at the bottom of the sidebar is gone.
+- The theme and the temperature unit are chosen only in Settings: their
+  switches at the bottom of the sidebar are gone.
+- **Tray and panel** moved into Settings, as its second tab
+  (`--page settings/tray`; `--page desktop` still leads there).
 
 ### Fixed
 

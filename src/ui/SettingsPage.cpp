@@ -111,7 +111,7 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* pa
   lg->addWidget(fieldLabel(tr("Temperatures")), row, 0);
   lg->addWidget(unit_, row++, 1);
   lookCard->body()->addLayout(lg);
-  lookCard->body()->addWidget(faintLabel(tr("Theme, mode and units are also at the bottom of the sidebar.")));
+  lookCard->body()->addWidget(faintLabel(tr("The mode is also at the bottom of the sidebar.")));
   left->addWidget(lookCard);
 
   // Readings.
@@ -258,7 +258,7 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* pa
       autostart_->setChecked(app::autostartEnabled());
     }
   });
-  connect(trayButton, &QPushButton::clicked, this, [this] { emit pageRequested(QStringLiteral("desktop")); });
+  connect(trayButton, &QPushButton::clicked, this, [this] { emit pageRequested(QStringLiteral("settings/tray")); });
   connect(resetButton, &QPushButton::clicked, this, &SettingsPage::confirmReset);
   updateData();
 }
