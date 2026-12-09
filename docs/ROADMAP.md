@@ -186,7 +186,9 @@ Guiding rules for every step:
     over HTTP for Prometheus (`/metrics`) and as JSON (metrics, sensors,
     report), with a token on every request.
 
+28. **Light theme.** Light, dark or the desktop's setting, followed live
+    through the desktop portal; contrast checked by the tests; `--theme`.
+
 ## Next
 
-28. Light theme and theme following the desktop.
 29. `.deb`, `.rpm` and AUR packages (the Flatpak is done).

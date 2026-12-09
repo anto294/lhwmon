@@ -20,7 +20,7 @@ ChannelPicker::ChannelPicker(ChannelCatalog* catalog, QWidget* parent) : QWidget
   filter_ = new QLineEdit;
   filter_->setPlaceholderText(tr("Filter…"));
   filter_->setClearButtonEnabled(true);
-  filter_->addAction(QIcon(icons::pixmap("search", c.faint, 16, devicePixelRatioF())), QLineEdit::LeadingPosition);
+  filter_->addAction(icons::icon("search", c.faint), QLineEdit::LeadingPosition);
   v->addWidget(filter_);
   list_ = new QTreeWidget;
   list_->setHeaderHidden(true);
@@ -102,7 +102,7 @@ void ChannelPicker::fill() {
     }
     auto* item = new QTreeWidgetItem(group, {ch.name});
     item->setData(0, Qt::UserRole, ch.id);
-    item->setIcon(0, QIcon(icons::pixmap(ch.icon, c.muted, 15, devicePixelRatioF())));
+    item->setIcon(0, icons::icon(ch.icon, c.muted));
     item->setForeground(0, c.muted);
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
     item->setCheckState(0, on ? Qt::Checked : Qt::Unchecked);

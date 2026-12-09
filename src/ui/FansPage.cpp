@@ -256,7 +256,7 @@ FanCard::FanCard(QWidget* parent) : Card(parent) {
   QColor bg = c.blue;
   bg.setAlphaF(0.14f);
   badge->setStyleSheet(QStringLiteral("background: %1; border-radius: 9px;").arg(bg.name(QColor::HexArgb)));
-  badge->setPixmap(icons::pixmap(QStringLiteral("fan"), c.blue, 18, devicePixelRatioF()));
+  icons::setLabelIcon(badge, QStringLiteral("fan"), c.blue, 18);
   auto* names = new QVBoxLayout;
   names->setSpacing(0);
   title_ = new QLabel;
@@ -375,7 +375,7 @@ QWidget* FansPage::buildOverview() {
   auto* bl = new QHBoxLayout(lockBanner_);
   bl->setContentsMargins(16, 12, 12, 12);
   auto* lockIcon = new QLabel;
-  lockIcon->setPixmap(icons::pixmap(QStringLiteral("lock"), c.warn, 20, devicePixelRatioF()));
+  icons::setLabelIcon(lockIcon, QStringLiteral("lock"), c.warn, 20);
   auto* lockText =
       muted(Privileges::available() ? tr("Fan speeds stay live, but changing them needs administrator access.")
                                     : tr("Fan speeds stay live, but the Flatpak version cannot change them: the "

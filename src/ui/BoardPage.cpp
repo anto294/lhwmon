@@ -225,7 +225,7 @@ QWidget* BoardPage::buildOverview() {
   bh->setContentsMargins(20, 16, 20, 16);
   bh->setSpacing(16);
   auto* icon = new QLabel;
-  icon->setPixmap(icons::pixmap(QStringLiteral("board"), c.accent, 40, devicePixelRatioF()));
+  icons::setLabelIcon(icon, QStringLiteral("board"), c.accent, 40);
   bh->addWidget(icon, 0, Qt::AlignVCenter);
   auto* names = new QVBoxLayout;
   names->setSpacing(2);

@@ -137,7 +137,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent) {
   // Links.
   const auto linkButton = [&](const QString& icon, const QString& text, const QString& tip, const QString& url,
                               const QColor& tint) {
-    auto* b = new QPushButton(QIcon(icons::pixmap(icon, tint, 16, devicePixelRatioF())), text);
+    auto* b = new QPushButton(icons::icon(icon, tint), text);
     b->setToolTip(tip + QStringLiteral("\n") + url);
     b->setCursor(Qt::PointingHandCursor);
     connect(b, &QPushButton::clicked, this, [url] { QDesktopServices::openUrl(QUrl(url)); });
@@ -164,7 +164,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent) {
   sl->setContentsMargins(16, 12, 12, 12);
   sl->setSpacing(12);
   auto* heart = new QLabel;
-  heart->setPixmap(icons::pixmap(QStringLiteral("heart"), c.pink, 22, devicePixelRatioF()));
+  icons::setLabelIcon(heart, QStringLiteral("heart"), c.pink, 22);
   sl->addWidget(heart, 0, Qt::AlignTop);
   auto* supportText = new QLabel(
       tr("<b>Support the developer</b><br>lhwmon is free and made in spare time. If it is useful to you, a star on "

@@ -487,7 +487,7 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
   filter_ = new QLineEdit;
   filter_->setPlaceholderText(tr("Filter…"));
   filter_->setClearButtonEnabled(true);
-  filter_->addAction(QIcon(icons::pixmap("search", c.faint, 16, devicePixelRatioF())), QLineEdit::LeadingPosition);
+  filter_->addAction(icons::icon("search", c.faint), QLineEdit::LeadingPosition);
   sv->addWidget(filter_);
   list_ = new ChannelList;
   list_->setHeaderHidden(true);
@@ -591,7 +591,7 @@ void GraphsPage::fillList() {
     }
     auto* item = new QTreeWidgetItem(group, {ch.name});
     item->setData(0, Qt::UserRole, ch.id);
-    item->setIcon(0, QIcon(icons::pixmap(ch.icon, c.muted, 15, devicePixelRatioF())));
+    item->setIcon(0, icons::icon(ch.icon, c.muted));
     item->setForeground(0, c.muted);
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled);
     item->setToolTip(0, tr("%1 · %2\nDrag onto a chart, or double-click to add it").arg(ch.group, ch.name));

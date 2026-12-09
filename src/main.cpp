@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "Hwmon.h"
@@ -131,6 +132,10 @@ int main(int argc, char* argv[]) {
                               "blue, cyan, magenta, yellow, gray) or motion. With --screenshot, the picture is of "
                               "the pattern."),
       QStringLiteral("pattern"));
+  QCommandLineOption themeOpt(
+      QStringLiteral("theme"),
+      QApplication::translate("main", "Theme: system (follow the desktop), light or dark (saved)."),
+      QStringLiteral("theme"));
   QCommandLineOption serveOpt(
       QStringLiteral("serve"),
       QApplication::translate("main",
@@ -142,10 +147,18 @@ int main(int argc, char* argv[]) {
   QCommandLineOption newTokenOpt(QStringLiteral("serve-new-token"),
                                  QApplication::translate("main", "With --serve: make a new token, replacing the old."));
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
-                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt});
+                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt, themeOpt});
   cli.process(app);
 
-  if (!headless) theme::apply(static_cast<QApplication&>(app));
+  if (!headless) {
+    std::optional<lhw::ThemeChoice> themeChoice;
+    if (cli.isSet(themeOpt)) {
+      themeChoice = lhw::parseThemeChoice(cli.value(themeOpt).toStdString());
+      if (!themeChoice)
+        qWarning("Unknown --theme '%s', expected system, light or dark", qPrintable(cli.value(themeOpt)));
+    }
+    theme::apply(static_cast<QApplication&>(app), themeChoice);
+  }
 
   const lhw::SysFs fs(cli.value(rootOpt).toStdString());
   // pci.ids / usb.ids: the distro's copy first; the AppImage carries its

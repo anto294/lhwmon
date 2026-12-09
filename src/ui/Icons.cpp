@@ -1,8 +1,13 @@
 #include "Icons.h"
 
 #include <QHash>
+#include <QIconEngine>
+#include <QLabel>
 #include <QPainter>
+#include <QPixmapCache>
 #include <QSvgRenderer>
+
+#include "Theme.h"
 
 namespace icons {
 
@@ -79,6 +84,10 @@ const QHash<QString, QString>& shapes() {
        R"(<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>)"},
       {"battery",
        R"(<rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21.5 10.5v3"/><path d="M6.5 10.5v3M9.5 10.5v3"/>)"},
+      {"sun",
+       R"(<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>)"},
+      {"moon", R"(<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>)"},
+      {"contrast", R"(<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>)"},
       {"plug",
        R"(<path d="M9 3v4.5M15 3v4.5"/><path d="M6.5 7.5h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16.5V21"/>)"},
   };
@@ -92,7 +101,7 @@ QPixmap pixmap(const QString& name, const QColor& color, int size, qreal dpr) {
   const QString svg =
       QStringLiteral(R"(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%1" )"
                      R"(stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">%2</svg>)")
-          .arg(color.name(), body);
+          .arg(color.name(), QString(body).replace(QStringLiteral("currentColor"), color.name()));
   QSvgRenderer renderer(svg.toUtf8());
   const int px = qRound(size * dpr);
   QPixmap pm(px, px);
@@ -105,16 +114,72 @@ QPixmap pixmap(const QString& name, const QColor& color, int size, qreal dpr) {
   return pm;
 }
 
-QIcon icon(const QString& name, const QColor& normal, const QColor& selected) {
-  QIcon ic;
-  for (int size : {16, 18, 20, 24, 32, 48}) {
-    for (qreal dpr : {1.0, 2.0}) {
-      ic.addPixmap(pixmap(name, normal, size, dpr), QIcon::Normal, QIcon::Off);
-      ic.addPixmap(pixmap(name, selected, size, dpr), QIcon::Selected, QIcon::Off);
-      ic.addPixmap(pixmap(name, selected, size, dpr), QIcon::Active, QIcon::Off);
-    }
+namespace {
+
+// Draws the icon when asked, in the colours of the scheme in use then.
+class TintedEngine : public QIconEngine {
+ public:
+  TintedEngine(QString name, QColor normal, QColor selected)
+      : name_(std::move(name)), normal_(normal), selected_(selected) {}
+
+  void paint(QPainter* painter, const QRect& rect, QIcon::Mode mode, QIcon::State state) override {
+    const qreal dpr = painter->device() != nullptr ? painter->device()->devicePixelRatioF() : 1.0;
+    const int side = qMin(rect.width(), rect.height());
+    const QPixmap pm = render(side, dpr, mode, state);
+    painter->drawPixmap(QRect(rect.x() + (rect.width() - side) / 2, rect.y() + (rect.height() - side) / 2, side, side),
+                        pm);
   }
-  return ic;
+  QPixmap pixmap(const QSize& size, QIcon::Mode mode, QIcon::State state) override {
+    return render(qMin(size.width(), size.height()), 1.0, mode, state);
+  }
+  QPixmap scaledPixmap(const QSize& size, QIcon::Mode mode, QIcon::State state, qreal scale) override {
+    return render(qMin(size.width(), size.height()), scale, mode, state);
+  }
+  QSize actualSize(const QSize& size, QIcon::Mode, QIcon::State) override {
+    const int side = qMin(size.width(), size.height());
+    return {side, side};
+  }
+  QIconEngine* clone() const override { return new TintedEngine(name_, normal_, selected_); }
+  QString key() const override { return QStringLiteral("lhwmon-tinted"); }
+
+ private:
+  QPixmap render(int side, qreal dpr, QIcon::Mode mode, QIcon::State state) const {
+    QColor color =
+        theme::live(mode == QIcon::Selected || mode == QIcon::Active || state == QIcon::On ? selected_ : normal_);
+    if (mode == QIcon::Disabled) color = theme::live(theme::colors().faint);
+    const QString key =
+        QStringLiteral("lhwicon:%1:%2:%3:%4").arg(name_).arg(color.name(QColor::HexArgb)).arg(side).arg(dpr);
+    QPixmap pm;
+    if (QPixmapCache::find(key, &pm)) return pm;
+    pm = icons::pixmap(name_, color, qMax(1, side), dpr);
+    QPixmapCache::insert(key, pm);
+    return pm;
+  }
+
+  QString name_;
+  QColor normal_, selected_;
+};
+
+}  // namespace
+
+QIcon icon(const QString& name, const QColor& normal, const QColor& selected) {
+  return QIcon(new TintedEngine(name, normal, selected));
+}
+
+QIcon icon(const QString& name, const QColor& color) { return icon(name, color, color); }
+
+void setLabelIcon(QLabel* label, const QString& name, const QColor& color, int size) {
+  label->setProperty("lhwIconName", name);
+  label->setProperty("lhwIconColor", color);
+  label->setProperty("lhwIconSize", size);
+  label->setPixmap(pixmap(name, theme::live(color), size, label->devicePixelRatioF()));
+}
+
+void refreshLabelIcon(QLabel* label) {
+  const QVariant name = label->property("lhwIconName");
+  if (!name.isValid()) return;
+  label->setPixmap(pixmap(name.toString(), theme::live(label->property("lhwIconColor").value<QColor>()),
+                          label->property("lhwIconSize").toInt(), label->devicePixelRatioF()));
 }
 
 }  // namespace icons

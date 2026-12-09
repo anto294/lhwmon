@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include "Palette.h"  // Rgb
+
 // Monitor test patterns: the arithmetic behind them, kept apart from the
 // drawing so it can be tested. Everything is in device pixels and 8-bit
 // levels (0..255), as the screen gets them.
@@ -41,9 +43,6 @@ int gridStep(int width, int height);
 // (seconds), over the last `window` seconds; 0 with fewer than two frames.
 double frameRate(const std::vector<double>& times, double window = 1.0);
 
-struct Rgb {
-  uint8_t r, g, b;
-};
 // Colour bars: white, yellow, cyan, green, magenta, red, blue, black at 75 %.
 std::vector<Rgb> colourBars();
 

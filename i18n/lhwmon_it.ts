@@ -5422,27 +5422,42 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="395"/>
+        <location filename="../src/ui/MainWindow.cpp" line="403"/>
+        <source>Theme: follow the desktop&apos;s light or dark setting</source>
+        <translation>Tema: segue l&apos;impostazione chiara o scura del desktop</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="405"/>
+        <source>Light theme</source>
+        <translation>Tema chiaro</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="406"/>
+        <source>Dark theme</source>
+        <translation>Tema scuro</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="423"/>
         <source>About lhwmon: version, links, support</source>
         <translation>Informazioni su lhwmon: versione, link, supporto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="420"/>
+        <location filename="../src/ui/MainWindow.cpp" line="448"/>
         <source>Temperatures in degrees Celsius</source>
         <translation>Temperature in gradi Celsius</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="421"/>
+        <location filename="../src/ui/MainWindow.cpp" line="449"/>
         <source>Temperatures in degrees Fahrenheit</source>
         <translation>Temperature in gradi Fahrenheit</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="456"/>
+        <location filename="../src/ui/MainWindow.cpp" line="484"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="549"/>
+        <location filename="../src/ui/MainWindow.cpp" line="577"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>
@@ -8929,37 +8944,37 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
 <context>
     <name>RemoteService</name>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="348"/>
+        <location filename="../src/ui/RemoteService.cpp" line="344"/>
         <source>LHWMON_TOKEN must be 16 to 256 characters with no spaces</source>
         <translation>LHWMON_TOKEN deve avere da 16 a 256 caratteri, senza spazi</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="366"/>
+        <location filename="../src/ui/RemoteService.cpp" line="361"/>
         <source>No random numbers for a new token</source>
         <translation>Nessun numero casuale per un nuovo token</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="391"/>
+        <location filename="../src/ui/RemoteService.cpp" line="388"/>
         <source>Invalid --serve address, expected PORT or HOST:PORT</source>
         <translation>Indirizzo di --serve non valido, atteso PORTA o HOST:PORTA</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="406"/>
+        <location filename="../src/ui/RemoteService.cpp" line="403"/>
         <source>Cannot listen on</source>
         <translation>Impossibile mettersi in ascolto su</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="412"/>
+        <location filename="../src/ui/RemoteService.cpp" line="410"/>
         <source>Serving on http://%1:%2/ (Prometheus: /metrics, JSON: /api/v1/metrics)</source>
         <translation>In servizio su http://%1:%2/ (Prometheus: /metrics, JSON: /api/v1/metrics)</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="416"/>
+        <location filename="../src/ui/RemoteService.cpp" line="415"/>
         <source>Token: %1. Send it as &quot;Authorization: Bearer &lt;token&gt;&quot;, or as the password in a browser.</source>
         <translation>Token: %1. Mandalo come &quot;Authorization: Bearer &lt;token&gt;&quot;, o come password in un browser.</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="420"/>
+        <location filename="../src/ui/RemoteService.cpp" line="421"/>
         <source>Plain HTTP: on a network you do not trust, listen on 127.0.0.1 and reach it through an SSH tunnel or a reverse proxy with HTTPS.</source>
         <translation>HTTP in chiaro: su una rete di cui non ti fidi, ascolta su 127.0.0.1 e raggiungilo con un tunnel SSH o un reverse proxy con HTTPS.</translation>
     </message>
@@ -10484,136 +10499,136 @@ Dispositivo: %2</translation>
         <translation>Filtra sensori…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="667"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="666"/>
         <source>Unused channels</source>
         <translation>Canali inutilizzati</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="669"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="668"/>
         <source>Channels that read 0, an impossible temperature or a stopped fan at startup are
 usually inputs with nothing connected to them, and are hidden by default.</source>
         <translation>I canali che all&apos;avvio leggono 0, una temperatura impossibile o una ventola ferma
 di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenza.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="672"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="671"/>
         <source>Show the sensors and chips you hid, to bring them back</source>
         <translation>Mostra i sensori e i chip che hai nascosto, per poterli ripristinare</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="673"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="672"/>
         <source>Reset min/max</source>
         <translation>Azzera min/max</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="684"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="683"/>
         <source>Why a sensor may be missing, and how to fix it</source>
         <translation>Perché un sensore può mancare, e come rimediare</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="753"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="752"/>
         <source>Hidden (%1)</source>
         <translation>Nascosti (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="771"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="770"/>
         <source>Customise…</source>
         <translation>Personalizza…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="772"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="771"/>
         <source>Show</source>
         <translation>Mostra</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="772"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="771"/>
         <source>Hide</source>
         <translation>Nascondi</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="777"/>
-        <location filename="../src/ui/SensorsPage.cpp" line="800"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="776"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="799"/>
         <source>Move up</source>
         <translation>Sposta su</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="780"/>
-        <location filename="../src/ui/SensorsPage.cpp" line="803"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="779"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="802"/>
         <source>Move down</source>
         <translation>Sposta giù</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="786"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="785"/>
         <source>Reset</source>
         <translation>Ripristina</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="794"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="793"/>
         <source>Rename…</source>
         <translation>Rinomina…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="795"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="794"/>
         <source>Show the whole chip</source>
         <translation>Mostra tutto il chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="795"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="794"/>
         <source>Hide the whole chip</source>
         <translation>Nascondi tutto il chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="810"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="809"/>
         <source>Reset name and order</source>
         <translation>Ripristina nome e ordine</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="819"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="818"/>
         <source>Reset every customisation…</source>
         <translation>Ripristina tutte le personalizzazioni…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="820"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="819"/>
         <source>Reset every customisation</source>
         <translation>Ripristina tutte le personalizzazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="821"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="820"/>
         <source>Every sensor and chip gets back its detected name, order, value and visibility. The temperature unit stays as it is.</source>
         <translation>Ogni sensore e chip torna al nome, all&apos;ordine, al valore e alla visibilità rilevati. L&apos;unità di temperatura resta com&apos;è.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="862"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="861"/>
         <source>Rename chip</source>
         <translation>Rinomina chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="863"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="862"/>
         <source>Name for %1 (empty for the detected name):</source>
         <translation>Nome per %1 (vuoto per quello rilevato):</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="883"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="882"/>
         <source>1 sensor</source>
         <translation>1 sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="883"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="882"/>
         <source>%1 sensors</source>
         <translation>%1 sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="900"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="899"/>
         <source>A fix for missing sensors</source>
         <translation>Una soluzione per sensori mancanti</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="900"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="899"/>
         <source>%1 fixes for missing sensors</source>
         <translation>%1 soluzioni per sensori mancanti</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="903"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="902"/>
         <source>Missing a sensor?</source>
         <translation>Manca un sensore?</translation>
     </message>
@@ -12881,97 +12896,102 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="76"/>
+        <location filename="../src/main.cpp" line="77"/>
         <source>Linux hardware monitor</source>
         <translation>Monitor hardware per Linux</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="80"/>
+        <location filename="../src/main.cpp" line="81"/>
         <source>Page to open: %1; a tab too, e.g. processor/details.</source>
         <translation>Pagina da aprire: %1; anche una scheda, ad es. processor/details.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="85"/>
+        <location filename="../src/main.cpp" line="86"/>
         <source>Save a PNG of the window after a few samples, then quit.</source>
         <translation>Salva un PNG della finestra dopo alcuni campioni, poi esce.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="88"/>
+        <location filename="../src/main.cpp" line="89"/>
         <source>Read /sys and /proc under this directory (testing).</source>
         <translation>Legge /sys e /proc sotto questa cartella (per i test).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="91"/>
+        <location filename="../src/main.cpp" line="92"/>
         <source>Refresh interval in milliseconds (default 1000).</source>
         <translation>Intervallo di aggiornamento in millisecondi (predefinito 1000).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="94"/>
+        <location filename="../src/main.cpp" line="95"/>
         <source>Initial window size, e.g. 1320x860.</source>
         <translation>Dimensione iniziale della finestra, ad es. 1320x860.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="97"/>
+        <location filename="../src/main.cpp" line="98"/>
         <source>Interface mode: basic or expert (saved).</source>
         <translation>Modalità dell&apos;interfaccia: basic o expert (viene salvata).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="101"/>
+        <location filename="../src/main.cpp" line="102"/>
         <source>Write a report of the whole machine (.html, .txt or .json) without opening the window, then quit. Serial numbers, MAC addresses and other identifiers are left out.</source>
         <translation>Scrive un report dell&apos;intero computer (.html, .txt o .json) senza aprire la finestra, poi esce. Numeri di serie, indirizzi MAC e altri identificativi sono esclusi.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="106"/>
+        <location filename="../src/main.cpp" line="107"/>
         <source>Keep identifiers in the --report file.</source>
         <translation>Mantiene gli identificativi nel file di --report.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="109"/>
+        <location filename="../src/main.cpp" line="110"/>
         <source>Run the stability test for this many seconds with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot. With --screenshot, the picture is taken at the end.</source>
         <translation>Esegue il test di stabilità per questi secondi con gli ultimi carichi scelti nella sua pagina, poi esce: codice 0 nessun errore, 1 errori, 2 non è potuto partire, 3 troppo caldo. Con --screenshot l&apos;immagine viene salvata alla fine.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="116"/>
+        <location filename="../src/main.cpp" line="117"/>
         <source>The test --stability-test runs: custom, heat, large, blend, power, cores, variable, memory, gpu or system (saved).</source>
         <translation>La prova eseguita da --stability-test: custom, heat, large, blend, power, cores, variable, memory, gpu o system (salvata).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="122"/>
+        <location filename="../src/main.cpp" line="123"/>
         <source>Run every benchmark, print the results, save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run. With --screenshot, the picture is taken at the end.</source>
         <translation>Esegue tutti i benchmark, stampa i risultati, li salva insieme agli altri ed esce: codice di uscita 0 completato, 1 un test ha dato risultati sbagliati, 2 non è stato possibile eseguirli. Con --screenshot l&apos;immagine viene presa alla fine.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="128"/>
+        <location filename="../src/main.cpp" line="129"/>
         <source>Open a monitor test pattern full screen: black-level, white-level, gamma, gray-ramp, sharpness, grid, edges, bars, color-ramps, a solid colour (white, black, red, green, blue, cyan, magenta, yellow, gray) or motion. With --screenshot, the picture is of the pattern.</source>
         <translation>Apre a tutto schermo una schermata di test del monitor: black-level, white-level, gamma, gray-ramp, sharpness, grid, edges, bars, color-ramps, un colore pieno (white, black, red, green, blue, cyan, magenta, yellow, gray) o motion. Con --screenshot, l&apos;immagine è della schermata.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="136"/>
+        <location filename="../src/main.cpp" line="137"/>
+        <source>Theme: system (follow the desktop), light or dark (saved).</source>
+        <translation>Tema: system (segue il desktop), light o dark (salvato).</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="141"/>
         <source>Remote monitoring: no window, serve the readings over HTTP on this port (every interface) or HOST:PORT until stopped: /metrics for Prometheus, /api/v1/metrics, /api/v1/sensors and /api/v1/report as JSON. Every request needs the token kept in ~/.config/lhwmon/remote-token (made on first use) or given in LHWMON_TOKEN.</source>
         <translation>Monitoraggio remoto: senza finestra, serve le letture via HTTP su questa porta (tutte le interfacce) o HOST:PORTA finché non viene fermato: /metrics per Prometheus, /api/v1/metrics, /api/v1/sensors e /api/v1/report in JSON. Ogni richiesta deve portare il token salvato in ~/.config/lhwmon/remote-token (creato al primo uso) o dato in LHWMON_TOKEN.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="143"/>
+        <location filename="../src/main.cpp" line="148"/>
         <source>With --serve: make a new token, replacing the old.</source>
         <translation>Con --serve: crea un nuovo token al posto del vecchio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="209"/>
+        <location filename="../src/main.cpp" line="222"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="236"/>
+        <location filename="../src/main.cpp" line="249"/>
         <source>Invalid --stability-test duration</source>
         <translation>Durata di --stability-test non valida</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="240"/>
+        <location filename="../src/main.cpp" line="253"/>
         <source>Unknown stability test</source>
         <translation>Prova di stabilità sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="281"/>
+        <location filename="../src/main.cpp" line="294"/>
         <source>Unknown monitor test pattern</source>
         <translation>Schermata di test del monitor sconosciuta</translation>
     </message>

@@ -378,9 +378,37 @@ QWidget* MainWindow::buildSidebar() {
   expertButton_ = modeButton(tr("Expert"), tr("Everything: all tabs, every sensor channel, technical details"));
   connect(basicButton_, &QToolButton::clicked, this, [this] { setExpert(false); });
   connect(expertButton_, &QToolButton::clicked, this, [this] { setExpert(true); });
+  // Theme: follow the desktop, light or dark.
+  auto* themes = new QWidget;
+  themes->setObjectName(QStringLiteral("ModeSwitch"));
+  themes->setAttribute(Qt::WA_StyledBackground, true);
+  auto* tl = new QHBoxLayout(themes);
+  tl->setContentsMargins(2, 2, 2, 2);
+  tl->setSpacing(2);
+  auto themeButton = [&](const QString& icon, const QString& tip, lhw::ThemeChoice choice) {
+    auto* b = new QToolButton;
+    b->setObjectName(QStringLiteral("ThemeButton"));
+    b->setIcon(icons::icon(icon, c.muted, c.text));
+    b->setIconSize(QSize(14, 14));
+    b->setToolTip(tip);
+    b->setCheckable(true);
+    b->setAutoExclusive(true);
+    b->setCursor(Qt::PointingHandCursor);
+    b->setChecked(theme::choice() == choice);
+    connect(b, &QToolButton::clicked, this, [choice] { theme::setChoice(choice); });
+    connect(theme::notifier(), &theme::Notifier::choiceChanged, b,
+            [b, choice] { b->setChecked(theme::choice() == choice); });
+    tl->addWidget(b);
+  };
+  themeButton(QStringLiteral("contrast"), tr("Theme: follow the desktop's light or dark setting"),
+              lhw::ThemeChoice::System);
+  themeButton(QStringLiteral("sun"), tr("Light theme"), lhw::ThemeChoice::Light);
+  themeButton(QStringLiteral("moon"), tr("Dark theme"), lhw::ThemeChoice::Dark);
   auto* modeRow = new QHBoxLayout;
   modeRow->setContentsMargins(4, 0, 12, 0);
-  modeRow->addWidget(mode);
+  modeRow->setSpacing(6);
+  modeRow->addWidget(mode, 1);
+  modeRow->addWidget(themes);
   v->addLayout(modeRow);
 
   auto* foot = new QHBoxLayout;

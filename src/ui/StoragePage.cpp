@@ -299,7 +299,7 @@ QWidget* StoragePage::buildOverview() {
   auto* bl = new QHBoxLayout(banner);
   bl->setContentsMargins(16, 12, 12, 12);
   auto* lockIcon = new QLabel;
-  lockIcon->setPixmap(icons::pixmap(QStringLiteral("lock"), c.warn, 20, devicePixelRatioF()));
+  icons::setLabelIcon(lockIcon, QStringLiteral("lock"), c.warn, 20);
   bl->addWidget(lockIcon);
   bl->addWidget(label(Privileges::available()
                           ? tr("Drive health (wear, hours in use, errors) is read from the drives themselves, "

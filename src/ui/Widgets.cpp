@@ -164,7 +164,7 @@ void LiveChart::paintEvent(QPaintEvent*) {
                  QString::number(v, 'f', decimals));
     }
   }
-  for (const Line& l : lines_) paintSeries(p, r, *l.series, l.color, lo, hi, lines_.size() <= 2);
+  for (const Line& l : lines_) paintSeries(p, r, *l.series, theme::live(l.color), lo, hi, lines_.size() <= 2);
 }
 
 // ---- Meter --------------------------------------------------------------------
@@ -192,8 +192,9 @@ void Meter::paintEvent(QPaintEvent*) {
   QRectF f = r;
   f.setWidth(std::max(r.height(), r.width() * value_));
   QLinearGradient g(f.topLeft(), f.topRight());
-  g.setColorAt(0, color_.darker(130));
-  g.setColorAt(1, color_);
+  const QColor color = theme::live(color_);
+  g.setColorAt(0, color.darker(130));
+  g.setColorAt(1, color);
   p.setBrush(g);
   p.drawRoundedRect(f, rad, rad);
 }
@@ -231,7 +232,7 @@ StatCard::StatCard(const QString& icon, const QColor& accent, const QString& cap
   QColor bg = accent;
   bg.setAlphaF(0.14f);
   badge->setStyleSheet(QStringLiteral("background: %1; border-radius: 9px;").arg(bg.name(QColor::HexArgb)));
-  badge->setPixmap(icons::pixmap(icon, accent, 18, devicePixelRatioF()));
+  icons::setLabelIcon(badge, icon, accent, 18);
   auto* cap = new QLabel(caption);
   cap->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.muted.name()));
   top->addWidget(badge);
@@ -286,7 +287,7 @@ InfoCard::InfoCard(const InfoSection& section, QWidget* parent) : Card(parent) {
   head->setSpacing(8);
   if (!section.icon.isEmpty()) {
     auto* ic = new QLabel;
-    ic->setPixmap(icons::pixmap(section.icon, c.accent, 18, devicePixelRatioF()));
+    icons::setLabelIcon(ic, section.icon, c.accent, 18);
     head->addWidget(ic);
   }
   auto* title = new QLabel(section.title);
@@ -327,7 +328,7 @@ SectionCard::SectionCard(const QString& icon, const QString& title, QWidget* par
   head->setSpacing(8);
   if (!icon.isEmpty()) {
     auto* ic = new QLabel;
-    ic->setPixmap(icons::pixmap(icon, c.accent, 18, devicePixelRatioF()));
+    icons::setLabelIcon(ic, icon, c.accent, 18);
     head->addWidget(ic);
   }
   auto* t = new QLabel(title);
@@ -420,7 +421,7 @@ void SegmentBar::paintEvent(QPaintEvent*) {
       const qreal w = bar.width() * std::clamp(s.value / total_, 0.0, 1.0);
       if (w <= 0) continue;
       // A hairline gap between parts keeps them apart.
-      p.fillRect(QRectF(x, bar.top(), std::max<qreal>(0, w - 1.5), bar.height()), s.color);
+      p.fillRect(QRectF(x, bar.top(), std::max<qreal>(0, w - 1.5), bar.height()), theme::live(s.color));
       x += w;
     }
   }
@@ -434,7 +435,7 @@ void SegmentBar::paintEvent(QPaintEvent*) {
   const qreal y = bar.bottom() + 14;
   for (const Segment& s : segments_) {
     p.setPen(Qt::NoPen);
-    p.setBrush(s.color);
+    p.setBrush(theme::live(s.color));
     p.drawEllipse(QRectF(x, y + 5, 9, 9));
     x += 15;
     p.setFont(font());

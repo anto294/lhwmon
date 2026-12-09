@@ -95,8 +95,8 @@ AlertDialog::AlertDialog(AlertManager* manager, ChannelCatalog* catalog, const A
     const Channel& ch = all[i];
     const bool current = ch.id == QString::fromStdString(alert.rule.channel);
     if (!current && (!ch.seen || ch.hidden)) continue;
-    channel_->addItem(QIcon(icons::pixmap(ch.icon, c.muted, 15, devicePixelRatioF())),
-                      QStringLiteral("%1 · %2").arg(ch.group, ch.name), static_cast<int>(i));
+    channel_->addItem(icons::icon(ch.icon, c.muted), QStringLiteral("%1 · %2").arg(ch.group, ch.name),
+                      static_cast<int>(i));
     if (current) channel_->setCurrentIndex(channel_->count() - 1);
   }
   addRow(tr("Sensor"), channel_);
@@ -387,7 +387,7 @@ void AlertsPage::fillAlerts() {
     item->setText(0, manager_->describe(a));
     item->setToolTip(0, ch ? QStringLiteral("%1 · %2").arg(ch->group, ch->name)
                            : tr("This sensor is not on this machine at the moment."));
-    if (ch) item->setIcon(0, QIcon(icons::pixmap(ch->icon, c.muted, 15, devicePixelRatioF())));
+    if (ch) item->setIcon(0, icons::icon(ch->icon, c.muted));
     QStringList then;
     if (a.notify) then << tr("notification");
     if (a.sound) then << tr("sound");
@@ -458,8 +458,8 @@ void AlertsPage::fillHistory() {
                               : tr("Back to normal: %1").arg(r.text));
     item->setText(2, r.value);
     item->setForeground(1, r.raised ? c.danger : c.ok);
-    item->setIcon(1, QIcon(icons::pixmap(r.raised ? QStringLiteral("bell") : QStringLiteral("check"),
-                                         r.raised ? c.danger : c.ok, 15, devicePixelRatioF())));
+    item->setIcon(1,
+                  icons::icon(r.raised ? QStringLiteral("bell") : QStringLiteral("check"), r.raised ? c.danger : c.ok));
   }
   if (manager_->history().isEmpty()) {
     auto* none = new QTreeWidgetItem(history_, {QString(), tr("Nothing yet.")});

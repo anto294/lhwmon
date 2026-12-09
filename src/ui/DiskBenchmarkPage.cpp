@@ -147,7 +147,7 @@ QWidget* DiskBenchmarkPage::buildRun() {
   bl->setContentsMargins(0, 0, 0, 0);
   bl->setSpacing(10);
   auto* lockIcon = new QLabel;
-  lockIcon->setPixmap(icons::pixmap(QStringLiteral("lock"), c.warn, 18, devicePixelRatioF()));
+  icons::setLabelIcon(lockIcon, QStringLiteral("lock"), c.warn, 18);
   bl->addWidget(lockIcon);
   accessText_ = label({}, c.muted);
   bl->addWidget(accessText_, 1);

@@ -660,8 +660,7 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   search_ = new QLineEdit;
   search_->setPlaceholderText(tr("Filter sensors…"));
   search_->setClearButtonEnabled(true);
-  search_->addAction(QIcon(icons::pixmap("search", theme::colors().faint, 16, devicePixelRatioF())),
-                     QLineEdit::LeadingPosition);
+  search_->addAction(icons::icon(QStringLiteral("search"), theme::colors().faint), QLineEdit::LeadingPosition);
   search_->setMaximumWidth(320);
   search_->setMinimumWidth(180);
   showUnused_ = new QCheckBox(tr("Unused channels"));

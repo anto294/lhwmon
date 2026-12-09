@@ -183,6 +183,9 @@ back to how it was when lhwmon exits, crashes or stops answering.
   (`/metrics`) and as JSON (`/api/v1/metrics`, `/api/v1/sensors` named as in
   the app, `/api/v1/report` for the whole machine without identifiers).
   Every request needs a token. See [Remote monitoring](#remote-monitoring).
+- **Light and dark themes**, or the one the desktop is set to, followed
+  as it changes (the switch under the sidebar, or `--theme`). The colours
+  are checked for contrast: text stays readable on every background.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
@@ -274,6 +277,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 |---|---|
 | `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `desktop`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `report`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
+| `--theme <system\|light\|dark>` | Theme: follow the desktop, light or dark (saved for the next start) |
 | `--interval <ms>` | Refresh interval (default 1000) |
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |

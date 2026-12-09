@@ -1,20 +1,54 @@
 #include "Theme.h"
 
 #include <QApplication>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusVariant>
 #include <QFont>
+#include <QLabel>
 #include <QPalette>
+#include <QRegularExpression>
+#include <QSettings>
 #include <QStyleFactory>
+#include <QStyleHints>
+#include <QTreeWidget>
+#include <QWidget>
+
+#include "Icons.h"
 
 namespace theme {
 
-const Colors& colors() {
-  static const Colors c;
-  return c;
-}
-
 namespace {
 
+Colors fromTokens(const lhw::PaletteTokens& t) {
+  auto q = [&t](lhw::ColorRole r) { return QColor(t[r].r, t[r].g, t[r].b); };
+  using R = lhw::ColorRole;
+  return {q(R::Window), q(R::Sidebar), q(R::Surface), q(R::Card),  q(R::CardHover), q(R::Border),
+          q(R::Grid),   q(R::Text),    q(R::Muted),   q(R::Faint), q(R::Accent),    q(R::Blue),
+          q(R::Violet), q(R::Pink),    q(R::Ok),      q(R::Warn),  q(R::Danger)};
+}
+
+struct State {
+  lhw::ColorScheme scheme = lhw::ColorScheme::Dark;
+  Colors colors = fromTokens(lhw::paletteFor(lhw::ColorScheme::Dark));
+  lhw::ThemeChoice choice = lhw::ThemeChoice::System;
+  std::optional<lhw::ColorScheme> portal;  // last value the portal gave
+  bool portalKnown = false;                // it answered at all
+  QApplication* app = nullptr;
+};
+
+State& state() {
+  static State s;
+  return s;
+}
+
+const char* const kSetting = "ui/theme";
+
 QString hex(const QColor& c) { return c.name(QColor::HexRgb); }
+
+QString rgba(const QColor& c, double alpha) {
+  return QStringLiteral("rgba(%1, %2, %3, %4)").arg(c.red()).arg(c.green()).arg(c.blue()).arg(alpha);
+}
 
 QColor mix(const QColor& a, const QColor& b, double t) {
   t = qBound(0.0, t, 1.0);
@@ -23,12 +57,7 @@ QColor mix(const QColor& a, const QColor& b, double t) {
                           static_cast<float>(a.blueF() + (b.blueF() - a.blueF()) * t));
 }
 
-}  // namespace
-
-void apply(QApplication& app) {
-  const Colors& c = colors();
-  app.setStyle(QStyleFactory::create("Fusion"));
-
+QPalette palette(const Colors& c, lhw::ColorScheme s) {
   QPalette p;
   p.setColor(QPalette::Window, c.window);
   p.setColor(QPalette::WindowText, c.text);
@@ -37,24 +66,25 @@ void apply(QApplication& app) {
   p.setColor(QPalette::Text, c.text);
   p.setColor(QPalette::Button, c.card);
   p.setColor(QPalette::ButtonText, c.text);
-  p.setColor(QPalette::Highlight, c.accent.darker(160));
+  p.setColor(QPalette::Highlight, s == lhw::ColorScheme::Light ? mix(c.surface, c.accent, 0.3) : c.accent.darker(160));
   p.setColor(QPalette::HighlightedText, c.text);
   p.setColor(QPalette::ToolTipBase, c.card);
   p.setColor(QPalette::ToolTipText, c.text);
   p.setColor(QPalette::PlaceholderText, c.faint);
   p.setColor(QPalette::Link, c.accent);
+  p.setColor(QPalette::Light, c.cardHover);
+  p.setColor(QPalette::Midlight, c.cardHover);
   p.setColor(QPalette::Mid, c.border);
-  p.setColor(QPalette::Dark, c.window);
+  p.setColor(QPalette::Dark, s == lhw::ColorScheme::Light ? c.border : c.window);
+  p.setColor(QPalette::Shadow, s == lhw::ColorScheme::Light ? c.faint : QColor(Qt::black));
   p.setColor(QPalette::Disabled, QPalette::Text, c.faint);
   p.setColor(QPalette::Disabled, QPalette::WindowText, c.faint);
   p.setColor(QPalette::Disabled, QPalette::ButtonText, c.faint);
-  app.setPalette(p);
+  return p;
+}
 
-  QFont f = app.font();
-  if (f.pointSizeF() > 0 && f.pointSizeF() < 10) f.setPointSizeF(10);
-  app.setFont(f);
-
-  const QString qss = QStringLiteral(R"(
+QString styleSheet(const Colors& c, lhw::ColorScheme s) {
+  return QStringLiteral(R"(
     QMainWindow, #Content { background: %1; }
     QToolTip { background: %4; color: %6; border: 1px solid %5; padding: 6px 8px; border-radius: 6px; }
 
@@ -78,13 +108,15 @@ void apply(QApplication& app) {
     #PageTab:hover { color: %6; background: %4; }
     #PageTab:checked { color: %6; background: %9; border-color: transparent; }
     #ModeSwitch { background: %3; border: 1px solid %5; border-radius: 10px; }
-    #ModeButton { color: %7; background: transparent; border: none; border-radius: 8px; padding: 5px 8px;
+    #ModeButton { color: %7; background: transparent; border: none; border-radius: 8px; padding: 5px 4px;
                   font-weight: 600; }
     #ModeButton:hover { color: %6; }
     #ModeButton:checked { color: %6; background: %9; }
     #UnitButton { color: %7; background: transparent; border: none; border-radius: 7px; padding: 2px 7px; }
     #UnitButton:hover { color: %6; }
     #UnitButton:checked { color: %6; background: %9; }
+    #ThemeButton { background: transparent; border: none; border-radius: 7px; padding: 4px 5px; }
+    #ThemeButton:checked { background: %9; }
     #AccessPill { color: %7; background: %4; border: 1px solid %5; border-radius: 14px; padding: 4px 12px 4px 9px;
                   font-weight: 600; }
     #AccessPill:hover { background: %12; color: %6; }
@@ -139,11 +171,186 @@ void apply(QApplication& app) {
     QStatusBar { background: %2; color: %7; border-top: 1px solid %5; }
     QStatusBar::item { border: none; }
   )")
-                          .arg(hex(c.window), hex(c.sidebar), hex(c.surface), hex(c.card), hex(c.border), hex(c.text),
-                               hex(c.muted), hex(c.accent))
-                          .arg(QStringLiteral("rgba(45, 212, 191, 0.16)"), QStringLiteral("rgba(45, 212, 191, 0.12)"),
-                               hex(c.faint), hex(c.cardHover));
-  app.setStyleSheet(qss);
+      .arg(hex(c.window), hex(c.sidebar), hex(c.surface), hex(c.card), hex(c.border), hex(c.text), hex(c.muted),
+           hex(c.accent))
+      .arg(rgba(c.accent, s == lhw::ColorScheme::Light ? 0.18 : 0.16),
+           rgba(c.accent, s == lhw::ColorScheme::Light ? 0.14 : 0.12), hex(c.faint), hex(c.cardHover));
+}
+
+// Every colour of a widget's own style sheet, moved to the scheme in use.
+QString recolour(const QString& sheet) {
+  static const QRegularExpression re(QStringLiteral("#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})\\b"));
+  QString out;
+  qsizetype last = 0;
+  auto it = re.globalMatch(sheet);
+  while (it.hasNext()) {
+    const auto m = it.next();
+    out += sheet.mid(last, m.capturedStart() - last);
+    const QString h = m.captured(0);
+    const QColor before(h);
+    const QColor after = live(before);
+    out += after == before ? h : after.name(h.size() == 9 ? QColor::HexArgb : QColor::HexRgb);
+    last = m.capturedEnd();
+  }
+  out += sheet.mid(last);
+  return out;
+}
+
+// Item colours set by the pages (warnings in red, quiet rows faint).
+void recolour(QTreeWidgetItem* item) {
+  for (int col = 0; col < item->columnCount(); col++) {
+    for (const int role : {static_cast<int>(Qt::ForegroundRole), static_cast<int>(Qt::BackgroundRole)}) {
+      const QVariant v = item->data(col, role);
+      if (!v.isValid()) continue;
+      QBrush b = v.value<QBrush>();
+      const QColor moved = live(b.color());
+      if (b.style() == Qt::SolidPattern && moved != b.color()) {
+        b.setColor(moved);
+        item->setData(col, role, b);
+      }
+    }
+  }
+  for (int i = 0; i < item->childCount(); i++) recolour(item->child(i));
+}
+
+void switchTo(lhw::ColorScheme scheme) {
+  State& st = state();
+  if (scheme == st.scheme && st.app != nullptr && !st.app->styleSheet().isEmpty()) return;
+  st.scheme = scheme;
+  st.colors = fromTokens(lhw::paletteFor(scheme));
+  if (st.app == nullptr) return;
+  st.app->setPalette(palette(st.colors, scheme));
+  st.app->setStyleSheet(styleSheet(st.colors, scheme));
+  for (QWidget* w : QApplication::allWidgets()) {
+    if (const QString sheet = w->styleSheet(); !sheet.isEmpty()) {
+      const QString moved = recolour(sheet);
+      if (moved != sheet) w->setStyleSheet(moved);
+    }
+    if (auto* label = qobject_cast<QLabel*>(w)) icons::refreshLabelIcon(label);
+    if (auto* tree = qobject_cast<QTreeWidget*>(w))
+      for (int i = 0; i < tree->topLevelItemCount(); i++) recolour(tree->topLevelItem(i));
+    w->update();
+  }
+  emit notifier() -> changed();
+}
+
+std::optional<lhw::ColorScheme> readPortal(bool* answered) {
+  *answered = false;
+  QDBusConnection bus = QDBusConnection::sessionBus();
+  if (!bus.isConnected()) return std::nullopt;
+  auto call = [&bus](const char* method) {
+    QDBusMessage m = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"),
+        QStringLiteral("org.freedesktop.portal.Settings"), QString::fromLatin1(method));
+    m << QStringLiteral("org.freedesktop.appearance") << QStringLiteral("color-scheme");
+    return bus.call(m, QDBus::Block, 1000);
+  };
+  QDBusMessage reply = call("ReadOne");
+  if (reply.type() != QDBusMessage::ReplyMessage) reply = call("Read");  // portals before version 2
+  if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) return std::nullopt;
+  QVariant v = reply.arguments().constFirst();
+  // Read wraps the value in one more variant than ReadOne.
+  for (int i = 0; i < 3 && v.userType() == qMetaTypeId<QDBusVariant>(); i++) v = v.value<QDBusVariant>().variant();
+  bool ok = false;
+  const uint value = v.toUInt(&ok);
+  if (!ok) return std::nullopt;
+  *answered = true;
+  return lhw::schemeFromPortal(value);
+}
+
+void follow() {
+  const State& st = state();
+  switchTo(lhw::resolveScheme(st.choice, desktopScheme()));
+}
+
+}  // namespace
+
+const Colors& colors() { return state().colors; }
+lhw::ColorScheme scheme() { return state().scheme; }
+
+QColor live(const QColor& color) {
+  if (!color.isValid()) return color;
+  const auto role = lhw::roleOf(
+      {static_cast<uint8_t>(color.red()), static_cast<uint8_t>(color.green()), static_cast<uint8_t>(color.blue())});
+  if (!role) return color;
+  const lhw::Rgb now = lhw::paletteFor(state().scheme)[*role];
+  QColor out(now.r, now.g, now.b);
+  out.setAlpha(color.alpha());
+  return out;
+}
+
+Notifier* notifier() {
+  static auto* n = new Notifier;
+  return n;
+}
+
+void Notifier::portalSettingChanged(const QString& ns, const QString& key, const QDBusVariant& value) {
+  if (ns != QLatin1String("org.freedesktop.appearance") || key != QLatin1String("color-scheme")) return;
+  bool ok = false;
+  const uint v = value.variant().toUInt(&ok);
+  State& st = state();
+  st.portal = ok ? lhw::schemeFromPortal(v) : std::nullopt;
+  st.portalKnown = ok;
+  follow();
+}
+
+std::optional<lhw::ColorScheme> desktopScheme() {
+  const State& st = state();
+  if (st.portalKnown && st.portal) return st.portal;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+  // Without a portal (or with no preference there), what Qt's platform
+  // integration knows, e.g. from the desktop's own settings.
+  switch (QGuiApplication::styleHints()->colorScheme()) {
+    case Qt::ColorScheme::Dark:
+      return lhw::ColorScheme::Dark;
+    case Qt::ColorScheme::Light:
+      return lhw::ColorScheme::Light;
+    default:
+      break;
+  }
+#endif
+  return std::nullopt;
+}
+
+lhw::ThemeChoice choice() { return state().choice; }
+
+void setChoice(lhw::ThemeChoice choice) {
+  State& st = state();
+  QSettings().setValue(QLatin1String(kSetting), QString::fromLatin1(lhw::themeChoiceId(choice)));
+  if (choice == st.choice) return;
+  st.choice = choice;
+  emit notifier() -> choiceChanged();
+  follow();
+}
+
+void apply(QApplication& app, std::optional<lhw::ThemeChoice> chosen) {
+  State& st = state();
+  st.app = &app;
+  app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+  if (chosen) QSettings().setValue(QLatin1String(kSetting), QString::fromLatin1(lhw::themeChoiceId(*chosen)));
+  st.choice = chosen.value_or(lhw::parseThemeChoice(QSettings().value(QLatin1String(kSetting)).toString().toStdString())
+                                  .value_or(lhw::ThemeChoice::System));
+
+  bool answered = false;
+  st.portal = readPortal(&answered);
+  st.portalKnown = answered;
+  QDBusConnection::sessionBus().connect(
+      QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"),
+      QStringLiteral("org.freedesktop.portal.Settings"), QStringLiteral("SettingChanged"), notifier(),
+      SLOT(portalSettingChanged(QString, QString, QDBusVariant)));
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+  QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, notifier(), [] { follow(); });
+#endif
+
+  QFont f = app.font();
+  if (f.pointSizeF() > 0 && f.pointSizeF() < 10) f.setPointSizeF(10);
+  app.setFont(f);
+
+  const lhw::ColorScheme s = lhw::resolveScheme(st.choice, desktopScheme());
+  st.scheme = s;
+  st.colors = fromTokens(lhw::paletteFor(s));
+  app.setPalette(palette(st.colors, s));
+  app.setStyleSheet(styleSheet(st.colors, s));
 }
 
 QColor temperatureColor(double celsius, double crit) {

@@ -7,6 +7,13 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Added
 
+- **Light theme**, and a theme that follows the desktop's light or dark
+  setting (through the desktop portal, which Flatpak, GNOME and KDE all
+  offer), switching as soon as the desktop does: a three-way switch under
+  the sidebar (desktop, light, dark), or `--theme system|light|dark`. The
+  theme changes in place, without restarting. The colours of both are
+  checked by the tests for contrast: body text at least 7:1, secondary
+  text 4.5:1, status colours 3:1, on every background.
 - **Remote monitoring**: `--serve [host:]port` runs with no window and no
   display and serves the readings over HTTP: `/metrics` in the Prometheus
   text format (processor load, clocks, temperature and power, memory and
