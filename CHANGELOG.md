@@ -107,6 +107,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
+- `--version` and `--help` work without a display (over SSH, in a
+  container), and starting the window without one now says so and exits
+  instead of aborting with a core dump.
 - The AVX2/FMA code of the stability test's floating-point load was only
   picked on processors the compiler knew as Haswell or newer Intel ones:
   AMD processors ran the plain copy. It is now chosen by the instructions

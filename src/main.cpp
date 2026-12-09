@@ -12,6 +12,7 @@
 #include <QTimer>
 #include <QTranslator>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <optional>
@@ -28,6 +29,22 @@
 #include "ui/MonitorTestPage.h"
 #include "ui/RemoteService.h"
 #include "ui/StabilityPage.h"
+
+namespace {
+
+// A display to open the window on: X11, Wayland, or a platform chosen with
+// QT_QPA_PLATFORM or -platform (offscreen, eglfs, vnc, ...).
+bool hasDisplay(int argc, char* argv[]) {
+  for (const char* var : {"DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET", "QT_QPA_PLATFORM"}) {
+    const char* v = std::getenv(var);
+    if (v && *v) return true;
+  }
+  for (int i = 1; i < argc; i++)
+    if (std::strcmp(argv[i], "-platform") == 0 || std::strcmp(argv[i], "--platform") == 0) return true;
+  return false;
+}
+
+}  // namespace
 
 int main(int argc, char* argv[]) {
   // "pkexec lhwmon.AppImage --helper": root cannot enter the user's FUSE
@@ -47,10 +64,23 @@ int main(int argc, char* argv[]) {
     return 127;
   }
 
-  // --serve runs with no window: no display needed, as on a server.
+  // --serve runs with no window: no display needed, as on a server. Nor
+  // do --version and --help, which print and quit before any window.
   bool headless = false;
-  for (int i = 1; i < argc; i++)
-    if (std::strcmp(argv[i], "--serve") == 0 || std::strncmp(argv[i], "--serve=", 8) == 0) headless = true;
+  for (int i = 1; i < argc; i++) {
+    const char* a = argv[i];
+    if (std::strcmp(a, "--") == 0) break;
+    if (std::strcmp(a, "--serve") == 0 || std::strncmp(a, "--serve=", 8) == 0) headless = true;
+    for (const char* info : {"-v", "--version", "-h", "--help", "--help-all", "-?"})
+      if (std::strcmp(a, info) == 0) headless = true;
+  }
+  // Without one, Qt would abort (and dump core) on opening the window.
+  if (!headless && !hasDisplay(argc, argv)) {
+    std::fprintf(stderr,
+                 "lhwmon: no display. Start it in a graphical session; without one, use --serve for remote "
+                 "monitoring, or QT_QPA_PLATFORM=offscreen for --report and --screenshot.\n");
+    return 1;
+  }
   std::unique_ptr<QCoreApplication> appHolder(headless ? new QCoreApplication(argc, argv)
                                                        : new QApplication(argc, argv));
   QCoreApplication& app = *appHolder;
