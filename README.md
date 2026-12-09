@@ -190,7 +190,8 @@ back to how it was when lhwmon exits, crashes or stops answering.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
-  top (Ctrl+PgUp / Ctrl+PgDown).
+  top (Ctrl+PgUp / Ctrl+PgDown). The sidebar's sections close and open
+  with a click on their name, and stay as you left them.
 - **Settings** in one page: theme, mode, language, temperature unit, how
   often readings refresh, starting at login, where lhwmon keeps its data,
   and **Reset app**, which puts everything back as on the first start

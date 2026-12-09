@@ -122,6 +122,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Changed
 
+- **Sidebar sections close and open** with a click on their name
+  (Overview, Hardware, Software, Control, Tools, Application); lhwmon
+  remembers which are closed, and opens one again when a page in it is
+  asked for (`--page`, the tray menu).
 - **One window per user**: starting lhwmon again (from the menu, a
   terminal, at login) brings the running window forward, out of the tray
   or minimised, on the page given with `--page`, and quits, instead of

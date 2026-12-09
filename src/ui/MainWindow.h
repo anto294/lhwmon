@@ -81,6 +81,9 @@ class MainWindow : public QMainWindow {
     QWidget* widget;
   };
   void addPage(const Page& page);
+  // Sidebar sections: open or closed by a click on their name, remembered
+  // in "ui/closedGroups" by the id of their first page.
+  void setGroupOpen(class QTreeWidgetItem* group, bool open, bool remember);
   void onSnapshot(const Snapshot& s);
   QWidget* buildSidebar();
   void updateAccess();

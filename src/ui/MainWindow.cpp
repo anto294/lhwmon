@@ -349,6 +349,10 @@ QWidget* MainWindow::buildSidebar() {
   nav_->setIndentation(0);
   nav_->setIconSize(QSize(18, 18));
   nav_->setFocusPolicy(Qt::NoFocus);
+  nav_->setExpandsOnDoubleClick(false);
+  connect(nav_, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem* item) {
+    if (item && item->parent() == nullptr) setGroupOpen(item, !item->isExpanded(), true);
+  });
   connect(nav_, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem* item) {
     if (!item) return;
     const QString id = item->data(0, Qt::UserRole).toString();
@@ -433,12 +437,30 @@ void MainWindow::addPage(const Page& page) {
     f.setLetterSpacing(QFont::AbsoluteSpacing, 1);
     group->setFont(0, f);
     group->setForeground(0, c.faint);
-    group->setExpanded(true);
+    group->setData(0, Qt::UserRole + 1, page.id);
+    group->setToolTip(0, tr("Click to close or open this section"));
   }
   auto* item = new QTreeWidgetItem(group, {page.title});
   item->setData(0, Qt::UserRole, page.id);
   item->setIcon(0, icons::icon(page.icon, c.muted, c.accent));
-  group->setExpanded(true);
+  const QStringList closed = QSettings().value(QStringLiteral("ui/closedGroups")).toStringList();
+  setGroupOpen(group, !closed.contains(group->data(0, Qt::UserRole + 1).toString()), false);
+}
+
+void MainWindow::setGroupOpen(QTreeWidgetItem* group, bool open, bool remember) {
+  const auto& c = theme::colors();
+  group->setExpanded(open);
+  group->setIcon(0, icons::icon(open ? QStringLiteral("chevron-down") : QStringLiteral("chevron-right"), c.faint));
+  if (!remember) return;
+  QSettings settings;
+  QStringList closed = settings.value(QStringLiteral("ui/closedGroups")).toStringList();
+  const QString key = group->data(0, Qt::UserRole + 1).toString();
+  closed.removeAll(key);
+  if (!open) closed.append(key);
+  if (closed.isEmpty())
+    settings.remove(QStringLiteral("ui/closedGroups"));
+  else
+    settings.setValue(QStringLiteral("ui/closedGroups"), closed);
 }
 
 bool MainWindow::writeReport(const QString& file, bool privacy, QString* error) const {
@@ -477,6 +499,7 @@ bool MainWindow::showPage(const QString& id) {
     QTreeWidgetItem* group = nav_->topLevelItem(g);
     for (int i = 0; i < group->childCount(); i++) {
       if (group->child(i)->data(0, Qt::UserRole).toString() != page) continue;
+      if (!group->isExpanded()) setGroupOpen(group, true, true);
       nav_->setCurrentItem(group->child(i));
       if (tab.isEmpty()) return true;
       for (const Page& p : pages_) {

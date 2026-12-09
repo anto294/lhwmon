@@ -2178,65 +2178,65 @@ Nessuna lettura al momento</translation>
 <context>
     <name>DesktopManager</name>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="121"/>
-        <location filename="../src/ui/Desktop.cpp" line="180"/>
+        <location filename="../src/ui/Desktop.cpp" line="122"/>
+        <location filename="../src/ui/Desktop.cpp" line="181"/>
         <source>Stop recording</source>
         <translation>Ferma la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="121"/>
-        <location filename="../src/ui/Desktop.cpp" line="180"/>
+        <location filename="../src/ui/Desktop.cpp" line="122"/>
+        <location filename="../src/ui/Desktop.cpp" line="181"/>
         <source>Start recording</source>
         <translation>Avvia la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="153"/>
+        <location filename="../src/ui/Desktop.cpp" line="154"/>
         <source>lhwmon is still running</source>
         <translation>lhwmon è ancora in esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="154"/>
+        <location filename="../src/ui/Desktop.cpp" line="155"/>
         <source>It keeps watching sensors and alerts from the tray. Click the icon to open it again; quit from its menu.</source>
         <translation>Continua a controllare sensori e avvisi dal vassoio di sistema. Fai clic sull&apos;icona per riaprirlo; per uscire usa il suo menu.</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="175"/>
-        <location filename="../src/ui/Desktop.cpp" line="191"/>
+        <location filename="../src/ui/Desktop.cpp" line="176"/>
+        <location filename="../src/ui/Desktop.cpp" line="193"/>
         <source>Open lhwmon</source>
         <translation>Apri lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="176"/>
+        <location filename="../src/ui/Desktop.cpp" line="177"/>
         <source>Compact panel</source>
         <translation>Pannello compatto</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="186"/>
+        <location filename="../src/ui/Desktop.cpp" line="187"/>
         <source>Tray and panel settings…</source>
         <translation>Impostazioni di vassoio e pannello…</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="187"/>
+        <location filename="../src/ui/Desktop.cpp" line="189"/>
         <source>About lhwmon</source>
         <translation>Informazioni su lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="189"/>
+        <location filename="../src/ui/Desktop.cpp" line="191"/>
         <source>Quit lhwmon</source>
         <translation>Esci da lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="191"/>
+        <location filename="../src/ui/Desktop.cpp" line="193"/>
         <source>Hide lhwmon</source>
         <translation>Nascondi lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="322"/>
+        <location filename="../src/ui/Desktop.cpp" line="324"/>
         <source>Alert: %1</source>
         <translation>Avviso: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="325"/>
+        <location filename="../src/ui/Desktop.cpp" line="327"/>
         <source>Recording</source>
         <translation>Registrazione in corso</translation>
     </message>
@@ -5434,37 +5434,42 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>MONITOR HARDWARE LINUX</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="390"/>
+        <location filename="../src/ui/MainWindow.cpp" line="394"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="390"/>
+        <location filename="../src/ui/MainWindow.cpp" line="394"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="391"/>
+        <location filename="../src/ui/MainWindow.cpp" line="395"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="391"/>
+        <location filename="../src/ui/MainWindow.cpp" line="395"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="409"/>
+        <location filename="../src/ui/MainWindow.cpp" line="413"/>
         <source>About lhwmon: version, links, support</source>
         <translation>Informazioni su lhwmon: versione, link, supporto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="447"/>
+        <location filename="../src/ui/MainWindow.cpp" line="441"/>
+        <source>Click to close or open this section</source>
+        <translation>Clic per chiudere o aprire questa sezione</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/MainWindow.cpp" line="469"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="543"/>
+        <location filename="../src/ui/MainWindow.cpp" line="566"/>
         <source>%1 sensors on %2 chips  ·  updated %3</source>
         <translation>%1 sensori su %2 chip  ·  aggiornato alle %3</translation>
     </message>

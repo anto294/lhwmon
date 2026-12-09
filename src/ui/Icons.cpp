@@ -70,6 +70,8 @@ const QHash<QString, QString>& shapes() {
       {"settings",
        R"(<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1
                    M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>)"},
+      {"chevron-down", R"(<path d="m7 10 5 5 5-5"/>)"},
+      {"chevron-right", R"(<path d="m10 7 5 5-5 5"/>)"},
       {"reset", R"(<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3.5v4.5h4.5"/>)"},
       {"search", R"(<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20.5 20.5-5.2-5.2"/>)"},
       {"clock", R"(<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>)"},
