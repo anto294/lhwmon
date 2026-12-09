@@ -5426,7 +5426,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="241"/>
         <source>Theme, language, refresh, start at login, tray and panel, data, and resetting lhwmon</source>
-        <translation>Tema, lingua, aggiornamento, avvio all&apos;accesso, area di notifica e pannello, dati e ripristino di lhwmon</translation>
+        <translation>Tema, lingua, aggiornamento, avvio all&apos;accesso, vassoio e pannello, dati e ripristino di lhwmon</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="337"/>
@@ -10750,7 +10750,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="129"/>
         <source>Values, graphs, alerts and the tray follow this beat. More often costs a little more processor time; the graphs keep the same number of points, so a shorter beat covers a shorter span. --interval on the command line overrides it for one run.</source>
-        <translation>Valori, grafici, avvisi e area di notifica seguono questo ritmo. Più spesso costa un po&apos; più di processore; i grafici tengono lo stesso numero di punti, quindi un ritmo più breve copre un arco di tempo più breve. --interval da terminale lo sostituisce per una sola esecuzione.</translation>
+        <translation>Valori, grafici, avvisi e vassoio seguono questo ritmo. Più spesso costa un po&apos; più di processore; i grafici tengono lo stesso numero di punti, quindi un ritmo più breve copre un arco di tempo più breve. --interval da terminale lo sostituisce per una sola esecuzione.</translation>
     </message>
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="135"/>
@@ -10765,12 +10765,12 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="142"/>
         <source>Whether it starts in the tray, without the window, is set with the tray.</source>
-        <translation>Se parte nell&apos;area di notifica, senza finestra, si sceglie con l&apos;area di notifica.</translation>
+        <translation>Se parte nel vassoio, senza finestra, si sceglie in Vassoio e pannello.</translation>
     </message>
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="143"/>
         <source>Tray and panel…</source>
-        <translation>Area di notifica e pannello…</translation>
+        <translation>Vassoio e pannello…</translation>
     </message>
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="151"/>
@@ -10800,7 +10800,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="171"/>
         <source>Settings hold everything chosen in lhwmon, per machine where it matters: sensor names and corrections, graphs, alerts, recording, tray and panel, fan profiles. Saved results are the benchmark and disk benchmark runs.</source>
-        <translation>Le impostazioni contengono tutto ciò che si sceglie in lhwmon, per macchina dove conta: nomi e correzioni dei sensori, grafici, avvisi, registrazione, area di notifica e pannello, profili delle ventole. I risultati salvati sono le esecuzioni dei benchmark e dei benchmark dei dischi.</translation>
+        <translation>Le impostazioni contengono tutto ciò che si sceglie in lhwmon, per macchina dove conta: nomi e correzioni dei sensori, grafici, avvisi, registrazione, vassoio e pannello, profili delle ventole. I risultati salvati sono le esecuzioni dei benchmark e dei benchmark dei dischi.</translation>
     </message>
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="177"/>
@@ -10810,7 +10810,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="179"/>
         <source>Puts lhwmon back as it was on its first start: theme, mode, language, sensor names and corrections, graphs, alerts, recording, tray and panel, fan profiles and the choices of every test. Fans go back to how the firmware runs them. Recorded files are never touched.</source>
-        <translation>Riporta lhwmon com&apos;era al primo avvio: tema, modalità, lingua, nomi e correzioni dei sensori, grafici, avvisi, registrazione, area di notifica e pannello, profili delle ventole e le scelte di ogni test. Le ventole tornano a come le gestisce il firmware. I file registrati non vengono mai toccati.</translation>
+        <translation>Riporta lhwmon com&apos;era al primo avvio: tema, modalità, lingua, nomi e correzioni dei sensori, grafici, avvisi, registrazione, vassoio e pannello, profili delle ventole e le scelte di ogni test. Le ventole tornano a come le gestisce il firmware. I file registrati non vengono mai toccati.</translation>
     </message>
     <message>
         <location filename="../src/ui/SettingsPage.cpp" line="182"/>
