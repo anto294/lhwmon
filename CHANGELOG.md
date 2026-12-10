@@ -22,6 +22,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
   now covers fans at a fixed speed too, and watches the processor besides
   each fan's own sensor; it lasts until things are 5 °C cooler, so the
   fans do not pump around the limit.
+- Stability test: without a processor temperature it says at the start
+  that it cannot stop itself on heat, and a temperature that disappears
+  during the test (a driver failing, a sensor hanging) stops the test
+  rather than leaving the load unguarded.
 - The autostart entry writes a backslash or a newline in the program's
   path as a desktop entry must, so an odd AppImage path cannot break it.
 

@@ -107,6 +107,7 @@ class StabilityPage : public TabbedPage {
   size_t errorsLogged_ = 0;
   quint64 gpuErrorsLogged_ = 0;
   double peakCpuTemp_ = qQNaN(), peakGpuTemp_ = qQNaN();
+  int cpuTempLost_ = 0;  // samples in a row without the processor temperature
 
   // Charts (always live) and peaks (only while a test runs).
   lhw::Series cpuTemp_{600}, gpuTemp_{600}, cpuClock_{600}, gpuClock_{600};

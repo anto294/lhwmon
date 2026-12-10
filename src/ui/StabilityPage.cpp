@@ -662,6 +662,7 @@ void StabilityPage::start() {
   gpuErrorsLogged_ = 0;
   gpuThrottleSeen_ = gpuThrottleLast_ = 0;
   peakCpuTemp_ = peakGpuTemp_ = qQNaN();
+  cpuTempLost_ = 0;
   throttle_.reset();
   peaks_.assign(catalog_->channels().size(), lhw::Series(2));
   end_ = End::None;
@@ -715,6 +716,10 @@ void StabilityPage::start() {
   if (engine_.memoryBytes() > 0)
     what += QStringLiteral(" · ") + tr("%1 of memory").arg(fmt::bytes(engine_.memoryBytes()));
   logEvent(tr("Started: %1").arg(what), theme::colors().text);
+  if (engine_.running() && catalog_->cpuTemperature() < 0)
+    logEvent(tr("No processor temperature here: the test cannot stop by itself when the processor gets hot. "
+                "Keep an eye on it."),
+             theme::colors().warn);
   if (gpuRunning_) {
     // The renderer is known once the thread has made its context current.
     QTimer::singleShot(1500, this, [this] {
@@ -911,7 +916,15 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
     gpuThrottleLast_ = g->throttle;
   }
 
-  // Safety stop.
+  // Safety stop. A processor temperature that was there and is gone (the
+  // driver failed, the sensor hung) leaves the load unguarded: stop.
+  if (engine_.running() && cpuTempIndex >= 0) {
+    cpuTempLost_ = std::isfinite(cpuTemp) ? 0 : cpuTempLost_ + 1;
+    if (cpuTempLost_ >= 5) {
+      stop(End::Temperature, tr("the processor temperature could no longer be read"));
+      return;
+    }
+  }
   const double limit = limit_->value();
   if (std::isfinite(cpuTemp) && cpuTemp >= limit) {
     stop(End::Temperature, tr("the processor reached %1").arg(fmt::temperature(cpuTemp)));
