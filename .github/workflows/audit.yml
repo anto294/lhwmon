@@ -22,7 +22,6 @@ permissions:
 
 env:
   APT: sudo apt-get -o Acquire::Retries=3
-  QT_PACKAGES: build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
 
 jobs:
   tidy:
@@ -35,7 +34,7 @@ jobs:
       - name: Install build dependencies
         run: |
           $APT update
-          $APT install -y --no-install-recommends $QT_PACKAGES clang-tidy
+          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata clang-tidy
 
       - name: Build
         run: |
@@ -105,7 +104,7 @@ jobs:
       - name: Install build dependencies
         run: |
           $APT update
-          $APT install -y --no-install-recommends $QT_PACKAGES
+          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
 
       # Warnings the everyday build leaves out: shadowed names, lossy
       # conversions, old casts, suspicious logic.
@@ -257,7 +256,7 @@ jobs:
       - name: Install build dependencies
         run: |
           $APT update
-          $APT install -y --no-install-recommends $QT_PACKAGES
+          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
 
       - name: Build
         run: |

@@ -61,6 +61,11 @@ TEST(history_nice_ticks) {
   CHECK_EQ(t.size(), size_t(3));
   CHECK_EQ(t[1], 0.0);
   CHECK(lhw::niceTicks(5, 5, 4).empty());
+  // Far from zero, steps finer than the doubles there: a few distinct
+  // marks, not an endless loop.
+  t = lhw::niceTicks(1e17, 1e17 + 16, 5);
+  CHECK(t.size() <= size_t(6));
+  for (size_t i = 1; i < t.size(); i++) CHECK(t[i] > t[i - 1]);
 }
 
 TEST(history_csv) {

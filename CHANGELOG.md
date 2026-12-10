@@ -5,6 +5,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A graph of a reading with a huge value that barely moves (around
+  10^17) no longer hangs the window while drawing its scale.
+
 ## [v0.6.0] - 2026-12-09
 
 ### Added

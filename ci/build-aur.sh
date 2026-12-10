@@ -36,6 +36,8 @@ chown -R builder "$work"
 echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
 cd "$work"
 sudo -u builder makepkg --syncdeps --noconfirm "${skip[@]}"
+# The script runs as root: the file is meant to be written by it.
+# shellcheck disable=SC2024
 sudo -u builder makepkg --printsrcinfo > .SRCINFO
 namcap PKGBUILD
 pkg=$(find . -maxdepth 1 -name "lhwmon-$version-*.pkg.tar.zst" ! -name '*debug*' | head -n1)

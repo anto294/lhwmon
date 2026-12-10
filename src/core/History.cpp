@@ -102,8 +102,16 @@ std::vector<double> niceTicks(double lo, double hi, int maxTicks) {
       break;
     }
   }
-  for (double t = std::ceil(lo / step - 1e-9) * step; t <= hi + step * 1e-9; t += step)
+  // Counted, not t += step: far from zero a step below the spacing of
+  // doubles (1e17 .. 1e17 + 16) would leave t where it is forever. A step
+  // is at least (hi - lo) / (maxTicks - 1), so maxTicks + 1 marks cover it.
+  const double first = std::ceil(lo / step - 1e-9);
+  for (int k = 0; k <= maxTicks; k++) {
+    const double t = (first + k) * step;
+    if (t > hi + step * 1e-9) break;
+    if (!ticks.empty() && t <= ticks.back()) continue;
     ticks.push_back(std::abs(t) < step * 1e-9 ? 0.0 : t);
+  }
   return ticks;
 }
 
