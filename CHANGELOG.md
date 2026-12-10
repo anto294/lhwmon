@@ -5,7 +5,21 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Changed
+
+- Reset app removes only locations named after lhwmon (or inside a folder
+  that is): a wrong path can never take a home folder with it.
+- The remote token file is made readable by its owner only again if it
+  was found with looser permissions.
+- `lhwmon-helper --watchdog-ms` takes 1000 to 60000 and refuses anything
+  else.
+- README and man page: the remote server speaks plain HTTP; on an
+  untrusted network, use an SSH tunnel or a reverse proxy with TLS.
+
 ### Fixed
+
+- The autostart entry writes a backslash or a newline in the program's
+  path as a desktop entry must, so an odd AppImage path cannot break it.
 
 - A graph of a reading with a huge value that barely moves (around
   10^17) no longer hangs the window while drawing its scale.

@@ -4,7 +4,7 @@
 // every fan it touched back to its saved state when the app goes away.
 #include <unistd.h>
 
-#include <algorithm>
+#include <cerrno>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
@@ -34,7 +34,16 @@ int main(int argc, char* argv[]) {
       }
       root = argv[++i];
     } else if (a == "--watchdog-ms" && i + 1 < argc) {
-      watchdogMs = std::max(1000, std::atoi(argv[++i]));
+      // 1 s to 1 min: fans left as the app set them never longer than that
+      // after it stops asking.
+      char* end = nullptr;
+      errno = 0;
+      const long ms = std::strtol(argv[++i], &end, 10);
+      if (errno != 0 || end == argv[i] || *end != '\0' || ms < 1000 || ms > 60000) {
+        std::fprintf(stderr, "lhwmon-helper: --watchdog-ms takes 1000 to 60000\n");
+        return 2;
+      }
+      watchdogMs = static_cast<int>(ms);
     } else {
       std::fprintf(stderr, "usage: lhwmon-helper (started by lhwmon, speaks on stdin/stdout)\n");
       return 2;

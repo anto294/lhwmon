@@ -132,6 +132,9 @@ are JSON;
 needs no token. Every other request needs the token, as
 .B Authorization: Bearer
 or as the password of a browser's login.
+The server speaks plain HTTP, unencrypted: on a network you do not trust,
+listen on 127.0.0.1 and reach it through an SSH tunnel or a reverse proxy
+with TLS.
 .TP
 .B \-\-serve\-new\-token
 With

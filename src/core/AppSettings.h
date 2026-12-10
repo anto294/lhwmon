@@ -56,7 +56,11 @@ struct RemoveOutcome {
   int removed = 0;
   std::vector<std::string> failed;  // "path: reason"
 };
+// Only absolute paths whose name, or whose folder's name, has "lhwmon" in
+// it are removed; any other is refused and listed as failed.
 RemoveOutcome removePaths(const std::vector<std::filesystem::path>& paths);
+// The test removePaths applies.
+bool appOwnedPath(const std::filesystem::path& path);
 
 // Bytes in the files under `path` (0 if missing).
 uint64_t diskUsage(const std::filesystem::path& path);

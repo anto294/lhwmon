@@ -45,6 +45,11 @@ TEST(app_autostart_entry) {
   CHECK(e.find("\nExec=\"/opt/my apps/lhwmon.AppImage\"\n") != std::string::npos);
   CHECK(e.find("\nComment=Hardware monitor\n") != std::string::npos);
   CHECK(e.find("\nIcon=io.github.anto294.lhwmon\n") != std::string::npos);
+  // Exec's quoting, then the string escapes of every value: a backslash
+  // becomes four, a newline cannot start a new key.
+  const std::string odd = autostartEntry({"/x/a\\b", "/y/c\nTerminal=true"}, "lhwmon", "", "i");
+  CHECK(odd.find("\nExec=\"/x/a\\\\\\\\b\" \"/y/c\\nTerminal=true\"\n") != std::string::npos);
+  CHECK(odd.find("\nTerminal=true") == std::string::npos);
 }
 
 TEST(app_relaunch_command) {
@@ -66,21 +71,34 @@ TEST(app_remove_paths) {
   test::FakeRoot r;
   const std::filesystem::path root = r.root();
   r.put("/config/lhwmon.conf", "[ui]\nexpert=true");
-  r.put("/data/bench/runs.json", "[]");
-  r.put("/data/disk.json", "{}");
+  r.put("/data/lhwmon/bench/runs.json", "[]");
+  r.put("/data/lhwmon/disk.json", "{}");
   r.put("/keep/log.csv", "t,v");
   // A link inside the data must go, not what it points to.
-  std::filesystem::create_symlink(root / "keep", root / "data/link");
+  std::filesystem::create_symlink(root / "keep", root / "data/lhwmon/link");
 
-  CHECK(diskUsage(root / "data") == 6);  // "[]\n" + "{}\n"
+  CHECK(diskUsage(root / "data/lhwmon") == 6);  // "[]\n" + "{}\n"
   CHECK(diskUsage(root / "missing") == 0);
   CHECK(diskUsage(root / "config/lhwmon.conf") == 17);
 
-  const RemoveOutcome out = removePaths({root / "config/lhwmon.conf", root / "data", root / "missing", {}});
+  const RemoveOutcome out =
+      removePaths({root / "config/lhwmon.conf", root / "data/lhwmon", root / "missing/lhwmon", {}});
   CHECK_EQ(out.removed, 2);
   CHECK(out.failed.empty());
   CHECK(!std::filesystem::exists(root / "config/lhwmon.conf"));
   CHECK(std::filesystem::exists(root / "config"));
-  CHECK(!std::filesystem::exists(root / "data"));
+  CHECK(!std::filesystem::exists(root / "data/lhwmon"));
   CHECK(std::filesystem::exists(root / "keep/log.csv"));
+
+  // Anything not named after the app is refused, whatever asks for it.
+  const RemoveOutcome refused = removePaths({root / "keep", "keep/lhwmon", "/"});
+  CHECK_EQ(refused.removed, 0);
+  CHECK_EQ(refused.failed.size(), size_t(3));
+  CHECK(std::filesystem::exists(root / "keep/log.csv"));
+  CHECK(appOwnedPath("/home/u/.config/lhwmon/remote-token"));
+  CHECK(appOwnedPath("/home/u/.config/autostart/io.github.anto294.lhwmon.desktop"));
+  CHECK(appOwnedPath("/home/u/.local/share/lhwmon/lhwmon"));
+  CHECK(!appOwnedPath("/home/u"));
+  CHECK(!appOwnedPath("/home/u/.config/lhwmon/../.."));
+  CHECK(!appOwnedPath("/lhwmon"));
 }

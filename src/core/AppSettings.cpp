@@ -83,6 +83,26 @@ std::string oneLine(std::string s) {
   return s;
 }
 
+// The string escapes every value of a desktop entry goes through before
+// Exec's own quoting is read: a backslash is written twice, so a literal
+// one in a quoted argument ends up as four, as the specification says.
+std::string escapeString(const std::string& s) {
+  std::string out;
+  for (const char ch : s) {
+    if (ch == '\\')
+      out += "\\\\";
+    else if (ch == '\n')
+      out += "\\n";
+    else if (ch == '\t')
+      out += "\\t";
+    else if (ch == '\r')
+      out += "\\r";
+    else
+      out += ch;
+  }
+  return out;
+}
+
 }  // namespace
 
 std::string autostartEntry(const std::vector<std::string>& command, const std::string& name, const std::string& comment,
@@ -104,7 +124,7 @@ std::string autostartEntry(const std::vector<std::string>& command, const std::s
          oneLine(icon) +
          "\n"
          "Exec=" +
-         exec +
+         escapeString(exec) +
          "\n"
          "Terminal=false\n"
          "X-GNOME-Autostart-enabled=true\n";
@@ -124,10 +144,27 @@ std::vector<std::string> autostartCommand(const LaunchContext& context) {
   return {};
 }
 
+bool appOwnedPath(const std::filesystem::path& path) {
+  if (!path.is_absolute()) return false;
+  const std::filesystem::path p = path.lexically_normal();
+  std::vector<std::string> parts;
+  for (const auto& part : p.relative_path())
+    if (!part.empty()) parts.push_back(part.string());
+  if (parts.size() < 2) return false;
+  const auto named = [](const std::string& s) { return s.find("lhwmon") != std::string::npos; };
+  return named(parts.back()) || named(parts[parts.size() - 2]);
+}
+
 RemoveOutcome removePaths(const std::vector<std::filesystem::path>& paths) {
   RemoveOutcome out;
   for (const auto& p : paths) {
     if (p.empty()) continue;
+    // A last guard against a wrong location ($HOME, /, a relative path):
+    // only what is named after the app, or sits in a folder that is.
+    if (!appOwnedPath(p)) {
+      out.failed.push_back(p.string() + ": not a location of lhwmon's, left alone");
+      continue;
+    }
     std::error_code ec;
     const auto status = std::filesystem::symlink_status(p, ec);
     if (ec || !std::filesystem::exists(status)) continue;

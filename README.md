@@ -346,6 +346,11 @@ its owner only); `LHWMON_TOKEN` in the environment takes its place, and
 curl -H "Authorization: Bearer $(cat ~/.config/lhwmon/remote-token)" http://host:9100/metrics
 ```
 
+The server speaks plain HTTP: the token and the readings cross the network
+unencrypted. On a network you do not trust, listen on `127.0.0.1` and reach
+it through an SSH tunnel (`ssh -L 9100:127.0.0.1:9100 host`) or a reverse
+proxy with TLS.
+
 | Path | |
 |---|---|
 | `/metrics` | Every reading in the Prometheus text format: processor load, clocks, temperature and power; memory and swap; every hardware monitoring sensor; graphics cards; drives and file systems; network traffic; batteries |

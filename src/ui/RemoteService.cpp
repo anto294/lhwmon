@@ -353,7 +353,13 @@ std::string RemoteService::loadToken(bool renew, QString* source, QString* error
     QFile in(file);
     if (in.open(QIODevice::ReadOnly)) {
       std::string t = in.readAll().trimmed().toStdString();
-      if (lhw::validToken(t)) return t;
+      if (lhw::validToken(t)) {
+        // Copied back from a backup, say, with looser permissions: the
+        // token is a password, for the owner's eyes only.
+        struct stat st{};
+        if (::fstat(in.handle(), &st) == 0 && (st.st_mode & 077U) != 0) ::fchmod(in.handle(), 0600);
+        return t;
+      }
     }
   }
   std::string t = lhw::generateToken();
