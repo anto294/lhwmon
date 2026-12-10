@@ -7,6 +7,7 @@
 [![Build](https://github.com/anto294/lhwmon/actions/workflows/build.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/build.yml)
 [![Test](https://github.com/anto294/lhwmon/actions/workflows/test.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/test.yml)
 [![Lint](https://github.com/anto294/lhwmon/actions/workflows/lint.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/lint.yml)
+[![Flatpak](https://github.com/anto294/lhwmon/actions/workflows/flatpak.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/flatpak.yml)
 [![GitHub stars](https://img.shields.io/github/stars/anto294/lhwmon?style=social)](https://github.com/anto294/lhwmon/stargazers)
 
 **Linux Hardware Monitor**: system information and live hardware sensors in
@@ -220,6 +221,9 @@ or newer (Ubuntu 24.04+, Debian 13+, Fedora 40+, openSUSE Tumbleweed, Arch,
 ...). On distributions without FUSE 2, run them with
 `--appimage-extract-and-run`.
 
+Every release also lists the SHA-256 of each file in `SHA256SUMS`; check a
+download with `sha256sum -c SHA256SUMS --ignore-missing`.
+
 ### Distribution packages
 
 Each [release](https://github.com/anto294/lhwmon/releases) also carries
@@ -232,13 +236,15 @@ Qt from the distribution:
 | Ubuntu 24.04 | `lhwmon_<version>-1.ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu24.04_amd64.deb` |
 | Ubuntu 26.04 | `lhwmon_<version>-1.ubuntu26.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu26.04_amd64.deb` |
 | Fedora | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.rpm` |
-| Arch Linux | `lhwmon-<version>-aur.tar.gz` (the `PKGBUILD`) | `tar xf lhwmon-*-aur.tar.gz && cd lhwmon && makepkg -si` |
+| Arch Linux | `lhwmon-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U lhwmon-*-x86_64.pkg.tar.zst` |
+| Arch Linux, from source | `lhwmon-<version>-aur.tar.gz` (the `PKGBUILD`) | `tar xf lhwmon-*-aur.tar.gz && cd lhwmon && makepkg -si` |
 
 Unlike the AppImage, they install the administrator helper with its polkit
 action: fan control and root-only sensors ask for the password through the
 desktop's own prompt, which says what it is for and remembers it for a
-few minutes. The Arch package builds from the release's source on your
-machine, like an AUR package. The packaging is in `packaging/debian`, `packaging/rpm` and
+few minutes. The Arch `PKGBUILD` builds from the release's source on your
+machine, like an AUR package (x86_64 and arm64); the ready-built Arch
+package is for x86_64. The packaging is in `packaging/debian`, `packaging/rpm` and
 `packaging/aur`; `ci/build-deb.sh`, `ci/build-rpm.sh` and
 `ci/build-aur.sh` build them in a container of the distribution. The
 Ubuntu still in development is built and run as well, so a coming release
@@ -371,10 +377,8 @@ scrape_configs:
       - targets: ["host:9100"]
 ```
 
-The server speaks plain HTTP: on a network you do not trust, listen on
-`127.0.0.1` and reach it through an SSH tunnel or a reverse proxy with
-HTTPS. Processor power, on machines where its counters are readable by
-root only, is served only when lhwmon runs as root.
+Processor power, on machines where its counters are readable by root
+only, is served only when lhwmon runs as root.
 
 ## How it works
 

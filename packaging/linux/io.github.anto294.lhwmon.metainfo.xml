@@ -19,8 +19,27 @@
       d'occhio, e tutti i sensori hardware esposti dal kernel (temperature, ventole,
       tensioni, potenza) con valore attuale, minimo, massimo, media e storico.
     </p>
-    <p>It needs no root access and no extra system packages.</p>
-    <p xml:lang="it">Non richiede i permessi di root né pacchetti di sistema aggiuntivi.</p>
+    <ul>
+      <li>Graphs, logging to CSV or JSON Lines, alerts, a tray icon and a small always-on-top panel</li>
+      <li xml:lang="it">Grafici, registrazione in CSV o JSON Lines, avvisi, un'icona nel vassoio e un piccolo pannello sempre in primo piano</li>
+      <li>Fan control with profiles, temperature curves and calibration, back to firmware control when lhwmon closes</li>
+      <li xml:lang="it">Controllo delle ventole con profili, curve di temperatura e calibrazione, restituito al firmware alla chiusura</li>
+      <li>Drive health, stability test, processor, memory and disk benchmarks, and monitor test patterns</li>
+      <li xml:lang="it">Salute dei dischi, test di stabilità, benchmark di processore, memoria e disco, e schemi di prova per il monitor</li>
+      <li>Reports of the whole machine as HTML, text or JSON, and remote monitoring over HTTP for Prometheus</li>
+      <li xml:lang="it">Rapporti dell'intera macchina in HTML, testo o JSON, e monitoraggio remoto via HTTP per Prometheus</li>
+      <li>Basic and Expert modes, light and dark themes, English and Italian</li>
+      <li xml:lang="it">Modalità Base ed Esperto, tema chiaro e scuro, inglese e italiano</li>
+    </ul>
+    <p>
+      Monitoring needs no root access and no extra system packages; fan
+      control and drive health ask for the administrator password.
+    </p>
+    <p xml:lang="it">
+      Il monitoraggio non richiede i permessi di root né pacchetti di sistema
+      aggiuntivi; il controllo delle ventole e la salute dei dischi chiedono la
+      password di amministratore.
+    </p>
   </description>
   <launchable type="desktop-id">io.github.anto294.lhwmon.desktop</launchable>
   <url type="homepage">https://github.com/anto294/lhwmon</url>

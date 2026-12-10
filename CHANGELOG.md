@@ -22,6 +22,12 @@ Notable changes to lhwmon, release by release. Format loosely follows
   else.
 - README and man page: the remote server speaks plain HTTP; on an
   untrusted network, use an SSH tunnel or a reverse proxy with TLS.
+- README: the ready-built Arch package, checking downloads with
+  SHA256SUMS, a Flatpak build badge; a repeated paragraph removed.
+- The man page says lhwmon never needs root (it may still run as root),
+  and lists the memory-module cache.
+- The AppStream description lists the main features, in English and
+  Italian.
 
 ### Fixed
 

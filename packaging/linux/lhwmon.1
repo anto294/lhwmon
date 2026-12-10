@@ -1,6 +1,6 @@
 .\" Manual page of lhwmon. Every option of "lhwmon --help" must be here:
 .\" tests/check-manpage.sh fails the build otherwise.
-.TH LHWMON 1 "2026-12-09" "lhwmon" "User Commands"
+.TH LHWMON 1 "2026-12-10" "lhwmon" "User Commands"
 .SH NAME
 lhwmon \- Linux hardware monitor: sensors, fans and system information
 .SH SYNOPSIS
@@ -25,7 +25,7 @@ checks drive health, runs stability tests, benchmarks and monitor test
 patterns, writes reports of the whole machine and serves its readings over
 HTTP for remote monitoring.
 .PP
-The window never runs as root. Fan control, drive health and root-only
+lhwmon never needs to run as root. Fan control, drive health and root-only
 sensors go through
 .BR lhwmon-helper ,
 started with
@@ -190,6 +190,10 @@ The remote monitoring token (owner only).
 .TP
 .I ~/.local/share/lhwmon/lhwmon/
 Saved benchmark and disk benchmark results.
+.TP
+.I ~/.cache/lhwmon/lhwmon/spd.cache
+Memory module data read at an earlier start (owner only), so later starts
+are quicker.
 .TP
 .I ~/.config/autostart/io.github.anto294.lhwmon.desktop
 Present while lhwmon starts at login.
