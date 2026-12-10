@@ -7,6 +7,13 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Changed
 
+- Releases carry a SHA256SUMS file to check every download against.
+- Continuous integration also checks that every string is translated
+  (Italian, English plural forms), runs shellcheck and actionlint on every
+  push, checks the formatting of the fuzz targets, and fails a version
+  bump that misses the AppStream metadata or CHANGELOG.md.
+- The Flatpak repository is published only when the signing key is the
+  one users already trust; the release action is pinned to a commit.
 - Reset app removes only locations named after lhwmon (or inside a folder
   that is): a wrong path can never take a home folder with it.
 - The remote token file is made readable by its owner only again if it

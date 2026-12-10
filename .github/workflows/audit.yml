@@ -2,7 +2,8 @@ name: Audit
 
 # A deeper check of the whole code, started by hand from the Actions tab: a
 # wider clang-tidy, cppcheck, extra compiler warnings, ThreadSanitizer,
-# shellcheck and actionlint, fuzzing of the parsers and a long soak run.
+# fuzzing of the parsers and a long soak run (shellcheck and actionlint
+# run with Lint on every push).
 # Every job writes what it found to the run's summary and keeps the full log
 # as an artifact; a job is red when it found something to look at. Nothing
 # here gates a push: the everyday checks are Build, Test and Lint.
@@ -166,28 +167,6 @@ jobs:
         env:
           TSAN_OPTIONS: halt_on_error=1 second_deadlock_stack=1
         run: ctest --test-dir build --output-on-failure
-
-  scripts:
-    name: shellcheck, actionlint
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: shellcheck
-        if: always()
-        run: |
-          shellcheck --version | head -2
-          shellcheck -x ci/*.sh tests/*.sh
-          # PKGBUILD is bash read by makepkg, which sets these variables.
-          shellcheck -s bash -e SC2034,SC2154,SC2164 packaging/aur/PKGBUILD
-
-      # Also runs shellcheck on every run: block in the workflows.
-      - name: actionlint
-        if: always()
-        run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
-          ./actionlint -color
 
   fuzz:
     name: Fuzz ${{ matrix.target }}

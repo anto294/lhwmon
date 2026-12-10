@@ -154,7 +154,15 @@ jobs:
           mkdir -m 700 "$GNUPGHOME"
           printf '%s\n' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --import
           echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
-          echo "KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')" >> "$GITHUB_ENV"
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')
+          # Users trust the key in packaging/flatpak/lhwmon-repo.asc: a
+          # different secret would sign a repository nobody can update from.
+          published=$(gpg --show-keys --with-colons packaging/flatpak/lhwmon-repo.asc | awk -F: '/^fpr/ { print $10; exit }')
+          if [ "$key" != "$published" ]; then
+            echo "::error::FLATPAK_GPG_PRIVATE_KEY ($key) is not the published key ($published)"
+            exit 1
+          fi
+          echo "KEY_ID=$key" >> "$GITHUB_ENV"
 
       - name: Build the site
         run: bash ci/flatpak-publish.sh site "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" "$KEY_ID" repos/*

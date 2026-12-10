@@ -5,8 +5,9 @@
 #   ci/package-version.sh snapshot   -> git20261209.777101f, or nothing on a
 #                                       commit tagged v<version>
 #   ci/package-version.sh check      -> fails unless the Debian changelog, the
-#                                       RPM spec and the PKGBUILD all name the
-#                                       CMake version
+#                                       RPM spec, the PKGBUILD, the AppStream
+#                                       metadata and CHANGELOG.md's newest
+#                                       release all name the CMake version
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,10 +27,15 @@ case "${1:-}" in
     rpm=$(sed -n 's/^Version:[[:space:]]*//p' packaging/rpm/lhwmon.spec)
     rpmlog=$(grep -m1 -A0 '^\* ' packaging/rpm/lhwmon.spec | sed 's/.* - \([^-]*\)-.*/\1/')
     aur=$(sed -n 's/^pkgver=//p' packaging/aur/PKGBUILD)
+    meta=$(sed -n 's/.*<release version="\([^"]*\)".*/\1/p' packaging/linux/io.github.anto294.lhwmon.metainfo.xml | head -n1)
+    changelog=$(sed -n 's/^## \[v\{0,1\}\([0-9][^]]*\)\].*/\1/p' CHANGELOG.md | head -n1)
     status=0
-    for pair in "debian/changelog:$deb" "rpm/lhwmon.spec Version:$rpm" "rpm/lhwmon.spec %changelog:$rpmlog" "aur/PKGBUILD:$aur"; do
+    for pair in "packaging/debian/changelog:$deb" "packaging/rpm/lhwmon.spec Version:$rpm" \
+                "packaging/rpm/lhwmon.spec %changelog:$rpmlog" "packaging/aur/PKGBUILD:$aur" \
+                "packaging/linux/io.github.anto294.lhwmon.metainfo.xml newest release:$meta" \
+                "CHANGELOG.md newest release:$changelog"; do
       if [ "${pair##*:}" != "$version" ]; then
-        echo "packaging/${pair%:*} says ${pair##*:}, CMakeLists.txt says $version" >&2
+        echo "${pair%:*} says ${pair##*:}, CMakeLists.txt says $version" >&2
         status=1
       fi
     done

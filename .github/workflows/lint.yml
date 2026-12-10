@@ -31,7 +31,7 @@ jobs:
         run: pip install clang-format==22.1.8
 
       - name: Check formatting
-        run: find src tests \( -name '*.cpp' -o -name '*.h' \) -exec clang-format --dry-run --Werror {} +
+        run: find src tests fuzz \( -name '*.cpp' -o -name '*.h' \) -exec clang-format --dry-run --Werror {} +
 
   tidy:
     name: clang-tidy
@@ -58,3 +58,42 @@ jobs:
 
       - name: clang-tidy
         run: find src -name '*.cpp' -print0 | xargs -0 clang-tidy -p build --quiet
+
+  translations:
+    name: Translations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install lupdate
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends qt6-l10n-tools
+
+      # Every string in the sources translated into Italian, every plural
+      # given its English forms.
+      - name: Check translations
+        run: LUPDATE=/usr/lib/qt6/bin/lupdate ci/check-translations.sh
+
+  scripts:
+    name: shellcheck, actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: shellcheck
+        if: always()
+        run: |
+          shellcheck --version | head -2
+          shellcheck -x ci/*.sh tests/*.sh
+          # PKGBUILD is bash read by makepkg, which sets these variables.
+          shellcheck -s bash -e SC2034,SC2154,SC2164 packaging/aur/PKGBUILD
+
+      # Also runs shellcheck on every run: block in the workflows.
+      - name: actionlint
+        if: always()
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          ./actionlint -color

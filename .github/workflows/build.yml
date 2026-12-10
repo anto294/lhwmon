@@ -257,6 +257,8 @@ jobs:
           mkdir -p release
           find artifacts -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" \
             -o -name "*.pkg.tar.zst" -o -name "*-aur.tar.gz" \) -exec cp {} release/ \;
+          # Checksums to verify a download against: sha256sum -c SHA256SUMS
+          (cd release && sha256sum -- * > SHA256SUMS)
           ls -l release
 
       # This tag's own CHANGELOG.md section becomes the release body; falls
@@ -276,7 +278,8 @@ jobs:
           fi
 
       - name: Create draft release
-        uses: softprops/action-gh-release@v3
+        # Third-party, with write access: pinned to a commit, not a movable tag.
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           draft: true
           prerelease: ${{ contains(github.ref_name, '-') }}
