@@ -153,13 +153,12 @@ if(Qt6_VERSION VERSION_GREATER_EQUAL 6.7)
         PLURALS_TS_FILE i18n/lhwmon_en.ts
     )
 else()
-    # Older Qt: lupdate keeps only the Italian file; the plurals file is
-    # compiled as it is (refresh it with lupdate -pluralonly).
+    # Older Qt has no plurals-only file: both compile the same way, but
+    # update the translations (lhwmon_lupdate) with Qt 6.7 or later, or
+    # lhwmon_en.ts fills up with every other string.
     qt_add_translations(lhwmon
-        TS_FILES i18n/lhwmon_it.ts
+        TS_FILES i18n/lhwmon_it.ts i18n/lhwmon_en.ts
     )
-    qt_add_lrelease(lhwmon TS_FILES i18n/lhwmon_en.ts QM_FILES_OUTPUT_VARIABLE lhwmon_en_qm)
-    qt_add_resources(lhwmon lhwmon_en_translation PREFIX /i18n BASE ${CMAKE_CURRENT_BINARY_DIR} FILES ${lhwmon_en_qm})
 endif()
 
 # Installed layout for system packages and the AppImage: binary in bin/,
