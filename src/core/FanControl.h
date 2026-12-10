@@ -1,5 +1,6 @@
 #pragma once
 
+#include <limits>
 #include <optional>
 #include <string>
 #include <utility>
@@ -39,8 +40,10 @@ struct ChannelConfig {
   double maxStepDown = 5;  // %/s, 0 = unlimited
 };
 
-// Above this, every controlled fan runs flat out whatever its curve says.
+// Above this, every controlled fan runs flat out whatever its curve or
+// fixed duty says, until the temperature is kEmergencyRelease below it.
 constexpr double kEmergencyTemp = 90;
+constexpr double kEmergencyRelease = 5;
 // CPU temperature at which calibration gives up (°C).
 constexpr double kCalibrationAbortTemp = 85;
 
@@ -49,11 +52,16 @@ struct ChannelState {
   double decisionTemp = 0;
   bool haveDecision = false;
   double spinUpLeft = 0;
+  bool emergency = false;  // full speed for the heat, until it has passed
 };
 
-// One control step after `dt` seconds. nullopt: the temperature is lost
-// (NaN), so the fan must go back to firmware control.
-std::optional<double> step(const ChannelConfig& config, ChannelState& state, double temp, double dt);
+// One control step after `dt` seconds. `temp` is the channel's source,
+// `guardTemp` another the emergency also watches (the CPU package; NaN if
+// none): either one at kEmergencyTemp sends the fan to full speed, in
+// fixed mode as well. nullopt: a curve's temperature is lost (NaN), so the
+// fan must go back to firmware control.
+std::optional<double> step(const ChannelConfig& config, ChannelState& state, double temp, double dt,
+                           double guardTemp = std::numeric_limits<double>::quiet_NaN());
 
 int toRaw(double percent);
 

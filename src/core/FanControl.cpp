@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace lhw::fan {
 
@@ -26,31 +27,41 @@ int toRaw(double percent) {
   return static_cast<int>(std::lround(p * 255.0 / 100.0));
 }
 
-std::optional<double> step(const ChannelConfig& config, ChannelState& state, double temp, double dt) {
+std::optional<double> step(const ChannelConfig& config, ChannelState& state, double temp, double dt, double guardTemp) {
+  if (config.mode != Mode::Fixed && config.mode != Mode::Curve) return std::nullopt;
+  if (config.mode == Mode::Curve && !std::isfinite(temp)) return std::nullopt;
+
+  // The hottest of the two decides the emergency; it ends only once both
+  // are kEmergencyRelease below the limit, so the fans do not pump.
+  double hottest = -std::numeric_limits<double>::infinity();
+  for (const double t : {temp, guardTemp})
+    if (std::isfinite(t)) hottest = std::max(hottest, t);
+  if (hottest >= kEmergencyTemp)
+    state.emergency = true;
+  else if (hottest < kEmergencyTemp - kEmergencyRelease)
+    state.emergency = false;
+
   double target;
   bool rateLimited = true;
-  if (config.mode == Mode::Fixed) {
-    target = std::clamp(config.fixedDuty, 0.0, 100.0);
-    rateLimited = false;  // the user moved a slider: follow it right away
-  } else if (config.mode == Mode::Curve) {
-    if (!std::isfinite(temp)) return std::nullopt;
-    if (temp >= kEmergencyTemp) {
-      target = 100;
-      rateLimited = false;
+  if (state.emergency) {
+    target = 100;
+    rateLimited = false;
+    if (std::isfinite(temp)) {
       state.decisionTemp = temp;
       state.haveDecision = true;
-    } else {
-      // Hysteresis: rising temperatures act at once; falling ones only once
-      // they are `hysteresis` below the temperature behind the last decision.
-      if (!state.haveDecision || temp > state.decisionTemp || temp <= state.decisionTemp - config.hysteresis) {
-        state.decisionTemp = temp;
-        state.haveDecision = true;
-      }
-      target = std::clamp(evaluateCurve(config.points, state.decisionTemp), 0.0, 100.0);
-      if (target < config.minDuty) target = config.allowStop && target <= 0.5 ? 0 : config.minDuty;
     }
+  } else if (config.mode == Mode::Fixed) {
+    target = std::clamp(config.fixedDuty, 0.0, 100.0);
+    rateLimited = false;  // the user moved a slider: follow it right away
   } else {
-    return std::nullopt;
+    // Hysteresis: rising temperatures act at once; falling ones only once
+    // they are `hysteresis` below the temperature behind the last decision.
+    if (!state.haveDecision || temp > state.decisionTemp || temp <= state.decisionTemp - config.hysteresis) {
+      state.decisionTemp = temp;
+      state.haveDecision = true;
+    }
+    target = std::clamp(evaluateCurve(config.points, state.decisionTemp), 0.0, 100.0);
+    if (target < config.minDuty) target = config.allowStop && target <= 0.5 ? 0 : config.minDuty;
   }
 
   double duty = target;

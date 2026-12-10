@@ -18,6 +18,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
+- Fan control: the 90 °C emergency (every controlled fan at full speed)
+  now covers fans at a fixed speed too, and watches the processor besides
+  each fan's own sensor; it lasts until things are 5 °C cooler, so the
+  fans do not pump around the limit.
 - The autostart entry writes a backslash or a newline in the program's
   path as a desktop entry must, so an odd AppImage path cannot break it.
 

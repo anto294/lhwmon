@@ -3823,27 +3823,27 @@ Nessuna lettura al momento</translation>
         <translation>L&apos;helper ha rifiutato: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="233"/>
+        <location filename="../src/ui/FanManager.cpp" line="237"/>
         <source>Temperature unavailable: the firmware controls this fan</source>
         <translation>Temperatura non disponibile: questa ventola è controllata dal firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="289"/>
+        <location filename="../src/ui/FanManager.cpp" line="293"/>
         <source>Calibrated</source>
         <translation>Calibrata</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="291"/>
+        <location filename="../src/ui/FanManager.cpp" line="295"/>
         <source>Stopped: the CPU reached %1</source>
         <translation>Interrotta: la CPU ha raggiunto %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="293"/>
+        <location filename="../src/ui/FanManager.cpp" line="297"/>
         <source>No fan speed changed: nothing seems connected to this output, or it controls a pump</source>
         <translation>Nessuna velocità è cambiata: a questa uscita non sembra collegato nulla, oppure comanda una pompa</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="295"/>
+        <location filename="../src/ui/FanManager.cpp" line="299"/>
         <source>Cancelled</source>
         <translation>Annullata</translation>
     </message>
@@ -4067,62 +4067,62 @@ Nessuna lettura al momento</translation>
     </message>
     <message>
         <location filename="../src/ui/FansPage.cpp" line="552"/>
-        <location filename="../src/ui/FansPage.cpp" line="713"/>
+        <location filename="../src/ui/FansPage.cpp" line="715"/>
         <source>Calibrate</source>
         <translation>Calibra</translation>
     </message>
     <message>
         <location filename="../src/ui/FansPage.cpp" line="595"/>
-        <source>Above %1 every controlled fan runs at full speed.</source>
-        <translation>Sopra %1 ogni ventola controllata va alla massima velocità.</translation>
+        <source>Above %1, on its own sensor or on the processor, every controlled fan runs at full speed, fixed speed included.</source>
+        <translation>Sopra %1, sul suo sensore o sul processore, ogni ventola controllata va alla massima velocità, anche quelle a velocità fissa.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="597"/>
+        <location filename="../src/ui/FansPage.cpp" line="599"/>
         <source>Runs the fan from full speed down to a stop and back up, measuring its speed at each step: finds which speed reading belongs to this output, the lowest duty it still turns at and the duty it needs to start. Stops by itself if the CPU reaches %1.</source>
         <translation>Porta la ventola dalla massima velocità fino all&apos;arresto e poi di nuovo su, misurandone la velocità a ogni passo: trova quale lettura di velocità appartiene a questa uscita, il duty minimo a cui gira ancora e quello che le serve per partire. Si interrompe da sola se la CPU raggiunge %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="640"/>
+        <location filename="../src/ui/FansPage.cpp" line="642"/>
         <source>Full speed %1 RPM</source>
         <translation>Massima velocità %1 RPM</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="642"/>
+        <location filename="../src/ui/FansPage.cpp" line="644"/>
         <source>stops below %1 %</source>
         <translation>si ferma sotto il %1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="642"/>
+        <location filename="../src/ui/FansPage.cpp" line="644"/>
         <source>never stops</source>
         <translation>non si ferma mai</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="643"/>
+        <location filename="../src/ui/FansPage.cpp" line="645"/>
         <source>starts at %1 %</source>
         <translation>parte al %1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="683"/>
+        <location filename="../src/ui/FansPage.cpp" line="685"/>
         <source>Saved: applies once administrator access is granted.</source>
         <translation>Salvato: si applica quando viene concesso l&apos;accesso da amministratore.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="685"/>
+        <location filename="../src/ui/FansPage.cpp" line="687"/>
         <source>Profiles drive the motherboard fan headers from the CPU temperature.</source>
         <translation>I profili comandano i connettori ventola della scheda madre in base alla temperatura della CPU.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="687"/>
+        <location filename="../src/ui/FansPage.cpp" line="689"/>
         <source>Active. Fans go back to firmware control when lhwmon closes.</source>
         <translation>Attivo. Alla chiusura di lhwmon le ventole tornano al controllo del firmware.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="705"/>
+        <location filename="../src/ui/FansPage.cpp" line="707"/>
         <source>Changes are saved and applied once administrator access is granted.</source>
         <translation>Le modifiche vengono salvate e applicate quando viene concesso l&apos;accesso da amministratore.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="713"/>
+        <location filename="../src/ui/FansPage.cpp" line="715"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>
@@ -8961,32 +8961,32 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>LHWMON_TOKEN deve avere da 16 a 256 caratteri, senza spazi</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="361"/>
+        <location filename="../src/ui/RemoteService.cpp" line="367"/>
         <source>No random numbers for a new token</source>
         <translation>Nessun numero casuale per un nuovo token</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="388"/>
+        <location filename="../src/ui/RemoteService.cpp" line="394"/>
         <source>Invalid --serve address, expected PORT or HOST:PORT</source>
         <translation>Indirizzo di --serve non valido, atteso PORTA o HOST:PORTA</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="403"/>
+        <location filename="../src/ui/RemoteService.cpp" line="409"/>
         <source>Cannot listen on</source>
         <translation>Impossibile mettersi in ascolto su</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="410"/>
+        <location filename="../src/ui/RemoteService.cpp" line="416"/>
         <source>Serving on http://%1:%2/ (Prometheus: /metrics, JSON: /api/v1/metrics)</source>
         <translation>In servizio su http://%1:%2/ (Prometheus: /metrics, JSON: /api/v1/metrics)</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="415"/>
+        <location filename="../src/ui/RemoteService.cpp" line="421"/>
         <source>Token: %1. Send it as &quot;Authorization: Bearer &lt;token&gt;&quot;, or as the password in a browser.</source>
         <translation>Token: %1. Mandalo come &quot;Authorization: Bearer &lt;token&gt;&quot;, o come password in un browser.</translation>
     </message>
     <message>
-        <location filename="../src/ui/RemoteService.cpp" line="421"/>
+        <location filename="../src/ui/RemoteService.cpp" line="427"/>
         <source>Plain HTTP: on a network you do not trust, listen on 127.0.0.1 and reach it through an SSH tunnel or a reverse proxy with HTTPS.</source>
         <translation>HTTP in chiaro: su una rete di cui non ti fidi, ascolta su 127.0.0.1 e raggiungilo con un tunnel SSH o un reverse proxy con HTTPS.</translation>
     </message>

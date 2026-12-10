@@ -56,6 +56,38 @@ TEST(fan_step_hysteresis_rate_limits_and_failsafe) {
   CHECK(!step(fw, fs, 50, 1).has_value());
 }
 
+TEST(fan_step_emergency_in_every_mode) {
+  // A fixed duty, even a stopped fan, gives way to the heat.
+  ChannelConfig fixed;
+  fixed.mode = Mode::Fixed;
+  fixed.fixedDuty = 0;
+  ChannelState fs;
+  CHECK_NEAR(*step(fixed, fs, 50, 1), 0, 1e-9);
+  CHECK_NEAR(*step(fixed, fs, 92, 1), 100, 1e-9);
+  // Held until it is 5 °C below the limit, then the fixed duty again.
+  CHECK_NEAR(*step(fixed, fs, 87, 1), 100, 1e-9);
+  CHECK_NEAR(*step(fixed, fs, 84, 1), 0, 1e-9);
+  // The CPU, watched besides the source: a fan on a cool sensor still
+  // runs flat out when the processor overheats.
+  CHECK_NEAR(*step(fixed, fs, 40, 1, 95), 100, 1e-9);
+  CHECK_NEAR(*step(fixed, fs, NAN, 1, 95), 100, 1e-9);
+  CHECK_NEAR(*step(fixed, fs, 40, 1, 60), 0, 1e-9);
+
+  ChannelConfig curve;
+  curve.mode = Mode::Curve;
+  curve.points = {{40, 20}, {100, 50}};  // a quiet curve: 45 % at 90 °C
+  curve.spinUpSeconds = 0;
+  ChannelState cs;
+  CHECK_NEAR(*step(curve, cs, 40, 1), 20, 1e-9);
+  CHECK_NEAR(*step(curve, cs, 45, 1, 91), 100, 1e-9);  // the CPU, not the source
+  CHECK_NEAR(*step(curve, cs, 91, 1), 100, 1e-9);
+  CHECK_NEAR(*step(curve, cs, 88, 1), 100, 1e-9);  // no pumping just under 90
+  // Over: back to the curve, at its rate limit (-5 %/s).
+  CHECK_NEAR(*step(curve, cs, 70, 1), 95, 1e-9);
+  // The source lost: the firmware, emergency or not.
+  CHECK(!step(curve, cs, NAN, 1, 95).has_value());
+}
+
 TEST(fan_step_min_duty_stop_and_spin_up) {
   ChannelConfig cfg;
   cfg.mode = Mode::Curve;

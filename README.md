@@ -118,7 +118,8 @@ back to how it was when lhwmon exits, crashes or stops answering.
   duty, zero-RPM stop, spin-up kick and speed-change limits, plus a
   calibration that measures each fan (stall and start duty, full speed) and
   finds which speed reading belongs to which output. Settings are kept per
-  machine; above 90 °C every controlled fan runs flat out, and fans go back
+  machine; above 90 °C (its own sensor or the processor) every controlled
+  fan runs flat out, fixed speed included, and fans go back
   to firmware control when lhwmon closes.
 - **Diagnostics**: why a sensor is missing, and how to fix it. Checks the
   processor temperature driver, the motherboard's Super I/O chip (driver

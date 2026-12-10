@@ -592,7 +592,9 @@ QWidget* FansPage::buildTuning() {
 void FansPage::updateTemperatureUnit() {
   const auto unit = fmt::temperatureUnit();
   emergency_->setText(
-      tr("Above %1 every controlled fan runs at full speed.").arg(fmt::temperature(lhw::fan::kEmergencyTemp, 0)));
+      tr("Above %1, on its own sensor or on the processor, every controlled fan runs at full speed, fixed "
+         "speed included.")
+          .arg(fmt::temperature(lhw::fan::kEmergencyTemp, 0)));
   calibrationNote_->setText(
       tr("Runs the fan from full speed down to a stop and back up, measuring its speed at each step: finds "
          "which speed reading belongs to this output, the lowest duty it still turns at and the duty it "

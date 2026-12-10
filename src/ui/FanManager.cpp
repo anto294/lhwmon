@@ -220,13 +220,17 @@ void FanManager::onSnapshot(const Snapshot& s) {
   emit changed();
 }
 
-void FanManager::control(FanChannel& ch, double dt, const Snapshot&) {
+void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
   if (ch.config.mode == Mode::Firmware) {
     if (ch.controlled) release(ch);
     ch.problem.clear();
     return;
   }
-  const std::optional<double> duty = lhw::fan::step(ch.config, ch.state, ch.temp, dt);
+  // The processor is watched too: past the emergency limit every
+  // controlled fan runs flat out, whatever its own source reads.
+  const double cpuTemp =
+      cpuTempIndex_ >= 0 && cpuTempIndex_ < s.rawSensors.size() ? s.rawSensors[cpuTempIndex_] : qQNaN();
+  const std::optional<double> duty = lhw::fan::step(ch.config, ch.state, ch.temp, dt, cpuTemp);
   if (!duty) {
     // Temperature lost: fail safe, back to the firmware until it returns.
     if (ch.controlled) release(ch);
