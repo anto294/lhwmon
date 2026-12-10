@@ -70,6 +70,9 @@ class SysFs {
 bool naturalLess(const std::string& a, const std::string& b);
 
 std::string trim(const std::string& s);
+
+// strerror() for any thread: strerror itself may share one buffer.
+std::string errnoText(int error);
 std::vector<std::string> splitLines(const std::string& s);
 bool startsWith(const std::string& s, const std::string& prefix);
 // strtod that always takes '.' as the decimal point. The C library follows

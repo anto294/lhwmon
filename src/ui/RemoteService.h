@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QObject>
 #include <QString>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -51,7 +52,7 @@ class RemoteService : public QObject {
   ChannelCatalog* catalog_;
   lhw::HttpServer server_;
   std::string token_;
-  qint64 lastReport_ = 0;
+  qint64 lastReport_ = std::numeric_limits<qint64>::min() / 2;  // boot clock
 
   std::mutex mutex_;  // guards what follows: written on the UI thread, read on the server's
   bool ready_ = false;

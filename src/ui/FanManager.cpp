@@ -203,8 +203,8 @@ void FanManager::release(FanChannel& ch) {
 }
 
 void FanManager::onSnapshot(const Snapshot& s) {
-  const double dt = lastSample_ > 0 ? qBound(0.05, (s.msecsSinceEpoch - lastSample_) / 1000.0, 10.0) : 1.0;
-  lastSample_ = s.msecsSinceEpoch;
+  const double dt = lastSample_ > 0 ? qBound(0.05, (s.monotonicMs - lastSample_) / 1000.0, 10.0) : 1.0;
+  lastSample_ = s.monotonicMs;
   const auto at = [&s](int i) { return i >= 0 && i < s.rawSensors.size() ? s.rawSensors[i] : qQNaN(); };
   for (int i = 0; i < channels_.size(); i++) {
     FanChannel& ch = channels_[i];

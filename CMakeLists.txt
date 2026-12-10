@@ -42,6 +42,7 @@ add_library(lhwcore STATIC
     src/core/Power.cpp
     src/core/OsInfo.cpp
     src/core/SensorSettings.cpp
+    src/core/Clock.cpp
     src/core/History.cpp
     src/core/SensorLog.cpp
     src/core/Alerts.cpp

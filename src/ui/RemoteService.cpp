@@ -18,6 +18,7 @@
 #include "ReportBuilder.h"
 #include "Sampler.h"
 #include "SensorPrefs.h"
+#include "SysFs.h"
 
 using lhw::MetricSet;
 
@@ -276,9 +277,9 @@ void RemoteService::update(const Snapshot& s) {
 
   // The whole report changes little: build it again every 15 seconds.
   std::string report;
-  const bool reportDue = s.msecsSinceEpoch - lastReport_ >= 15000;
+  const bool reportDue = s.monotonicMs - lastReport_ >= 15000;
   if (reportDue) {
-    lastReport_ = s.msecsSinceEpoch;
+    lastReport_ = s.monotonicMs;
     report = lhw::renderReport(ReportBuilder(profile_, &s, catalog_).build(), lhw::ReportFormat::Json,
                                ReportBuilder::options(true));
   }
@@ -378,7 +379,7 @@ std::string RemoteService::loadToken(bool renew, QString* source, QString* error
   const int saved = errno;
   if (fd >= 0) ::close(fd);
   if (!ok || ::rename(tmp.constData(), QFile::encodeName(file).constData()) != 0) {
-    if (error) *error = file + QStringLiteral(": ") + QString::fromLocal8Bit(std::strerror(ok ? errno : saved));
+    if (error) *error = file + QStringLiteral(": ") + QString::fromStdString(lhw::errnoText(ok ? errno : saved));
     ::unlink(tmp.constData());
     return {};
   }

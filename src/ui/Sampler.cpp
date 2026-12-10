@@ -163,7 +163,8 @@ void Sampler::setHelper(std::shared_ptr<lhw::priv::HelperClient> helper) {
 
 void Sampler::tick() {
   Snapshot s;
-  s.msecsSinceEpoch = QDateTime::currentMSecsSinceEpoch();
+  s.monotonicMs = lhw::bootClockMs();
+  s.msecsSinceEpoch = wallClock_.map(QDateTime::currentMSecsSinceEpoch(), s.monotonicMs);
 
   if (auto st = lhw::readProcStat(fs_)) {
     if (prevStat_) {
@@ -215,7 +216,7 @@ void Sampler::tick() {
       }
     }
   }
-  if (auto w = rapl_.packageWatts(zones, energy, static_cast<double>(s.msecsSinceEpoch) / 1000.0)) s.cpuPowerW = *w;
+  if (auto w = rapl_.packageWatts(zones, energy, static_cast<double>(s.monotonicMs) / 1000.0)) s.cpuPowerW = *w;
   s.cpuPowerLocked = locked;
 
   s.rawSensors.reserve(sensorCount_);
@@ -235,7 +236,7 @@ void Sampler::tick() {
       }
     }
   }
-  const double now = static_cast<double>(s.msecsSinceEpoch) / 1000.0;
+  const double now = static_cast<double>(s.monotonicMs) / 1000.0;
   s.gpus.reserve(gpus_.size());
   for (size_t i = 0; i < gpus_.size(); i++) {
     const auto& g = gpus_[i];
@@ -273,8 +274,8 @@ void Sampler::tick() {
     const bool running = helper && helper->running();
     if (!running) {
       healthDue_ = true;  // read as soon as access is granted
-    } else if (healthDue_.exchange(false) || s.msecsSinceEpoch - lastHealth_ >= 60000) {
-      lastHealth_ = s.msecsSinceEpoch;
+    } else if (healthDue_.exchange(false) || s.monotonicMs - lastHealth_ >= 60000) {
+      lastHealth_ = s.monotonicMs;
       readHealth(helper, s.msecsSinceEpoch);
     }
     s.healthNeedsAccess = !running;

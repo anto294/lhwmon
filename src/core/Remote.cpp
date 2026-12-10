@@ -18,6 +18,7 @@
 #include <cstring>
 
 #include "Report.h"
+#include "SysFs.h"
 
 namespace lhw {
 
@@ -419,7 +420,7 @@ namespace {
 int bindTo(const sockaddr* addr, socklen_t len, int family, bool dualStack, std::string* error) {
   const int fd = ::socket(family, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
   if (fd < 0) {
-    if (error) *error = std::strerror(errno);
+    if (error) *error = lhw::errnoText(errno);
     return -1;
   }
   const int one = 1;
@@ -429,7 +430,7 @@ int bindTo(const sockaddr* addr, socklen_t len, int family, bool dualStack, std:
     ::setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, &v6only, sizeof v6only);
   }
   if (::bind(fd, addr, len) != 0 || ::listen(fd, 64) != 0) {
-    if (error) *error = std::strerror(errno);
+    if (error) *error = lhw::errnoText(errno);
     ::close(fd);
     return -1;
   }
@@ -500,7 +501,7 @@ bool HttpServer::start(const ListenAddress& address, Handler handler, std::strin
                                          : reinterpret_cast<sockaddr_in*>(&ss)->sin_port);
   boundHost_ = hostOf(ss);
   if (::pipe2(wakeFds_, O_CLOEXEC | O_NONBLOCK) != 0) {
-    if (error) *error = std::strerror(errno);
+    if (error) *error = lhw::errnoText(errno);
     ::close(fd);
     return false;
   }

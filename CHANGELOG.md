@@ -18,6 +18,16 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
+- Graphs, alerts and rates no longer go wrong when the system clock is
+  set back (a first time sync, a manual change): sample times never go
+  backwards, and network, disk and processor-power rates, the fan
+  controller's step and the periodic drive-health and remote-report
+  reads are timed with the boot clock.
+- A disk's busy share reads unknown, not 100 %, after its counters reset.
+- A /sys number with a leading zero is read as decimal (010 is 10), not
+  octal.
+- Error messages from the helper, the disk benchmark and the remote
+  server are built in a thread-safe way.
 - Fan control: the 90 °C emergency (every controlled fan at full speed)
   now covers fans at a fixed speed too, and watches the processor besides
   each fan's own sensor; it lasts until things are 5 °C cooler, so the

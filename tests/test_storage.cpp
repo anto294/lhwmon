@@ -84,7 +84,10 @@ TEST(storage_parsers) {
   CHECK_NEAR(act.readIops, 10, 0.001);
   CHECK_NEAR(act.busy, 25, 0.001);
   b.readSectors = 0;  // counters reset
-  CHECK(std::isnan(meter.update(b, 13.0).readBps));
+  b.ioTicksMs = 0;
+  const auto reset = meter.update(b, 13.0);
+  CHECK(std::isnan(reset.readBps));
+  CHECK(std::isnan(reset.busy));  // unknown, not 100 %
 }
 
 TEST(storage_drives) {

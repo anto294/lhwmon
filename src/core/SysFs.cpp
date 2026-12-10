@@ -7,6 +7,7 @@
 #include <cctype>
 #include <cerrno>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <locale>
@@ -59,7 +60,9 @@ std::optional<int64_t> SysFs::readInt(const std::string& path) const {
   if (s.empty()) return std::nullopt;
   errno = 0;
   char* end = nullptr;
-  const long long v = std::strtoll(s.c_str(), &end, 0);
+  // Decimal unless it says 0x: base 0 would read a leading 0 as octal ("010" = 8).
+  const bool hex = s.size() > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X');
+  const long long v = std::strtoll(s.c_str(), &end, hex ? 16 : 10);
   if (errno != 0 || end == s.c_str() || *end != '\0') return std::nullopt;
   return static_cast<int64_t>(v);
 }
@@ -207,6 +210,20 @@ double parseDouble(const char* text, const char** end) {
     *end = in.eof() || pos < 0 ? p + std::char_traits<char>::length(p) : p + static_cast<std::ptrdiff_t>(pos);
   }
   return v;
+}
+
+namespace {
+
+// strerror_r is the GNU one (returns the text) or the POSIX one (fills buf).
+[[maybe_unused]] std::string strerrorResult(const char* text, const char*) { return text ? text : ""; }
+[[maybe_unused]] std::string strerrorResult(int rc, const char* buf) { return rc == 0 ? buf : ""; }
+
+}  // namespace
+
+std::string errnoText(int error) {
+  char buf[256] = {};
+  std::string text = strerrorResult(strerror_r(error, buf, sizeof buf), buf);
+  return text.empty() ? "error " + std::to_string(error) : text;
 }
 
 }  // namespace lhw

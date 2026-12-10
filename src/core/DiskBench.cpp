@@ -15,6 +15,8 @@
 #include <cstring>
 #include <memory>
 
+#include "SysFs.h"
+
 namespace lhw {
 
 namespace {
@@ -73,7 +75,7 @@ void fillTarget(DiskTarget& t, int fd, bool direct, std::string* error) {
   struct stat st{};
   if (::fstat(fd, &st) != 0) {
     t.openErrno = errno;
-    *error = std::strerror(errno);
+    *error = lhw::errnoText(errno);
     ::close(fd);
     return;
   }
@@ -204,7 +206,7 @@ DiskTarget openDiskForReading(const std::string& path, std::string* error) {
   }
   if (fd < 0) {
     t.openErrno = errno;
-    *error = errno == ENOENT ? "no such device" : std::strerror(errno);
+    *error = errno == ENOENT ? "no such device" : lhw::errnoText(errno);
     return t;
   }
   fillTarget(t, fd, direct, error);
@@ -241,7 +243,7 @@ DiskTarget openDiskScratch(const std::string& directory, uint64_t size, std::str
   }
   if (fd < 0) {
     t.openErrno = errno;
-    *error = std::strerror(errno);
+    *error = lhw::errnoText(errno);
     return t;
   }
   // Reserve the space now, so the test does not run out of it halfway.
@@ -249,7 +251,7 @@ DiskTarget openDiskScratch(const std::string& directory, uint64_t size, std::str
   if (rc == EOPNOTSUPP || rc == EINVAL) rc = ::ftruncate(fd, static_cast<off_t>(size)) == 0 ? 0 : errno;
   if (rc != 0) {
     t.openErrno = rc;
-    *error = std::strerror(rc);
+    *error = lhw::errnoText(rc);
     ::close(fd);
     return t;
   }
@@ -279,7 +281,7 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
     Buffer warm = aligned(block);
     if (!warm || transfer(target.fd, false, warm.get(), block, first * block) != static_cast<ssize_t>(block)) {
       out.ok = false;
-      out.error = warm ? std::strerror(errno) : "out of memory";
+      out.error = warm ? lhw::errnoText(errno) : "out of memory";
       return out;
     }
   }
@@ -315,7 +317,7 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
       if (spec.write) diskPattern(offset, buf.get(), block);
       const Clock::time_point t1 = spec.write ? Clock::now() : t0;
       if (transfer(target.fd, spec.write, buf.get(), block, offset) != static_cast<ssize_t>(block)) {
-        me.error = errno != 0 ? std::strerror(errno) : "short transfer";
+        me.error = errno != 0 ? lhw::errnoText(errno) : "short transfer";
         failed = true;
         return;
       }
@@ -331,7 +333,7 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
   body(0);
   for (auto& t : threads) t.join();
   // Writes count only once they are on the drive.
-  if (spec.write && ::fdatasync(target.fd) != 0 && lanes[0].error.empty()) lanes[0].error = std::strerror(errno);
+  if (spec.write && ::fdatasync(target.fd) != 0 && lanes[0].error.empty()) lanes[0].error = lhw::errnoText(errno);
   out.seconds = since(begin);
 
   for (const Lane& l : lanes) {
@@ -363,7 +365,7 @@ DiskSample verifyDiskScratch(const DiskTarget& target, uint64_t bytes, const std
     const size_t n = static_cast<size_t>(std::min<uint64_t>(kMiB, bytes - at));
     if (transfer(target.fd, false, buf.get(), n, at) != static_cast<ssize_t>(n)) {
       out.ok = false;
-      out.error = std::strerror(errno);
+      out.error = lhw::errnoText(errno);
       break;
     }
     if (!diskPatternMatches(at, buf.get(), n)) {

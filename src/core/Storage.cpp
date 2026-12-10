@@ -389,7 +389,9 @@ DriveActivity DriveActivityMeter::update(const BlockStat& stat, double nowSecond
     a.writeBps = delta(p.writeSectors, stat.writeSectors) * 512 / dt;
     a.readIops = delta(p.readIos, stat.readIos) / dt;
     a.writeIops = delta(p.writeIos, stat.writeIos) / dt;
-    a.busy = std::min(100.0, delta(p.ioTicksMs, stat.ioTicksMs) / (dt * 1000) * 100);
+    // Not std::min or fmin: a counter that went back (NaN) stays unknown, not 100 %.
+    const double busy = delta(p.ioTicksMs, stat.ioTicksMs) / (dt * 1000) * 100;
+    a.busy = busy > 100 ? 100 : busy;
   }
   prev_ = stat;
   prevTime_ = nowSeconds;

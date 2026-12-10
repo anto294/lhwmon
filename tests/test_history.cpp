@@ -1,6 +1,7 @@
 #include <clocale>
 #include <cmath>
 
+#include "Clock.h"
 #include "History.h"
 #include "TestSupport.h"
 
@@ -79,4 +80,22 @@ TEST(history_csv) {
                                           102, [](double t) { return std::to_string(static_cast<int>(t)); });
   if (old) std::setlocale(LC_NUMERIC, "C");
   CHECK_EQ(csv, std::string("time,\"CPU, package [°F]\",Fan 1 [RPM]\n101,,1210\n102,109.4,1220\n"));
+}
+
+TEST(steady_wall_clock_never_goes_back) {
+  lhw::SteadyWallClock c;
+  using I = int64_t;
+  CHECK_EQ(c.map(1'000'000, 50), I(1'000'000));
+  CHECK_EQ(c.map(1'001'000, 1'050), I(1'001'000));
+  // The system clock is set back an hour: the times carry on.
+  CHECK_EQ(c.map(1'002'000 - 3'600'000, 2'050), I(1'002'000));
+  CHECK_EQ(c.map(1'003'000 - 3'600'000, 3'050), I(1'003'000));
+  // Small slews within the tolerance are ignored.
+  CHECK_EQ(c.map(1'005'500, 4'050), I(1'004'000));
+  // Set ahead by more: it follows.
+  CHECK_EQ(c.map(1'105'000, 5'050), I(1'105'000));
+  CHECK_EQ(c.map(1'106'000, 6'050), I(1'106'000));
+  // A boot clock passed backwards does not move it back either.
+  CHECK_EQ(c.map(1'106'000, 5'000), I(1'106'000));
+  CHECK(lhw::bootClockMs() > 0);
 }

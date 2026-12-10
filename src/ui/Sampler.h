@@ -4,11 +4,13 @@
 #include <QObject>
 #include <QVector>
 #include <atomic>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <vector>
 
+#include "Clock.h"
 #include "DeviceTree.h"
 #include "Gpu.h"
 #include "Hwmon.h"
@@ -60,7 +62,8 @@ struct NetSample {
 // One round of live readings. Sensor values are flat, in the order of
 // Sampler::chips() (chip by chip, sensor by sensor); NaN = read failed.
 struct Snapshot {
-  qint64 msecsSinceEpoch = 0;
+  qint64 msecsSinceEpoch = 0;  // wall clock, but never going back (lhw::SteadyWallClock)
+  qint64 monotonicMs = 0;      // the boot clock: for intervals and rates
   double cpuTotal = qQNaN();
   QVector<double> cpuCores;  // per logical CPU, 0..100
   QVector<double> cpuMhz;    // per logical CPU
@@ -181,7 +184,8 @@ class Sampler : public QObject {
   std::vector<lhw::MountedFs> filesystems_;
   std::vector<lhw::DriveActivityMeter> driveMeters_;
   std::vector<DriveHealthReading> health_;
-  qint64 lastHealth_ = 0;
+  qint64 lastHealth_ = std::numeric_limits<qint64>::min() / 2;  // boot clock
+  lhw::SteadyWallClock wallClock_;
   std::vector<lhw::NetInterface> nets_;
   std::vector<lhw::NetRateMeter> netMeters_;
   std::unique_ptr<lhw::Nl80211> nl80211_;

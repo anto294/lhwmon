@@ -1,3 +1,4 @@
+#include <cerrno>
 #include <clocale>
 #include <cmath>
 
@@ -15,6 +16,8 @@ TEST(sysfs_reads_trimmed_text_and_ints) {
   r.put("/sys/neg", "-59000");
   r.put("/sys/hex", "0x1002");
   r.put("/sys/bad", "12abc");
+  r.put("/sys/zero", "010");
+  r.put("/sys/nine", "09");
   r.put("/sys/empty", "", false);
   SysFs fs(r.root());
   CHECK_EQ(fs.readText("/sys/a").value(), std::string("hello"));
@@ -22,6 +25,8 @@ TEST(sysfs_reads_trimmed_text_and_ints) {
   CHECK_EQ(fs.readInt("/sys/neg").value(), -59000);
   CHECK_EQ(fs.readInt("/sys/hex").value(), 0x1002);
   CHECK(!fs.readInt("/sys/bad"));
+  CHECK_EQ(fs.readInt("/sys/zero").value(), 10);  // decimal, not octal
+  CHECK_EQ(fs.readInt("/sys/nine").value(), 9);
   CHECK(!fs.readInt("/sys/empty"));
   CHECK(!fs.readInt("/sys/missing"));
   CHECK(!fs.readText("/sys/missing"));
@@ -149,4 +154,10 @@ TEST(sysfs_flatpak_reads_host_paths) {
   CHECK_EQ(fs.list("/lib/modules").size(), size_t(1));
   CHECK_EQ(fs.list("/lib/modules")[0], std::string("7.3"));
   CHECK_EQ(fs.readText("/sys/class/hwmon/hwmon0/name").value(), std::string("k10temp"));
+}
+
+TEST(errno_text_is_the_message) {
+  CHECK(!lhw::errnoText(ENOENT).empty());
+  CHECK(lhw::errnoText(ENOENT) != lhw::errnoText(EACCES));
+  CHECK(!lhw::errnoText(99999).empty());
 }

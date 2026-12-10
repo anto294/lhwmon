@@ -142,7 +142,7 @@ bool msrAllowed(uint32_t reg) {
 bool writeAttribute(const SysFs& fs, const std::string& path, const std::string& text, std::string* error) {
   const int fd = ::open(fs.resolve(path).c_str(), O_WRONLY | O_CLOEXEC | O_NOFOLLOW);
   if (fd < 0) {
-    if (error) *error = std::strerror(errno);
+    if (error) *error = lhw::errnoText(errno);
     return false;
   }
   // Regular files in the test trees keep old bytes past the new value.
@@ -150,7 +150,7 @@ bool writeAttribute(const SysFs& fs, const std::string& path, const std::string&
   const bool ok = writeAll(fd, text + "\n");
   const int savedErrno = errno;
   ::close(fd);
-  if (!ok && error) *error = std::strerror(savedErrno);
+  if (!ok && error) *error = lhw::errnoText(savedErrno);
   return ok;
 }
 
@@ -211,12 +211,12 @@ std::string Executor::readRapl() const {
 std::string Executor::readMsr(int cpu, uint32_t reg) const {
   const std::string path = fs_.resolve("/dev/cpu/" + std::to_string(cpu) + "/msr");
   const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
-  if (fd < 0) return err(errno == ENOENT ? "no msr device (load the msr module)" : std::strerror(errno));
+  if (fd < 0) return err(errno == ENOENT ? "no msr device (load the msr module)" : lhw::errnoText(errno));
   uint64_t value = 0;
   const ssize_t n = ::pread(fd, &value, sizeof value, static_cast<off_t>(reg));
   const int savedErrno = errno;
   ::close(fd);
-  if (n != static_cast<ssize_t>(sizeof value)) return err(n < 0 ? std::strerror(savedErrno) : "short read");
+  if (n != static_cast<ssize_t>(sizeof value)) return err(n < 0 ? lhw::errnoText(savedErrno) : "short read");
   char buf[32];
   std::snprintf(buf, sizeof buf, "ok 0x%llx", static_cast<unsigned long long>(value));
   return buf;
@@ -229,7 +229,7 @@ int openDevice(const SysFs& fs, const std::string& name, bool block, std::string
   const std::string path = fs.resolve("/dev/" + name);
   const int fd = ::open(path.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
   if (fd < 0) {
-    *error = errno == ENOENT ? "no such device" : std::strerror(errno);
+    *error = errno == ENOENT ? "no such device" : lhw::errnoText(errno);
     return -1;
   }
   struct stat st{};
@@ -258,7 +258,7 @@ std::string Executor::readNvmeHealth(const std::string& controller) const {
   const int rc = ::ioctl(fd, NVME_IOCTL_ADMIN_CMD, &cmd);
   const int savedErrno = errno;
   ::close(fd);
-  if (rc < 0) return err(std::strerror(savedErrno));
+  if (rc < 0) return err(lhw::errnoText(savedErrno));
   if (rc > 0) return err("the drive refused the request");  // NVMe status code
   return "ok " + toHex(page);
 }
@@ -284,7 +284,7 @@ std::string Executor::readAtaSmart(const std::string& disk) const {
     io.sbp = sense;
     io.timeout = 5000;
     if (::ioctl(fd, SG_IO, &io) < 0) {
-      *error = std::strerror(errno);
+      *error = lhw::errnoText(errno);
       return false;
     }
     // A check condition with "recovered error" or "no sense" still carries the data.
@@ -517,7 +517,7 @@ std::optional<std::string> HelperClient::readLine(int timeoutMs, std::string* er
     pollfd p{fromHelper_, POLLIN, 0};
     const int r = ::poll(&p, 1, static_cast<int>(std::min<int64_t>(left, 1000)));
     if (r < 0 && errno != EINTR) {
-      if (error) *error = std::strerror(errno);
+      if (error) *error = lhw::errnoText(errno);
       return std::nullopt;
     }
     if (r <= 0) continue;
@@ -545,11 +545,11 @@ bool HelperClient::start(const std::vector<std::string>& argv, int timeoutMs, st
   }
   int in[2], out[2];
   if (::pipe2(in, O_CLOEXEC) != 0) {
-    if (error) *error = std::strerror(errno);
+    if (error) *error = lhw::errnoText(errno);
     return false;
   }
   if (::pipe2(out, O_CLOEXEC) != 0) {
-    if (error) *error = std::strerror(errno);
+    if (error) *error = lhw::errnoText(errno);
     ::close(in[0]);
     ::close(in[1]);
     return false;
@@ -569,7 +569,7 @@ bool HelperClient::start(const std::vector<std::string>& argv, int timeoutMs, st
   if (rc != 0) {
     ::close(in[1]);
     ::close(out[0]);
-    if (error) *error = argv[0] + ": " + std::strerror(rc);
+    if (error) *error = argv[0] + ": " + lhw::errnoText(rc);
     return false;
   }
   pid_ = pid;
