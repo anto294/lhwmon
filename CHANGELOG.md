@@ -18,6 +18,12 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
+- Sensors the driver leaves unnamed get their generated name in the
+  interface's language ("Ventola 1", "Controllo ventola 2") rather than
+  always in English.
+- English plurals read properly ("1 test", "4 devices" instead of
+  "device(s)"), also in languages without their own translation.
+- The button that removes a chart has a name for screen readers.
 - Graphs, alerts and rates no longer go wrong when the system clock is
   set back (a first time sync, a manual change): sample times never go
   backwards, and network, disk and processor-power rates, the fan

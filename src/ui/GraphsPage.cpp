@@ -621,6 +621,7 @@ void GraphsPage::addChart(const std::vector<size_t>& channels) {
   auto* png = flatButton(tr("PNG"), tr("Save this chart as an image"));
   auto* csv = flatButton(tr("CSV"), tr("Save the samples on screen as a CSV file"));
   auto* close = flatButton(QStringLiteral("×"), tr("Remove this chart"));
+  close->setAccessibleName(close->toolTip());  // a screen reader would say "times"
   head->addWidget(png);
   head->addWidget(csv);
   head->addWidget(close);

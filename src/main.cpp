@@ -18,6 +18,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "AppSettings.h"
 #include "Hwmon.h"
@@ -46,6 +47,52 @@ bool hasDisplay(int argc, char* argv[]) {
   for (int i = 1; i < argc; i++)
     if (std::strcmp(argv[i], "-platform") == 0 || std::strcmp(argv[i], "--platform") == 0) return true;
   return false;
+}
+
+// The core names a sensor its driver left unlabelled in English
+// ("Temperature 1"): put those names in the user's language, once, before
+// anything shows or keeps them.
+void localizeGeneratedLabels(std::vector<lhw::Chip>& chips) {
+  for (auto& chip : chips) {
+    for (auto& s : chip.sensors) {
+      if (s.hasLabel) continue;
+      const size_t digits = s.attr.find_last_not_of("0123456789") + 1;
+      if (digits >= s.attr.size()) continue;
+      const char* kind = nullptr;
+      switch (s.kind) {
+        case lhw::SensorKind::Temperature:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Temperature %1");
+          break;
+        case lhw::SensorKind::Fan:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Fan %1");
+          break;
+        case lhw::SensorKind::Voltage:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Voltage %1");
+          break;
+        case lhw::SensorKind::Current:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Current %1");
+          break;
+        case lhw::SensorKind::Power:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Power %1");
+          break;
+        case lhw::SensorKind::Energy:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Energy %1");
+          break;
+        case lhw::SensorKind::Humidity:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Humidity %1");
+          break;
+        case lhw::SensorKind::Pwm:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Fan control %1");
+          break;
+        case lhw::SensorKind::Frequency:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Frequency %1");
+          break;
+      }
+      if (!kind) continue;
+      s.label =
+          QCoreApplication::translate("Sensors", kind).arg(QString::fromStdString(s.attr.substr(digits))).toStdString();
+    }
+  }
 }
 
 }  // namespace
@@ -110,13 +157,16 @@ int main(int argc, char* argv[]) {
   const std::optional<std::string> chosen = lhw::uiLanguageTranslation(language);
   const QLocale uiLocale = chosen ? QLocale(QString::fromStdString(chosen.value())) : QLocale();
   QTranslator translator, qtTranslator;
-  if (!chosen || !chosen->empty()) {
-    if (translator.load(uiLocale, QStringLiteral("lhwmon"), QStringLiteral("_"), QStringLiteral(":/i18n")))
-      QCoreApplication::installTranslator(&translator);
-    if (qtTranslator.load(uiLocale, QStringLiteral("qtbase"), QStringLiteral("_"),
-                          QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
-      QCoreApplication::installTranslator(&qtTranslator);
-  }
+  // A language without its own translation gets the English plural forms
+  // ("1 test", "2 tests"), which the source text alone cannot give.
+  const bool translated =
+      (!chosen || !chosen->empty()) &&
+      translator.load(uiLocale, QStringLiteral("lhwmon"), QStringLiteral("_"), QStringLiteral(":/i18n"));
+  if (translated || translator.load(QStringLiteral(":/i18n/lhwmon_en.qm")))
+    QCoreApplication::installTranslator(&translator);
+  if ((!chosen || !chosen->empty()) && qtTranslator.load(uiLocale, QStringLiteral("qtbase"), QStringLiteral("_"),
+                                                         QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+    QCoreApplication::installTranslator(&qtTranslator);
 
   QCommandLineParser cli;
   cli.setApplicationDescription(QApplication::translate("main", "Linux hardware monitor"));
@@ -259,7 +309,9 @@ int main(int argc, char* argv[]) {
   auto usbIds = std::make_shared<const lhw::IdDatabase>(loadIds(lhw::defaultUsbIdsPaths(), QStringLiteral("usb.ids")));
 
   SystemProfile profile = SystemProfile::read(fs, pciIds, *usbIds);
-  auto sampler = std::make_unique<Sampler>(fs, lhw::discoverHwmon(fs));
+  std::vector<lhw::Chip> chips = lhw::discoverHwmon(fs);
+  localizeGeneratedLabels(chips);
+  auto sampler = std::make_unique<Sampler>(fs, std::move(chips));
   Sampler* samplerPtr = sampler.get();
   profile.nvmlStatus = sampler->attachGpus(profile.gpuDetails);
   sampler->attachDrives(profile.drives, profile.filesystems);

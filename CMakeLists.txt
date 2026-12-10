@@ -145,9 +145,22 @@ add_dependencies(lhwmon lhwmon-helper)
 # UI language: English is written directly in the code (tr() calls);
 # Italian is the one extra translation, compiled at build time and embedded
 # as a resource (:/i18n/lhwmon_it.qm), so nothing extra needs deploying.
-qt_add_translations(lhwmon
-    TS_FILES i18n/lhwmon_it.ts
-)
+# lhwmon_en.ts holds only the English plural forms ("1 test", "2 tests"),
+# also the fallback for any language without its own translation.
+if(Qt6_VERSION VERSION_GREATER_EQUAL 6.7)
+    qt_add_translations(lhwmon
+        TS_FILES i18n/lhwmon_it.ts
+        PLURALS_TS_FILE i18n/lhwmon_en.ts
+    )
+else()
+    # Older Qt: lupdate keeps only the Italian file; the plurals file is
+    # compiled as it is (refresh it with lupdate -pluralonly).
+    qt_add_translations(lhwmon
+        TS_FILES i18n/lhwmon_it.ts
+    )
+    qt_add_lrelease(lhwmon TS_FILES i18n/lhwmon_en.ts QM_FILES_OUTPUT_VARIABLE lhwmon_en_qm)
+    qt_add_resources(lhwmon lhwmon_en_translation PREFIX /i18n BASE ${CMAKE_CURRENT_BINARY_DIR} FILES ${lhwmon_en_qm})
+endif()
 
 # Installed layout for system packages and the AppImage: binary in bin/,
 # desktop entry, AppStream metadata and the icon set under the app id.
