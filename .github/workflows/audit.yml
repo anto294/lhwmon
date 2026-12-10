@@ -1,0 +1,320 @@
+name: Audit
+
+# A deeper check of the whole code, started by hand from the Actions tab: a
+# wider clang-tidy, cppcheck, extra compiler warnings, ThreadSanitizer,
+# shellcheck and actionlint, fuzzing of the parsers and a long soak run.
+# Every job writes what it found to the run's summary and keeps the full log
+# as an artifact; a job is red when it found something to look at. Nothing
+# here gates a push: the everyday checks are Build, Test and Lint.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Seconds of fuzzing per target
+        default: "600"
+      soak_minutes:
+        description: Minutes for each soak run (window and --serve)
+        default: "60"
+
+permissions:
+  contents: read
+
+env:
+  APT: sudo apt-get -o Acquire::Retries=3
+  QT_PACKAGES: build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
+
+jobs:
+  tidy:
+    name: clang-tidy, wider checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          $APT update
+          $APT install -y --no-install-recommends $QT_PACKAGES clang-tidy
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cmake --build build
+
+      # Added to the checks in .clang-tidy, for this run only.
+      - name: clang-tidy
+        run: |
+          extra='concurrency-*,cert-*,misc-*,bugprone-*,-misc-include-cleaner,-misc-non-private-member-variables-in-classes,-misc-use-anonymous-namespace,-misc-use-internal-linkage,-cert-err58-cpp,-cert-dcl21-cpp,-bugprone-easily-swappable-parameters'
+          find src -name '*.cpp' -print0 |
+            xargs -0 -P "$(nproc)" -n 4 clang-tidy -p build --quiet --checks="$extra" > tidy.log 2>/dev/null || true
+          grep -E '(warning|error):' tidy.log | sort -u > tidy-findings.txt || true
+          {
+            echo "### clang-tidy: $(wc -l < tidy-findings.txt) findings"
+            echo '```'
+            grep -oE '\[[a-z0-9.,-]+\]$' tidy-findings.txt | sort | uniq -c | sort -rn
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          test ! -s tidy-findings.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tidy
+          path: tidy*.txt
+
+  cppcheck:
+    name: cppcheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install cppcheck
+        run: |
+          $APT update
+          $APT install -y --no-install-recommends cppcheck
+
+      - name: cppcheck
+        run: |
+          cppcheck --enable=warning,performance,portability,style --inconclusive --std=c++17 \
+            --library=qt --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction \
+            -I src/core -I src/ui -j "$(nproc)" --template=gcc --quiet \
+            src fuzz 2> cppcheck.txt || true
+          {
+            echo "### cppcheck: $(grep -c ': \(warning\|error\|style\|performance\|portability\)' cppcheck.txt) findings"
+            echo '```'
+            grep -oE '\[[A-Za-z0-9_]+\]$' cppcheck.txt | sort | uniq -c | sort -rn
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          ! grep -q ': \(warning\|error\|style\|performance\|portability\)' cppcheck.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cppcheck
+          path: cppcheck.txt
+
+  warnings:
+    name: Extra warnings, checked library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          $APT update
+          $APT install -y --no-install-recommends $QT_PACKAGES
+
+      # Warnings the everyday build leaves out: shadowed names, lossy
+      # conversions, old casts, suspicious logic.
+      - name: Build the app with extra warnings
+        run: |
+          flags='-Wshadow -Wconversion -Wold-style-cast -Wnull-dereference -Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wformat=2 -Wcast-qual -Wuseless-cast'
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CXX_FLAGS=$flags"
+          cmake --build build -j "$(nproc)" 2>&1 | tee build.log
+          grep -E 'warning:' build.log | grep -v '/autogen/' | sort -u > warnings.txt || true
+          {
+            echo "### Compiler warnings: $(wc -l < warnings.txt)"
+            echo '```'
+            grep -oE '\[-W[a-z0-9=-]+\]$' warnings.txt | sort | uniq -c | sort -rn
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The unit tests with libstdc++'s bounds checks and fortified libc
+      # calls: an out-of-range [] or an overflowing memcpy stops the test.
+      - name: Unit tests with _GLIBCXX_ASSERTIONS and _FORTIFY_SOURCE=3
+        run: |
+          cmake -S . -B build-checked -G Ninja -DCMAKE_BUILD_TYPE=Release -DLHWMON_BUILD_APP=OFF \
+            "-DCMAKE_CXX_FLAGS=-D_GLIBCXX_ASSERTIONS -D_FORTIFY_SOURCE=3 -fstack-protector-strong"
+          cmake --build build-checked
+          ctest --test-dir build-checked --output-on-failure
+
+      - name: Fail on warnings
+        run: test ! -s warnings.txt
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: warnings
+          path: warnings.txt
+
+  tsan:
+    name: Unit tests (ThreadSanitizer)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build tools
+        run: |
+          $APT update
+          $APT install -y --no-install-recommends ninja-build clang
+
+      # TSan's shadow memory does not fit the address layout of kernels
+      # with 32 bits of mmap randomness, the runner's default.
+      - name: Make room for ThreadSanitizer
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DLHWMON_BUILD_APP=OFF \
+            -DCMAKE_CXX_COMPILER=clang++ "-DCMAKE_CXX_FLAGS=-fsanitize=thread -fno-omit-frame-pointer -g -O1"
+          cmake --build build
+
+      - name: Run tests
+        env:
+          TSAN_OPTIONS: halt_on_error=1 second_deadlock_stack=1
+        run: ctest --test-dir build --output-on-failure
+
+  scripts:
+    name: shellcheck, actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: shellcheck
+        if: always()
+        run: |
+          shellcheck --version | head -2
+          shellcheck -x ci/*.sh tests/*.sh
+          # PKGBUILD is bash read by makepkg, which sets these variables.
+          shellcheck -s bash -e SC2034,SC2154,SC2164 packaging/aur/PKGBUILD
+
+      # Also runs shellcheck on every run: block in the workflows.
+      - name: actionlint
+        if: always()
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          ./actionlint -color
+
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [fuzz_http, fuzz_helper, fuzz_binary, fuzz_text]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build tools
+        run: |
+          $APT update
+          $APT install -y --no-install-recommends ninja-build clang
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=clang++ \
+            -DLHWMON_BUILD_APP=OFF -DBUILD_TESTING=OFF -DLHWMON_BUILD_FUZZERS=ON
+          cmake --build build --target ${{ matrix.target }}
+
+      # A few well-formed inputs to start from; the fuzzer mutates them.
+      - name: Seed corpus
+        run: |
+          mkdir -p corpus crashes
+          case ${{ matrix.target }} in
+            fuzz_http)
+              printf 'GET /metrics HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer 0123456789abcdef0123456789abcdef\r\n\r\n' > corpus/get
+              printf 'HEAD /api/v1/sensors?x=1 HTTP/1.0\r\nAuthorization: Basic dTowMTIzNDU2Nzg5YWJjZGVm\r\n\r\n' > corpus/head
+              printf '[::1]:9100' > corpus/addr ;;
+            fuzz_helper)
+              printf 'hello 3\npwm hwmon0 1 200\npwm-mode hwmon0 1 1\nrestore hwmon0 1\nrapl\nmsr 0 0x611\nnvme-health nvme0\nata-smart sda\ndisk-read sda seq-read 100 0\nrestore-all\nping\nquit\n' > corpus/session ;;
+            fuzz_text)
+              printf '\x000-3,8,10-11' > corpus/cpulist
+              printf '\x03NAME="Arch Linux"\nID=arch\n' > corpus/osrelease
+              printf '\x0bcpu  1 2 3 4 5 6 7 8 9 10\ncpu0 1 2 3 4 5 6 7 8 9 10\n' > corpus/stat
+              printf '\x0cMemTotal: 16000000 kB\nMemAvailable: 8000000 kB\n' > corpus/meminfo
+              printf '\x0f/dev/sda1 / ext4 rw,relatime 0 0\n' > corpus/mounts
+              printf '\x188086  Intel Corporation\n\t1234  Device\n\t\t1043 8694  Sub\n' > corpus/pciids ;;
+          esac
+
+      - name: Fuzz
+        run: |
+          ./build/fuzz/${{ matrix.target }} corpus -max_total_time=${{ inputs.fuzz_seconds }} \
+            -artifact_prefix=crashes/ -print_final_stats=1 2>&1 | tail -40 | tee fuzz.log
+          echo "### ${{ matrix.target }}: $(grep -oE 'Done [0-9]+ runs' fuzz.log || echo 'stopped early')" >> "$GITHUB_STEP_SUMMARY"
+          test -z "$(ls crashes)"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            crashes/
+            fuzz.log
+
+  soak:
+    name: Soak (${{ inputs.soak_minutes }} min)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          $APT update
+          $APT install -y --no-install-recommends $QT_PACKAGES
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=OFF
+          cmake --build build
+
+      # The window (offscreen, on the graphs) and the headless server side
+      # by side, with a client asking for every endpoint once a second. Every
+      # 30 s: memory, open files and threads of each. A leak shows as a
+      # number that keeps climbing after the first minutes.
+      - name: Run
+        env:
+          QT_QPA_PLATFORM: offscreen
+          LHWMON_TOKEN: soak-token-0123456789abcdef
+        run: |
+          export XDG_CONFIG_HOME=$RUNNER_TEMP/config XDG_DATA_HOME=$RUNNER_TEMP/data
+          export XDG_CACHE_HOME=$RUNNER_TEMP/cache XDG_RUNTIME_DIR=$RUNNER_TEMP/run
+          mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+          ./build/lhwmon --page graphs > window.log 2>&1 & window=$!
+          ./build/lhwmon --serve 127.0.0.1:9100 > serve.log 2>&1 & serve=$!
+          sleep 5
+          ( while kill -0 $serve 2>/dev/null; do
+              for p in /metrics /api/v1/metrics /api/v1/sensors /api/v1/report; do
+                curl -s -o /dev/null -H "Authorization: Bearer $LHWMON_TOKEN" "http://127.0.0.1:9100$p"
+              done
+              curl -s -o /dev/null http://127.0.0.1:9100/metrics   # no token: 401
+              sleep 1
+            done ) &
+          echo "minute,process,rss_kb,fds,threads" > soak.csv
+          start=$(date +%s) end=$(( $(date +%s) + ${{ inputs.soak_minutes }} * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            m=$(( ( $(date +%s) - start ) / 60 ))
+            for pair in window:$window serve:$serve; do
+              name=${pair%%:*} pid=${pair##*:}
+              if ! kill -0 "$pid" 2>/dev/null; then echo "::error::$name exited early"; cat "$name.log"; exit 1; fi
+              rss=$(awk '/VmRSS/ {print $2}' "/proc/$pid/status")
+              fds=$(find "/proc/$pid/fd" -mindepth 1 | wc -l)
+              threads=$(awk '/Threads/ {print $2}' "/proc/$pid/status")
+              echo "$m,$name,$rss,$fds,$threads" >> soak.csv
+            done
+            sleep 30
+          done
+          kill "$window" "$serve"; wait "$window" "$serve" || true
+          {
+            echo "### Soak, ${{ inputs.soak_minutes }} minutes: minute 5 → the end"
+            echo '| | RSS kB | open files | threads |'
+            echo '|---|---|---|---|'
+            awk -F, 'NR > 1 && $1 >= 5 && !($2 in f) { f[$2] = $0 } NR > 1 { l[$2] = $0 }
+              END { for (n in l) { split(f[n], a, ","); split(l[n], b, ",");
+                printf "| %s | %s → %s | %s → %s | %s → %s |\n", n, a[3], b[3], a[4], b[4], a[5], b[5] } }' soak.csv
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: soak
+          path: |
+            soak.csv
+            window.log
+            serve.log

@@ -71,6 +71,12 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
+# libFuzzer targets for the parsers (clang only; see fuzz/CMakeLists.txt).
+option(LHWMON_BUILD_FUZZERS "Build the libFuzzer targets in fuzz/" OFF)
+if(LHWMON_BUILD_FUZZERS)
+    add_subdirectory(fuzz)
+endif()
+
 # -DLHWMON_BUILD_APP=OFF builds just lhwcore and its tests, without Qt.
 if(NOT LHWMON_BUILD_APP)
     return()
