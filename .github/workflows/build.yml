@@ -232,6 +232,18 @@ jobs:
       - name: Check package versions
         run: ci/package-version.sh check
 
+      # The runner signs in to Docker Hub on its own. When that is refused, the
+      # image, which is public, is taken without signing in.
+      - name: Get the container image
+        run: |
+          mkdir -p "$RUNNER_TEMP/no-account"
+          for pause in 20 60 0; do
+            docker pull -q "${{ matrix.image }}" && exit 0
+            DOCKER_CONFIG="$RUNNER_TEMP/no-account" docker pull -q "${{ matrix.image }}" && exit 0
+            sleep "$pause"
+          done
+          exit 1
+
       - name: Build
         run: |
           snapshot=$(ci/package-version.sh snapshot)
