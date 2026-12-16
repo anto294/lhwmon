@@ -204,6 +204,23 @@ Guiding rules for every step:
     window forward instead of opening a second copy; the sidebar's
     sections close and open and stay as left.
 
+32. **Update bell.** Lights up when a newer version is out, with the
+    download made for this system; nothing is sent about the computer and
+    nothing installs itself; `--check-update`. Packages for openSUSE
+    Tumbleweed and Leap 16.0.
+
+33. **Debug file.** What the kernel says about the hardware, without
+    identifiers, in one text file to attach to a report; `--sysroot` opens
+    it as if it were that machine.
+
+34. **Sleeping graphics cards.** A second card is not woken up to be read,
+    and an idle one is left alone long enough to power down.
+
+35. **Stability test, second round.** Graphics memory test, errors the
+    hardware reports in the verdict, an "Incomplete" verdict, steady or
+    variable load, a limit of its own for the graphics card; benchmarks
+    that reach what the processor can do.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the

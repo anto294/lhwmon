@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.7.0] - 2026-12-16
+
 ### Added
 
 - A bell at the bottom of the sidebar lights up when a newer version is
@@ -76,7 +78,6 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - The remote server no longer uses a whole processor core when the
   program runs out of open files: it waits a moment and tries again.
 - Charts: the scale labels at the top and bottom edges are no longer cut.
-
 - A drive that is slow to answer, or failing, no longer holds up anything
   else: the administrator helper asks drives in the background, so during
   a disk benchmark or a drive health check the window, the other readings
