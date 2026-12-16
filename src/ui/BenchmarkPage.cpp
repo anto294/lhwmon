@@ -1,5 +1,7 @@
 #include "BenchmarkPage.h"
 
+#include <unistd.h>
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
@@ -30,6 +32,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
+#include <ctime>
 #include <thread>
 
 #include "Format.h"
@@ -100,6 +103,16 @@ void setChange(QTreeWidgetItem* item, int column, const lhw::BenchSpec& spec, do
                 (change >= 0 ? QStringLiteral("+") : QString()) + fmt::number(change, 1) + QStringLiteral(" %"));
   item->setForeground(column, std::abs(change) < 2 ? c.muted : change > 0 ? c.ok : c.danger);
   item->setToolTip(column, BenchmarkPage::valueText(spec, before));
+}
+
+// Above this share of the processor, other programs slow the tests down
+// enough to mislead a comparison.
+constexpr double kOthersLimit = 5;
+
+double ownCpuSeconds() {
+  timespec t{};
+  ::clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &t);
+  return static_cast<double>(t.tv_sec) + static_cast<double>(t.tv_nsec) / 1e9;
 }
 
 }  // namespace
@@ -389,6 +402,10 @@ void BenchmarkPage::start(bool all) {
     return;
   }
   running_ = true;
+  warning_.clear();
+  const auto stat = lhw::readProcStat(fs_);
+  cpuBefore_ = stat ? std::optional(stat->all) : std::nullopt;
+  ownBefore_ = ownCpuSeconds();
   status_->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().muted.name()));
   results_.clear();
   current_ = -1;
@@ -445,6 +462,14 @@ void BenchmarkPage::finish() {
     else
       allOk = false;
   }
+  const auto stat = cpuBefore_ ? lhw::readProcStat(fs_) : std::nullopt;
+  const auto others = stat ? lhw::othersUsage(*cpuBefore_, stat->all, ownCpuSeconds() - ownBefore_,
+                                              static_cast<double>(::sysconf(_SC_CLK_TCK)))
+                           : std::nullopt;
+  if (others && *others > kOthersLimit)
+    warning_ = tr("Other programs were using %1 % of the processor meanwhile: the results may be lower than they "
+                  "should. Close them and run the tests again.")
+                   .arg(fmt::number(*others, 0));
   QString saveError;
   if (!run.values.empty()) {
     runs_.push_back(run);
@@ -453,10 +478,12 @@ void BenchmarkPage::finish() {
   }
   const QString done = allOk ? tr("Finished: %n test(s).", nullptr, static_cast<int>(results_.size()))
                              : tr("Finished, but some tests computed wrong results: the machine is not stable.");
-  status_->setText(saveError.isEmpty() ? done : done + QLatin1Char(' ') + saveError);
-  status_->setStyleSheet(
-      QStringLiteral("color: %1;")
-          .arg((allOk && saveError.isEmpty() ? theme::colors().muted : theme::colors().warn).name()));
+  QStringList text{done};
+  for (const QString& more : {saveError, warning_})
+    if (!more.isEmpty()) text << more;
+  status_->setText(text.join(QLatin1Char(' ')));
+  status_->setStyleSheet(QStringLiteral("color: %1;")
+                             .arg((allOk && text.size() == 1 ? theme::colors().muted : theme::colors().warn).name()));
   fillCompareBoxes();
   refreshSaved();
   showResults();

@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Bench.h"
+#include "ProcStats.h"
 #include "SysFs.h"
 #include "SystemProfile.h"
 #include "Widgets.h"
@@ -36,6 +37,10 @@ class BenchmarkPage : public TabbedPage {
   void runAll();
   // The last run's results as plain text, one test per line.
   QString resultsText() const;
+
+  // Why the last run's results may be lower than they should; empty: nothing
+  // got in the way.
+  QString warning() const { return warning_; }
 
   // Display names, translated.
   static QString testName(const QString& id);
@@ -79,6 +84,9 @@ class BenchmarkPage : public TabbedPage {
   bool running_ = false;
   std::vector<lhw::BenchResult> results_;  // the last run
   int resultThreads_ = 0;
+  std::optional<lhw::CpuTimes> cpuBefore_;  // when the run started
+  double ownBefore_ = 0;                    // processor time of this program, s
+  QString warning_;
   std::vector<lhw::BenchRun> runs_;  // saved, oldest first
   int current_ = -1;                 // the saved run on show, if it is one
 

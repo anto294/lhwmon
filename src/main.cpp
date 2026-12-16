@@ -513,6 +513,8 @@ int main(int argc, char* argv[]) {
     QObject::connect(w.benchmarkPage(), &BenchmarkPage::finished, &w, [&w, file](int result) {
       std::printf("%s\n", qPrintable(w.benchmarkPage()->resultsText()));
       std::fflush(stdout);
+      if (const QString warning = w.benchmarkPage()->warning(); !warning.isEmpty())
+        std::fprintf(stderr, "%s\n", qPrintable(warning));
       QTimer::singleShot(600, &w, [&w, file, result] {
         if (!file.isEmpty() && !w.grab().save(file)) {
           QApplication::exit(2);

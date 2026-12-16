@@ -1,5 +1,6 @@
 #include "ProcStats.h"
 
+#include <algorithm>
 #include <cctype>
 #include <sstream>
 
@@ -50,6 +51,14 @@ std::optional<double> cpuUsage(const CpuTimes& before, const CpuTimes& after) {
   const uint64_t dt = after.total() - before.total();
   if (dt == 0) return std::nullopt;
   return 100.0 * static_cast<double>(after.busy - before.busy) / static_cast<double>(dt);
+}
+
+std::optional<double> othersUsage(const CpuTimes& before, const CpuTimes& after, double ownSeconds,
+                                  double ticksPerSecond) {
+  const auto all = cpuUsage(before, after);
+  if (!all || ticksPerSecond <= 0) return std::nullopt;
+  const double total = static_cast<double>(after.total() - before.total()) / ticksPerSecond;
+  return std::clamp(*all - 100.0 * ownSeconds / total, 0.0, 100.0);
 }
 
 MemInfo parseMemInfo(const std::string& text) {

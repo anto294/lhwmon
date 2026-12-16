@@ -4,7 +4,7 @@
 <context>
     <name>BenchmarkPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="191"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="204"/>
         <source>%n thread(s)</source>
         <translation>
             <numerusform>%n thread</numerusform>
@@ -12,7 +12,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="232"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="245"/>
         <source>Threads for the tests that use all of them (this machine has %n).</source>
         <translation>
             <numerusform>Threads for the tests that use all of them (this machine has %n).</numerusform>
@@ -20,7 +20,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="454"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="479"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finished: %n test.</numerusform>
@@ -28,7 +28,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="476"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="504"/>
         <source>A run takes about %n second(s).</source>
         <translation>
             <numerusform>A run takes about %n second.</numerusform>
@@ -36,7 +36,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="721"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="749"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n run added.</numerusform>

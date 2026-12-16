@@ -28,6 +28,11 @@ std::optional<ProcStat> readProcStat(const SysFs& fs);
 // counters went backwards (CPU hot-unplugged and back, counter reset).
 std::optional<double> cpuUsage(const CpuTimes& before, const CpuTimes& after);
 
+// What everything but this program used between the two samples, in % of
+// the whole processor, given the processor time this program used meanwhile.
+std::optional<double> othersUsage(const CpuTimes& before, const CpuTimes& after, double ownSeconds,
+                                  double ticksPerSecond);
+
 // /proc/meminfo, in bytes.
 struct MemInfo {
   uint64_t total = 0;

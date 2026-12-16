@@ -507,145 +507,145 @@
 <context>
     <name>BenchmarkPage</name>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="110"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="468"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="123"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="496"/>
         <source>Run</source>
         <translation>Esegui</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="111"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="124"/>
         <source>Saved</source>
         <translation>Salvati</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="136"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="149"/>
         <source>Memory read</source>
         <translation>Lettura memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="137"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="150"/>
         <source>Memory write</source>
         <translation>Scrittura memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="138"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="151"/>
         <source>Memory copy</source>
         <translation>Copia memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="139"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="152"/>
         <source>Memory latency</source>
         <translation>Latenza memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="140"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="153"/>
         <source>L1 cache read</source>
         <translation>Lettura cache L1</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="141"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="154"/>
         <source>L2 cache read</source>
         <translation>Lettura cache L2</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="142"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="155"/>
         <source>L3 cache read</source>
         <translation>Lettura cache L3</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="143"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="156"/>
         <source>L1 cache latency</source>
         <translation>Latenza cache L1</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="144"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="157"/>
         <source>L2 cache latency</source>
         <translation>Latenza cache L2</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="145"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="158"/>
         <source>L3 cache latency</source>
         <translation>Latenza cache L3</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="146"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="159"/>
         <source>Integer, one thread</source>
         <translation>Interi, un thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="147"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="160"/>
         <source>Integer, all threads</source>
         <translation>Interi, tutti i thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="148"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="161"/>
         <source>Floating point, one thread</source>
         <translation>Virgola mobile, un thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="149"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="162"/>
         <source>Floating point, all threads</source>
         <translation>Virgola mobile, tutti i thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="150"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="163"/>
         <source>AES-256 encryption</source>
         <translation>Cifratura AES-256</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="151"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="164"/>
         <source>SHA3-256 hashing</source>
         <translation>Hash SHA3-256</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="152"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="170"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="165"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="183"/>
         <source>Compression</source>
         <translation>Compressione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="153"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="166"/>
         <source>Decompression</source>
         <translation>Decompressione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="162"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="175"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="164"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="177"/>
         <source>Caches</source>
         <translation>Cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="166"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="297"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="179"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="310"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="168"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="181"/>
         <source>Cryptography</source>
         <translation>Crittografia</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="186"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="199"/>
         <source>%1 per thread</source>
         <translation>%1 per thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="188"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="201"/>
         <source>ratio %1 : 1</source>
         <translation>rapporto %1 : 1</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="190"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="203"/>
         <source>no AES instructions: plain code</source>
         <translation>senza istruzioni AES: codice normale</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="191"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="204"/>
         <source>%n thread(s)</source>
         <translation>
             <numerusform>%n thread</numerusform>
@@ -653,17 +653,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="201"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="214"/>
         <source>Benchmarks</source>
         <translation>Benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="203"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="216"/>
         <source>Measures how fast the memory, the caches and the processor are. Each run is saved, so you can compare it after changing settings, memory timings or cooling. Close other programs first: they slow the results down.</source>
         <translation>Misura quanto sono veloci la memoria, le cache e il processore. Ogni esecuzione viene salvata, così puoi confrontarla dopo aver cambiato impostazioni, timing della memoria o raffreddamento. Chiudi prima gli altri programmi: rallentano i risultati.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="232"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="245"/>
         <source>Threads for the tests that use all of them (this machine has %n).</source>
         <translation>
             <numerusform>Thread per i test che li usano tutti (questo computer ne ha %n).</numerusform>
@@ -671,135 +671,140 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="239"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="252"/>
         <source>How long each test measures: longer is steadier.</source>
         <translation>Per quanto misura ogni test: più a lungo dà valori più stabili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="244"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="297"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="257"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="310"/>
         <source>Threads</source>
         <translation>Thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="246"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="259"/>
         <source>Time per test</source>
         <translation>Tempo per test</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="253"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="266"/>
         <source>Compare with</source>
         <translation>Confronta con</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="280"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="293"/>
         <source>Results</source>
         <translation>Risultati</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="281"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="348"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="294"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="361"/>
         <source>Test</source>
         <translation>Test</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="281"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="294"/>
         <source>Result</source>
         <translation>Risultato</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="281"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="493"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="294"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="521"/>
         <source>Compared</source>
         <translation>Confronto</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="281"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="294"/>
         <source>Details</source>
         <translation>Dettagli</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="296"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="309"/>
         <source>Saved runs</source>
         <translation>Esecuzioni salvate</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="297"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="310"/>
         <source>Date</source>
         <translation>Data</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="297"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="310"/>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="297"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="310"/>
         <source>System</source>
         <translation>Sistema</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="319"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="332"/>
         <source>Rename…</source>
         <translation>Rinomina…</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="320"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="333"/>
         <source>Delete</source>
         <translation>Elimina</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="322"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="335"/>
         <source>Import…</source>
         <translation>Importa…</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="323"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="336"/>
         <source>Add the runs saved on another machine, to compare with this one.</source>
         <translation>Aggiunge le esecuzioni salvate su un altro computer, per confrontarle con questo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="324"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="337"/>
         <source>Export…</source>
         <translation>Esporta…</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="335"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="348"/>
         <source>Side by side</source>
         <translation>Affiancate</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="345"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="358"/>
         <source>against</source>
         <translation>contro</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="348"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="361"/>
         <source>Change</source>
         <translation>Variazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="387"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="400"/>
         <source>Could not start: %1</source>
         <translation>Impossibile avviare: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="410"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="427"/>
         <source>Stopped: the results of a partial run are not saved.</source>
         <translation>Interrotto: i risultati di un&apos;esecuzione parziale non vengono salvati.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="421"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="438"/>
         <source>Measuring %1 (%2 of %3)…</source>
         <translation>Misuro %1 (%2 di %3)…</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="452"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="470"/>
+        <source>Other programs were using %1 % of the processor meanwhile: the results may be lower than they should. Close them and run the tests again.</source>
+        <translation>Intanto altri programmi usavano il %1 % del processore: i risultati possono essere più bassi del dovuto. Chiudili e ripeti i test.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="477"/>
         <source>Could not save the results: %1</source>
         <translation>Impossibile salvare i risultati: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="454"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="479"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finito: %n test.</numerusform>
@@ -807,17 +812,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="455"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="480"/>
         <source>Finished, but some tests computed wrong results: the machine is not stable.</source>
         <translation>Finito, ma alcuni test hanno dato risultati sbagliati: il sistema non è stabile.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="468"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="496"/>
         <source>Stop</source>
         <translation>Ferma</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="476"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="504"/>
         <source>A run takes about %n second(s).</source>
         <translation>
             <numerusform>Un&apos;esecuzione dura circa %n secondo.</numerusform>
@@ -825,75 +830,75 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="491"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="519"/>
         <source>Compared with %1</source>
         <translation>Confronto con %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="510"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="538"/>
         <source>Higher is better</source>
         <translation>Più alto è meglio</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="510"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="538"/>
         <source>Lower is better</source>
         <translation>Più basso è meglio</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="514"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="743"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="542"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="771"/>
         <source>Wrong result</source>
         <translation>Risultato sbagliato</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="516"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="544"/>
         <source>The test checks its own calculations, and they came out wrong: the processor or the memory is not stable at these settings.</source>
         <translation>Il test verifica i propri calcoli, e sono risultati sbagliati: il processore o la memoria non sono stabili con queste impostazioni.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="541"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="569"/>
         <source>Nothing</source>
         <translation>Niente</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="665"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="693"/>
         <source>Rename run</source>
         <translation>Rinomina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="665"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="693"/>
         <source>Name, e.g. what was changed before it:</source>
         <translation>Nome, per esempio cosa è stato cambiato prima:</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="680"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="708"/>
         <source>Delete run</source>
         <translation>Elimina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="681"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="709"/>
         <source>Delete the run of %1?</source>
         <translation>Eliminare l&apos;esecuzione del %1?</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="696"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="703"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="721"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="724"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="731"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="749"/>
         <source>Import benchmark runs</source>
         <translation>Importa esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="697"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="725"/>
         <source>Benchmark runs (*.txt);;All files (*)</source>
         <translation>Esecuzioni dei benchmark (*.txt);;Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="703"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="731"/>
         <source>%1 holds no benchmark runs.</source>
         <translation>%1 non contiene esecuzioni dei benchmark.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="721"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="749"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n esecuzione aggiunta.</numerusform>
@@ -901,13 +906,13 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="726"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="733"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="754"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="761"/>
         <source>Export benchmark runs</source>
         <translation>Esporta esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="728"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="756"/>
         <source>Benchmark runs (*.txt)</source>
         <translation>Esecuzioni dei benchmark (*.txt)</translation>
     </message>
@@ -13673,7 +13678,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>È disponibile lhwmon %1.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="333"/>
+        <location filename="../src/main.cpp" line="335"/>
         <source>Written to %1. Read it before sharing it: it is plain text.</source>
         <translation>Scritto in %1. Leggilo prima di condividerlo: è testo semplice.</translation>
     </message>
@@ -13708,12 +13713,12 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Prova di stabilità sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="531"/>
+        <location filename="../src/main.cpp" line="533"/>
         <source>Unknown monitor test pattern</source>
         <translation>Schermata di test del monitor sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="561"/>
+        <location filename="../src/main.cpp" line="563"/>
         <source>lhwmon could not start again: start it yourself.</source>
         <translation>lhwmon non è riuscito a ripartire: avvialo tu.</translation>
     </message>

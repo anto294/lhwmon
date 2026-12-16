@@ -41,6 +41,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Benchmarks: the floating-point, AES-256 and SHA3-256 tests now reach what
   the processor can do; they reported a fraction of it. Their older
   results are not compared with the new ones.
+- Benchmarks: a run warns when other programs were using the processor
+  meanwhile, which makes the results lower than they should be.
 - Stability test: a test of which a part could not run ends as
   "Incomplete", with the reason, and no longer as "Passed"; OpenGL without
   a graphics card (software rendering) is recognised and declared.

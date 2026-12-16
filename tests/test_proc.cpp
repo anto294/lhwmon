@@ -75,3 +75,15 @@ TEST(cpu_frequencies_cpufreq_and_fallback) {
   CHECK_EQ(g.size(), size_t(2));
   CHECK_NEAR(g[0], 2994.374, 1e-6);
 }
+
+TEST(proc_usage_of_other_programs) {
+  // Ten seconds of four processors at 100 ticks a second, half of it busy.
+  const CpuTimes before{1000, 5000}, after{3000, 7000};
+  CHECK_NEAR(othersUsage(before, after, 0, 100).value_or(-1), 50, 1e-9);
+  CHECK_NEAR(othersUsage(before, after, 12, 100).value_or(-1), 20, 1e-9);
+  CHECK_NEAR(othersUsage(before, after, 20, 100).value_or(-1), 0, 1e-9);
+  CHECK_NEAR(othersUsage(before, after, 20.5, 100).value_or(-1), 0, 1e-9);  // rounded ticks: never negative
+  CHECK(!othersUsage(after, before, 1, 100));
+  CHECK(!othersUsage(before, before, 1, 100));
+  CHECK(!othersUsage(before, after, 1, 0));
+}
