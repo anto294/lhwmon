@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QString>
+#include <optional>
 
 #include "Updates.h"
 
@@ -11,7 +12,8 @@ class QNetworkReply;
 // Whether a newer lhwmon is out: asks GitHub for the latest release once a
 // day while the window runs (a choice in Settings), or when told to. It
 // sends nothing about the machine, and downloads or installs nothing: the
-// user opens the page or the file in the browser.
+// user opens the page or the file in the browser, or has the AppImage
+// replace itself (AppImageUpdater).
 class UpdateChecker : public QObject {
   Q_OBJECT
  public:
@@ -40,6 +42,8 @@ class UpdateChecker : public QObject {
   // The file that updates this copy; empty when the page has to do.
   QString fileName() const;
   QString fileUrl() const;
+  // What the AppImage needs to replace itself, when it can.
+  std::optional<lhw::SelfUpdate> selfUpdate() const;
 
  signals:
   void changed();

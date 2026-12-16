@@ -13,6 +13,14 @@ License: GPL-2+
 Comment: Board configurations of lm-sensors (configs/), converted by
  tools/import-board-profiles.py.
 
+Files: src/core/Ed25519.cpp
+Copyright: none, the original is in the public domain
+License: public-domain
+ The signature check is adapted from TweetNaCl 20140427
+ (https://tweetnacl.cr.yp.to), which its authors, Daniel J. Bernstein,
+ Bernard van Gastel, Wesley Janssen, Tanja Lange, Peter Schwabe and Sjaak
+ Smetsers, placed in the public domain.
+
 Files: packaging/linux/io.github.anto294.lhwmon.metainfo.xml
 Copyright: 2026 anto294
 License: CC0-1.0

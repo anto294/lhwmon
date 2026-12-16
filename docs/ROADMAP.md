@@ -221,6 +221,10 @@ Guiding rules for every step:
     variable load, a limit of its own for the graphics card; benchmarks
     that reach what the processor can do.
 
+36. **The AppImage updates itself.** At the press of a button, only with a
+    file the project signed (Ed25519) and that starts on this system; the
+    previous version stays next to it.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the

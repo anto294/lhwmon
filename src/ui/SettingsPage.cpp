@@ -150,7 +150,7 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
   updateCard->body()->addWidget(daily);
   updateCard->body()->addWidget(
       faintLabel(tr("lhwmon asks GitHub for the latest release and sends nothing about this computer. When there is "
-                    "one, the bell at the bottom of the sidebar lights up; nothing is installed by itself.")));
+                    "one, the bell at the bottom of the sidebar lights up; nothing is installed unless you ask.")));
   left->addWidget(updateCard);
   left->addStretch(1);
 

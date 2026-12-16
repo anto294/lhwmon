@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <sstream>
 
 namespace lhw {
 
@@ -88,6 +89,42 @@ const ReleaseAsset* updateAsset(const Release& release, InstallKind kind, const 
   const auto it = std::find_if(release.assets.begin(), release.assets.end(),
                                [&end](const ReleaseAsset& a) { return endsWith(a.name, end); });
   return it == release.assets.end() ? nullptr : &*it;
+}
+
+std::optional<SelfUpdate> selfUpdate(const Release& release, InstallKind kind, const std::string& arch) {
+  if (kind != InstallKind::AppImage) return std::nullopt;
+  const auto named = [&release](const char* name) {
+    return std::find_if(release.assets.begin(), release.assets.end(),
+                        [name](const ReleaseAsset& a) { return a.name == name; });
+  };
+  const ReleaseAsset* file = updateAsset(release, kind, {}, arch);
+  const auto checksums = named("SHA256SUMS"), signature = named("SHA256SUMS.sig");
+  if (!file || checksums == release.assets.end() || signature == release.assets.end()) return std::nullopt;
+  return SelfUpdate{*file, *checksums, *signature};
+}
+
+const Ed25519Key& updateKey() {
+  static constexpr Ed25519Key kKey{0x25, 0xa2, 0xc6, 0x42, 0x21, 0xd3, 0xcd, 0x0a, 0xde, 0xaa, 0x5f,
+                                   0x16, 0x24, 0xc3, 0x72, 0x59, 0x2e, 0xe2, 0xdc, 0x9d, 0x6f, 0x6d,
+                                   0x70, 0x39, 0x36, 0xc2, 0x70, 0x17, 0x6d, 0x9c, 0x93, 0xb6};
+  return kKey;
+}
+
+SignedChecksum signedChecksum(const std::string& list, const std::string& signature, const Ed25519Key& key,
+                              const std::string& version, const std::string& file) {
+  using Status = SignedChecksum::Status;
+  // Nothing in the list is looked at before its signature.
+  if (!ed25519Verify(list, signature, key)) return {Status::BadSignature, {}};
+  std::istringstream in(list);
+  std::string line;
+  if (version.empty() || !std::getline(in, line) || line != "# lhwmon " + version) return {Status::OtherVersion, {}};
+  while (std::getline(in, line)) {
+    // "<64 hex digits>  <name>", as sha256sum writes it.
+    if (line.size() <= 66 || line.compare(64, 2, "  ") != 0 || line.compare(66, std::string::npos, file) != 0) continue;
+    std::string sum = line.substr(0, 64);
+    if (sum.find_first_not_of("0123456789abcdef") == std::string::npos) return {Status::Ok, std::move(sum)};
+  }
+  return {Status::NotListed, {}};
 }
 
 bool trustedReleaseUrl(const std::string& url) {

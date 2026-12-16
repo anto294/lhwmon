@@ -28,7 +28,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="504"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="503"/>
         <source>A run takes about %n second(s).</source>
         <translation>
             <numerusform>A run takes about %n second.</numerusform>
@@ -36,7 +36,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="749"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="748"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n run added.</numerusform>
@@ -89,7 +89,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="640"/>
+        <location filename="../src/ui/MainWindow.cpp" line="734"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -97,7 +97,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="641"/>
+        <location filename="../src/ui/MainWindow.cpp" line="735"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>

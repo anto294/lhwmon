@@ -263,8 +263,25 @@ The bell at the bottom of the sidebar lights up when a newer version is
 out; click it for the file made for your system, the release notes, or to
 skip that version. lhwmon asks GitHub for the latest release once a day,
 sends nothing about the computer, and never downloads or installs anything
-by itself. Turn the daily check off in Settings; `lhwmon --check-update`
+unless you ask. Turn the daily check off in Settings; `lhwmon --check-update`
 asks from a terminal.
+
+The AppImage can replace itself: "Update and restart" in the same menu. It
+downloads the new version next to the current one, checks that it is the
+file the project signed and that it starts on this system, then swaps them
+and starts again. The previous version stays next to it as
+`<name>.AppImage.old`: to go back, give it the old name. If anything goes
+wrong on the way, nothing changes. Versions up to 0.7.0 have no such button:
+update those by hand once. The Flatpak and the packages are updated by the
+system's own tools.
+
+`SHA256SUMS.sig` is the Ed25519 signature of `SHA256SUMS`, in base64; the
+public key is `packaging/appimage/update-key.pub`. To check it by hand:
+
+```sh
+base64 -d SHA256SUMS.sig > sig
+openssl pkeyutl -verify -rawin -pubin -inkey packaging/appimage/update-key.pub -in SHA256SUMS -sigfile sig
+```
 
 ### Flatpak
 

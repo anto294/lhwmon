@@ -44,6 +44,7 @@ class DesktopManager;
 class DesktopPage;
 class Privileges;
 class QToolButton;
+class AppImageUpdater;
 class UpdateChecker;
 
 class MainWindow : public QMainWindow {
@@ -93,6 +94,13 @@ class MainWindow : public QMainWindow {
   // The bell at the bottom of the sidebar, lit when a newer version is out.
   void updateBell();
   void showUpdateMenu();
+  // The AppImage replacing itself: asked for, then (with the new file
+  // checked and ready) put in place, and lhwmon started again.
+  void confirmUpdate();
+  void onUpdateReady();
+  void finishUpdate();
+  // What a restart would interrupt, for the user to read; empty: nothing.
+  QString busyWith() const;
 
   SystemProfile profile_;
   std::unique_ptr<Sampler> sampler_;
@@ -134,6 +142,7 @@ class MainWindow : public QMainWindow {
   Privileges* privileges_ = nullptr;
   QToolButton* access_ = nullptr;
   UpdateChecker* updates_ = nullptr;
+  AppImageUpdater* updater_ = nullptr;  // only when running from an AppImage
   QToolButton* bell_ = nullptr;
   QToolButton* basicButton_ = nullptr;
   QToolButton* expertButton_ = nullptr;

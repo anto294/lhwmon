@@ -91,6 +91,10 @@ jobs:
           # PKGBUILD is bash read by makepkg, which sets these variables.
           shellcheck -s bash -e SC2034,SC2154,SC2164 packaging/aur/PKGBUILD
 
+      - name: Release signing
+        if: always()
+        run: ci/test-sign-release.sh
+
       # Also runs shellcheck on every run: block in the workflows.
       - name: actionlint
         if: always()

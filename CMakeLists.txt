@@ -60,6 +60,7 @@ add_library(lhwcore STATIC
     src/core/Palette.cpp
     src/core/AppSettings.cpp
     src/core/SingleInstance.cpp
+    src/core/Ed25519.cpp
     src/core/Updates.cpp
     src/core/HardwareErrors.cpp
 )
@@ -136,6 +137,7 @@ add_executable(lhwmon
     src/ui/MonitorTestPage.cpp
     src/ui/RemoteService.cpp
     src/ui/AppControl.cpp
+    src/ui/AppImageUpdater.cpp
     src/ui/UpdateChecker.cpp
     src/ui/SettingsPage.cpp
     src/ui/MainWindow.cpp

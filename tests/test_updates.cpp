@@ -64,6 +64,59 @@ TEST(updates_asset_for_this_system) {
   CHECK_EQ(name(InstallKind::Other, "debian", "13", "x86_64"), std::string());
 }
 
+TEST(updates_appimage_needs_signed_checksums) {
+  Release r;
+  r.version = "0.8.0";
+  for (const char* name : {"lhwmon-linux-arm64.AppImage", "lhwmon-linux-x86_64.AppImage", "SHA256SUMS"})
+    r.assets.push_back({name, std::string("https://example.org/") + name});
+  // 0.7.0 and older: no signature, the file is downloaded by hand.
+  CHECK(!selfUpdate(r, InstallKind::AppImage, "x86_64"));
+  r.assets.push_back({"SHA256SUMS.sig", "https://example.org/SHA256SUMS.sig"});
+  const auto u = selfUpdate(r, InstallKind::AppImage, "x86_64");
+  CHECK(u.has_value());
+  CHECK_EQ(u->file.name, std::string("lhwmon-linux-x86_64.AppImage"));
+  CHECK_EQ(u->checksums.name, std::string("SHA256SUMS"));
+  CHECK_EQ(u->signature.url, std::string("https://example.org/SHA256SUMS.sig"));
+  CHECK_EQ(selfUpdate(r, InstallKind::AppImage, "arm64")->file.name, std::string("lhwmon-linux-arm64.AppImage"));
+  CHECK(!selfUpdate(r, InstallKind::AppImage, "riscv64"));
+  for (const InstallKind kind : {InstallKind::Flatpak, InstallKind::Package, InstallKind::Other})
+    CHECK(!selfUpdate(r, kind, "x86_64"));
+}
+
+TEST(updates_signed_checksums) {
+  // Signed by openssl with a key made for this test and thrown away.
+  const Ed25519Key key{0xee, 0x7a, 0xe7, 0xb6, 0x6c, 0xf9, 0x18, 0x7a, 0x26, 0xbd, 0x2d, 0xe9, 0x75, 0xfa, 0x00, 0x95,
+                       0x01, 0x8d, 0xd9, 0x3b, 0xbe, 0x65, 0x10, 0xee, 0x69, 0x4d, 0xda, 0xbe, 0x92, 0xcb, 0xb5, 0x37};
+  const unsigned char raw[65] =
+      "\xf7\x03\x0f\xb6\x97\xa8\xd9\xd3\x6d\x95\xef\x18\x6c\x48\xb0\x63\x60\x67\xe1\xad\x50\x1e\xd0\x79"
+      "\x7d\x0b\x22\x92\x27\xeb\xef\xec\x3a\x97\xa7\xda\x97\x1f\x37\x30\xec\x65\x11\xa9\x56\x55\x7f\xa9"
+      "\x66\x8c\x89\x65\x1d\xb3\x88\x62\xcc\x69\x4a\xbc\x2d\xec\x86\x0e";
+  const std::string signature(reinterpret_cast<const char*>(raw), 64);
+  const std::string sum = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+  const std::string list = "# lhwmon 0.8.0\n" + std::string(64, 'a') + "  lhwmon-linux-arm64.AppImage\n" + sum +
+                           "  lhwmon-linux-x86_64.AppImage\n" + std::string(64, 'Z') + "  short\n";
+  const std::string file = "lhwmon-linux-x86_64.AppImage";
+  using Status = SignedChecksum::Status;
+
+  const SignedChecksum good = signedChecksum(list, signature, key, "0.8.0", file);
+  CHECK(good.status == Status::Ok);
+  CHECK_EQ(good.sha256, sum);
+  // An old release, signed as it is, announced as a newer one.
+  CHECK(signedChecksum(list, signature, key, "0.9.0", file).status == Status::OtherVersion);
+  CHECK(signedChecksum(list, signature, key, "", file).status == Status::OtherVersion);
+  CHECK(signedChecksum(list, signature, key, "0.8.0", "x86_64.AppImage").status == Status::NotListed);
+  CHECK(signedChecksum(list, signature, key, "0.8.0", "").status == Status::NotListed);
+  CHECK(signedChecksum(list, signature, key, "0.8.0", "short").status == Status::NotListed);  // not a checksum
+  // Another list, signature or key.
+  std::string forged = list;
+  forged[forged.find("0123")] = 'f';
+  const SignedChecksum bad = signedChecksum(forged, signature, key, "0.8.0", file);
+  CHECK(bad.status == Status::BadSignature);
+  CHECK(bad.sha256.empty());
+  CHECK(signedChecksum(list, "", key, "0.8.0", file).status == Status::BadSignature);
+  CHECK(signedChecksum(list, signature, updateKey(), "0.8.0", file).status == Status::BadSignature);
+}
+
 TEST(updates_only_the_projects_pages) {
   CHECK(trustedReleaseUrl("https://github.com/anto294/lhwmon/releases/tag/v0.7.0"));
   CHECK(trustedReleaseUrl("https://github.com/anto294/lhwmon/releases/download/v0.7.0/lhwmon-linux-x86_64.AppImage"));

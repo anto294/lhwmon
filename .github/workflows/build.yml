@@ -273,8 +273,17 @@ jobs:
             [ -e "$f" ] || continue
             mv -- "$f" "${f//\~/.}"
           done
-          # Checksums to verify a download against: sha256sum -c SHA256SUMS
-          (cd release && sha256sum -- * > SHA256SUMS)
+
+      # SHA256SUMS, to verify a download against, and its signature, without
+      # which no AppImage updates itself.
+      - name: Checksums and signature
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          key="$RUNNER_TEMP/update-key.pem"
+          (umask 077; printf '%s\n' "$UPDATE_SIGNING_KEY" > "$key")
+          ci/sign-release.sh release "${GITHUB_REF_NAME#v}" "$key"
+          rm -f "$key"
           ls -l release
 
       # This tag's own CHANGELOG.md section becomes the release body; falls

@@ -1,5 +1,7 @@
 #include "AppControl.h"
 
+#include <fcntl.h>
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -31,6 +33,18 @@ Pending& pending() {
 lhw::UiLanguage& started() {
   static lhw::UiLanguage l = lhw::UiLanguage::System;
   return l;
+}
+
+// Files this copy holds open stay its own. An AppImage's runtime keeps its
+// mount for as long as anyone has a certain pipe open: the new copy would
+// hold on to the old one's, and to the old file after an update.
+void keepFilesFromChildren() {
+  const QStringList open = QDir(QStringLiteral("/proc/self/fd")).entryList(QDir::AllEntries | QDir::System);
+  for (const QString& name : open) {
+    bool ok = false;
+    const int fd = name.toInt(&ok);
+    if (ok && fd > 2) ::fcntl(fd, F_SETFD, FD_CLOEXEC);
+  }
 }
 
 std::string env(const char* name) {
@@ -160,6 +174,7 @@ bool finish() {
     spawn.waitForFinished(2000);
     return true;
   }
+  keepFilesFromChildren();
   return QProcess::startDetached(program, args);
 }
 

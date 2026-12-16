@@ -5,6 +5,23 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- The AppImage can update itself: "Update and restart" in the bell's menu
+  downloads the new version, checks that the project signed it and that it
+  starts on this system, puts it in place of the current one and starts
+  again. The previous version stays next to it, with `.old` at the end of
+  its name. A test, a recording or a fan calibration under way is never cut
+  short: lhwmon then waits for you to choose the moment.
+- Releases carry `SHA256SUMS.sig`, the Ed25519 signature of `SHA256SUMS`.
+
+### Fixed
+
+- `SHA256SUMS` lists the `.deb` packages with the names they are downloaded
+  with.
+- AppImage: restarting from Settings (a new language, a reset) no longer
+  leaves the previous copy's mount behind.
+
 ## [v0.7.0] - 2026-12-16
 
 ### Added

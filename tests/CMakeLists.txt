@@ -37,6 +37,7 @@ add_executable(lhwcore_tests
     test_palette.cpp
     test_appsettings.cpp
     test_singleinstance.cpp
+    test_ed25519.cpp
     test_updates.cpp
     test_hardwareerrors.cpp
 )

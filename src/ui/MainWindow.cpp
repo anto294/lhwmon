@@ -10,6 +10,8 @@
 #include <QLabel>
 #include <QLocale>
 #include <QMenu>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
@@ -25,6 +27,8 @@
 #include "AboutDialog.h"
 #include "AlertManager.h"
 #include "AlertsPage.h"
+#include "AppControl.h"
+#include "AppImageUpdater.h"
 #include "BenchmarkPage.h"
 #include "BoardPage.h"
 #include "Channels.h"
@@ -430,6 +434,18 @@ QWidget* MainWindow::buildSidebar() {
   v->addLayout(foot);
   updates_ = new UpdateChecker(profile_.os, this);
   connect(updates_, &UpdateChecker::changed, this, &MainWindow::updateBell);
+  if (updates_->installKind() == lhw::InstallKind::AppImage) {
+    updater_ = new AppImageUpdater(QString::fromStdString(app::launchContext().appImage), lhw::updateKey(), this);
+    connect(updater_, &AppImageUpdater::changed, this, &MainWindow::updateBell);
+    connect(updater_, &AppImageUpdater::ready, this, &MainWindow::onUpdateReady);
+    connect(updater_, &AppImageUpdater::failed, this, [this](const QString& reason) {
+      auto* box = new QMessageBox(QMessageBox::Warning, tr("Update"), reason, QMessageBox::Ok, this);
+      box->setInformativeText(tr("lhwmon %1 is still in place, as it was.").arg(QApplication::applicationVersion()));
+      box->setTextFormat(Qt::PlainText);
+      box->setAttribute(Qt::WA_DeleteOnClose);
+      box->open();
+    });
+  }
   updateBell();
   return side;
 }
@@ -438,10 +454,22 @@ void MainWindow::startUpdateChecks() { updates_->start(); }
 
 void MainWindow::updateBell() {
   const auto& c = theme::colors();
-  const bool lit = updates_->announced();
-  const QString tip = lit ? tr("lhwmon %1 is available").arg(updates_->version()) : tr("Updates");
+  const auto state = updater_ ? updater_->state() : AppImageUpdater::State::Idle;
+  const bool updating = state != AppImageUpdater::State::Idle;
+  const bool lit = updating || updates_->announced();
+  QString tip = lit ? tr("lhwmon %1 is available").arg(updates_->version()) : tr("Updates");
+  QString text = lit ? QStringLiteral("v%1").arg(updates_->version()) : QString();
+  if (updating) {
+    tip = state == AppImageUpdater::State::Ready         ? tr("lhwmon %1 is ready: restart to use it")
+          : state == AppImageUpdater::State::Downloading ? tr("Downloading lhwmon %1")
+                                                         : tr("Trying lhwmon %1");
+    tip = tip.arg(updater_->version());
+    text = state == AppImageUpdater::State::Ready ? tr("Restart")
+           : updater_->percent() >= 0             ? QStringLiteral("%1 %").arg(updater_->percent())
+                                                  : QStringLiteral("…");
+  }
   bell_->setIcon(icons::icon(QStringLiteral("bell"), lit ? c.accent : c.faint, lit ? c.accent : c.text));
-  bell_->setText(lit ? QStringLiteral("v%1").arg(updates_->version()) : QString());
+  bell_->setText(text);
   bell_->setToolButtonStyle(lit ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly);
   bell_->setToolTip(tip);
   bell_->setAccessibleName(tip);
@@ -456,10 +484,23 @@ void MainWindow::showUpdateMenu() {
   const auto open = [&menu, this](const QString& text, const QString& url) {
     menu.addAction(text, this, [url] { QDesktopServices::openUrl(QUrl(url)); });
   };
+  if (updater_ && updater_->state() != AppImageUpdater::State::Idle) {
+    note(bell_->toolTip());
+    menu.addSeparator();
+    if (updater_->state() == AppImageUpdater::State::Ready)
+      menu.addAction(tr("Restart to update"), this, &MainWindow::finishUpdate);
+    menu.addAction(tr("Cancel the update"), updater_, &AppImageUpdater::cancel);
+    menu.exec(bell_->mapToGlobal(QPoint(0, -menu.sizeHint().height() - 4)));
+    return;
+  }
   if (updates_->newer()) {
     note(tr("lhwmon %1 is available").arg(updates_->version()));
     if (updates_->installKind() == lhw::InstallKind::Flatpak) note(tr("Install it with: flatpak update"));
+    const bool replaces = updater_ && updates_->selfUpdate();
+    const QString obstacle = replaces ? updater_->obstacle() : QString();
+    if (!obstacle.isEmpty()) note(obstacle);
     menu.addSeparator();
+    if (replaces && obstacle.isEmpty()) menu.addAction(tr("Update and restart…"), this, &MainWindow::confirmUpdate);
     if (const QString file = updates_->fileName(); !file.isEmpty())
       open(tr("Download %1").arg(file), updates_->fileUrl());
     open(tr("Release page: what's new and every download"), updates_->pageUrl());
@@ -489,6 +530,59 @@ void MainWindow::showUpdateMenu() {
   now->setEnabled(!updates_->checking());
   // Above the bell, which sits at the bottom of the window.
   menu.exec(bell_->mapToGlobal(QPoint(0, -menu.sizeHint().height() - 4)));
+}
+
+QString MainWindow::busyWith() const {
+  if (stability_->running()) return tr("A stability test is running.");
+  if (benchmark_->running() || diskBenchmark_->running()) return tr("A benchmark is running.");
+  if (fanManager_->calibratingChannel() >= 0) return tr("A fan is being calibrated.");
+  if (logger_->running()) return tr("Sensors are being recorded.");
+  return {};
+}
+
+void MainWindow::confirmUpdate() {
+  const auto update = updates_->selfUpdate();
+  if (!updater_ || !update) return;
+  QMessageBox box(QMessageBox::Question, tr("Update"), tr("Update to lhwmon %1?").arg(updates_->version()),
+                  QMessageBox::Cancel, this);
+  QString text = tr("The new version is downloaded from GitHub, its signature is checked, then it takes the place of "
+                    "%1 and lhwmon starts again. The current version stays next to it as %2.")
+                     .arg(QFileInfo(updater_->file()).fileName(), QFileInfo(updater_->backup()).fileName());
+  if (privileges_->state() == Privileges::State::Elevated && !privileges_->runningAsRoot())
+    text += QStringLiteral("\n\n") +
+            tr("Fans go back to how the firmware runs them until you give administrator access again.");
+  box.setInformativeText(text);
+  box.setTextFormat(Qt::PlainText);
+  auto* ok = box.addButton(tr("Update and restart"), QMessageBox::AcceptRole);
+  box.setDefaultButton(ok);
+  box.exec();
+  if (box.clickedButton() == ok) updater_->start(updates_->version(), *update);
+}
+
+void MainWindow::onUpdateReady() {
+  // Nothing under way is cut short: then the user says when.
+  if (const QString busy = busyWith(); !busy.isEmpty()) {
+    statusBar()->showMessage(
+        busy + QLatin1Char(' ') + tr("The update is ready: restart from the bell when it is done."), 15000);
+    return;
+  }
+  finishUpdate();
+}
+
+void MainWindow::finishUpdate() {
+  if (const QString busy = busyWith(); !busy.isEmpty()) {
+    if (QMessageBox::question(this, tr("Update"), busy + QLatin1Char(' ') + tr("Stop it and restart now?")) !=
+        QMessageBox::Yes)
+      return;
+  }
+  QString error;
+  if (!updater_->install(&error)) {
+    if (!error.isEmpty()) QMessageBox::warning(this, tr("Update"), error);
+    return;
+  }
+  if (updater_->extractAndRun()) qputenv("APPIMAGE_EXTRACT_AND_RUN", "1");
+  app::requestRestart();
+  desktop_->quit();
 }
 
 void MainWindow::addPage(const Page& page) {

@@ -141,3 +141,7 @@ QString UpdateChecker::fileUrl() const {
   const auto* a = lhw::updateAsset(latest_, kind_, os_, QSysInfo::buildCpuArchitecture().toStdString());
   return a ? QString::fromStdString(a->url) : QString();
 }
+
+std::optional<lhw::SelfUpdate> UpdateChecker::selfUpdate() const {
+  return lhw::selfUpdate(latest_, kind_, QSysInfo::buildCpuArchitecture().toStdString());
+}
