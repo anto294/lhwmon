@@ -220,6 +220,10 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.matrix-config.outputs.packages) }}
+    env:
+      # For the Ubuntu containers: the mirror beside GitHub's computers, the
+      # one the runners themselves use (ci/apt-mirror.sh).
+      APT_MIRROR: http://azure.archive.ubuntu.com/ubuntu
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -236,13 +240,13 @@ jobs:
             rpm) args=("${{ matrix.suffix }}" "$snapshot") ;;
             aur) if [ -z "$snapshot" ]; then args=(release); else args=(); fi ;;
           esac
-          docker run --rm -v "$PWD:/src" -w /src "${{ matrix.image }}" \
+          docker run --rm -e APT_MIRROR -v "$PWD:/src" -w /src "${{ matrix.image }}" \
             bash ci/build-${{ matrix.kind }}.sh "${args[@]}"
 
       - name: Install and run in a fresh container
         run: |
           pkg=$(find dist -name '*.deb' -o -name '*.rpm' -o -name '*.pkg.tar.zst' | head -n1)
-          docker run --rm -v "$PWD:/src" -w /src "${{ matrix.image }}" \
+          docker run --rm -e APT_MIRROR -v "$PWD:/src" -w /src "${{ matrix.image }}" \
             bash ci/test-package.sh "$pkg"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

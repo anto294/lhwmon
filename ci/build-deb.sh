@@ -12,6 +12,7 @@ suffix="$1"
 snapshot="${2:-}"
 export DEBIAN_FRONTEND=noninteractive
 
+ci/apt-mirror.sh
 apt-get update
 apt-get install -y --no-install-recommends \
   build-essential devscripts equivs lintian git ca-certificates
