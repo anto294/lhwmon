@@ -104,7 +104,10 @@ jobs:
         if: always()
         with:
           name: tidy
-          path: tidy*.txt
+          # The full log says which file and path each finding comes from.
+          path: |
+            tidy-findings.txt
+            tidy.log
 
   cppcheck:
     name: cppcheck
