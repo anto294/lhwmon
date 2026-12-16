@@ -14,6 +14,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
   its name. A test, a recording or a fan calibration under way is never cut
   short: lhwmon then waits for you to choose the moment.
 - Releases carry `SHA256SUMS.sig`, the Ed25519 signature of `SHA256SUMS`.
+- The files of a release carry a signed build provenance: `gh attestation
+  verify` tells that this repository built them, from that tag.
 
 ### Fixed
 
