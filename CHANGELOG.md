@@ -32,6 +32,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 - `SHA256SUMS` lists the `.deb` packages with the names they are downloaded
   with.
+- AppImage: the check for updates works on every distribution. Up to 0.7.0
+  it failed ("TLS initialization failed") wherever OpenSSL is newer than
+  the one of Ubuntu 24.04, so there the bell never lit up.
 - AppImage: restarting from Settings (a new language, a reset) no longer
   leaves the previous copy's mount behind.
 

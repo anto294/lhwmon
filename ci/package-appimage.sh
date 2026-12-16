@@ -126,8 +126,24 @@ PATH="$tools_dir:$PATH" "$tools_dir/linuxdeploy" \
   --executable "$appdir/usr/bin/lhwmon-helper" \
   --desktop-file "$repo_root/packaging/linux/$app_id.desktop" \
   --icon-file "$workdir/$app_id.png" \
-  --plugin qt \
-  --output appimage
+  --plugin qt
+
+# OpenSSL, whole or not at all. libcrypto comes along for other libraries, but
+# Qt opens libssl by itself, so linuxdeploy does not see it: Qt would take the
+# system's, which asks for the libcrypto of its own version and is refused
+# where that is another one. The names without a version are what Qt tries
+# first: with them here it never mixes these with the system's.
+for crypto in "$appdir"/usr/lib/libcrypto.so.*; do
+  [ -e "$crypto" ] || continue
+  soversion="${crypto##*.so.}"
+  ssl="$(ldconfig -p | awk -v name="libssl.so.$soversion" '$1 == name && !found { print $NF; found = 1 }')"
+  [ -n "$ssl" ] || { echo "no libssl.so.$soversion to go with $(basename "$crypto")" >&2; exit 1; }
+  "$tools_dir/linuxdeploy" --appdir "$appdir" --library "$ssl"
+  ln -s "libssl.so.$soversion" "$appdir/usr/lib/libssl.so"
+  ln -s "libcrypto.so.$soversion" "$appdir/usr/lib/libcrypto.so"
+done
+
+"$tools_dir/linuxdeploy" --appdir "$appdir" --output appimage
 cd - >/dev/null
 
 mv "$workdir"/lhwmon*.AppImage "dist/${out_name}.AppImage"
