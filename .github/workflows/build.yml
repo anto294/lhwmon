@@ -267,6 +267,12 @@ jobs:
           mkdir -p release
           find artifacts -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" \
             -o -name "*.pkg.tar.zst" -o -name "*-aur.tar.gz" \) -exec cp {} release/ \;
+          # GitHub turns the ~ of the .deb versions into a dot: rename them
+          # first, so SHA256SUMS lists the names people download.
+          for f in release/*~*; do
+            [ -e "$f" ] || continue
+            mv -- "$f" "${f//\~/.}"
+          done
           # Checksums to verify a download against: sha256sum -c SHA256SUMS
           (cd release && sha256sum -- * > SHA256SUMS)
           ls -l release
