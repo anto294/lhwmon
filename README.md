@@ -349,7 +349,8 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--serve-new-token` | With `--serve`: make a new token, replacing the old |
 | `--check-update` | Ask GitHub whether a newer version is out, print the answer, then quit: exit code 0 up to date, 1 a newer version is out, 2 it could not be checked |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
-| `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |
+| `--debug-file <file>` | Write what the kernel says about the hardware to a text file (`-`: the terminal) to attach to a problem report, then quit; identifiers are left out |
+| `--sysroot <path>` | Read another machine: `/sys` and `/proc` under a directory, or a file written by `--debug-file` (testing) |
 | `--window-size <WxH>` | Initial window size, e.g. `1320x860` |
 
 ### Remote monitoring
@@ -428,6 +429,13 @@ button at the top of this page. Bug reports and ideas are welcome in the
 [issues](https://github.com/anto294/lhwmon/issues); **About** in the app
 (the version number at the bottom of the sidebar) copies the system
 details a report needs.
+
+When a reading is missing or wrong, attach a **debug file** (on the Report
+page, or `lhwmon --debug-file debug.txt`): what the kernel says about the
+hardware, as plain text you can read first, without serial numbers,
+addresses or names. `lhwmon --sysroot debug.txt` opens it on another
+computer as if it were that machine, so the problem can be fixed, and
+covered by a test, without having the hardware.
 
 ## License
 

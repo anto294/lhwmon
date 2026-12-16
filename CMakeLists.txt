@@ -39,6 +39,7 @@ add_library(lhwcore STATIC
     src/core/Edid.cpp
     src/core/Storage.cpp
     src/core/Network.cpp
+    src/core/DebugFile.cpp
     src/core/DeviceTree.cpp
     src/core/Power.cpp
     src/core/OsInfo.cpp

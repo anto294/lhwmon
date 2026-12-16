@@ -147,10 +147,20 @@ Ask GitHub whether a newer lhwmon is out, print the answer, then quit.
 Nothing is downloaded or installed, and nothing about the computer is
 sent. The window asks the same once a day, unless turned off in Settings.
 .TP
-.BI \-\-sysroot " dir"
-Read
+.BI \-\-debug\-file " file"
+Write what the kernel says about this machine's hardware to a text file, to
+attach to a problem report, then quit;
+.B \-
+writes to the terminal. Serial numbers, MAC addresses, UUIDs, the host name,
+network addresses, mount points and the names of USB and wireless devices
+are left out. Nothing is sent anywhere.
+.TP
+.BI \-\-sysroot " path"
+Read another machine instead of this one:
 .IR /sys " and " /proc
-under this directory instead (testing).
+under this directory, or a file written by
+.B \-\-debug\-file
+(testing).
 .SH EXIT STATUS
 .TP
 .B 0

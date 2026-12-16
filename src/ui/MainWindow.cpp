@@ -28,6 +28,7 @@
 #include "BenchmarkPage.h"
 #include "BoardPage.h"
 #include "Channels.h"
+#include "DebugFile.h"
 #include "Desktop.h"
 #include "DesktopPage.h"
 #include "DevicesPage.h"
@@ -235,7 +236,8 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
            tr("Patterns for brightness, contrast, gamma, geometry, dead pixels and motion"), QStringLiteral("display"),
            tr("Tools"), scrolled(monitorTest_)});
   report_ = new ReportPage(
-      [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); });
+      [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); },
+      [fs = sampler_->fs()] { return lhw::formatDebugFile(lhw::collectDebugFile(fs), LHWMON_VERSION); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
            QStringLiteral("report"), tr("Tools"), scrolled(report_)});
   settings_ = new SettingsPage(sensorPrefs_, logger_, updates_);

@@ -3,13 +3,16 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QPointer>
+#include <QSaveFile>
 #include <QScreen>
 #include <QSocketNotifier>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QTranslator>
 #include <cstdio>
@@ -21,6 +24,7 @@
 #include <vector>
 
 #include "AppSettings.h"
+#include "DebugFile.h"
 #include "Hwmon.h"
 #include "PciIds.h"
 #include "Report.h"
@@ -121,15 +125,16 @@ int main(int argc, char* argv[]) {
   const std::string activationToken = std::getenv("XDG_ACTIVATION_TOKEN") ? std::getenv("XDG_ACTIVATION_TOKEN") : "";
 
   // --serve runs with no window: no display needed, as on a server. Nor
-  // do --version, --help and --check-update, which print and quit before any
-  // window.
+  // do --version, --help, --check-update and --debug-file, which do their
+  // part and quit before any window.
   bool headless = false;
   for (int i = 1; i < argc; i++) {
     const char* a = argv[i];
     if (std::strcmp(a, "--") == 0) break;
     if (std::strcmp(a, "--serve") == 0 || std::strncmp(a, "--serve=", 8) == 0) headless = true;
-    for (const char* info : {"-v", "--version", "-h", "--help", "-?", "--check-update"})
+    for (const char* info : {"-v", "--version", "-h", "--help", "-?", "--check-update", "--debug-file"})
       if (std::strcmp(a, info) == 0) headless = true;
+    if (std::strncmp(a, "--debug-file=", 13) == 0) headless = true;
   }
   // Without one, Qt would abort (and dump core) on opening the window.
   if (!headless && !hasDisplay(argc, argv)) {
@@ -189,8 +194,17 @@ int main(int argc, char* argv[]) {
       QApplication::translate("main", "Save a PNG of the window after a few samples, then quit."),
       QStringLiteral("file"));
   QCommandLineOption rootOpt(QStringLiteral("sysroot"),
-                             QApplication::translate("main", "Read /sys and /proc under this directory (testing)."),
-                             QStringLiteral("dir"));
+                             QApplication::translate("main",
+                                                     "Read another machine: /sys and /proc under this directory, or a "
+                                                     "file written by --debug-file (testing)."),
+                             QStringLiteral("path"));
+  QCommandLineOption debugOpt(
+      QStringLiteral("debug-file"),
+      QApplication::translate("main",
+                              "Write what the kernel says about this machine's hardware to a text file (- for the "
+                              "terminal) to attach to a problem report, then quit. Serial numbers, addresses and other "
+                              "identifiers are left out."),
+      QStringLiteral("file"));
   QCommandLineOption intervalOpt(
       QStringLiteral("interval"),
       QApplication::translate("main",
@@ -258,7 +272,7 @@ int main(int argc, char* argv[]) {
   QCommandLineOption newTokenOpt(QStringLiteral("serve-new-token"),
                                  QApplication::translate("main", "With --serve: make a new token, replacing the old."));
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
-                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt, updateOpt, themeOpt});
+                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt, updateOpt, themeOpt, debugOpt});
   cli.process(app);
   if (cli.isSet(versionOpt)) cli.showVersion();
   if (cli.isSet(helpOpt)) cli.showHelp(0);
@@ -283,6 +297,43 @@ int main(int argc, char* argv[]) {
                 qPrintable(QApplication::translate("main", "lhwmon %1 is available.").arg(updates.version())),
                 qPrintable(updates.fileUrl().isEmpty() ? updates.pageUrl() : updates.fileUrl()));
     return 1;
+  }
+
+  // A debug file takes the place of the machine: laid out in a temporary
+  // folder that goes away at the end.
+  std::string sysroot = cli.value(rootOpt).toStdString();
+  std::unique_ptr<QTemporaryDir> debugTree;
+  if (QFileInfo(cli.value(rootOpt)).isFile()) {
+    QFile in(cli.value(rootOpt));
+    std::string error;
+    std::optional<lhw::DebugFile> content;
+    if (in.open(QIODevice::ReadOnly))
+      content = lhw::parseDebugFile(in.readAll().toStdString(), &error);
+    else
+      error = in.errorString().toStdString();
+    debugTree = std::make_unique<QTemporaryDir>();
+    sysroot = debugTree->path().toStdString();
+    if (content && !debugTree->isValid()) error = debugTree->errorString().toStdString();
+    if (!content || !debugTree->isValid() || !lhw::unpackDebugFile(*content, sysroot, &error)) {
+      std::fprintf(stderr, "%s: %s\n", qPrintable(cli.value(rootOpt)), error.c_str());
+      return 2;
+    }
+  }
+  if (cli.isSet(debugOpt)) {
+    const std::string text = lhw::formatDebugFile(lhw::collectDebugFile(lhw::SysFs(sysroot)), LHWMON_VERSION);
+    const QString file = cli.value(debugOpt);
+    if (file == QLatin1String("-")) return std::fwrite(text.data(), 1, text.size(), stdout) == text.size() ? 0 : 1;
+    QSaveFile out(file);
+    const QByteArray data = QByteArray::fromStdString(text);
+    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit()) {
+      std::fprintf(stderr, "%s: %s\n", qPrintable(file), qPrintable(out.errorString()));
+      return 1;
+    }
+    std::printf(
+        "%s\n",
+        qPrintable(
+            QApplication::translate("main", "Written to %1. Read it before sharing it: it is plain text.").arg(file)));
+    return 0;
   }
 
   // One window per user: a second start brings the first one forward (on
@@ -321,17 +372,19 @@ int main(int argc, char* argv[]) {
     theme::apply(static_cast<QApplication&>(app), themeChoice);
   }
 
-  const lhw::SysFs fs(cli.value(rootOpt).toStdString());
+  const lhw::SysFs fs(sysroot);
   // pci.ids / usb.ids: the distro's copy first; the AppImage carries its
   // own under usr/share/lhwmon next to the binary for systems without them.
-  auto loadIds = [&fs](std::vector<std::string> paths, const QString& bundled) {
+  // A debug file has none: this machine's serve as well.
+  const lhw::SysFs idsFrom(debugTree ? std::string() : sysroot);
+  auto loadIds = [&idsFrom](std::vector<std::string> paths, const QString& bundled) {
     lhw::IdDatabase ids;
     // The bundled copy is an absolute host path, outside any --sysroot.
-    if (fs.root().empty())
+    if (idsFrom.root().empty())
       paths.push_back(QDir(QApplication::applicationDirPath())
                           .filePath(QStringLiteral("../share/lhwmon/") + bundled)
                           .toStdString());
-    ids.loadFirst(fs, paths);
+    ids.loadFirst(idsFrom, paths);
     return ids;
   };
   const lhw::IdDatabase pciIds = loadIds(lhw::defaultPciIdsPaths(), QStringLiteral("pci.ids"));

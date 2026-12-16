@@ -214,7 +214,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [fuzz_http, fuzz_helper, fuzz_binary, fuzz_text]
+        target: [fuzz_http, fuzz_helper, fuzz_binary, fuzz_text, fuzz_debugfile]
     steps:
       - uses: actions/checkout@v7
 
@@ -247,6 +247,8 @@ jobs:
               printf '\x0cMemTotal: 16000000 kB\nMemAvailable: 8000000 kB\n' > corpus/meminfo
               printf '\x0f/dev/sda1 / ext4 rw,relatime 0 0\n' > corpus/mounts
               printf '\x188086  Intel Corporation\n\t1234  Device\n\t\t1043 8694  Sub\n' > corpus/pciids ;;
+            fuzz_debugfile)
+              printf 'lhwmon debug file 1\n# x\ntext /sys/a/b\n|1\n|2\nhex /sys/a/c\n|00ff\nlink /sys/d\n|/sys/a\ndir /sys/e\nunreadable /proc/f\n' > corpus/file ;;
           esac
 
       - name: Fuzz

@@ -1,0 +1,33 @@
+name: Wrong or missing reading
+description: A sensor, fan, drive or any other hardware detail is missing, wrong or badly named
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Which reading, what lhwmon shows, and what it should be (from the firmware screens, for example).
+    validations:
+      required: true
+  - type: textarea
+    id: debug
+    attributes:
+      label: Debug file
+      description: >-
+        In lhwmon, open Report and choose "Save debug file…" (or run
+        `lhwmon --debug-file debug.txt`), then drag the file here. It is plain
+        text with what the kernel says about the hardware; serial numbers,
+        addresses and names are left out. Have a look at it first if you like.
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: System details
+      description: About lhwmon (the version number at the bottom of the sidebar), then "Copy system details".
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot, the motherboard or laptop model, what another program shows.

@@ -14,6 +14,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
   by itself; Settings turns the check off.
 - `--check-update` asks from a terminal (exit code 1: a newer version).
 - Packages for openSUSE Tumbleweed and Leap 16.0, x86_64 and arm64.
+- Debug file, for when a reading is missing or wrong: what the kernel says
+  about the hardware in one text file to attach to a report, saved from the
+  Report page or with `--debug-file`. Serial numbers, addresses and names
+  are left out, and lhwmon sends nothing by itself. `--sysroot` opens it as
+  if it were that machine.
 - Stability test: a graphics memory test (`--stability gpu-memory`, or the
   "Graphics memory" load in a custom test) fills the card's memory with
   patterns and reads them back.

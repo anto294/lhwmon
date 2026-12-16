@@ -1,7 +1,7 @@
 # libFuzzer targets for the parsers that read data from outside the app:
 # HTTP requests from the network, the helper's request lines, binary blobs
-# from devices (EDID, SPD, SMART, EFI, wtmp, netlink) and text from /sys,
-# /proc and /etc. Clang only; built by the audit workflow, not by default.
+# from devices (EDID, SPD, SMART, EFI, wtmp, netlink), text from /sys, /proc
+# and /etc, and debug files sent by other people. Clang only; built by the audit workflow, not by default.
 #
 #   cmake -S . -B build-fuzz -DCMAKE_CXX_COMPILER=clang++ -DLHWMON_BUILD_APP=OFF \
 #         -DBUILD_TESTING=OFF -DLHWMON_BUILD_FUZZERS=ON
@@ -14,7 +14,7 @@ set(LHWMON_FUZZ_FLAGS -fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-
 target_compile_options(lhwcore PRIVATE ${LHWMON_FUZZ_FLAGS})
 target_link_options(lhwcore PUBLIC -fsanitize=address,undefined)
 
-foreach(target fuzz_http fuzz_helper fuzz_binary fuzz_text)
+foreach(target fuzz_http fuzz_helper fuzz_binary fuzz_text fuzz_debugfile)
     add_executable(${target} ${target}.cpp)
     target_compile_options(${target} PRIVATE ${LHWMON_FUZZ_FLAGS})
     target_link_options(${target} PRIVATE -fsanitize=fuzzer,address,undefined)

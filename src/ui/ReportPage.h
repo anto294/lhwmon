@@ -3,6 +3,7 @@
 #include <QList>
 #include <QWidget>
 #include <functional>
+#include <string>
 
 #include "Report.h"
 
@@ -20,7 +21,10 @@ class ReportPage : public QWidget {
  public:
   // `make` builds a report of the given parts (all when empty).
   using Maker = std::function<lhw::Report(const QStringList& parts)>;
-  explicit ReportPage(Maker make, QWidget* parent = nullptr);
+  // `debugFile` writes the debug file (core/DebugFile.h); called on
+  // another thread.
+  using DebugMaker = std::function<std::string()>;
+  ReportPage(Maker make, DebugMaker debugFile, QWidget* parent = nullptr);
   void setExpert(bool expert);
 
   // The report as the options stand, written out.
@@ -30,10 +34,12 @@ class ReportPage : public QWidget {
   lhw::ReportFormat format() const;
   QStringList selectedParts() const;
   void save();
+  void saveDebugFile();
   void saveSettings() const;
   void updatePreview();
 
   Maker make_;
+  DebugMaker debugFile_;
   bool expert_ = false;
   QComboBox* format_;
   QCheckBox* privacy_;
@@ -41,6 +47,8 @@ class ReportPage : public QWidget {
   QList<QCheckBox*> parts_;
   QPushButton* copy_;
   QLabel* status_;
+  QPushButton* debugButton_;
+  QLabel* debugStatus_;
   QWidget* previewCard_;
   QPlainTextEdit* preview_;
 };

@@ -1,0 +1,27 @@
+name: Something does not work
+description: lhwmon crashes, freezes or does the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: What you did, what happened, what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: system
+    attributes:
+      label: System details
+      description: About lhwmon (the version number at the bottom of the sidebar), then "Copy system details". If it does not start, the distribution, the desktop and how it was installed.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: >-
+        A screenshot, what lhwmon prints when started from a terminal, or a
+        debug file (Report, "Save debug file…") when it has to do with the
+        hardware.

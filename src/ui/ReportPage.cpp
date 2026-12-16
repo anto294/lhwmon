@@ -19,9 +19,11 @@
 #include <QScrollBar>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QThread>
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <memory>
 
 #include "ReportBuilder.h"
 #include "Theme.h"
@@ -50,7 +52,8 @@ const char* extensionOf(lhw::ReportFormat f) {
 
 }  // namespace
 
-ReportPage::ReportPage(Maker make, QWidget* parent) : QWidget(parent), make_(std::move(make)) {
+ReportPage::ReportPage(Maker make, DebugMaker debugFile, QWidget* parent)
+    : QWidget(parent), make_(std::move(make)), debugFile_(std::move(debugFile)) {
   const auto& c = theme::colors();
   auto* v = new QVBoxLayout(this);
   v->setContentsMargins(0, 0, 0, 0);
@@ -120,6 +123,36 @@ ReportPage::ReportPage(Maker make, QWidget* parent) : QWidget(parent), make_(std
   buttons->addWidget(status_, 1);
   card->body()->addLayout(buttons);
   v->addWidget(card);
+
+  auto* debug = new SectionCard(QStringLiteral("diagnose"), tr("Something wrong? A debug file"));
+  debug->body()->addWidget(
+      faint(tr("A reading missing, wrong or with an odd name? This file holds what the system says about the hardware, "
+               "so that the problem can be seen without having this computer. Attach it to your report on GitHub: "
+               "lhwmon sends nothing by itself. Serial numbers, addresses and names are left out; it is plain text, "
+               "so you can read it first.")));
+  auto* dh = new QHBoxLayout;
+  dh->setSpacing(8);
+  debugButton_ = new QPushButton(tr("Save debug file…"));
+  debugButton_->setCursor(Qt::PointingHandCursor);
+  auto* issue = new QPushButton(tr("Report a problem"));
+  issue->setCursor(Qt::PointingHandCursor);
+  issue->setToolTip(tr("Opens the project's page on GitHub in the browser"));
+  debugStatus_ = new QLabel;
+  debugStatus_->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
+  debugStatus_->setTextFormat(Qt::RichText);
+  debugStatus_->setTextInteractionFlags(Qt::LinksAccessibleByMouse);
+  debugStatus_->setWordWrap(true);
+  dh->addWidget(debugButton_);
+  dh->addWidget(issue);
+  dh->addWidget(debugStatus_, 1);
+  debug->body()->addLayout(dh);
+  v->addWidget(debug);
+  connect(debugButton_, &QPushButton::clicked, this, &ReportPage::saveDebugFile);
+  connect(issue, &QPushButton::clicked, this, [] {
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/anto294/lhwmon/issues/new/choose")));
+  });
+  connect(debugStatus_, &QLabel::linkActivated, this,
+          [](const QString& link) { QDesktopServices::openUrl(QUrl::fromLocalFile(link)); });
 
   auto* previewCard = new SectionCard(QStringLiteral("search"), tr("Preview"));
   previewCard_ = previewCard;
@@ -245,4 +278,33 @@ void ReportPage::save() {
   settings.setValue(QStringLiteral("report/folder"), QFileInfo(file).absolutePath());
   status_->setText(
       tr("Saved as %1. <a href=\"%2\">Open</a>").arg(QFileInfo(file).fileName().toHtmlEscaped(), file.toHtmlEscaped()));
+}
+
+void ReportPage::saveDebugFile() {
+  QString dir = QSettings().value(QStringLiteral("report/folder")).toString();
+  if (dir.isEmpty() || !QDir(dir).exists()) dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+  const QString name =
+      QStringLiteral("lhwmon-debug-%1.txt").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmm")));
+  QString file =
+      QFileDialog::getSaveFileName(this, tr("Save debug file"), QDir(dir).filePath(name), tr("Text files (*.txt)"));
+  if (file.isEmpty()) return;
+  if (QFileInfo(file).suffix().isEmpty()) file += QStringLiteral(".txt");  // what GitHub accepts
+  debugButton_->setEnabled(false);
+  debugStatus_->setText(tr("Reading the hardware…"));
+  // Some sensors and memory modules take their time to answer.
+  auto text = std::make_shared<std::string>();
+  QThread* worker = QThread::create([make = debugFile_, text] { *text = make(); });
+  connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+  connect(worker, &QThread::finished, this, [this, file, text] {
+    debugButton_->setEnabled(true);
+    QSaveFile out(file);
+    const QByteArray data = QByteArray::fromStdString(*text);
+    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit()) {
+      debugStatus_->setText(tr("Could not save %1: %2").arg(file.toHtmlEscaped(), out.errorString().toHtmlEscaped()));
+      return;
+    }
+    debugStatus_->setText(tr("Saved as %1. <a href=\"%2\">Open</a>")
+                              .arg(QFileInfo(file).fileName().toHtmlEscaped(), file.toHtmlEscaped()));
+  });
+  worker->start();
 }

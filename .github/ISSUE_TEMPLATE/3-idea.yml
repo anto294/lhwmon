@@ -1,0 +1,11 @@
+name: Idea
+description: Something lhwmon could do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you would like to do with it, rather than only how it should look.
+    validations:
+      required: true
