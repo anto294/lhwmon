@@ -32,11 +32,12 @@ lhwmon --version
 lhwmon --help >/dev/null
 
 # The check for updates reaches GitHub over https (any answer from it will
-# do: shared runners are often over its limit of requests).
+# do: shared runners are often over its limit of requests, and it has its
+# own bad moments).
 answer=$(lhwmon --check-update 2>&1) || true
 echo "$answer"
 case "$answer" in
-  *"up to date"* | *"is available"* | *"HTTP 403"* | *"HTTP 429"*) ;;
+  *"up to date"* | *"is available"* | *"HTTP 403"* | *"HTTP 429"* | *"HTTP 5"??*) ;;
   *) echo "the check for updates does not work" >&2; exit 1 ;;
 esac
 
