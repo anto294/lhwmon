@@ -228,9 +228,9 @@ or newer (Ubuntu 24.04+, Debian 13+, Fedora 40+, openSUSE Tumbleweed, Arch,
 `--appimage-extract-and-run`.
 
 Every release also lists the SHA-256 of each file in `SHA256SUMS`; check a
-download with `sha256sum -c SHA256SUMS --ignore-missing`. From the release
-after 0.7.0, GitHub also signs where the files come from: `gh attestation
-verify <file> --repo anto294/lhwmon` tells that this repository built it.
+download with `sha256sum -c SHA256SUMS --ignore-missing`. From 0.8.0 on,
+GitHub also signs where the files come from: `gh attestation verify <file>
+--repo anto294/lhwmon` tells that this repository built it.
 
 ### Package repository
 
