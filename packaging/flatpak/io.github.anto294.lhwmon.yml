@@ -1,5 +1,5 @@
 # Flatpak build of lhwmon, published to the project's own repository
-# (https://anto294.github.io/lhwmon/) by .github/workflows/flatpak.yml.
+# (https://packages.drsprojects.app) from the releases.
 #
 # Local build, from the repository root:
 #   flatpak run org.flatpak.Builder --user --install --force-clean \

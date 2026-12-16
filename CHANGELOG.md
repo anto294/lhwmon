@@ -16,6 +16,12 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Releases carry `SHA256SUMS.sig`, the Ed25519 signature of `SHA256SUMS`.
 - The files of a release carry a signed build provenance: `gh attestation
   verify` tells that this repository built them, from that tag.
+- Releases carry the Flatpak too, for x86_64 and aarch64.
+
+### Changed
+
+- The Flatpak repository is at <https://packages.drsprojects.app>, with the
+  packages for `apt`, `dnf` and `pacman`, and no longer on GitHub Pages.
 
 ### Fixed
 

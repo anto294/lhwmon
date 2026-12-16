@@ -247,9 +247,14 @@ jobs:
           name: lhwmon-${{ matrix.suffix }}-${{ matrix.arch }}-package
           path: dist/*
 
+  flatpak:
+    name: Flatpak
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/flatpak.yml
+
   release:
     name: Publish draft release
-    needs: [linux-appimage, packages]
+    needs: [linux-appimage, packages, flatpak]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -268,7 +273,7 @@ jobs:
         run: |
           mkdir -p release
           find artifacts -type f \( -name "*.AppImage" -o -name "*.deb" -o -name "*.rpm" \
-            -o -name "*.pkg.tar.zst" -o -name "*-aur.tar.gz" \) -exec cp {} release/ \;
+            -o -name "*.pkg.tar.zst" -o -name "*-aur.tar.gz" -o -name "*.flatpak" \) -exec cp {} release/ \;
           # GitHub turns the ~ of the .deb versions into a dot: rename them
           # first, so SHA256SUMS lists the names people download.
           for f in release/*~*; do
@@ -301,6 +306,7 @@ jobs:
             release/*.rpm
             release/*.pkg.tar.zst
             release/*-aur.tar.gz
+            release/*.flatpak
             release/SHA256SUMS
 
       # The same provenance as a file of the release, to check it without
