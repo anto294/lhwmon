@@ -161,3 +161,14 @@ TEST(errno_text_is_the_message) {
   CHECK(lhw::errnoText(ENOENT) != lhw::errnoText(EACCES));
   CHECK(!lhw::errnoText(99999).empty());
 }
+
+TEST(valid_utf8_replaces_only_bad_bytes) {
+  const std::string bad = "\xef\xbf\xbd";
+  for (const char* good : {"", "plain", "\xc3\xa8", "\xe2\x82\xac", "\xf0\x9f\x94\x94", "\xed\x9f\xbf"})
+    CHECK_EQ(lhw::validUtf8(good), std::string(good));
+  CHECK_EQ(lhw::validUtf8("caf\xe9"), "caf" + bad);                     // Latin-1
+  CHECK_EQ(lhw::validUtf8("\xe2\x82"), bad + bad);                      // cut short
+  CHECK_EQ(lhw::validUtf8("\xc0\xaf"), bad + bad);                      // overlong
+  CHECK_EQ(lhw::validUtf8("\xed\xa0\x80"), bad + bad + bad);            // surrogate
+  CHECK_EQ(lhw::validUtf8("\xf4\x90\x80\x80"), bad + bad + bad + bad);  // past the last character
+}

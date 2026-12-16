@@ -17,6 +17,11 @@ std::vector<RaplZone> readRaplZones(const SysFs& fs) {
   return out;
 }
 
+namespace {
+constexpr double kMaxWrapSeconds = 65;
+constexpr double kMaxWrapWatts = 1000;
+}  // namespace
+
 std::optional<double> RaplMeter::packageWatts(const std::vector<RaplZone>& zones,
                                               const std::map<std::string, uint64_t>& energy, double seconds) {
   std::optional<double> watts;
@@ -28,13 +33,18 @@ std::optional<double> RaplMeter::packageWatts(const std::vector<RaplZone>& zones
       auto before = prev_.find(z.id);
       if (now == energy.end() || before == prev_.end()) continue;
       uint64_t delta;
-      if (now->second >= before->second)
+      const bool back = now->second < before->second;
+      if (!back)
         delta = now->second - before->second;
       else if (z.maxRangeUj > before->second)
         delta = z.maxRangeUj - before->second + now->second;  // wrapped
       else
         continue;
-      watts = watts.value_or(0) + static_cast<double>(delta) / 1e6 / dt;
+      const double w = static_cast<double>(delta) / 1e6 / dt;
+      // A sleep starts the counter from zero: that is not a wrap, and taken
+      // for one it would show a power no processor draws.
+      if (back && (dt > kMaxWrapSeconds || w > kMaxWrapWatts)) continue;
+      watts = watts.value_or(0) + w;
     }
   }
   prev_ = energy;

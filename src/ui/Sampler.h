@@ -168,7 +168,10 @@ class Sampler : public QObject {
 
  private:
   void tick();
-  void readHealth(const std::shared_ptr<lhw::priv::HelperClient>& helper, qint64 now);
+  // Goes on with the round of drive health requests, a little at each tick.
+  void readHealth(lhw::priv::HelperClient& helper, qint64 monotonicMs, qint64 now);
+  static void storeHealth(DriveHealthReading& r, const lhw::Drive& d, const std::optional<std::string>& payload,
+                          std::string error, qint64 now);
 
   const lhw::SysFs fs_;
   const std::vector<lhw::Chip> chips_;
@@ -184,6 +187,9 @@ class Sampler : public QObject {
   std::vector<lhw::MountedFs> filesystems_;
   std::vector<lhw::DriveActivityMeter> driveMeters_;
   std::vector<DriveHealthReading> health_;
+  size_t healthNext_ = 0;  // the drive being asked; past the last: no round under way
+  std::optional<uint64_t> healthJob_;
+  qint64 healthAsked_ = 0;
   qint64 lastHealth_ = std::numeric_limits<qint64>::min() / 2;  // boot clock
   lhw::SteadyWallClock wallClock_;
   std::vector<lhw::NetInterface> nets_;

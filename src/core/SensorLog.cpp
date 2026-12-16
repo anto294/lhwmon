@@ -98,7 +98,8 @@ bool isLogName(const std::string& name, const std::string& prefix, const std::st
   }
   const std::string rest = name.substr(prefix.size() + 20, name.size() - prefix.size() - 20 - ext.size());
   if (rest.empty()) return true;
-  return rest.size() >= 2 && rest[0] == '-' && rest.find_first_not_of("0123456789", 1) == std::string::npos;
+  return rest.size() >= 2 && rest.size() <= 10 && rest[0] == '-' &&
+         rest.find_first_not_of("0123456789", 1) == std::string::npos;
 }
 
 }  // namespace

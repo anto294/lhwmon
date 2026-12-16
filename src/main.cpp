@@ -353,7 +353,9 @@ int main(int argc, char* argv[]) {
   }
   // --interval for this run only; otherwise the one chosen in Settings.
   bool okInterval = false;
-  int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), 60000);
+  // The window's fan curves and safety stops follow it too: 5 s at most
+  // there, as in Settings.
+  int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), headless ? 60000 : 5000);
   if (!cli.isSet(intervalOpt) || !okInterval) {
     interval = app::refreshInterval();
     okInterval = true;

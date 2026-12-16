@@ -4,6 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -168,7 +169,8 @@ class StressEngine {
   static bool pinTo(int cpu);
   // Variable load: whether this moment is a resting one.
   bool resting() const;
-  bool checked(int index, StressKind kind, uint64_t key, uint64_t got, double error, double limit, WorkerState& w);
+  bool checked(int index, StressKind kind, uint64_t key, uint64_t got, double error, double limit, WorkerState& w,
+               const std::function<uint64_t()>& again);
   bool runRound(int index, StressKind kind, uint64_t round, WorkerState& w);
   void report(const StressError& e, uint64_t count);
 

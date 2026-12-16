@@ -18,6 +18,8 @@
 #include <cstdio>
 #include <cstring>
 #include <sstream>
+#include <system_error>
+#include <thread>
 
 #include "DiskBench.h"
 #include "Smart.h"
@@ -241,11 +243,9 @@ int openDevice(const SysFs& fs, const std::string& name, bool block, std::string
   return fd;
 }
 
-}  // namespace
-
-std::string Executor::readNvmeHealth(const std::string& controller) const {
+std::string readNvmeHealth(const SysFs& fs, const std::string& controller) {
   std::string e;
-  const int fd = openDevice(fs_, controller, false, &e);
+  const int fd = openDevice(fs, controller, false, &e);
   if (fd < 0) return err(e);
   std::vector<uint8_t> page(512);
   nvme_admin_cmd cmd{};
@@ -263,9 +263,9 @@ std::string Executor::readNvmeHealth(const std::string& controller) const {
   return "ok " + toHex(page);
 }
 
-std::string Executor::readAtaSmart(const std::string& disk) const {
+std::string readAtaSmart(const SysFs& fs, const std::string& disk) {
   std::string e;
-  const int fd = openDevice(fs_, disk, true, &e);
+  const int fd = openDevice(fs, disk, true, &e);
   if (fd < 0) return err(e);
   // ATA PASS-THROUGH (16), PIO data-in, one 512-byte sector: SMART READ
   // DATA (feature D0h), then READ THRESHOLDS (D1h).
@@ -326,15 +326,15 @@ std::string Executor::readAtaSmart(const std::string& disk) const {
   return "ok " + toHex(data) + (thresholds.empty() ? std::string() : " " + toHex(thresholds));
 }
 
-std::string Executor::diskRead(const std::string& disk, const std::string& test, int ms, uint64_t start) const {
+std::string diskRead(const SysFs& fs, const std::string& disk, const std::string& test, int ms, uint64_t start) {
   // A whole drive the kernel knows, opened read-only: nothing is written.
-  if (!fs_.exists("/sys/block/" + disk)) return err("no such drive");
+  if (!fs.exists("/sys/block/" + disk)) return err("no such drive");
   std::string e;
-  DiskTarget target = openDiskForReading(fs_.resolve("/dev/" + disk), &e);
+  DiskTarget target = openDiskForReading(fs.resolve("/dev/" + disk), &e);
   if (target.fd < 0) return err(e);
   struct stat st{};
   // Only a block device on the real system; test trees use a plain file.
-  if (::fstat(target.fd, &st) != 0 || (!S_ISBLK(st.st_mode) && !(fs_.root().size() > 0 && S_ISREG(st.st_mode)))) {
+  if (::fstat(target.fd, &st) != 0 || (!S_ISBLK(st.st_mode) && !(fs.root().size() > 0 && S_ISREG(st.st_mode)))) {
     closeDiskTarget(target);
     return err("not a drive");
   }
@@ -342,6 +342,70 @@ std::string Executor::diskRead(const std::string& disk, const std::string& test,
   closeDiskTarget(target);
   if (!s.ok) return err(s.error);
   return "ok " + formatDiskSample(s);
+}
+
+bool slowRequest(const std::string& op) { return op == "nvme-health" || op == "ata-smart" || op == "disk-read"; }
+
+// The requests that wait for a drive.
+std::string askDrive(const SysFs& fs, const std::vector<std::string>& w) {
+  const std::string& op = w[0];
+  if (op == "nvme-health" && w.size() == 2) {
+    if (!validNvmeName(w[1])) return err("bad controller name");
+    return readNvmeHealth(fs, w[1]);
+  }
+  if (op == "ata-smart" && w.size() == 2) {
+    if (!validScsiDiskName(w[1])) return err("bad disk name");
+    return readAtaSmart(fs, w[1]);
+  }
+
+  if (op == "disk-read" && w.size() == 5) {
+    if (!validBlockDiskName(w[1])) return err("bad disk name");
+    const DiskTestSpec* spec = diskSpec(w[2]);
+    if (!spec || spec->write) return err("not a read test");
+    const auto ms = number(w[3]);
+    const auto start = number(w[4]);
+    if (!ms || *ms < 10 || *ms > 2000) return err("bad duration");
+    if (!start) return err("bad start");
+    return diskRead(fs, w[1], w[2], static_cast<int>(*ms), *start);
+  }
+  return err("unknown request");
+}
+
+}  // namespace
+
+std::string Executor::startJob(const std::string& request) {
+  const auto w = words(request);
+  if (w.empty() || !slowRequest(w[0])) return err("not a background request");
+  // Answers nobody came back for make room first.
+  for (auto it = jobs_.begin(); it != jobs_.end() && jobs_.size() >= kMaxJobs;) {
+    const std::shared_ptr<Job> job = it->second;
+    const std::lock_guard<std::mutex> lock(job->mutex);
+    it = job->done ? jobs_.erase(it) : std::next(it);
+  }
+  if (jobs_.size() >= kMaxJobs) return err("busy");
+  auto job = std::make_shared<Job>();
+  try {
+    std::thread([job, w, fs = fs_] {
+      std::string answer = askDrive(fs, w);
+      const std::lock_guard<std::mutex> lock(job->mutex);
+      job->answer = std::move(answer);
+      job->done = true;
+    }).detach();
+  } catch (const std::system_error&) {
+    return err("busy");
+  }
+  jobs_[nextJob_] = std::move(job);
+  return "ok " + std::to_string(nextJob_++);
+}
+
+std::string Executor::jobResult(uint64_t id) {
+  const auto it = jobs_.find(id);
+  if (it == jobs_.end()) return err("no such job");
+  const std::shared_ptr<Job> job = it->second;
+  const std::lock_guard<std::mutex> lock(job->mutex);
+  if (!job->done) return "ok wait";
+  jobs_.erase(it);
+  return "ok done " + job->answer;
 }
 
 std::string Executor::handle(const std::string& line) {
@@ -373,24 +437,11 @@ std::string Executor::handle(const std::string& line) {
     return readMsr(static_cast<int>(*cpu), static_cast<uint32_t>(*reg));
   }
 
-  if (op == "nvme-health" && w.size() == 2) {
-    if (!validNvmeName(w[1])) return err("bad controller name");
-    return readNvmeHealth(w[1]);
-  }
-  if (op == "ata-smart" && w.size() == 2) {
-    if (!validScsiDiskName(w[1])) return err("bad disk name");
-    return readAtaSmart(w[1]);
-  }
-
-  if (op == "disk-read" && w.size() == 5) {
-    if (!validBlockDiskName(w[1])) return err("bad disk name");
-    const DiskTestSpec* spec = diskSpec(w[2]);
-    if (!spec || spec->write) return err("not a read test");
-    const auto ms = number(w[3]);
-    const auto start = number(w[4]);
-    if (!ms || *ms < 10 || *ms > 2000) return err("bad duration");
-    if (!start) return err("bad start");
-    return diskRead(w[1], w[2], static_cast<int>(*ms), *start);
+  if (slowRequest(op)) return askDrive(fs_, w);
+  if (op == "bg" && w.size() > 1) return startJob(line.substr(line.find("bg") + 2));
+  if (op == "result" && w.size() == 2) {
+    const auto id = number(w[1]);
+    return id ? jobResult(*id) : err("bad job");
   }
 
   if ((op == "pwm" || op == "pwm-mode") && w.size() == 4) {
@@ -406,6 +457,13 @@ std::string Executor::handle(const std::string& line) {
     if (!fs_.exists(path)) return err("no such channel");
     std::string e;
     if (!save(hwmon, channel, &e)) return err(e);
+    if (!mode) {
+      // Taken back since: by the watchdog, by a resume from sleep or by the
+      // firmware. A duty written in automatic mode would do nothing.
+      const std::string enable = pwmPath(hwmon, channel, true);
+      if (const auto now = fs_.readInt(enable); now && *now != 1 && !writeAttribute(fs_, enable, "1", &e))
+        return err(e);
+    }
     if (!writeAttribute(fs_, path, std::to_string(*value), &e)) return err(e);
     return "ok";
   }
@@ -471,34 +529,37 @@ void serve(int inFd, int outFd, Executor& executor, const ServeOptions& options)
 
 HelperClient::~HelperClient() { stop(); }
 
-bool HelperClient::running() const {
-  std::lock_guard<std::mutex> lock(mutex_);
-  return pid_ > 0;
-}
-
 void HelperClient::stop() {
-  std::lock_guard<std::mutex> lock(mutex_);
+  cancelStart_ = true;
+  const std::lock_guard<std::mutex> lock(mutex_);
   stopLocked();
 }
 
+bool HelperClient::reap(int timeoutMs) {
+  const int64_t deadline = nowMs() + timeoutMs;
+  while (::waitpid(pid_, nullptr, WNOHANG) == 0) {
+    if (nowMs() >= deadline) return false;
+    ::usleep(10 * 1000);
+  }
+  return true;
+}
+
 void HelperClient::stopLocked() {
+  const bool served = running_.exchange(false);
   if (toHelper_ >= 0) ::close(toHelper_);  // EOF: the helper restores and exits
   if (fromHelper_ >= 0) ::close(fromHelper_);
   toHelper_ = fromHelper_ = -1;
   buffer_.clear();
-  if (pid_ > 0) {
-    // Give it a moment to restore the fans; SIGTERM does the same, later.
-    for (int i = 0; i < 100; i++) {
-      if (::waitpid(pid_, nullptr, WNOHANG) != 0) {
-        pid_ = -1;
-        return;
-      }
-      ::usleep(10 * 1000);
-    }
+  if (pid_ <= 0) return;
+  // Give it a moment to restore the fans; SIGTERM does the same, later (and
+  // closes a password prompt at once). It runs as root, so the signal may
+  // be refused, and a drive that does not answer may keep the process from
+  // going away: then it is left to end by itself, with the fans restored.
+  if (!served || !reap(1000)) {
     ::kill(pid_, SIGTERM);
-    ::waitpid(pid_, nullptr, 0);
-    pid_ = -1;
+    reap(1000);
   }
+  pid_ = -1;
 }
 
 std::optional<std::string> HelperClient::readLine(int timeoutMs, std::string* error) {
@@ -515,7 +576,11 @@ std::optional<std::string> HelperClient::readLine(int timeoutMs, std::string* er
       return std::nullopt;
     }
     pollfd p{fromHelper_, POLLIN, 0};
-    const int r = ::poll(&p, 1, static_cast<int>(std::min<int64_t>(left, 1000)));
+    const int r = ::poll(&p, 1, static_cast<int>(std::min<int64_t>(left, running_ ? 1000 : 100)));
+    if (!running_ && cancelStart_) {
+      if (error) *error = "cancelled";
+      return std::nullopt;
+    }
     if (r < 0 && errno != EINTR) {
       if (error) *error = lhw::errnoText(errno);
       return std::nullopt;
@@ -537,8 +602,9 @@ std::optional<std::string> HelperClient::readLine(int timeoutMs, std::string* er
 }
 
 bool HelperClient::start(const std::vector<std::string>& argv, int timeoutMs, std::string* error) {
-  std::lock_guard<std::mutex> lock(mutex_);
+  const std::lock_guard<std::mutex> lock(mutex_);
   stopLocked();
+  cancelStart_ = false;
   if (argv.empty()) {
     if (error) *error = "no helper command";
     return false;
@@ -580,7 +646,10 @@ bool HelperClient::start(const std::vector<std::string>& argv, int timeoutMs, st
   if (!writeAll(toHelper_, "hello " + std::to_string(kProtocolVersion) + "\n")) e = "the helper exited";
   std::optional<std::string> answer;
   if (e.empty()) answer = readLine(timeoutMs, &e);
-  if (answer && answer->rfind("ok lhwmon-helper ", 0) == 0) return true;
+  if (answer && answer->rfind("ok lhwmon-helper ", 0) == 0) {
+    running_ = true;
+    return true;
+  }
   if (answer) e = *answer;
 
   // pkexec's exit codes tell a dismissed prompt from a failed one.
@@ -605,8 +674,16 @@ bool HelperClient::start(const std::vector<std::string>& argv, int timeoutMs, st
 }
 
 std::optional<std::string> HelperClient::request(const std::string& line, int timeoutMs, std::string* error) {
-  std::lock_guard<std::mutex> lock(mutex_);
-  if (pid_ <= 0) {
+  if (!running_) {  // without waiting for a start() in progress
+    if (error) *error = "the helper is not running";
+    return std::nullopt;
+  }
+  const std::lock_guard<std::mutex> lock(mutex_);
+  return requestLocked(line, timeoutMs, error);
+}
+
+std::optional<std::string> HelperClient::requestLocked(const std::string& line, int timeoutMs, std::string* error) {
+  if (!running_) {
     if (error) *error = "the helper is not running";
     return std::nullopt;
   }
@@ -624,6 +701,50 @@ std::optional<std::string> HelperClient::request(const std::string& line, int ti
   if (answer->rfind("ok ", 0) == 0) return answer->substr(3);
   if (error) *error = answer->rfind("err ", 0) == 0 ? answer->substr(4) : *answer;
   return std::nullopt;
+}
+
+std::optional<uint64_t> HelperClient::submit(const std::string& line, std::string* error) {
+  const auto answer = request("bg " + line, 3000, error);
+  if (!answer) return std::nullopt;
+  const auto id = number(*answer);
+  if (!id && error) *error = "unreadable answer";
+  return id;
+}
+
+HelperClient::JobAnswer HelperClient::poll(uint64_t job) {
+  JobAnswer out;
+  std::string e;
+  const auto answer = request("result " + std::to_string(job), 3000, &e);
+  if (answer && *answer == "wait") return out;
+  out.done = true;
+  if (!answer)
+    out.error = e;
+  else if (*answer == "done ok")
+    out.payload = std::string();
+  else if (answer->rfind("done ok ", 0) == 0)
+    out.payload = answer->substr(8);
+  else
+    out.error = answer->rfind("done err ", 0) == 0 ? answer->substr(9) : "unreadable answer";
+  return out;
+}
+
+std::optional<std::string> HelperClient::requestInBackground(const std::string& line, int timeoutMs,
+                                                             std::string* error) {
+  const int64_t deadline = nowMs() + timeoutMs;
+  const auto job = submit(line, error);
+  if (!job) return std::nullopt;
+  for (useconds_t pause = 1000;; pause = std::min<useconds_t>(pause * 2, 20 * 1000)) {
+    ::usleep(pause);
+    JobAnswer a = poll(*job);
+    if (a.done) {
+      if (!a.payload && error) *error = a.error;
+      return a.payload;
+    }
+    if (nowMs() >= deadline) {
+      if (error) *error = "the drive did not answer";
+      return std::nullopt;
+    }
+  }
 }
 
 std::vector<std::string> helperCommand(const std::string& helperPath, const std::string& appImage, bool isRoot,

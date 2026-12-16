@@ -2,9 +2,11 @@
 
 #include <sys/types.h>
 
+#include <atomic>
 #include <csignal>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -23,7 +25,8 @@
 //   hello <version>                  -> ok lhwmon-helper <version>
 //   ping                             -> ok                (watchdog keep-alive)
 //   pwm-mode <hwmonN> <ch> <mode>    -> ok                (pwmCH_enable = mode, 0..7)
-//   pwm <hwmonN> <ch> <duty>         -> ok                (pwmCH = duty, 0..255)
+//   pwm <hwmonN> <ch> <duty>         -> ok                (pwmCH = duty, 0..255; the mode goes back to
+//                                                          manual first if something else changed it)
 //   restore <hwmonN> <ch>            -> ok                (back to the saved state)
 //   restore-all                      -> ok
 //   rapl                             -> ok <zone>=<uj> ...  (powercap energy counters)
@@ -34,7 +37,14 @@
 //   disk-read <disk> <test> <ms> <start>
 //                                    -> ok <sample>       (one chunk of a read test of DiskBench.h on
 //                                                          /dev/<disk>, opened read-only; ms 10..2000)
+//   bg <request>                     -> ok <id>           (one of the three drive requests above, run in
+//                                                          the background; "err busy" past kMaxJobs)
+//   result <id>                      -> ok wait, or ok done <answer>
 //   quit                             -> ok, then exit
+//
+// A drive can take seconds to answer, a failing one much longer: the app
+// always asks drives through "bg", so that fans, pings and the watchdog
+// never wait for one.
 //
 // Errors come back as "err <message>". Fans fail safe: the first time a
 // channel is touched its pwmN_enable and pwmN are saved, and every channel
@@ -43,8 +53,9 @@
 // watchdog sees no request for a while.
 namespace lhw::priv {
 
-constexpr int kProtocolVersion = 3;
+constexpr int kProtocolVersion = 4;
 constexpr size_t kMaxLine = 256;
+constexpr size_t kMaxJobs = 8;
 
 // "hwmon0".."hwmon99999"; nothing else names a hwmon device.
 bool validHwmonName(const std::string& name);
@@ -87,12 +98,21 @@ class Executor {
   bool restore(const Saved& s);
   std::string readRapl() const;
   std::string readMsr(int cpu, uint32_t reg) const;
-  std::string readNvmeHealth(const std::string& controller) const;
-  std::string readAtaSmart(const std::string& disk) const;
-  std::string diskRead(const std::string& disk, const std::string& test, int ms, uint64_t start) const;
+  std::string startJob(const std::string& request);
+  std::string jobResult(uint64_t id);
+
+  // A request running in a thread of its own, which shares the ownership:
+  // one stuck in the kernel is left behind, not waited for.
+  struct Job {
+    std::mutex mutex;
+    bool done = false;
+    std::string answer;
+  };
 
   SysFs fs_;
   std::vector<Saved> saved_;
+  std::map<uint64_t, std::shared_ptr<Job>> jobs_;
+  uint64_t nextJob_ = 1;
   bool quit_ = false;
 };
 
@@ -122,14 +142,35 @@ class HelperClient {
   bool start(const std::vector<std::string>& argv, int timeoutMs, std::string* error);
   // Sends one request; on "ok" returns the rest of the answer line.
   std::optional<std::string> request(const std::string& line, int timeoutMs = 3000, std::string* error = nullptr);
-  bool running() const;
+
+  // Requests to a drive, run in the background by the helper ("bg"): other
+  // requests go through meanwhile, and a drive that never answers does not
+  // cost the helper. submit() gives the job to poll() until it is done.
+  std::optional<uint64_t> submit(const std::string& line, std::string* error = nullptr);
+  struct JobAnswer {
+    bool done = false;
+    std::optional<std::string> payload;  // as request() would return it
+    std::string error;
+  };
+  JobAnswer poll(uint64_t job);
+  // submit(), then poll() until done or `timeoutMs` have gone by.
+  std::optional<std::string> requestInBackground(const std::string& line, int timeoutMs, std::string* error = nullptr);
+
+  // True from the hello answer until the helper goes away; never waits,
+  // not even for a start() that is waiting for the password.
+  bool running() const { return running_; }
+  // Also ends a start() still waiting.
   void stop();
 
  private:
   void stopLocked();
+  std::optional<std::string> requestLocked(const std::string& line, int timeoutMs, std::string* error);
   std::optional<std::string> readLine(int timeoutMs, std::string* error);
+  bool reap(int timeoutMs);
 
-  mutable std::mutex mutex_;
+  std::mutex mutex_;
+  std::atomic<bool> running_{false};
+  std::atomic<bool> cancelStart_{false};
   pid_t pid_ = -1;
   int toHelper_ = -1;
   int fromHelper_ = -1;

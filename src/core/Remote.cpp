@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "Format.h"
 #include "Report.h"
 #include "SysFs.h"
 
@@ -317,7 +318,7 @@ std::string sanitizeMetricName(const std::string& name) {
 
 std::string escapeLabelValue(const std::string& value) {
   std::string out;
-  for (const char c : value) {
+  for (const char c : validUtf8(value)) {
     if (c == '\\')
       out += "\\\\";
     else if (c == '"')

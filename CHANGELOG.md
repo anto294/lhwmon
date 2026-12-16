@@ -43,6 +43,34 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
+- A drive that is slow to answer, or failing, no longer holds up anything
+  else: the administrator helper asks drives in the background, so during
+  a disk benchmark or a drive health check the window, the other readings
+  and the fan curves keep going.
+- Closing the window, or waiting, while the administrator password prompt
+  is open no longer freezes lhwmon or its readings.
+- Fan control takes a channel back when the firmware, a resume from sleep
+  or the helper's own watchdog returned it to automatic; before, speeds
+  were sent with no effect.
+- Fan control: the 90 °C emergency holds when the temperatures can no
+  longer be read, rather than ending.
+- Losing administrator access during a fan calibration ends it, instead
+  of leaving the page waiting for it.
+- Stability test: the safety stop looks at the sensor's own reading too,
+  so a correction given to the sensor cannot delay it; errors found in
+  the last moments are in the verdict and the exit code; the core-by-core
+  test blames the right core when a first result is the wrong one, and
+  counts only time really spent on each core.
+- Processor power no longer shows an absurd peak after a sleep.
+- A file system on a RAID or an LVM over several drives is listed once in
+  reports and in `/metrics`, where the duplicate made Prometheus refuse
+  everything.
+- Names that are not valid UTF-8 (a mount point, a drive) no longer break
+  `/metrics` and JSON reports.
+- `--interval` with the window goes up to 5000 ms, as in Settings: fan
+  curves and safety stops follow it. `--serve` still takes up to 60000.
+- A file in the recordings folder with a huge number in its name no longer
+  crashes the recording.
 - Sensors the driver leaves unnamed get their generated name in the
   interface's language ("Ventola 1", "Controllo ventola 2") rather than
   always in English.
@@ -69,7 +97,6 @@ Notable changes to lhwmon, release by release. Format loosely follows
   rather than leaving the load unguarded.
 - The autostart entry writes a backslash or a newline in the program's
   path as a desktop entry must, so an odd AppImage path cannot break it.
-
 - A graph of a reading with a huge value that barely moves (around
   10^17) no longer hangs the window while drawing its scale.
 

@@ -266,7 +266,8 @@ CpuInfo parseCpuInfoText(const std::string& text) {
       curImpl = toInt(val);
     } else if (key == "CPU part") {
       const int part = toInt(val);
-      if (part >= 0 && curImpl >= 0) {
+      // 8 and 12 bits in the processor's own register.
+      if (part >= 0 && part <= 0xffff && curImpl >= 0 && curImpl <= 0xff) {
         const int key2 = (curImpl << 16) | part;
         auto it = std::find_if(armParts.begin(), armParts.end(), [&](const auto& p) { return p.first == key2; });
         if (it == armParts.end())

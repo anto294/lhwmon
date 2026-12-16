@@ -572,6 +572,7 @@ lhw::ReportSection ReportBuilder::storage() const {
       .num("free", tr("Free"));
   for (size_t i = 0; i < p_.filesystems.size(); i++) {
     const auto& m = p_.filesystems[i];
+    if (m.repeated) continue;
     QStringList row{m.mountpoints.empty() ? QString() : q(m.mountpoints.front()), q(m.volume), q(m.fsType)};
     std::optional<lhw::FsUsage> u;
     if (s_ != nullptr && i < s_->filesystems.size()) u = s_->filesystems[i];

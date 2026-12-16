@@ -339,7 +339,12 @@ std::vector<Drive> readDrives(const SysFs& fs) {
 std::vector<MountedFs> mountedFilesystems(const std::vector<Drive>& drives) {
   std::vector<MountedFs> out;
   for (size_t i = 0; i < drives.size(); i++) {
+    const size_t earlier = out.size();
     for (const auto& v : drives[i].volumes) collectMounted(v, i, out);
+    for (size_t m = earlier; m < out.size(); m++)
+      out[m].repeated = std::any_of(out.begin(), out.begin() + static_cast<long>(earlier), [&](const MountedFs& o) {
+        return o.volume == out[m].volume && o.mountpoints == out[m].mountpoints;
+      });
   }
   return out;
 }

@@ -98,6 +98,8 @@ QStringList ChannelCatalog::defaultChannels() const {
   return ids;
 }
 
+int ChannelCatalog::cpuSensor() const { return cpuTemperatureIndex(chips_).value_or(-1); }
+
 int ChannelCatalog::cpuTemperature() const {
   const auto cpu = cpuTemperatureIndex(chips_);
   if (!cpu) return -1;

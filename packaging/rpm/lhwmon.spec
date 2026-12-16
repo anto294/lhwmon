@@ -5,6 +5,8 @@
 # A CI build between releases passes --define "snapshot git<date>.<commit>".
 
 %global app_id io.github.anto294.lhwmon
+# Fedora defines it; openSUSE does not.
+%{!?_metainfodir:%global _metainfodir %{_datadir}/metainfo}
 
 Name:           lhwmon
 Version:        0.6.0

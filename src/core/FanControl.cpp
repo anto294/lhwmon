@@ -32,13 +32,14 @@ std::optional<double> step(const ChannelConfig& config, ChannelState& state, dou
   if (config.mode == Mode::Curve && !std::isfinite(temp)) return std::nullopt;
 
   // The hottest of the two decides the emergency; it ends only once both
-  // are kEmergencyRelease below the limit, so the fans do not pump.
+  // are kEmergencyRelease below the limit, so the fans do not pump, and
+  // not because neither can be read any more.
   double hottest = -std::numeric_limits<double>::infinity();
   for (const double t : {temp, guardTemp})
     if (std::isfinite(t)) hottest = std::max(hottest, t);
   if (hottest >= kEmergencyTemp)
     state.emergency = true;
-  else if (hottest < kEmergencyTemp - kEmergencyRelease)
+  else if (std::isfinite(hottest) && hottest < kEmergencyTemp - kEmergencyRelease)
     state.emergency = false;
 
   double target;

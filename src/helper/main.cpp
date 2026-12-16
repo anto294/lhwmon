@@ -62,5 +62,7 @@ int main(int argc, char* argv[]) {
   options.watchdogMs = watchdogMs;
   options.stop = &g_stop;
   lhw::priv::serve(STDIN_FILENO, STDOUT_FILENO, executor, options);
-  return 0;
+  // The fans are back as they were. At once: a request a drive never
+  // answered may still be waiting in its thread.
+  ::_exit(0);
 }

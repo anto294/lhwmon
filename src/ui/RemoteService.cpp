@@ -206,6 +206,7 @@ MetricSet RemoteService::metrics(const SystemProfile& p, const std::vector<lhw::
     if (!usage.has_value()) continue;
     const lhw::FsUsage& u = usage.value();
     const auto& f = p.filesystems[i];
+    if (f.repeated) continue;  // a RAID or LVM volume, already listed with its first drive
     const Labels l{{"mountpoint", f.mountpoints.empty() ? std::string() : f.mountpoints.front()},
                    {"device", f.volume},
                    {"fstype", f.fsType}};

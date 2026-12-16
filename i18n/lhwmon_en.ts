@@ -66,7 +66,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="577"/>
+        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="578"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finished: %n test.</numerusform>
@@ -207,7 +207,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1000"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1005"/>
         <source>Unstable: %n error(s) in %1</source>
         <translation>
             <numerusform>Unstable: %n error in %1</numerusform>
@@ -215,7 +215,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1033"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1038"/>
         <source>Throttling: the processor clock fell from %1 to %2 (%n time(s))</source>
         <translation>
             <numerusform>Throttling: the processor clock fell from %1 to %2 (%n time)</numerusform>
@@ -223,7 +223,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1036"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1041"/>
         <source>The processor throttled itself to cool down %n time(s)</source>
         <translation>
             <numerusform>The processor throttled itself to cool down %n time</numerusform>
@@ -231,7 +231,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1051"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1056"/>
         <source>%n core(s) tested, none with errors</source>
         <translation>
             <numerusform>%n core tested, none with errors</numerusform>

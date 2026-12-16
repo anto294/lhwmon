@@ -96,6 +96,8 @@ TEST(cpuinfo_arm_core_names) {
   CpuInfo u = parseCpuInfoText("processor : 0\nCPU implementer : 0x99\nCPU part : 0x123\n");
   CHECK_EQ(u.vendor, std::string("ARM implementer 0x99"));
   CHECK(u.model.empty());
+  // Codes no register can hold (a garbled file) are no core.
+  CHECK(parseCpuInfoText("processor : 0\nCPU implementer : 104104\nCPU part : 0xd0c\n").model.empty());
   CHECK_EQ(armPartName(0x41, 0xd0c), std::string("Neoverse N1"));
   CHECK(armPartName(0x41, 0xfff).empty());
 }

@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <sstream>
 
+#include "Format.h"
+
 namespace lhw {
 
 bool ReportSection::empty() const {
@@ -376,7 +378,7 @@ std::string escapeHtml(const std::string& text) {
 std::string escapeJson(const std::string& text) {
   std::string out;
   out.reserve(text.size());
-  for (const char c : text) {
+  for (const char c : validUtf8(text)) {
     const auto u = static_cast<unsigned char>(c);
     switch (c) {
       case '"':

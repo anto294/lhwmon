@@ -737,12 +737,12 @@ void StabilityPage::stop(End why, const QString& detail) {
   if (!running_) return;
   running_ = false;
   timer_->stop();
-  // The last errors and counts before the workers go.
-  refreshCounters();
-  const lhw::StressCounters counts = engine_.counters();
   engine_.stop();
   gpu_->stop();
   gpuRunning_ = false;
+  // Once the workers are done: their last round counts too.
+  refreshCounters();
+  const lhw::StressCounters counts = engine_.counters();
   end_ = why;
   endDetail_ = detail;
   if (end_ == End::User && counts.totalErrors() + gpu_->errors() > 0) end_ = End::Errors;
@@ -926,8 +926,13 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
     }
   }
   const double limit = limit_->value();
-  if (std::isfinite(cpuTemp) && cpuTemp >= limit) {
-    stop(End::Temperature, tr("the processor reached %1").arg(fmt::temperature(cpuTemp)));
+  // A correction the user gave the sensor can only make it stop earlier.
+  const int rawIndex = catalog_->cpuSensor();
+  double guardTemp = cpuTemp;
+  if (rawIndex >= 0 && rawIndex < s.rawSensors.size() && !(s.rawSensors[rawIndex] <= guardTemp))
+    guardTemp = std::isfinite(s.rawSensors[rawIndex]) ? s.rawSensors[rawIndex] : guardTemp;
+  if (std::isfinite(guardTemp) && guardTemp >= limit) {
+    stop(End::Temperature, tr("the processor reached %1").arg(fmt::temperature(guardTemp)));
     return;
   }
   if (gpuRunning_ && g && std::isfinite(g->temp) && g->temp >= limit) {

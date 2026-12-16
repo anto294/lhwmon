@@ -78,6 +78,7 @@ void Sampler::attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::Moun
   filesystems_ = std::move(filesystems);
   driveMeters_.assign(drives_.size(), lhw::DriveActivityMeter());
   health_.assign(drives_.size(), DriveHealthReading());
+  healthNext_ = drives_.size();
   for (size_t i = 0; i < drives_.size(); i++) {
     const auto& d = drives_[i];
     health_[i].supported = !d.controller.empty() ||
@@ -87,37 +88,62 @@ void Sampler::attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::Moun
 
 void Sampler::refreshHealth() { healthDue_ = true; }
 
-void Sampler::readHealth(const std::shared_ptr<lhw::priv::HelperClient>& helper, qint64 now) {
-  for (size_t i = 0; i < drives_.size(); i++) {
-    DriveHealthReading& r = health_[i];
+void Sampler::readHealth(lhw::priv::HelperClient& helper, qint64 monotonicMs, qint64 now) {
+  // One drive after the other. Most answer within milliseconds; one that
+  // takes longer (waking up, failing) is asked again at the next tick, so
+  // it never holds up the other readings, nor the fans that follow them.
+  const qint64 budgetEnd = lhw::bootClockMs() + 300;
+  for (; healthNext_ < drives_.size(); healthNext_++) {
+    DriveHealthReading& r = health_[healthNext_];
     if (!r.supported) continue;
-    const auto& d = drives_[i];
-    std::string error;
-    r.read = true;
-    if (!d.controller.empty()) {
-      const auto payload = helper->request("nvme-health " + d.controller, 5000, &error);
-      const auto bytes = payload ? lhw::fromHex(*payload) : std::nullopt;
-      r.nvme = bytes ? lhw::parseNvmeHealth(*bytes) : std::nullopt;
-      if (payload && !r.nvme) error = "unreadable answer";
-    } else {
-      const auto payload = helper->request("ata-smart " + d.name, 5000, &error);
-      if (!payload && error == "standby") {
-        r.error = r.hasData() ? std::string() : error;  // asleep: keep what was read before
-        continue;
-      }
-      if (payload) {
-        const auto space = payload->find(' ');
-        const auto data = lhw::fromHex(payload->substr(0, space));
-        const auto thresholds = space == std::string::npos ? std::nullopt : lhw::fromHex(payload->substr(space + 1));
-        r.ata = data ? lhw::parseAtaSmart(*data, thresholds.value_or(std::vector<uint8_t>{})) : std::nullopt;
-        if (!r.ata) error = "unreadable answer";
-      } else {
-        r.ata.reset();
-      }
+    const auto& d = drives_[healthNext_];
+    lhw::priv::HelperClient::JobAnswer answer;
+    if (!healthJob_) {
+      healthJob_ =
+          helper.submit(d.controller.empty() ? "ata-smart " + d.name : "nvme-health " + d.controller, &answer.error);
+      healthAsked_ = monotonicMs;
+      answer.done = !healthJob_;
     }
-    r.error = r.hasData() ? std::string() : error;
-    if (r.hasData()) r.msecsSinceEpoch = now;
+    while (!answer.done) {
+      answer = helper.poll(*healthJob_);
+      if (answer.done) break;
+      if (monotonicMs - healthAsked_ > 30000) {
+        answer.done = true;
+        answer.error = "the drive did not answer";
+        break;
+      }
+      if (lhw::bootClockMs() >= budgetEnd) return;
+      QThread::msleep(5);
+    }
+    healthJob_.reset();
+    storeHealth(r, d, answer.payload, std::move(answer.error), now);
   }
+}
+
+void Sampler::storeHealth(DriveHealthReading& r, const lhw::Drive& d, const std::optional<std::string>& payload,
+                          std::string error, qint64 now) {
+  r.read = true;
+  if (!d.controller.empty()) {
+    const auto bytes = payload ? lhw::fromHex(*payload) : std::nullopt;
+    r.nvme = bytes ? lhw::parseNvmeHealth(*bytes) : std::nullopt;
+    if (payload && !r.nvme) error = "unreadable answer";
+  } else {
+    if (!payload && error == "standby") {
+      r.error = r.hasData() ? std::string() : error;  // asleep: keep what was read before
+      return;
+    }
+    if (payload) {
+      const auto space = payload->find(' ');
+      const auto data = lhw::fromHex(payload->substr(0, space));
+      const auto thresholds = space == std::string::npos ? std::nullopt : lhw::fromHex(payload->substr(space + 1));
+      r.ata = data ? lhw::parseAtaSmart(*data, thresholds.value_or(std::vector<uint8_t>{})) : std::nullopt;
+      if (!r.ata) error = "unreadable answer";
+    } else {
+      r.ata.reset();
+    }
+  }
+  r.error = r.hasData() ? std::string() : error;
+  if (r.hasData()) r.msecsSinceEpoch = now;
 }
 
 void Sampler::start(int intervalMs) {
@@ -274,9 +300,14 @@ void Sampler::tick() {
     const bool running = helper && helper->running();
     if (!running) {
       healthDue_ = true;  // read as soon as access is granted
-    } else if (healthDue_.exchange(false) || s.monotonicMs - lastHealth_ >= 60000) {
-      lastHealth_ = s.monotonicMs;
-      readHealth(helper, s.msecsSinceEpoch);
+      healthJob_.reset();
+      healthNext_ = drives_.size();
+    } else {
+      if (healthNext_ >= drives_.size() && (healthDue_.exchange(false) || s.monotonicMs - lastHealth_ >= 60000)) {
+        lastHealth_ = s.monotonicMs;
+        healthNext_ = 0;
+      }
+      readHealth(*helper, s.monotonicMs, s.msecsSinceEpoch);
     }
     s.healthNeedsAccess = !running;
   }

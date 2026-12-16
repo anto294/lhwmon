@@ -46,6 +46,9 @@ class ChannelCatalog : public QObject {
   int indexOf(const QString& id) const;
   // The processor temperature the Summary page shows, or -1.
   int cpuTemperature() const;
+  // Its place in Snapshot::rawSensors: what the chip says, before the
+  // user's corrections. -1: none.
+  int cpuSensor() const;
   // A first choice for lists of sensors: the processor temperature and
   // load, and the graphics cards' temperature and load.
   QStringList defaultChannels() const;

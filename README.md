@@ -334,7 +334,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `stability`, `benchmark`, `disk-benchmark`, `monitor-test`, `report`, `settings`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, `settings/tray`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--theme <system\|light\|dark>` | Theme: follow the desktop, light or dark (saved for the next start) |
-| `--interval <ms>` | Refresh interval for this run (otherwise the one chosen in Settings, 1000 at first) |
+| `--interval <ms>` | Refresh interval for this run (otherwise the one chosen in Settings, 1000 at first): 250 to 5000, or to 60000 with `--serve` |
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |

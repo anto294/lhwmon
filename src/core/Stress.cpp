@@ -591,7 +591,7 @@ bool StressEngine::resting() const {
 // Compares a transform's or the matrix's result with the thread's
 // reference for the same input, first checking the result on its own.
 bool StressEngine::checked(int index, StressKind kind, uint64_t key, uint64_t got, double error, double limit,
-                           WorkerState& w) {
+                           WorkerState& w, const std::function<uint64_t()>& again) {
   if (!(error <= limit)) {
     StressError e;
     e.kind = kind;
@@ -602,8 +602,23 @@ bool StressEngine::checked(int index, StressKind kind, uint64_t key, uint64_t go
     report(e, 1);
     return false;
   }
-  const auto [it, fresh] = w.refs.emplace(key, got);
-  if (!fresh && it->second != got) {
+  const auto it = w.refs.find(key);
+  if (it == w.refs.end()) {
+    // No reference yet: this result becomes it only if a second run agrees,
+    // or a first wrong one would blame every later run, on other cores too.
+    if (again() == got) {
+      w.refs.emplace(key, got);
+      return true;
+    }
+    StressError e;
+    e.kind = kind;
+    e.what = StressError::What::Unrepeatable;
+    e.thread = index;
+    e.input = static_cast<int>(key & 0xFF);
+    report(e, 1);
+    return false;
+  }
+  if (it->second != got) {
     StressError e;
     e.kind = kind;
     e.what = StressError::What::Differs;
@@ -627,6 +642,7 @@ void StressEngine::worker(int index) {
   const auto slice = std::chrono::milliseconds(std::max(config_.sliceMs, 10));
   const bool cycling = !config_.cores.empty();
   size_t slot = SIZE_MAX;
+  bool pinned = false;  // time on a core it could not be moved to is not that core's
   auto last = std::chrono::steady_clock::now();
   // Core by core: on to the next core when its time is up; the time spent
   // goes to the core it was spent on.
@@ -636,13 +652,15 @@ void StressEngine::worker(int index) {
     const size_t want = static_cast<size_t>(t / config_.coreSeconds) % config_.cores.size();
     {
       const std::lock_guard<std::mutex> lock(errorMutex_);
-      if (slot < coreRuns_.size()) coreRuns_[slot].seconds += std::chrono::duration<double>(now - last).count();
+      if (pinned && slot < coreRuns_.size())
+        coreRuns_[slot].seconds += std::chrono::duration<double>(now - last).count();
     }
     last = now;
     if (want != slot) {
       slot = want;
       const int cpu = config_.cores[slot];
-      currentCpu_ = pinTo(cpu) ? cpu : -1;
+      pinned = pinTo(cpu);
+      currentCpu_ = pinned ? cpu : -1;
     }
   };
   if (cycling) moveOn();
@@ -712,19 +730,27 @@ bool StressEngine::runRound(int index, StressKind kind, uint64_t round, WorkerSt
       const size_t points = small ? kSmallFft[si] : kLargeFft[si];
       const uint64_t s = (round / sizes) % kSeeds;
       double error = 0;
-      const uint64_t got = fftKernel(seedFor(s) ^ points, points, isa_, w.fft, &error);
+      const auto run = [&](double* e) { return fftKernel(seedFor(s) ^ points, points, isa_, w.fft, e); };
+      const uint64_t got = run(&error);
       const uint64_t key = (static_cast<uint64_t>(ki) << 56) | (static_cast<uint64_t>(si) << 8) | s;
       // A healthy run comes back within about 1e-15.
-      checked(index, kind, key, got, error, 1e-9, w);
+      checked(index, kind, key, got, error, 1e-9, w, [&run] {
+        double ignored = 0;
+        return run(&ignored);
+      });
       rounds_[ki]++;
       return !stop_;
     }
     case StressKind::Matrix: {
       const uint64_t s = round % kSeeds;
       double error = 0;
-      const uint64_t got = matrixKernel(seedFor(s), kMatrixN, isa_, w.matrix, &error);
+      const auto run = [&](double* e) { return matrixKernel(seedFor(s), kMatrixN, isa_, w.matrix, e); };
+      const uint64_t got = run(&error);
       const uint64_t key = (static_cast<uint64_t>(ki) << 56) | s;
-      checked(index, kind, key, got, error, 1e-9, w);
+      checked(index, kind, key, got, error, 1e-9, w, [&run] {
+        double ignored = 0;
+        return run(&ignored);
+      });
       rounds_[ki]++;
       return !stop_;
     }

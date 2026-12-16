@@ -368,3 +368,21 @@ TEST(smart_ata_attributes) {
   CHECK(!parseAtaSmart(d, t)->checksumOk);
   CHECK(!parseAtaSmart(std::vector<uint8_t>(512, 0), t).has_value());
 }
+
+TEST(storage_volume_over_two_drives_is_repeated) {
+  Volume array;
+  array.name = "md0";
+  array.fsType = "ext4";
+  array.mountpoints = {"/data"};
+  std::vector<Drive> drives(2);
+  for (size_t i = 0; i < 2; i++) {
+    Volume part;
+    part.name = i == 0 ? "sda1" : "sdb1";
+    part.children = {array};
+    drives[i].volumes = {part};
+  }
+  const auto mounted = mountedFilesystems(drives);
+  CHECK_EQ(mounted.size(), size_t(2));  // each drive lists it
+  CHECK(!mounted[0].repeated);
+  CHECK(mounted[1].repeated);
+}

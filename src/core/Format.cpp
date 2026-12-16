@@ -99,4 +99,33 @@ std::string formatCompact(double value, int maxChars, char point) {
   return best;
 }
 
+std::string validUtf8(const std::string& text) {
+  std::string out;
+  out.reserve(text.size());
+  const auto byte = [&text](size_t i) { return i < text.size() ? static_cast<unsigned char>(text[i]) : 0U; };
+  for (size_t i = 0; i < text.size();) {
+    const unsigned c = byte(i);
+    const size_t length = c < 0x80                ? 1
+                          : c >= 0xc2 && c < 0xe0 ? 2
+                          : c >= 0xe0 && c < 0xf0 ? 3
+                          : c >= 0xf0 && c < 0xf5 ? 4
+                                                  : 0;
+    bool ok = length > 0;
+    for (size_t k = 1; k < length; k++) ok = ok && (byte(i + k) & 0xc0U) == 0x80U;
+    // Overlong forms, surrogates, past U+10FFFF: the second byte tells.
+    const unsigned second = byte(i + 1);
+    if ((c == 0xe0 && second < 0xa0) || (c == 0xed && second >= 0xa0) || (c == 0xf0 && second < 0x90) ||
+        (c == 0xf4 && second >= 0x90))
+      ok = false;
+    if (ok) {
+      out.append(text, i, length);
+      i += length;
+    } else {
+      out += "\xef\xbf\xbd";
+      i++;
+    }
+  }
+  return out;
+}
+
 }  // namespace lhw

@@ -20,4 +20,9 @@ std::string formatNumber(double value, int decimals);
 // decimal separator. Non-finite values give "-".
 std::string formatCompact(double value, int maxChars, char point = '.');
 
+// The text with every byte that is not part of valid UTF-8 replaced by
+// U+FFFD: names of mount points and drives are plain bytes to the kernel,
+// but JSON and Prometheus refuse a whole document over one.
+std::string validUtf8(const std::string& text);
+
 }  // namespace lhw

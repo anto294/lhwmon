@@ -80,6 +80,9 @@ struct MountedFs {
   std::string fsType, label;
   std::vector<std::string> mountpoints;  // the first one is the main one
   uint64_t size = 0;
+  // A RAID or LVM volume spread over several drives is listed with each;
+  // true past the first, for lists of file systems rather than of drives.
+  bool repeated = false;
 };
 std::vector<MountedFs> mountedFilesystems(const std::vector<Drive>& drives);
 

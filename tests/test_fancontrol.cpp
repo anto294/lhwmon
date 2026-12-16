@@ -67,6 +67,10 @@ TEST(fan_step_emergency_in_every_mode) {
   // Held until it is 5 °C below the limit, then the fixed duty again.
   CHECK_NEAR(*step(fixed, fs, 87, 1), 100, 1e-9);
   CHECK_NEAR(*step(fixed, fs, 84, 1), 0, 1e-9);
+  // Neither temperature readable is no sign of having cooled down.
+  CHECK_NEAR(*step(fixed, fs, 92, 1), 100, 1e-9);
+  CHECK_NEAR(*step(fixed, fs, NAN, 1, NAN), 100, 1e-9);
+  CHECK_NEAR(*step(fixed, fs, 60, 1), 0, 1e-9);
   // The CPU, watched besides the source: a fan on a cool sensor still
   // runs flat out when the processor overheats.
   CHECK_NEAR(*step(fixed, fs, 40, 1, 95), 100, 1e-9);

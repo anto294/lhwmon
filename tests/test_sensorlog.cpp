@@ -69,7 +69,8 @@ TEST(sensorlog_names_and_times) {
   for (const char* name :
        {"lhwmon-2026-12-08_10-00-00-10.csv", "lhwmon-2026-12-08_10-00-00.csv", "lhwmon-2026-12-08_10-00-00-2.csv",
         "lhwmon-2026-12-07_23-00-00.csv", "lhwmon-2026-12-07_23-00-00.jsonl", "lhwmon-notes.csv",
-        "other-2026-12-07_23-00-00.csv", "lhwmon-2026-12-07_23-00-00-x.csv"})
+        "other-2026-12-07_23-00-00.csv", "lhwmon-2026-12-07_23-00-00-x.csv",
+        "lhwmon-2026-12-07_23-00-00-99999999999999999999999.csv"})
     root.put(std::string("/") + name, "");
   const auto files = lhw::logFiles(root.root(), "lhwmon", LogFormat::Csv);
   CHECK_EQ(files.size(), size_t(4));

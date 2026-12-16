@@ -151,6 +151,7 @@ TEST(remote_prometheus) {
   CHECK_EQ(sanitizeMetricName("lhwmon_a.b-c"), std::string("lhwmon_a_b_c"));
   CHECK_EQ(sanitizeMetricName("1x"), std::string("_1x"));
   CHECK_EQ(escapeLabelValue("a\"b\\c\nd"), std::string("a\\\"b\\\\c\\nd"));
+  CHECK_EQ(escapeLabelValue("/mnt/\xe9t\xc3\xa9"), std::string("/mnt/\xef\xbf\xbdt\xc3\xa9"));
   CHECK_EQ(formatMetricValue(1024), std::string("1024"));
   CHECK_EQ(formatMetricValue(0.1), std::string("0.1"));
   CHECK_EQ(formatMetricValue(1e21), std::string("1e+21"));

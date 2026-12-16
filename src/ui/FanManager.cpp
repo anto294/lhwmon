@@ -125,8 +125,14 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       ch.controlled = false;
       ch.state = {};
     }
-    if (!canControl() && calibrating_ >= 0) cancelCalibration();
+    // Nor is there anyone left to run a calibration to its end.
+    const int interrupted = canControl() ? -1 : calibrating_;
+    if (interrupted >= 0) {
+      calibrating_ = -1;
+      calibrator_.reset();
+    }
     emit changed();
+    if (interrupted >= 0) emit calibrationFinished(interrupted, false, tr("Cancelled"));
   });
 }
 

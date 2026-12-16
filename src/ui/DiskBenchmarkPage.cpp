@@ -486,7 +486,8 @@ void DiskBenchmarkPage::start() {
   if (privileges_ && privileges_->state() == Privileges::State::Elevated) {
     auto client = privileges_->client();
     config.helper = [client](const std::string& request, std::string* error) {
-      return client->request(request, 5000, error);
+      // In the background: fans and pings go on between and during reads.
+      return client->requestInBackground(request, 10000, error);
     };
   }
   std::string error;
