@@ -10,6 +10,8 @@
 [![Flatpak](https://github.com/anto294/lhwmon/actions/workflows/flatpak.yml/badge.svg)](https://github.com/anto294/lhwmon/actions/workflows/flatpak.yml)
 [![GitHub stars](https://img.shields.io/github/stars/anto294/lhwmon?style=social)](https://github.com/anto294/lhwmon/stargazers)
 
+**Website:** [drsprojects.app/lhwmon](https://drsprojects.app/lhwmon/) · **Docs:** [docs.drsprojects.app/lhwmon](https://docs.drsprojects.app/lhwmon/)
+
 **Linux Hardware Monitor**: system information and live hardware sensors in
 one modern desktop app, built with C++17 and Qt 6.
 
