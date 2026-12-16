@@ -42,6 +42,8 @@ class UpdateChecker : public QObject {
   // The file that updates this copy; empty when the page has to do.
   QString fileName() const;
   QString fileUrl() const;
+  // What to type to update this copy, where the system does it; or empty.
+  QString command() const;
   // What the AppImage needs to replace itself, when it can.
   std::optional<lhw::SelfUpdate> selfUpdate() const;
 

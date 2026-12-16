@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -495,12 +496,17 @@ void MainWindow::showUpdateMenu() {
   }
   if (updates_->newer()) {
     note(tr("lhwmon %1 is available").arg(updates_->version()));
-    if (updates_->installKind() == lhw::InstallKind::Flatpak) note(tr("Install it with: flatpak update"));
+    const QString command = updates_->command();
+    // A single & would be taken for a shortcut.
+    if (!command.isEmpty())
+      note(tr("Install it with: %1").arg(QString(command).replace(QLatin1Char('&'), QStringLiteral("&&"))));
     const bool replaces = updater_ && updates_->selfUpdate();
     const QString obstacle = replaces ? updater_->obstacle() : QString();
     if (!obstacle.isEmpty()) note(obstacle);
     menu.addSeparator();
     if (replaces && obstacle.isEmpty()) menu.addAction(tr("Update and restart…"), this, &MainWindow::confirmUpdate);
+    if (!command.isEmpty())
+      menu.addAction(tr("Copy the command"), this, [command] { QGuiApplication::clipboard()->setText(command); });
     if (const QString file = updates_->fileName(); !file.isEmpty())
       open(tr("Download %1").arg(file), updates_->fileUrl());
     open(tr("Release page: what's new and every download"), updates_->pageUrl());

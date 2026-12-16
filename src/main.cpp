@@ -293,9 +293,9 @@ int main(int argc, char* argv[]) {
               QApplication::translate("main", "lhwmon %1 is up to date.").arg(QCoreApplication::applicationVersion())));
       return 0;
     }
-    std::printf("%s\n%s\n",
-                qPrintable(QApplication::translate("main", "lhwmon %1 is available.").arg(updates.version())),
-                qPrintable(updates.fileUrl().isEmpty() ? updates.pageUrl() : updates.fileUrl()));
+    std::printf("%s\n", qPrintable(QApplication::translate("main", "lhwmon %1 is available.").arg(updates.version())));
+    if (const QString command = updates.command(); !command.isEmpty()) std::printf("%s\n", qPrintable(command));
+    std::printf("%s\n", qPrintable(updates.fileUrl().isEmpty() ? updates.pageUrl() : updates.fileUrl()));
     return 1;
   }
 

@@ -142,6 +142,8 @@ QString UpdateChecker::fileUrl() const {
   return a ? QString::fromStdString(a->url) : QString();
 }
 
+QString UpdateChecker::command() const { return QString::fromStdString(lhw::updateCommand(lhw::SysFs(), kind_)); }
+
 std::optional<lhw::SelfUpdate> UpdateChecker::selfUpdate() const {
   return lhw::selfUpdate(latest_, kind_, QSysInfo::buildCpuArchitecture().toStdString());
 }

@@ -232,6 +232,23 @@ download with `sha256sum -c SHA256SUMS --ignore-missing`. From the release
 after 0.7.0, GitHub also signs where the files come from: `gh attestation
 verify <file> --repo anto294/lhwmon` tells that this repository built it.
 
+### Package repository
+
+On Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45 and Arch Linux
+(x86_64), [packages.drsprojects.app](https://packages.drsprojects.app) has
+the packages below for `apt`, `dnf` and `pacman`, signed. Add it once, with
+the few lines [its page](https://packages.drsprojects.app/#add) gives for your
+system; then
+
+```sh
+sudo apt install lhwmon      # Debian, Ubuntu
+sudo dnf install lhwmon      # Fedora
+sudo pacman -S lhwmon        # Arch Linux
+```
+
+installs lhwmon, and new versions come with the system's own updates, within a
+day of the release.
+
 ### Distribution packages
 
 Each [release](https://github.com/anto294/lhwmon/releases) also carries
@@ -243,7 +260,7 @@ Qt from the distribution:
 | Debian 13 | `lhwmon_<version>-1.debian13_<arch>.deb` | `sudo apt install ./lhwmon_*debian13_amd64.deb` |
 | Ubuntu 24.04 | `lhwmon_<version>-1.ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu24.04_amd64.deb` |
 | Ubuntu 26.04 | `lhwmon_<version>-1.ubuntu26.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu26.04_amd64.deb` |
-| Fedora | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.fc*.rpm` |
+| Fedora 44, 45 | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.fc*.rpm` |
 | openSUSE Tumbleweed | `lhwmon-<version>-1.tumbleweed.<arch>.rpm` | `sudo zypper install --allow-unsigned-rpm ./lhwmon-*.tumbleweed.*.rpm` |
 | openSUSE Leap 16.0 | `lhwmon-<version>-1.leap16.0.<arch>.rpm` | `sudo zypper install --allow-unsigned-rpm ./lhwmon-*.leap16.0.*.rpm` |
 | Arch Linux | `lhwmon-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U lhwmon-*-x86_64.pkg.tar.zst` |
@@ -276,8 +293,9 @@ file the project signed and that it starts on this system, then swaps them
 and starts again. The previous version stays next to it as
 `<name>.AppImage.old`: to go back, give it the old name. If anything goes
 wrong on the way, nothing changes. Versions up to 0.7.0 have no such button:
-update those by hand once. The Flatpak and the packages are updated by the
-system's own tools.
+update those by hand once. The Flatpak, and the packages where the
+[package repository](#package-repository) was added, are updated by the
+system's own tools: the bell gives the command.
 
 `SHA256SUMS.sig` is the Ed25519 signature of `SHA256SUMS`, in base64; the
 public key is `packaging/appimage/update-key.pub`. To check it by hand:
