@@ -117,6 +117,9 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     #AccessPill:hover { background: %12; color: %6; }
     #AboutButton { color: %7; background: transparent; border: none; border-radius: 7px; padding: 3px 6px; }
     #AboutButton:hover { color: %6; background: %12; }
+    #UpdateBell { color: %7; background: transparent; border: none; border-radius: 7px; padding: 3px 6px; }
+    #UpdateBell[lit="true"] { color: %8; background: %10; font-weight: 600; }
+    #UpdateBell:hover { color: %6; background: %12; }
     #AccessPill[elevated="true"] { color: %8; background: %10; border-color: transparent; }
 
     QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }

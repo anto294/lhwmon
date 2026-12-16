@@ -44,6 +44,7 @@ class DesktopManager;
 class DesktopPage;
 class Privileges;
 class QToolButton;
+class UpdateChecker;
 
 class MainWindow : public QMainWindow {
   Q_OBJECT
@@ -65,6 +66,8 @@ class MainWindow : public QMainWindow {
   // "Start in the tray" is on and there is a tray to start in.
   bool startsInTray() const;
   void showAbout();
+  // Daily checks for a newer lhwmon, when the user left them on.
+  void startUpdateChecks();
   // Writes the whole report to `file`, the format from its extension
   // (--report on the command line). False with `error` set on failure.
   bool writeReport(const QString& file, bool privacy, QString* error) const;
@@ -87,6 +90,9 @@ class MainWindow : public QMainWindow {
   void onSnapshot(const Snapshot& s);
   QWidget* buildSidebar();
   void updateAccess();
+  // The bell at the bottom of the sidebar, lit when a newer version is out.
+  void updateBell();
+  void showUpdateMenu();
 
   SystemProfile profile_;
   std::unique_ptr<Sampler> sampler_;
@@ -127,6 +133,8 @@ class MainWindow : public QMainWindow {
   DesktopPage* desktopPage_ = nullptr;
   Privileges* privileges_ = nullptr;
   QToolButton* access_ = nullptr;
+  UpdateChecker* updates_ = nullptr;
+  QToolButton* bell_ = nullptr;
   QToolButton* basicButton_ = nullptr;
   QToolButton* expertButton_ = nullptr;
   bool expert_ = false;

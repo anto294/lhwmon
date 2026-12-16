@@ -3,10 +3,13 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QLocale>
+#include <QMenu>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
@@ -16,6 +19,7 @@
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include "AboutDialog.h"
@@ -53,6 +57,7 @@
 #include "StoragePage.h"
 #include "SummaryPage.h"
 #include "Theme.h"
+#include "UpdateChecker.h"
 
 namespace {
 
@@ -233,7 +238,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
       [this](const QStringList& parts) { return ReportBuilder(profile_, last_.get(), catalog_).build(parts); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
            QStringLiteral("report"), tr("Tools"), scrolled(report_)});
-  settings_ = new SettingsPage(sensorPrefs_, logger_);
+  settings_ = new SettingsPage(sensorPrefs_, logger_, updates_);
   auto* settingsTabs = new TabbedPage;
   settingsTabs->addTab(QStringLiteral("general"), tr("General"), settings_);
   settingsTabs->addTab(QStringLiteral("tray"), tr("Tray and panel"), desktopPage_, true);
@@ -414,8 +419,74 @@ QWidget* MainWindow::buildSidebar() {
   connect(about, &QToolButton::clicked, this, &MainWindow::showAbout);
   foot->addWidget(about);
   foot->addStretch();
+  bell_ = new QToolButton;
+  bell_->setObjectName(QStringLiteral("UpdateBell"));
+  bell_->setIconSize(QSize(16, 16));
+  bell_->setCursor(Qt::PointingHandCursor);
+  connect(bell_, &QToolButton::clicked, this, &MainWindow::showUpdateMenu);
+  foot->addWidget(bell_);
   v->addLayout(foot);
+  updates_ = new UpdateChecker(profile_.os, this);
+  connect(updates_, &UpdateChecker::changed, this, &MainWindow::updateBell);
+  updateBell();
   return side;
+}
+
+void MainWindow::startUpdateChecks() { updates_->start(); }
+
+void MainWindow::updateBell() {
+  const auto& c = theme::colors();
+  const bool lit = updates_->announced();
+  const QString tip = lit ? tr("lhwmon %1 is available").arg(updates_->version()) : tr("Updates");
+  bell_->setIcon(icons::icon(QStringLiteral("bell"), lit ? c.accent : c.faint, lit ? c.accent : c.text));
+  bell_->setText(lit ? QStringLiteral("v%1").arg(updates_->version()) : QString());
+  bell_->setToolButtonStyle(lit ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly);
+  bell_->setToolTip(tip);
+  bell_->setAccessibleName(tip);
+  bell_->setProperty("lit", lit);
+  bell_->style()->unpolish(bell_);
+  bell_->style()->polish(bell_);
+}
+
+void MainWindow::showUpdateMenu() {
+  QMenu menu(this);
+  const auto note = [&menu](const QString& text) { menu.addAction(text)->setEnabled(false); };
+  const auto open = [&menu, this](const QString& text, const QString& url) {
+    menu.addAction(text, this, [url] { QDesktopServices::openUrl(QUrl(url)); });
+  };
+  if (updates_->newer()) {
+    note(tr("lhwmon %1 is available").arg(updates_->version()));
+    if (updates_->installKind() == lhw::InstallKind::Flatpak) note(tr("Install it with: flatpak update"));
+    menu.addSeparator();
+    if (const QString file = updates_->fileName(); !file.isEmpty())
+      open(tr("Download %1").arg(file), updates_->fileUrl());
+    open(tr("Release page: what's new and every download"), updates_->pageUrl());
+    if (updates_->announced()) menu.addAction(tr("Skip this version"), updates_, &UpdateChecker::skip);
+  } else if (updates_->lastCheck() > 0) {
+    note(tr("lhwmon is up to date"));
+    note(tr("Checked: %1")
+             .arg(QLocale().toString(QDateTime::fromSecsSinceEpoch(updates_->lastCheck()), QLocale::ShortFormat)));
+  } else {
+    note(tr("Not checked yet"));
+  }
+  menu.addSeparator();
+  auto* now = menu.addAction(updates_->checking() ? tr("Checking…") : tr("Check now"), this, [this] {
+    // Asked for: the answer is told, whatever it is.
+    connect(
+        updates_, &UpdateChecker::finished, this,
+        [this] {
+          statusBar()->showMessage(!updates_->error().isEmpty()
+                                       ? tr("Could not check for updates: %1").arg(updates_->error())
+                                   : updates_->newer() ? tr("lhwmon %1 is available").arg(updates_->version())
+                                                       : tr("lhwmon is up to date"),
+                                   8000);
+        },
+        Qt::SingleShotConnection);
+    updates_->check();
+  });
+  now->setEnabled(!updates_->checking());
+  // Above the bell, which sits at the bottom of the window.
+  menu.exec(bell_->mapToGlobal(QPoint(0, -menu.sizeHint().height() - 4)));
 }
 
 void MainWindow::addPage(const Page& page) {

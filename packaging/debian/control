@@ -24,6 +24,7 @@ Depends:
  ${misc:Depends},
  ${shlibs:Depends},
 Recommends:
+ ca-certificates,
  hwdata,
  pkexec,
  qt6-svg-plugins,

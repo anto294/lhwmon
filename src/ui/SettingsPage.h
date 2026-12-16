@@ -8,14 +8,15 @@ class QCheckBox;
 class QComboBox;
 class QLabel;
 class QPushButton;
+class UpdateChecker;
 
 // The app's own settings in one place: theme, mode, language and units;
-// how often readings refresh; starting at login; where lhwmon keeps its
+// how often readings refresh; starting at login; checking for updates; where lhwmon keeps its
 // data; and resetting it to how it was on its first start.
 class SettingsPage : public QWidget {
   Q_OBJECT
  public:
-  SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* parent = nullptr);
+  SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateChecker* updates, QWidget* parent = nullptr);
   void setExpert(bool expert);
 
  signals:

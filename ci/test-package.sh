@@ -12,7 +12,13 @@ case "$pkg" in
     apt-get update
     apt-get install -y "./$pkg" ;;
   *.rpm)
-    dnf -y install "./$pkg" ;;
+    if command -v zypper >/dev/null; then
+      zypper --non-interactive --gpg-auto-import-keys refresh
+      [[ "$pkg" == *.tumbleweed.* ]] && zypper --non-interactive dist-upgrade
+      zypper --non-interactive install --allow-unsigned-rpm --recommends "./$pkg"
+    else
+      dnf -y install "./$pkg"
+    fi ;;
   *.pkg.tar.zst)
     pacman -Syu --noconfirm
     pacman -U --noconfirm "$pkg" ;;
@@ -24,6 +30,15 @@ esac
 export QT_QPA_PLATFORM=offscreen
 lhwmon --version
 lhwmon --help >/dev/null
+
+# The check for updates reaches GitHub over https (any answer from it will
+# do: shared runners are often over its limit of requests).
+answer=$(lhwmon --check-update 2>&1) || true
+echo "$answer"
+case "$answer" in
+  *"up to date"* | *"is available"* | *"HTTP 403"* | *"HTTP 429"*) ;;
+  *) echo "the check for updates does not work" >&2; exit 1 ;;
+esac
 
 # The manual page is in the package (container images may skip
 # installing /usr/share/man, so the package itself is read).

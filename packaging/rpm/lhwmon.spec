@@ -1,4 +1,4 @@
-# Fedora package of lhwmon, built by .github/workflows/build.yml.
+# Fedora and openSUSE package of lhwmon, built by .github/workflows/build.yml.
 #
 # Local build, from a source tarball named like GitHub's:
 #   rpmbuild -ba packaging/rpm/lhwmon.spec
@@ -18,19 +18,33 @@ Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 ExcludeArch:    %{ix86}
 
 BuildRequires:  cmake >= 3.20
-BuildRequires:  ninja-build
 BuildRequires:  gcc-c++
+BuildRequires:  desktop-file-utils
+%if 0%{?suse_version}
+BuildRequires:  ninja
+BuildRequires:  qt6-base-devel >= 6.4
+BuildRequires:  qt6-svg-devel
+BuildRequires:  qt6-linguist-devel
+BuildRequires:  AppStream
+%else
+BuildRequires:  ninja-build
 BuildRequires:  qt6-qtbase-devel >= 6.4
 BuildRequires:  qt6-qtsvg-devel
 BuildRequires:  qt6-qttools-devel
 BuildRequires:  qt6-linguist
-BuildRequires:  desktop-file-utils
 BuildRequires:  appstream
+%endif
 
 Requires:       hicolor-icon-theme
 Recommends:     polkit
 Recommends:     hwdata
+%if 0%{?suse_version}
+Recommends:     qt6-wayland
+# https, for the check for updates.
+Recommends:     qt6-network-tls
+%else
 Recommends:     qt6-qtwayland
+%endif
 
 %description
 lhwmon shows what is inside the computer and how it is doing right now:
@@ -49,14 +63,30 @@ through a small helper that asks for the administrator password first.
 %autosetup -p1
 
 %build
+%if 0%{?suse_version}
+# openSUSE's own cmake macros take the generator from elsewhere.
+export CXXFLAGS="%{optflags}"
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_INSTALL_PREFIX=%{_prefix} -DCMAKE_INSTALL_LIBEXECDIR=%{_libexecdir}
+cmake --build build
+%else
 %cmake -G Ninja -DCMAKE_BUILD_TYPE=Release
 %cmake_build
+%endif
 
 %install
+%if 0%{?suse_version}
+DESTDIR=%{buildroot} cmake --install build
+%else
 %cmake_install
+%endif
 
 %check
+%if 0%{?suse_version}
+ctest --test-dir build --output-on-failure
+%else
 %ctest
+%endif
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{app_id}.desktop
 appstreamcli validate --no-net %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xml
 

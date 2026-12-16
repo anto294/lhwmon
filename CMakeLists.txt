@@ -58,6 +58,7 @@ add_library(lhwcore STATIC
     src/core/Palette.cpp
     src/core/AppSettings.cpp
     src/core/SingleInstance.cpp
+    src/core/Updates.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
@@ -86,7 +87,7 @@ endif()
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg DBus LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg DBus Network LinguistTools)
 
 add_executable(lhwmon
     src/main.cpp
@@ -132,12 +133,13 @@ add_executable(lhwmon
     src/ui/MonitorTestPage.cpp
     src/ui/RemoteService.cpp
     src/ui/AppControl.cpp
+    src/ui/UpdateChecker.cpp
     src/ui/SettingsPage.cpp
     src/ui/MainWindow.cpp
     resources/resources.qrc
 )
 target_include_directories(lhwmon PRIVATE src src/ui)
-target_link_libraries(lhwmon PRIVATE lhwcore Qt6::Widgets Qt6::Svg Qt6::DBus)
+target_link_libraries(lhwmon PRIVATE lhwcore Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network)
 # Single source of the version number (project() above).
 target_compile_definitions(lhwmon PRIVATE LHWMON_VERSION="${PROJECT_VERSION}")
 add_dependencies(lhwmon lhwmon-helper)

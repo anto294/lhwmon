@@ -35,6 +35,7 @@ add_executable(lhwcore_tests
     test_palette.cpp
     test_appsettings.cpp
     test_singleinstance.cpp
+    test_updates.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 # End-to-end test spawns the real helper against a synthetic tree.

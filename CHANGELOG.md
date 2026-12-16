@@ -5,7 +5,19 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- A bell at the bottom of the sidebar lights up when a newer version is
+  out, with the download made for this system (distribution package or
+  AppImage), the release notes, and "Skip this version". lhwmon asks
+  GitHub once a day, sends nothing about the computer and installs nothing
+  by itself; Settings turns the check off.
+- `--check-update` asks from a terminal (exit code 1: a newer version).
+- Packages for openSUSE Tumbleweed and Leap 16.0, x86_64 and arm64.
+
 ### Changed
+
+- lhwmon now also needs Qt's Network module.
 
 - Releases carry a SHA256SUMS file to check every download against.
 - Continuous integration also checks that every string is translated

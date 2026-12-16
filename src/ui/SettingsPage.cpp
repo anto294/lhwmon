@@ -22,6 +22,7 @@
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "Theme.h"
+#include "UpdateChecker.h"
 #include "Widgets.h"
 
 namespace {
@@ -63,7 +64,7 @@ void openFolder(const QString& path) {
 
 }  // namespace
 
-SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* parent)
+SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateChecker* updates, QWidget* parent)
     : QWidget(parent), prefs_(prefs), logger_(logger) {
   const auto& c = theme::colors();
   auto* h = new QHBoxLayout(this);
@@ -140,6 +141,17 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, QWidget* pa
   startCard->body()->addWidget(
       faintLabel(tr("Whether it starts in the tray, without the window, is set with the tray.")));
   left->addWidget(startCard);
+
+  // Updates.
+  auto* updateCard = new SectionCard(QStringLiteral("bell"), tr("Updates"));
+  auto* daily = new QCheckBox(tr("Check for a new version once a day"));
+  daily->setChecked(updates->automatic());
+  connect(daily, &QCheckBox::toggled, updates, &UpdateChecker::setAutomatic);
+  updateCard->body()->addWidget(daily);
+  updateCard->body()->addWidget(
+      faintLabel(tr("lhwmon asks GitHub for the latest release and sends nothing about this computer. When there is "
+                    "one, the bell at the bottom of the sidebar lights up; nothing is installed by itself.")));
+  left->addWidget(updateCard);
   left->addStretch(1);
 
   // Data.

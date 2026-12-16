@@ -34,6 +34,7 @@
 #include "ui/MonitorTestPage.h"
 #include "ui/RemoteService.h"
 #include "ui/StabilityPage.h"
+#include "ui/UpdateChecker.h"
 
 namespace {
 
@@ -120,13 +121,14 @@ int main(int argc, char* argv[]) {
   const std::string activationToken = std::getenv("XDG_ACTIVATION_TOKEN") ? std::getenv("XDG_ACTIVATION_TOKEN") : "";
 
   // --serve runs with no window: no display needed, as on a server. Nor
-  // do --version and --help, which print and quit before any window.
+  // do --version, --help and --check-update, which print and quit before any
+  // window.
   bool headless = false;
   for (int i = 1; i < argc; i++) {
     const char* a = argv[i];
     if (std::strcmp(a, "--") == 0) break;
     if (std::strcmp(a, "--serve") == 0 || std::strncmp(a, "--serve=", 8) == 0) headless = true;
-    for (const char* info : {"-v", "--version", "-h", "--help", "-?"})
+    for (const char* info : {"-v", "--version", "-h", "--help", "-?", "--check-update"})
       if (std::strcmp(a, info) == 0) headless = true;
   }
   // Without one, Qt would abort (and dump core) on opening the window.
@@ -248,13 +250,40 @@ int main(int argc, char* argv[]) {
                               "/api/v1/sensors and /api/v1/report as JSON. Every request needs the token kept in "
                               "~/.config/lhwmon/remote-token (made on first use) or given in LHWMON_TOKEN."),
       QStringLiteral("address"));
+  QCommandLineOption updateOpt(
+      QStringLiteral("check-update"),
+      QApplication::translate("main",
+                              "Ask GitHub whether a newer lhwmon is out, print the answer, then quit: exit code 0 up "
+                              "to date, 1 a newer version is out, 2 it could not be checked."));
   QCommandLineOption newTokenOpt(QStringLiteral("serve-new-token"),
                                  QApplication::translate("main", "With --serve: make a new token, replacing the old."));
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
-                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt, themeOpt});
+                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt, updateOpt, themeOpt});
   cli.process(app);
   if (cli.isSet(versionOpt)) cli.showVersion();
   if (cli.isSet(helpOpt)) cli.showHelp(0);
+  if (cli.isSet(updateOpt)) {
+    UpdateChecker updates(lhw::readOsRelease(lhw::SysFs()));
+    QObject::connect(&updates, &UpdateChecker::finished, &app, &QCoreApplication::quit);
+    updates.check();
+    QCoreApplication::exec();
+    if (!updates.error().isEmpty()) {
+      std::fprintf(stderr, "%s\n",
+                   qPrintable(QApplication::translate("main", "Could not check for updates: %1").arg(updates.error())));
+      return 2;
+    }
+    if (!updates.newer()) {
+      std::printf(
+          "%s\n",
+          qPrintable(
+              QApplication::translate("main", "lhwmon %1 is up to date.").arg(QCoreApplication::applicationVersion())));
+      return 0;
+    }
+    std::printf("%s\n%s\n",
+                qPrintable(QApplication::translate("main", "lhwmon %1 is available.").arg(updates.version())),
+                qPrintable(updates.fileUrl().isEmpty() ? updates.pageUrl() : updates.fileUrl()));
+    return 1;
+  }
 
   // One window per user: a second start brings the first one forward (on
   // --page, if given) and quits. Runs that only write a file (--report,
@@ -463,6 +492,8 @@ int main(int argc, char* argv[]) {
       const bool ok = w.grab().save(file);
       QApplication::exit(ok ? 0 : 1);
     });
+  } else if (!cli.isSet(rootOpt)) {
+    w.startUpdateChecks();
   }
   const int code = QApplication::exec();
   // Settings' restart and reset: with the window gone, nothing writes its

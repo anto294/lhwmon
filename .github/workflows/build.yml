@@ -52,6 +52,8 @@ jobs:
             packages="$packages{\"name\":\"Ubuntu 24.04\",\"kind\":\"deb\",\"image\":\"ubuntu:24.04\",\"suffix\":\"ubuntu24.04\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"Ubuntu 26.04\",\"kind\":\"deb\",\"image\":\"ubuntu:26.04\",\"suffix\":\"ubuntu26.04\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"Fedora\",\"kind\":\"rpm\",\"image\":\"fedora:latest\",\"suffix\":\"fedora\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+            packages="$packages{\"name\":\"openSUSE Tumbleweed\",\"kind\":\"rpm\",\"image\":\"opensuse/tumbleweed\",\"suffix\":\"tumbleweed\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+            packages="$packages{\"name\":\"openSUSE Leap 16.0\",\"kind\":\"rpm\",\"image\":\"opensuse/leap:16.0\",\"suffix\":\"leap16.0\",\"arch\":\"$arch\",\"os\":\"$os\"},"
           done
           # The next Ubuntu, still in development: built and run as a warning
           # of what will break, never attached to a release nor failing it.
@@ -179,6 +181,14 @@ jobs:
       - name: Package AppImage
         run: bash ci/package-appimage.sh build/lhwmon ${{ matrix.appimage_arch }} lhwmon-linux-${{ matrix.arch }}
 
+      # https works with the libraries the AppImage carries: any answer from
+      # GitHub will do (shared runners are often over its request limit).
+      - name: Check for updates from the AppImage
+        run: |
+          answer=$(dist/lhwmon-linux-${{ matrix.arch }}.AppImage --appimage-extract-and-run --check-update 2>&1) || true
+          echo "$answer"
+          grep -qE 'up to date|is available|HTTP (403|429)' <<< "$answer"
+
       - uses: actions/upload-artifact@v7
         with:
           name: lhwmon-linux-${{ matrix.arch }}-appimage
@@ -219,7 +229,7 @@ jobs:
           snapshot=$(ci/package-version.sh snapshot)
           case "${{ matrix.kind }}" in
             deb) args=("${{ matrix.suffix }}" "$snapshot") ;;
-            rpm) args=("$snapshot") ;;
+            rpm) args=("${{ matrix.suffix }}" "$snapshot") ;;
             aur) if [ -z "$snapshot" ]; then args=(release); else args=(); fi ;;
           esac
           docker run --rm -v "$PWD:/src" -w /src "${{ matrix.image }}" \

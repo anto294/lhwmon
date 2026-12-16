@@ -235,7 +235,9 @@ Qt from the distribution:
 | Debian 13 | `lhwmon_<version>-1.debian13_<arch>.deb` | `sudo apt install ./lhwmon_*debian13_amd64.deb` |
 | Ubuntu 24.04 | `lhwmon_<version>-1.ubuntu24.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu24.04_amd64.deb` |
 | Ubuntu 26.04 | `lhwmon_<version>-1.ubuntu26.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu26.04_amd64.deb` |
-| Fedora | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.rpm` |
+| Fedora | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.fc*.rpm` |
+| openSUSE Tumbleweed | `lhwmon-<version>-1.tumbleweed.<arch>.rpm` | `sudo zypper install --allow-unsigned-rpm ./lhwmon-*.tumbleweed.*.rpm` |
+| openSUSE Leap 16.0 | `lhwmon-<version>-1.leap16.0.<arch>.rpm` | `sudo zypper install --allow-unsigned-rpm ./lhwmon-*.leap16.0.*.rpm` |
 | Arch Linux | `lhwmon-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U lhwmon-*-x86_64.pkg.tar.zst` |
 | Arch Linux, from source | `lhwmon-<version>-aur.tar.gz` (the `PKGBUILD`) | `tar xf lhwmon-*-aur.tar.gz && cd lhwmon && makepkg -si` |
 
@@ -250,6 +252,15 @@ package is for x86_64. The packaging is in `packaging/debian`, `packaging/rpm` a
 Ubuntu still in development is built and run as well, so a coming release
 that breaks the package shows up before it is out; between releases the
 AppImage and the Flatpak run there too.
+
+### Updates
+
+The bell at the bottom of the sidebar lights up when a newer version is
+out; click it for the file made for your system, the release notes, or to
+skip that version. lhwmon asks GitHub for the latest release once a day,
+sends nothing about the computer, and never downloads or installs anything
+by itself. Turn the daily check off in Settings; `lhwmon --check-update`
+asks from a terminal.
 
 ### Flatpak
 
@@ -272,13 +283,14 @@ the Storage page, no disk benchmark). For those, use the AppImage.
 ## Building
 
 Prerequisites: CMake >= 3.20, a C++17 compiler, Qt >= 6.4 (`Widgets`, `Svg`,
-`LinguistTools`).
+`DBus`, `Network`, `LinguistTools`).
 
 | Distribution | Packages |
 |---|---|
 | Arch | `cmake qt6-base qt6-svg qt6-tools` |
 | Debian / Ubuntu | `cmake g++ qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools` |
 | Fedora | `cmake gcc-c++ qt6-qtbase-devel qt6-qtsvg-devel qt6-qttools-devel` |
+| openSUSE | `cmake gcc-c++ qt6-base-devel qt6-svg-devel qt6-linguist-devel` |
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -331,6 +343,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
 | `--serve <[host:]port>` | Remote monitoring: no window, serve the readings over HTTP until stopped (see below) |
 | `--serve-new-token` | With `--serve`: make a new token, replacing the old |
+| `--check-update` | Ask GitHub whether a newer version is out, print the answer, then quit: exit code 0 up to date, 1 a newer version is out, 2 it could not be checked |
 | `--screenshot <file>` | Save a PNG of the window after a few samples, then quit |
 | `--sysroot <dir>` | Read `/sys` and `/proc` under another directory (testing) |
 | `--window-size <WxH>` | Initial window size, e.g. `1320x860` |
