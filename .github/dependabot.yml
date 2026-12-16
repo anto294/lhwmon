@@ -1,11 +1,14 @@
 version: 2
 updates:
-  # Keep GitHub Actions pinned to current major versions (security fixes,
-  # Node runtime bumps, etc.) without babysitting them by hand.
+  # The actions are pinned to a commit, not to a tag that can be moved: this
+  # brings their new versions (security fixes, Node runtime bumps, etc.).
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    # A new version waits a week: time for a hijacked release to be found.
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:

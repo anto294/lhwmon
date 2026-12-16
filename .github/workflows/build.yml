@@ -77,7 +77,7 @@ jobs:
     env:
       LINUXDEPLOY_CACHE_DIR: ${{ github.workspace }}/.linuxdeploy-tools
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install dependencies
         run: |
@@ -88,7 +88,7 @@ jobs:
             qt6-wayland hwdata fuse libfuse2 desktop-file-utils appstream
 
       - name: Cache ccache
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.CCACHE_DIR }}
           key: ccache-linux-${{ matrix.arch }}-${{ github.run_id }}
@@ -102,7 +102,7 @@ jobs:
       # linuxdeploy ships from a rolling "continuous" release: the key
       # rotates weekly instead of going stale forever.
       - name: Cache linuxdeploy tools
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.LINUXDEPLOY_CACHE_DIR }}
           key: linuxdeploy-${{ matrix.appimage_arch }}-${{ steps.week.outputs.value }}
@@ -189,12 +189,12 @@ jobs:
           echo "$answer"
           grep -qE 'up to date|is available|HTTP (403|429)' <<< "$answer"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lhwmon-linux-${{ matrix.arch }}-appimage
           path: dist/*.AppImage
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: smoke-screenshots-${{ matrix.arch }}
@@ -217,7 +217,7 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.matrix-config.outputs.packages) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -241,7 +241,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src "${{ matrix.image }}" \
             bash ci/test-package.sh "$pkg"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !matrix.preview }}
         with:
           name: lhwmon-${{ matrix.suffix }}-${{ matrix.arch }}-package
@@ -258,9 +258,9 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
 
@@ -350,7 +350,7 @@ jobs:
     env:
       AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lhwmon-arch-x86_64-package
           path: artifacts
