@@ -44,6 +44,21 @@ bool like(const OsRelease& os, const std::string& id) {
   return os.id == id || (" " + os.idLike + " ").find(" " + id + " ") != std::string::npos;
 }
 
+// The settings of a package manager name the packages repository, outside of
+// comments, and do not turn it off.
+bool repositoryOn(const SysFs& fs, const std::string& path) {
+  std::istringstream in(fs.readText(path).value_or(std::string()));
+  bool named = false;
+  for (std::string line; std::getline(in, line);) {
+    line.erase(std::remove_if(line.begin(), line.end(), [](char c) { return c == ' ' || c == '\t' || c == '\r'; }),
+               line.end());
+    if (line.empty() || line[0] == '#') continue;
+    if (line == "enabled=0" || line == "Enabled:no") return false;
+    if (line.find("https://packages.drsprojects.app/") != std::string::npos) named = true;
+  }
+  return named;
+}
+
 }  // namespace
 
 std::optional<int> compareVersions(const std::string& a, const std::string& b) {
@@ -89,6 +104,18 @@ const ReleaseAsset* updateAsset(const Release& release, InstallKind kind, const 
   const auto it = std::find_if(release.assets.begin(), release.assets.end(),
                                [&end](const ReleaseAsset& a) { return endsWith(a.name, end); });
   return it == release.assets.end() ? nullptr : &*it;
+}
+
+std::string updateCommand(const SysFs& fs, InstallKind kind) {
+  if (kind == InstallKind::Flatpak) return "flatpak update";
+  if (kind != InstallKind::Package) return {};
+  // The files the repository's page has the user write. One that was switched
+  // off there (a distribution upgrade does that) brings no updates.
+  if (repositoryOn(fs, "/etc/apt/sources.list.d/drsprojects.sources"))
+    return "sudo apt update && sudo apt install lhwmon";
+  if (repositoryOn(fs, "/etc/yum.repos.d/drsprojects.repo")) return "sudo dnf upgrade --refresh lhwmon";
+  if (repositoryOn(fs, "/etc/pacman.conf")) return "sudo pacman -Syu";
+  return {};
 }
 
 std::optional<SelfUpdate> selfUpdate(const Release& release, InstallKind kind, const std::string& arch) {

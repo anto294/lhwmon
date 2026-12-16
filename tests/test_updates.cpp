@@ -64,6 +64,34 @@ TEST(updates_asset_for_this_system) {
   CHECK_EQ(name(InstallKind::Other, "debian", "13", "x86_64"), std::string());
 }
 
+TEST(updates_command_of_the_package_manager) {
+  const auto command = [](const char* path, const char* text, InstallKind kind = InstallKind::Package) {
+    test::FakeRoot r;
+    r.put(path, text);
+    return updateCommand(SysFs(r.root()), kind);
+  };
+  const char* apt = "/etc/apt/sources.list.d/drsprojects.sources";
+  const char* sources =
+      "Types: deb\nURIs: https://packages.drsprojects.app/apt/\nSuites: trixie\nComponents: main\n"
+      "Signed-By: /etc/apt/keyrings/drsprojects.gpg\n";
+  CHECK_EQ(command(apt, sources), std::string("sudo apt update && sudo apt install lhwmon"));
+  CHECK_EQ(command(apt, (std::string("Enabled: no\n") + sources).c_str()), std::string());
+  CHECK_EQ(command("/etc/yum.repos.d/drsprojects.repo",
+                   "[drsprojects]\nbaseurl=https://packages.drsprojects.app/rpm/fedora/45/$basearch\nenabled=1\n"),
+           std::string("sudo dnf upgrade --refresh lhwmon"));
+  CHECK_EQ(command("/etc/yum.repos.d/drsprojects.repo",
+                   "[drsprojects]\nbaseurl=https://packages.drsprojects.app/rpm/fedora/45/$basearch\nenabled = 0\n"),
+           std::string());
+  const char* server = "[drsprojects]\nSigLevel = Required\nServer = https://packages.drsprojects.app/arch/$arch\n";
+  CHECK_EQ(command("/etc/pacman.conf", server), std::string("sudo pacman -Syu"));
+  CHECK_EQ(command("/etc/pacman.conf", "[core]\n#Server = https://packages.drsprojects.app/arch/$arch\n"),
+           std::string());
+  // The system's package manager has no part in the others.
+  CHECK_EQ(command("/etc/pacman.conf", server, InstallKind::AppImage), std::string());
+  CHECK_EQ(command("/etc/pacman.conf", server, InstallKind::Other), std::string());
+  CHECK_EQ(command("/etc/hostname", "x\n", InstallKind::Flatpak), std::string("flatpak update"));
+}
+
 TEST(updates_appimage_needs_signed_checksums) {
   Release r;
   r.version = "0.8.0";

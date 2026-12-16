@@ -17,6 +17,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - The files of a release carry a signed build provenance: `gh attestation
   verify` tells that this repository built them, from that tag.
 - Releases carry the Flatpak too, for x86_64 and aarch64.
+- Package for Fedora 44, next to the one for Fedora 45.
+- Where the packages come from <https://packages.drsprojects.app>, the bell
+  gives the command of the package manager that installs the new version.
 
 ### Changed
 

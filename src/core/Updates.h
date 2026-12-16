@@ -7,6 +7,7 @@
 
 #include "AppSettings.h"
 #include "Ed25519.h"
+#include "SysFs.h"
 #include "SystemInfo.h"
 
 // New versions of lhwmon: comparing version numbers and finding, among the
@@ -43,6 +44,11 @@ InstallKind installKind(const LaunchContext& context);
 // certain (another distribution, a build from source, the Flatpak). `arch`
 // is "x86_64" or "arm64".
 const ReleaseAsset* updateAsset(const Release& release, InstallKind kind, const OsRelease& os, const std::string& arch);
+
+// The command that updates this copy, when the system does it: `flatpak
+// update`, or the package manager where packages.drsprojects.app was added to
+// its repositories. Empty when the file has to be downloaded.
+std::string updateCommand(const SysFs& fs, InstallKind kind);
 
 // Only the project's own pages over https are ever opened, whatever the
 // answer says.
