@@ -193,6 +193,16 @@ jobs:
           echo "$answer"
           grep -qE 'up to date|is available|HTTP (403|429|5[0-9][0-9])' <<< "$answer"
 
+      # This runner is the system it was built on: what it wrongly takes from
+      # the system shows on others, with newer libraries.
+      - name: Run the AppImage on other distributions
+        run: |
+          for image in debian:trixie fedora:latest; do
+            ci/pull-image.sh "$image"
+            docker run --rm -v "$PWD:/src" -w /src "$image" \
+              bash ci/test-appimage.sh dist/lhwmon-linux-${{ matrix.arch }}.AppImage
+          done
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lhwmon-linux-${{ matrix.arch }}-appimage
@@ -232,17 +242,8 @@ jobs:
       - name: Check package versions
         run: ci/package-version.sh check
 
-      # The runner signs in to Docker Hub on its own. When that is refused, the
-      # image, which is public, is taken without signing in.
       - name: Get the container image
-        run: |
-          mkdir -p "$RUNNER_TEMP/no-account"
-          for pause in 20 60 0; do
-            docker pull -q "${{ matrix.image }}" && exit 0
-            DOCKER_CONFIG="$RUNNER_TEMP/no-account" docker pull -q "${{ matrix.image }}" && exit 0
-            sleep "$pause"
-          done
-          exit 1
+        run: ci/pull-image.sh "${{ matrix.image }}"
 
       - name: Build
         run: |
