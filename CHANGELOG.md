@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.8.0] - 2026-12-16
+
 ### Added
 
 - The AppImage can update itself: "Update and restart" in the bell's menu

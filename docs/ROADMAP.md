@@ -225,6 +225,10 @@ Guiding rules for every step:
     file the project signed (Ed25519) and that starts on this system; the
     previous version stays next to it.
 
+37. **Package repository.** The packages and the Flatpak come from
+    packages.drsprojects.app too, with the system's own updates; releases
+    say who built them (signed provenance); a package for Fedora 44.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the
