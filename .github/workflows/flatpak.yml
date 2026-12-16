@@ -1,36 +1,26 @@
 name: Flatpak
 
-# Builds the Flatpak for x86_64 and aarch64. A version tag (or a manual run
-# with "publish") also signs both builds into one OSTree repository and
-# deploys it to GitHub Pages, where users add it with
-#   flatpak remote-add lhwmon https://anto294.github.io/lhwmon/lhwmon.flatpakrepo
-#
-# Signing needs the repository secret FLATPAK_GPG_PRIVATE_KEY (an armoured,
-# passphrase-less private key): its public half is in every .flatpakrepo
-# already given to users, so it must never change.
+# Builds the Flatpak for x86_64 and aarch64. For a version tag build.yml calls
+# it, and attaches the two bundles to the release: from there
+# https://packages.drsprojects.app takes them into its repository.
 
 on:
+  workflow_call:
   push:
-    tags: ["v*"]
     branches: [master]
     paths:
       - packaging/flatpak/**
-      - ci/flatpak-publish.sh
       - .github/workflows/flatpak.yml
   pull_request:
     paths:
       - packaging/flatpak/**
-      - ci/flatpak-publish.sh
       - .github/workflows/flatpak.yml
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the build to the Flatpak repository on GitHub Pages
-        type: boolean
-        default: false
 
+# By its own name: called by build.yml, github.workflow is the name of that one,
+# and the two would cancel each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: flatpak-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -92,15 +82,6 @@ jobs:
           flatpak build-bundle repo lhwmon-${{ matrix.arch }}.flatpak "$APP_ID" stable
           --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
 
-      - name: Archive the repository
-        run: tar -C repo -cf flatpak-repo-${{ matrix.arch }}.tar .
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: flatpak-repo-${{ matrix.arch }}
-          path: flatpak-repo-${{ matrix.arch }}.tar
-          retention-days: 7
-
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lhwmon-${{ matrix.arch }}-flatpak
@@ -114,73 +95,3 @@ jobs:
             flatpak-*.png
             flatpak-report.json
           if-no-files-found: ignore
-
-  publish:
-    name: Publish repository
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install tools
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
-          sudo apt-get update
-          sudo apt-get install -y flatpak ostree gnupg
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: flatpak-repo-*
-          path: artifacts
-
-      - name: Unpack the builds
-        run: |
-          for t in artifacts/*/*.tar; do
-            d=repos/$(basename "$t" .tar)
-            mkdir -p "$d"
-            tar -C "$d" -xf "$t"
-          done
-
-      - name: Import the signing key
-        env:
-          FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
-        run: |
-          export GNUPGHOME="$RUNNER_TEMP/gnupg"
-          mkdir -m 700 "$GNUPGHOME"
-          printf '%s\n' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --import
-          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
-          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ { print $10; exit }')
-          # Users trust the key in packaging/flatpak/lhwmon-repo.asc: a
-          # different secret would sign a repository nobody can update from.
-          published=$(gpg --show-keys --with-colons packaging/flatpak/lhwmon-repo.asc | awk -F: '/^fpr/ { print $10; exit }')
-          if [ "$key" != "$published" ]; then
-            echo "::error::FLATPAK_GPG_PRIVATE_KEY ($key) is not the published key ($published)"
-            exit 1
-          fi
-          echo "KEY_ID=$key" >> "$GITHUB_ENV"
-
-      - name: Build the site
-        run: bash ci/flatpak-publish.sh site "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}" "$KEY_ID" repos/*
-
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      # A name for each attempt: two artifacts with the same name in one run
-      # would make every re-run of a failed deployment fail too.
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          name: github-pages-${{ github.run_attempt }}
-          path: site
-
-      - id: deploy
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-        with:
-          artifact_name: github-pages-${{ github.run_attempt }}

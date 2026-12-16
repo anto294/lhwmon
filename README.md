@@ -287,13 +287,14 @@ openssl pkeyutl -verify -rawin -pubin -inkey packaging/appimage/update-key.pub -
 
 ### Flatpak
 
-lhwmon has its own Flatpak repository, signed, for x86_64 and aarch64
-([install page](https://anto294.github.io/lhwmon/)). Add it once; updates
-then come with `flatpak update`:
+[packages.drsprojects.app](https://packages.drsprojects.app) has the Flatpak,
+signed, for x86_64 and aarch64. Add it once; updates then come with
+`flatpak update`:
 
 ```sh
-flatpak remote-add --user --if-not-exists lhwmon https://anto294.github.io/lhwmon/lhwmon.flatpakrepo
-flatpak install --user lhwmon io.github.anto294.lhwmon
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists drsprojects https://packages.drsprojects.app/flatpak/drsprojects.flatpakrepo
+flatpak install --user drsprojects io.github.anto294.lhwmon
 flatpak run io.github.anto294.lhwmon
 ```
 
@@ -344,9 +345,8 @@ flatpak run org.flatpak.Builder --user --install --force-clean \
   build-flatpak packaging/flatpak/io.github.anto294.lhwmon.yml
 ```
 
-`ci/flatpak-publish.sh` turns the builds into the signed repository the
-Flatpak workflow deploys to GitHub Pages; the key's public half is
-`packaging/flatpak/lhwmon-repo.asc`.
+Releases carry the Flatpak for x86_64 and aarch64, and
+[packages.drsprojects.app](https://packages.drsprojects.app) serves them.
 
 ### Command line
 
