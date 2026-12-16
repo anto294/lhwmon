@@ -1,5 +1,13 @@
 <RCC>
   <qresource prefix="/">
     <file alias="icons/app.svg">icons/app.svg</file>
+    <file alias="icons/check-dark.svg">icons/check-dark.svg</file>
+    <file alias="icons/check-light.svg">icons/check-light.svg</file>
+    <file alias="icons/dash-dark.svg">icons/dash-dark.svg</file>
+    <file alias="icons/dash-light.svg">icons/dash-light.svg</file>
+    <file alias="icons/down-dark.svg">icons/down-dark.svg</file>
+    <file alias="icons/down-light.svg">icons/down-light.svg</file>
+    <file alias="icons/up-dark.svg">icons/up-dark.svg</file>
+    <file alias="icons/up-light.svg">icons/up-light.svg</file>
   </qresource>
 </RCC>

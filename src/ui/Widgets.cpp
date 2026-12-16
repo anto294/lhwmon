@@ -139,7 +139,8 @@ void LiveChart::paintEvent(QPaintEvent*) {
     if (lo < 0 && lo_ >= 0 && hi > 0) lo = std::max(lo, 0.0);
   }
 
-  QRectF r = rect().adjusted(1, 4, -1, -2);
+  // The labels are centred on the first and last line: room for their halves.
+  QRectF r = showScale_ ? rect().adjusted(1, 8, -1, -8) : rect().adjusted(1, 4, -1, -2);
   const int scaleW = showScale_ ? fontMetrics().horizontalAdvance(QStringLiteral("0000%1").arg(unit_)) + 6 : 0;
   r.setRight(r.right() - scaleW);
 

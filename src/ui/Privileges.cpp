@@ -81,13 +81,17 @@ void Privileges::unlock() {
     emit failed(tr("pkexec (polkit) is not installed: start lhwmon as root for administrator access."));
     return;
   }
-  const auto argv = lhw::priv::helperCommand(helper.toStdString(), appImage.toStdString(), root_, pkexec.toStdString());
+  startHelper(lhw::priv::helperCommand(helper.toStdString(), appImage.toStdString(), root_, pkexec.toStdString()));
+}
+
+void Privileges::startHelper(std::vector<std::string> argv) {
+  if (state_ != State::Standard) return;
   setState(State::Starting);
 
   // pkexec waits for the password dialog: off the UI thread. The client is
   // shared, so it outlives this object if the window closes meanwhile.
   QPointer<Privileges> self(this);
-  std::thread([self, client = client_, argv] {
+  std::thread([self, client = client_, argv = std::move(argv)] {
     std::string error;
     const bool ok = client->start(argv, 5 * 60 * 1000, &error);
     QMetaObject::invokeMethod(QCoreApplication::instance(), [self, ok, error] {

@@ -56,7 +56,8 @@ uint64_t resizableBarMax(uint64_t bitmap);
 // behind it. Names come from `pciIds` (may be empty).
 std::vector<PciDevice> readPciDevices(const SysFs& fs, const IdDatabase& pciIds);
 
-// The parts that change while running: power state and current link.
+// The parts that change while running: power state and current link (not
+// read while the device sleeps, which would wake it).
 struct PciLiveState {
   std::string powerState;
   PcieLink linkNow;

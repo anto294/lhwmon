@@ -232,9 +232,17 @@ Nvml::~Nvml() {
   if (api_ && status_ == Status::Ready && api_->shutdown) api_->shutdown();
 }
 
+void Nvml::release() {
+  if (status_ != Status::Ready) return;
+  std::lock_guard<std::mutex> lock(api_->mutex);
+  api_->shutdown();
+  api_->devices.clear();  // the handles end with the connection
+  status_ = Status::NotTried;
+}
+
 Nvml::Status Nvml::init() {
   if (status_ != Status::NotTried) return status_;
-  api_ = std::make_unique<Api>();
+  if (!api_) api_ = std::make_unique<Api>();
   Api& a = *api_;
   a.lib = dlopen("libnvidia-ml.so.1", RTLD_NOW | RTLD_LOCAL);
   if (!a.lib) return status_ = Status::NoLibrary;

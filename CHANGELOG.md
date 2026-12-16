@@ -14,10 +14,31 @@ Notable changes to lhwmon, release by release. Format loosely follows
   by itself; Settings turns the check off.
 - `--check-update` asks from a terminal (exit code 1: a newer version).
 - Packages for openSUSE Tumbleweed and Leap 16.0, x86_64 and arm64.
+- Stability test: a graphics memory test (`--stability gpu-memory`, or the
+  "Graphics memory" load in a custom test) fills the card's memory with
+  patterns and reads them back.
+- Stability test: the errors the hardware itself reports while it runs are
+  in the verdict: machine checks, ECC memory, PCI Express. Those corrected
+  by the hardware only warn.
+- Stability test, new choices in Expert mode: steady or variable load, a
+  separate temperature limit for the graphics card, and keeping the
+  desktop responsive.
 
 ### Changed
 
 - lhwmon now also needs Qt's Network module.
+- A second graphics card, as in many laptops, is left to sleep. lhwmon
+  does not read it while the system keeps it powered off (asking would
+  wake it up), and pauses the readings of an idle one for a few seconds,
+  so that it can power down. The Graphics page says when it is asleep.
+- Check boxes show a check mark, not just a filled square, and lists and
+  number fields have visible arrows, in both themes.
+- Benchmarks: the floating-point, AES-256 and SHA3-256 tests now reach what
+  the processor can do; they reported a fraction of it. Their older
+  results are not compared with the new ones.
+- Stability test: a test of which a part could not run ends as
+  "Incomplete", with the reason, and no longer as "Passed"; OpenGL without
+  a graphics card (software rendering) is recognised and declared.
 - Releases carry a SHA256SUMS file to check every download against.
 - Continuous integration also checks that every string is translated
   (Italian, English plural forms), runs shellcheck and actionlint on every
@@ -39,8 +60,15 @@ Notable changes to lhwmon, release by release. Format loosely follows
   and lists the memory-module cache.
 - The AppStream description lists the main features, in English and
   Italian.
+- Tests for fan control, alerts and the sampler, run on every push with
+  the memory sanitizers; the audit runs every week and measures how much
+  of the code the tests cover.
 
 ### Fixed
+
+- The remote server no longer uses a whole processor core when the
+  program runs out of open files: it waits a moment and tries again.
+- Charts: the scale labels at the top and bottom edges are no longer cut.
 
 - A drive that is slow to answer, or failing, no longer holds up anything
   else: the administrator helper asks drives in the background, so during

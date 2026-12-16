@@ -141,16 +141,38 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
                            padding: 8px 6px; font-weight: 600; }
     QHeaderView::section:first { border-top-left-radius: 12px; }
 
-    QCheckBox { color: %7; spacing: 8px; }
-    QCheckBox::indicator { width: 16px; height: 16px; border-radius: 5px; border: 1px solid %11; background: %3; }
-    QCheckBox::indicator:checked { background: %8; border-color: %8; }
+    QCheckBox { color: %6; spacing: 9px; padding: 2px 0; }
+    QCheckBox:disabled { color: %11; }
+    QCheckBox::indicator, QTreeView::indicator, QListView::indicator {
+        width: 14px; height: 14px; border-radius: 5px; border: 2px solid %11; background: %3; }
+    QCheckBox::indicator:hover, QCheckBox::indicator:focus, QTreeView::indicator:hover, QListView::indicator:hover {
+        border-color: %8; }
+    QCheckBox::indicator:checked, QTreeView::indicator:checked, QListView::indicator:checked {
+        background: %8; border-color: %8; image: url(:/icons/check-%13.svg); }
+    QCheckBox::indicator:indeterminate, QTreeView::indicator:indeterminate, QListView::indicator:indeterminate {
+        background: %8; border-color: %8; image: url(:/icons/dash-%13.svg); }
+    QCheckBox::indicator:checked:hover, QCheckBox::indicator:checked:focus { border-color: %6; }
+    QCheckBox::indicator:disabled { border-color: %5; background: %4; }
+    QCheckBox::indicator:checked:disabled { border-color: %11; background: %11; }
 
     QComboBox { background: %3; border: 1px solid %5; border-radius: 8px; padding: 5px 10px; color: %6; }
     QComboBox:hover { border-color: %11; }
     QComboBox::drop-down { border: none; width: 22px; }
+    QComboBox::down-arrow { image: url(:/icons/down-%13.svg); width: 12px; height: 12px; }
+    QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled { color: %11; }
     QComboBox QAbstractItemView { background: %4; border: 1px solid %5; color: %6; selection-background-color: %9;
                                   outline: 0; }
-    QDoubleSpinBox, QSpinBox { background: %3; border: 1px solid %5; border-radius: 8px; padding: 4px 8px; color: %6; }
+    QDoubleSpinBox, QSpinBox { background: %3; border: 1px solid %5; border-radius: 8px; padding: 4px 22px 4px 8px;
+                               color: %6; }
+    QDoubleSpinBox:hover, QSpinBox:hover { border-color: %11; }
+    QAbstractSpinBox::up-button, QAbstractSpinBox::down-button { subcontrol-origin: border; width: 20px; border: none;
+                                                                 background: transparent; }
+    QAbstractSpinBox::up-button { subcontrol-position: top right; margin-top: 2px; border-top-right-radius: 7px; }
+    QAbstractSpinBox::down-button { subcontrol-position: bottom right; margin-bottom: 2px;
+                                    border-bottom-right-radius: 7px; }
+    QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { background: %12; }
+    QAbstractSpinBox::up-arrow { image: url(:/icons/up-%13.svg); width: 10px; height: 10px; }
+    QAbstractSpinBox::down-arrow { image: url(:/icons/down-%13.svg); width: 10px; height: 10px; }
     QSlider::groove:horizontal { height: 6px; background: %5; border-radius: 3px; }
     QSlider::sub-page:horizontal { background: %8; border-radius: 3px; }
     QSlider::handle:horizontal { background: %6; width: 16px; height: 16px; margin: -5px 0; border-radius: 8px; }
@@ -172,7 +194,8 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
       .arg(hex(c.window), hex(c.sidebar), hex(c.surface), hex(c.card), hex(c.border), hex(c.text), hex(c.muted),
            hex(c.accent))
       .arg(rgba(c.accent, s == lhw::ColorScheme::Light ? 0.18 : 0.16),
-           rgba(c.accent, s == lhw::ColorScheme::Light ? 0.14 : 0.12), hex(c.faint), hex(c.cardHover));
+           rgba(c.accent, s == lhw::ColorScheme::Light ? 0.14 : 0.12), hex(c.faint), hex(c.cardHover),
+           s == lhw::ColorScheme::Light ? QStringLiteral("light") : QStringLiteral("dark"));
 }
 
 // Every colour of a widget's own style sheet, moved to the scheme in use.

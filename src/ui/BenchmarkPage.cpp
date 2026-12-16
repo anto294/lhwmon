@@ -145,10 +145,10 @@ QString BenchmarkPage::testName(const QString& id) {
       {QStringLiteral("cache.l3.latency"), QT_TR_NOOP("L3 cache latency")},
       {QStringLiteral("cpu.integer.single"), QT_TR_NOOP("Integer, one thread")},
       {QStringLiteral("cpu.integer.multi"), QT_TR_NOOP("Integer, all threads")},
-      {QStringLiteral("cpu.float.single"), QT_TR_NOOP("Floating point, one thread")},
-      {QStringLiteral("cpu.float.multi"), QT_TR_NOOP("Floating point, all threads")},
-      {QStringLiteral("crypto.aes"), QT_TR_NOOP("AES-256 encryption")},
-      {QStringLiteral("crypto.sha3"), QT_TR_NOOP("SHA3-256 hashing")},
+      {QStringLiteral("cpu.fma.single"), QT_TR_NOOP("Floating point, one thread")},
+      {QStringLiteral("cpu.fma.multi"), QT_TR_NOOP("Floating point, all threads")},
+      {QStringLiteral("crypto.aes256"), QT_TR_NOOP("AES-256 encryption")},
+      {QStringLiteral("crypto.sha3-256"), QT_TR_NOOP("SHA3-256 hashing")},
       {QStringLiteral("compress.pack"), QT_TR_NOOP("Compression")},
       {QStringLiteral("compress.unpack"), QT_TR_NOOP("Decompression")},
   };
@@ -186,7 +186,7 @@ QString BenchmarkPage::detailText(const lhw::BenchSpec& spec, const lhw::BenchRe
     parts << (r.perThread ? tr("%1 per thread").arg(size) : size);
   }
   if (r.ratio > 0) parts << tr("ratio %1 : 1").arg(fmt::number(r.ratio, 2));
-  if (QLatin1String(spec.id) == QLatin1String("crypto.aes"))
+  if (QLatin1String(spec.id) == QLatin1String("crypto.aes256"))
     parts << (r.engine.empty() ? tr("no AES instructions: plain code") : QString::fromStdString(r.engine));
   if (spec.allThreads && threads > 0) parts << tr("%n thread(s)", nullptr, threads);
   return parts.join(QStringLiteral(" · "));

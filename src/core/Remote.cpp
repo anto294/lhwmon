@@ -535,6 +535,7 @@ void HttpServer::run() {
     int64_t deadline;
   };
   std::vector<Conn> conns;
+  int64_t acceptAfter = 0;
   auto respond = [](Conn& c, const HttpResponse& r, bool head) {
     c.out = serializeHttpResponse(r, head);
     c.sent = 0;
@@ -545,10 +546,11 @@ void HttpServer::run() {
   while (!stopping_) {
     std::vector<pollfd> fds;
     fds.push_back({wakeFds_[0], POLLIN, 0});
-    fds.push_back({listenFd_, static_cast<short>(conns.size() < maxConnections ? POLLIN : 0), 0});
-    for (const auto& c : conns) fds.push_back({c.fd, static_cast<short>(c.responding ? POLLOUT : POLLIN), 0});
     int64_t now = nowMs();
-    int timeout = 1000;
+    const bool accepting = conns.size() < maxConnections && now >= acceptAfter;
+    fds.push_back({listenFd_, static_cast<short>(accepting ? POLLIN : 0), 0});
+    for (const auto& c : conns) fds.push_back({c.fd, static_cast<short>(c.responding ? POLLOUT : POLLIN), 0});
+    int timeout = now < acceptAfter ? static_cast<int>(acceptAfter - now) : 1000;
     for (const auto& c : conns) timeout = static_cast<int>(std::clamp<int64_t>(c.deadline - now, 0, timeout));
     if (::poll(fds.data(), fds.size(), timeout) < 0 && errno != EINTR) break;
     if (stopping_) break;
@@ -609,7 +611,12 @@ void HttpServer::run() {
     if (has(fds[1].revents, POLLIN)) {
       while (conns.size() < maxConnections) {
         const int cfd = ::accept4(listenFd_, nullptr, nullptr, SOCK_CLOEXEC | SOCK_NONBLOCK);
-        if (cfd < 0) break;
+        if (cfd < 0) {
+          // Out of files or memory: the client stays in the queue, and poll()
+          // would report it again at once, forever. Try again in a moment.
+          if (errno == EMFILE || errno == ENFILE || errno == ENOBUFS || errno == ENOMEM) acceptAfter = now + 500;
+          break;
+        }
         conns.push_back({cfd, {}, {}, 0, false, now + idleTimeoutMs});
       }
     }

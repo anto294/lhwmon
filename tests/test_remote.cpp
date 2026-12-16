@@ -1,10 +1,16 @@
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <netinet/in.h>
+#include <sys/resource.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <chrono>
 #include <cmath>
+#include <ctime>
 #include <string>
+#include <thread>
+#include <vector>
 
 #include "Remote.h"
 #include "TestSupport.h"
@@ -224,4 +230,43 @@ TEST(remote_server) {
   CHECK(!b.start({"127.0.0.1", a.port()}, {}, &error));
   CHECK(!error.empty());
   CHECK(!b.start({"no-such-host.invalid", 9}, {}, &error));
+}
+
+// No file left for a new connection: the server must wait for one, not ask
+// for it again without a pause.
+TEST(remote_server_out_of_files) {
+  HttpServer server;
+  std::string error;
+  CHECK(server.start({"127.0.0.1", 0}, [](const HttpRequest&) { return HttpResponse{}; }, &error));
+  rlimit before{};
+  CHECK(::getrlimit(RLIMIT_NOFILE, &before) == 0);
+  rlimit low = before;
+  low.rlim_cur = 128;
+  CHECK(::setrlimit(RLIMIT_NOFILE, &low) == 0);
+  std::vector<int> taken;
+  const int client = ::socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  for (int fd = 0; (fd = ::open("/dev/null", O_RDONLY | O_CLOEXEC)) >= 0;) taken.push_back(fd);
+  sockaddr_in a{};
+  a.sin_family = AF_INET;
+  a.sin_port = htons(server.port());
+  a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  const bool connected = ::connect(client, reinterpret_cast<sockaddr*>(&a), sizeof a) == 0;
+  const std::string request = "GET / HTTP/1.1\r\n\r\n";
+  const bool sent = ::send(client, request.data(), request.size(), MSG_NOSIGNAL) > 0;
+  const std::clock_t cpu = std::clock();
+  std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+  const double busy = static_cast<double>(std::clock() - cpu) / CLOCKS_PER_SEC;
+  for (const int fd : taken) ::close(fd);
+  ::setrlimit(RLIMIT_NOFILE, &before);
+  // Served as soon as there is room again.
+  timeval tv{5, 0};
+  ::setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+  char buf[16] = {};
+  const ssize_t n = ::recv(client, buf, sizeof buf - 1, 0);
+  ::close(client);
+  CHECK(!taken.empty());
+  CHECK(connected && sent);
+  CHECK(busy < 0.5);
+  CHECK(n > 0);
+  CHECK_EQ(std::string(buf).substr(0, 8), std::string("HTTP/1.1"));
 }

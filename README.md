@@ -72,7 +72,8 @@ back to how it was when lhwmon exits, crashes or stops answering.
   fan with history (amdgpu, Intel and nouveau from sysfs; NVIDIA through
   the NVIDIA management library), and the connected monitors. Expert mode
   adds driver and firmware versions, PCIe link, what limits the clocks, and
-  every monitor's EDID.
+  every monitor's EDID. A second card that the system has powered off, as
+  laptops do, is left asleep.
 - **Storage**: per drive read and write speed, busy time, temperature,
   a health verdict with wear, hours in use and data written, and the
   space left on its file systems. Expert mode adds the full NVMe health log
@@ -142,7 +143,10 @@ back to how it was when lhwmon exits, crashes or stops answering.
   throttling detection (thermal throttle counters, clock falling under
   load, NVIDIA limit reasons); a safety stop at a temperature limit; then a
   verdict, the events and the minimum, average and maximum of the sensors.
-  Expert mode sets threads, memory share, limit and stop on error.
+  The graphics card's memory has its own test, and errors the hardware
+  reports by itself (machine checks, ECC memory, PCI Express) count too.
+  Expert mode sets threads, memory share, steady or variable load, separate
+  limits for processor and graphics card, and stop on error.
   Besides a custom choice of parts there are targeted tests for
   overclocking: most heat (small Fourier transforms in the caches with
   fused multiply-add), large data (transforms bigger than the caches: memory
@@ -339,7 +343,7 @@ Flatpak workflow deploys to GitHub Pages; the key's public half is
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |
 | `--monitor-test <pattern>` | Open a monitor test pattern full screen (black-level, gamma, grid, red, motion, ...); with `--screenshot`, the picture is of the pattern |
-| `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu` or `system` |
+| `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu`, `gpu-memory` or `system` |
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
 | `--serve <[host:]port>` | Remote monitoring: no window, serve the readings over HTTP until stopped (see below) |
 | `--serve-new-token` | With `--serve`: make a new token, replacing the old |

@@ -52,6 +52,7 @@ struct GpuSample {
   int pstate = -1;                        // NVIDIA performance state, P0 (fastest) .. P15
   uint64_t throttle = 0;                  // NVIDIA clock limit reasons (bit set), see throttleReasons()
   bool hasThrottle = false;
+  bool asleep = false;  // powered off by the kernel: nothing was read (GpuSleep.h)
 };
 
 // Live readings from sysfs. Keeps the previous energy counter to turn it
@@ -92,6 +93,9 @@ class Nvml {
   // Loads and initialises once; later calls return the same status.
   Status init();
   Status status() const { return status_; }
+  // Closes the connection to the driver: an open one can keep a card that
+  // is not in use from powering down. The next reading opens it again.
+  void release();
   std::string driverVersion();
   // Readings of the GPU at PCI address `slot` ("0000:08:00.0"), with its
   // static facts cached. nullopt when NVML is not ready or does not know it.

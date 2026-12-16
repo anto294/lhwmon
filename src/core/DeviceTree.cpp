@@ -191,7 +191,9 @@ PciLiveState readPciLiveState(const SysFs& fs, const std::string& slot) {
   const std::string path = "/sys/bus/pci/devices/" + slot;
   PciLiveState s;
   s.powerState = trim(fs.readText(path + "/power_state").value_or(""));
-  s.linkNow = readPcieLink(fs, path, false);
+  // The link speed sits in the device's own registers: asking wakes it up.
+  const std::string status = trim(fs.readText(path + "/power/runtime_status").value_or(""));
+  if (status != "suspended" && status != "suspending") s.linkNow = readPcieLink(fs, path, false);
   return s;
 }
 

@@ -15,6 +15,7 @@ add_executable(lhwcore_tests
     test_memory.cpp
     test_firmware.cpp
     test_gpu.cpp
+    test_gpusleep.cpp
     test_storage.cpp
     test_network.cpp
     test_devicetree.cpp
@@ -36,6 +37,7 @@ add_executable(lhwcore_tests
     test_appsettings.cpp
     test_singleinstance.cpp
     test_updates.cpp
+    test_hardwareerrors.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
 # End-to-end test spawns the real helper against a synthetic tree.

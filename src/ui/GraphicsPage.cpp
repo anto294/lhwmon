@@ -90,6 +90,7 @@ struct GraphicsPage::GpuView {
   StatCard* fanCard = nullptr;
   SectionCard* history = nullptr;
   LiveInfoCard* live = nullptr;  // Details tab
+  SectionCard* asleep = nullptr;
 };
 
 GraphicsPage::GraphicsPage(const SystemProfile& profile, QWidget* parent) : TabbedPage(parent), profile_(profile) {
@@ -197,6 +198,14 @@ QWidget* GraphicsPage::buildOverview() {
         v->addWidget(card);
       }
     }
+
+    g.asleep = new SectionCard(QStringLiteral("moon"), tr("Asleep"));
+    g.asleep->body()->addWidget(
+        noteLabel(tr("Nothing uses this card, so the system has powered it off to save energy. lhwmon does not wake it "
+                     "up for its readings: they come back as soon as a program uses it."),
+                  c.muted));
+    g.asleep->hide();
+    v->addWidget(g.asleep);
 
     g.tiles = new ResponsiveGrid(190, 3);
     g.loadCard = new StatCard(QStringLiteral("gauge"), c.accent, tr("Load"));
@@ -394,6 +403,7 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
     if (g.index >= s.gpus.size()) continue;
     const lhw::GpuSample& x = s.gpus[g.index];
     const lhw::GpuDetails& d = profile_.gpuDetails[g.index];
+    g.asleep->setVisible(x.asleep);
     g.load.push(has(x.load) ? x.load : qQNaN());
     g.memLoad.push(has(x.memLoad) ? x.memLoad : qQNaN());
     g.temp.push(has(x.temp) ? x.temp : qQNaN());
@@ -459,6 +469,7 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
     // Details: what changes.
     if (!g.live) continue;
     g.live->clearMarks();
+    if (x.asleep) g.live->setRow(QStringLiteral("power"), tr("Power state"), tr("Asleep, to save energy"));
     if (x.link.known()) {
       QString link = linkText(x.link);
       if (d.linkMax.known() && (x.link.gts < d.linkMax.gts || x.link.width < d.linkMax.width))

@@ -12,6 +12,8 @@
 #include <cmath>
 #include <vector>
 
+#include "Stress.h"
+
 class GpuStress::Thread : public QThread {
  public:
   explicit Thread(GpuStress* owner) : owner_(owner) {}
@@ -29,6 +31,11 @@ constexpr int kSize = 1024;     // the picture drawn, in pixels
 constexpr int kProbe = 32;      // the corner read back to check it
 constexpr int kMaxLoop = 4096;  // the shader's iteration cap (GLSL ES 1.00 wants a constant)
 constexpr double kTargetMs = 15;
+// The memory test's blocks: one 2048 x 2048 texture of 4-byte pixels each.
+constexpr int kBlockSide = 2048;
+constexpr size_t kBlockWords = size_t{kBlockSide} * kBlockSide * 4 / sizeof(uint64_t);
+constexpr quint64 kBlockBytes = kBlockWords * sizeof(uint64_t);
+constexpr GLenum kRgba8 = 0x8058;  // GL_RGBA8: not in the OpenGL ES 2 headers
 
 const char* kVertex = R"(
 attribute vec2 position;
@@ -69,8 +76,10 @@ QString GpuStress::renderer() const {
   return renderer_;
 }
 
-bool GpuStress::start(QString* error) {
+bool GpuStress::start(bool shader, quint64 memoryBytes, QString* error) {
   stop();
+  shader_ = shader;
+  memoryWanted_ = memoryBytes;
   context_ = std::make_unique<QOpenGLContext>();
   if (!context_->create()) {
     context_.reset();
@@ -88,6 +97,7 @@ bool GpuStress::start(QString* error) {
   }
   frames_ = 0;
   errors_ = 0;
+  memoryBytes_ = memoryBlocks_ = memoryErrors_ = 0;
   stop_ = false;
   {
     const QMutexLocker lock(&mutex_);
@@ -162,7 +172,11 @@ void GpuStress::render() {
   GLuint texture = 0;
   GLuint fbo = 0;
   GLuint vbo = 0;
+  std::vector<GLuint> blocks;
+  GLuint blockFbo = 0;
   const auto cleanup = [&] {
+    if (blockFbo) gl->glDeleteFramebuffers(1, &blockFbo);
+    if (!blocks.empty()) gl->glDeleteTextures(static_cast<GLsizei>(blocks.size()), blocks.data());
     if (vbo) gl->glDeleteBuffers(1, &vbo);
     if (fbo) gl->glDeleteFramebuffers(1, &fbo);
     if (texture) gl->glDeleteTextures(1, &texture);
@@ -213,26 +227,96 @@ void GpuStress::render() {
   // Size the work: double the loop until one draw takes the target time;
   // a GPU fast even at the cap draws several times per frame instead.
   int iterations = 16;
-  double ms = 0;
-  while (!stop_) {
-    timer.start();
+  int draws = 1;
+  std::vector<unsigned char> reference;
+  if (shader_) {
+    double ms = 0;
+    while (!stop_) {
+      timer.start();
+      draw(iterations);
+      ms = static_cast<double>(timer.nsecsElapsed()) / 1e6;
+      if (ms >= kTargetMs || iterations >= kMaxLoop) break;
+      iterations = std::min(iterations * 2, kMaxLoop);
+    }
+    if (ms > 0 && ms < kTargetMs) draws = std::clamp(static_cast<int>(std::ceil(kTargetMs / ms)), 1, 64);
+    // The reference: two frames that agree.
+    reference = probe();
     draw(iterations);
-    ms = static_cast<double>(timer.nsecsElapsed()) / 1e6;
-    if (ms >= kTargetMs || iterations >= kMaxLoop) break;
-    iterations = std::min(iterations * 2, kMaxLoop);
+    if (probe() != reference) errors_++;
   }
-  const int draws = ms > 0 && ms < kTargetMs ? std::clamp(static_cast<int>(std::ceil(kTargetMs / ms)), 1, 64) : 1;
 
-  // The reference: two frames that agree.
-  std::vector<unsigned char> reference = probe();
-  draw(iterations);
-  if (probe() != reference) errors_++;
+  // Memory: take blocks until the share is reached or the driver says no.
+  std::vector<uint64_t> words;
+  if (memoryWanted_ >= kBlockBytes) {
+    words.resize(kBlockWords);
+    for (int i = 0; i < 16 && gl->glGetError() != GL_NO_ERROR; i++) {
+    }
+    const GLint format = ctx->isOpenGLES() ? static_cast<GLint>(GL_RGBA) : static_cast<GLint>(kRgba8);
+    while (!stop_ && (blocks.size() + 1) * kBlockBytes <= memoryWanted_) {
+      GLuint block = 0;
+      gl->glGenTextures(1, &block);
+      gl->glBindTexture(GL_TEXTURE_2D, block);
+      gl->glTexImage2D(GL_TEXTURE_2D, 0, format, kBlockSide, kBlockSide, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+      gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+      gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+      if (gl->glGetError() != GL_NO_ERROR) {
+        gl->glDeleteTextures(1, &block);
+        break;
+      }
+      blocks.push_back(block);
+    }
+    memoryBytes_ = blocks.size() * kBlockBytes;
+    gl->glGenFramebuffers(1, &blockFbo);
+  }
+  if (!shader_ && blocks.empty()) {
+    const bool stopping = stop_;
+    cleanup();
+    if (stopping)
+      finish();
+    else
+      fail(tr("the driver gave no graphics memory to test"));
+    return;
+  }
+
+  // One block of memory after each frame: all of them written, then all
+  // read back, so each word waits a whole round in the card's memory.
+  uint64_t round = 1;
+  size_t at = 0;
+  bool writing = true;
+  const auto memoryStep = [&] {
+    const uint64_t seed = (round << 20) ^ at;
+    if (writing) {
+      lhw::fillPattern(words.data(), words.size(), seed);
+      gl->glBindTexture(GL_TEXTURE_2D, blocks[at]);
+      gl->glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, kBlockSide, kBlockSide, GL_RGBA, GL_UNSIGNED_BYTE, words.data());
+      gl->glFinish();
+    } else {
+      gl->glBindFramebuffer(GL_FRAMEBUFFER, blockFbo);
+      gl->glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, blocks[at], 0);
+      if (gl->glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE) {
+        gl->glReadPixels(0, 0, kBlockSide, kBlockSide, GL_RGBA, GL_UNSIGNED_BYTE, words.data());
+        if (gl->glGetError() == GL_NO_ERROR) {
+          memoryErrors_ += lhw::verifyPattern(words.data(), words.size(), seed);
+          memoryBlocks_++;
+        }
+      }
+      gl->glBindFramebuffer(GL_FRAMEBUFFER, fbo);
+    }
+    if (++at == blocks.size()) {
+      at = 0;
+      if (!writing) round++;
+      writing = !writing;
+    }
+  };
 
   int frame = 0;
   while (!stop_) {
-    for (int d = 0; d < draws && !stop_; d++) draw(iterations);
-    frames_++;
-    if (++frame % 8 == 0 && probe() != reference) errors_++;
+    if (shader_) {
+      for (int d = 0; d < draws && !stop_; d++) draw(iterations);
+      frames_++;
+      if (++frame % 8 == 0 && probe() != reference) errors_++;
+    }
+    if (!blocks.empty() && !stop_) memoryStep();
   }
   cleanup();
   finish();

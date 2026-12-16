@@ -55,6 +55,14 @@ lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
   }
   gpus_ = gpus;
   gpuSamplers_.assign(gpus_.size(), lhw::GpuSysfsSampler());
+  gpuSleep_.assign(gpus_.size(), lhw::GpuSleep());
+  lastGpus_.assign(gpus_.size(), lhw::GpuSample());
+  chipGpu_.assign(chips_.size(), -1);
+  for (size_t c = 0; c < chips_.size(); c++) {
+    for (size_t i = 0; i < gpus_.size(); i++)
+      if (!gpus_[i].devicePath.empty() && chips_[c].devicePath == gpus_[i].devicePath)
+        chipGpu_[c] = static_cast<int>(i);
+  }
   return nvml_.status();
 }
 
@@ -71,6 +79,28 @@ void Sampler::attachDevices(std::vector<std::string> pciSlots, std::vector<lhw::
   usb_ = std::move(usb);
   usbIds_ = std::move(usbIds);
   usbEntries_ = fs_.list("/sys/bus/usb/devices");
+  // A card's other functions (sound, USB-C) are powered with it: match on
+  // the address without the function number.
+  const auto device = [](const std::string& slot) { return slot.substr(0, slot.rfind('.')); };
+  pciGpu_.assign(pciSlots_.size(), -1);
+  for (size_t p = 0; p < pciSlots_.size(); p++) {
+    for (size_t i = 0; i < gpus_.size(); i++)
+      if (!gpus_[i].slot.empty() && device(pciSlots_[p]) == device(gpus_[i].slot)) pciGpu_[p] = static_cast<int>(i);
+  }
+}
+
+std::vector<lhw::GpuSleep::Read> Sampler::planGpus(double now) {
+  using Read = lhw::GpuSleep::Read;
+  std::vector<Read> plan;
+  bool nvidia = false, readsNvidia = false;
+  for (size_t i = 0; i < gpus_.size(); i++) {
+    plan.push_back(gpuSleep_[i].next(fs_, gpus_[i], now, gpuPauses_));
+    if (gpus_[i].driver != "nvidia") continue;
+    nvidia = true;
+    readsNvidia = readsNvidia || plan.back() == Read::Now;
+  }
+  if (nvidia && !readsNvidia) nvml_.release();
+  return plan;
 }
 
 void Sampler::attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems) {
@@ -245,13 +275,26 @@ void Sampler::tick() {
   if (auto w = rapl_.packageWatts(zones, energy, static_cast<double>(s.monotonicMs) / 1000.0)) s.cpuPowerW = *w;
   s.cpuPowerLocked = locked;
 
+  using Read = lhw::GpuSleep::Read;
+  const double now = static_cast<double>(s.monotonicMs) / 1000.0;
+  const std::vector<Read> plan = planGpus(now);
+  const auto planned = [&plan](const std::vector<int>& owner, size_t i) {
+    return i < owner.size() && owner[i] >= 0 ? plan[static_cast<size_t>(owner[i])] : Read::Now;
+  };
+
   s.rawSensors.reserve(sensorCount_);
-  for (const auto& chip : chips_) {
-    for (const auto& sensor : chip.sensors) {
-      auto v = lhw::readSensor(fs_, sensor);
-      s.rawSensors.push_back(v ? *v : qQNaN());
+  for (size_t c = 0; c < chips_.size(); c++) {
+    const Read read = planned(chipGpu_, c);
+    for (const auto& sensor : chips_[c].sensors) {
+      if (read == Read::Now) {
+        auto v = lhw::readSensor(fs_, sensor);
+        s.rawSensors.push_back(v ? *v : qQNaN());
+      } else {
+        s.rawSensors.push_back(read == Read::Hold ? lastSensors_.value(s.rawSensors.size(), qQNaN()) : qQNaN());
+      }
     }
   }
+  lastSensors_ = s.rawSensors;
   s.sensors = s.rawSensors;
   {
     std::lock_guard lock(correctionsMutex_);
@@ -262,13 +305,19 @@ void Sampler::tick() {
       }
     }
   }
-  const double now = static_cast<double>(s.monotonicMs) / 1000.0;
   s.gpus.reserve(gpus_.size());
   for (size_t i = 0; i < gpus_.size(); i++) {
     const auto& g = gpus_[i];
-    std::optional<lhw::GpuSample> nv;
-    if (g.driver == "nvidia") nv = nvml_.sample(g.slot);
-    s.gpus.push_back(nv ? *nv : gpuSamplers_[i].sample(fs_, g, now));
+    if (plan[i] == Read::Now) {
+      std::optional<lhw::GpuSample> nv;
+      if (g.driver == "nvidia") nv = nvml_.sample(g.slot);
+      lastGpus_[i] = nv ? *nv : gpuSamplers_[i].sample(fs_, g, now);
+      gpuSleep_[i].seen(lastGpus_[i], now);
+    } else if (plan[i] == Read::Asleep) {
+      lastGpus_[i] = lhw::GpuSample();
+      lastGpus_[i].asleep = true;
+    }
+    s.gpus.push_back(lastGpus_[i]);
   }
 
   s.drives.reserve(drives_.size());
@@ -349,7 +398,11 @@ void Sampler::tick() {
   // Devices: PCI power state and link; USB read again when something was
   // plugged in or removed, otherwise only whether each device is asleep.
   s.pci.reserve(pciSlots_.size());
-  for (const std::string& slot : pciSlots_) s.pci.push_back(lhw::readPciLiveState(fs_, slot));
+  for (size_t i = 0; i < pciSlots_.size(); i++) {
+    const bool hold = planned(pciGpu_, i) == Read::Hold && i < lastPci_.size();
+    s.pci.push_back(hold ? lastPci_[i] : lhw::readPciLiveState(fs_, pciSlots_[i]));
+  }
+  lastPci_ = s.pci;
   if (usbIds_) {
     auto entries = fs_.list("/sys/bus/usb/devices");
     if (entries != usbEntries_) {

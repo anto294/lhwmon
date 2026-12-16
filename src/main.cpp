@@ -222,7 +222,7 @@ int main(int argc, char* argv[]) {
       QStringLiteral("stability-preset"),
       QApplication::translate("main",
                               "The test --stability-test runs: custom, heat, large, blend, power, cores, variable, "
-                              "memory, gpu or system (saved)."),
+                              "memory, gpu, gpu-memory or system (saved)."),
       QStringLiteral("test"));
   QCommandLineOption benchmarkOpt(
       QStringLiteral("benchmark"),

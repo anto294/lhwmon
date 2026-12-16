@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
+#include <algorithm>
 #include <cmath>
 
 #include "Format.h"
@@ -139,6 +140,20 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
 FanManager::~FanManager() = default;
 
 bool FanManager::canControl() const { return privileges_->state() == Privileges::State::Elevated; }
+
+bool FanManager::followsGraphicsCard() const {
+  const auto onGpu = [this](int flat) {
+    for (const auto& chip : chips_) {
+      const int count = static_cast<int>(chip.sensors.size());
+      if (flat < count) return flat >= 0 && chip.chipClass == lhw::ChipClass::Gpu;
+      flat -= count;
+    }
+    return false;
+  };
+  return std::any_of(channels_.begin(), channels_.end(), [&onGpu](const FanChannel& ch) {
+    return ch.controlled && (onGpu(ch.pwmIndex) || (ch.config.mode == Mode::Curve && onGpu(ch.sourceIndex)));
+  });
+}
 
 int FanManager::sourceIndexFor(const FanChannel& ch) const {
   if (ch.config.sourceId.empty()) return cpuTempIndex_;

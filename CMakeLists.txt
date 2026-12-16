@@ -35,6 +35,7 @@ add_library(lhwcore STATIC
     src/core/Memory.cpp
     src/core/Firmware.cpp
     src/core/Gpu.cpp
+    src/core/GpuSleep.cpp
     src/core/Edid.cpp
     src/core/Storage.cpp
     src/core/Network.cpp
@@ -59,6 +60,7 @@ add_library(lhwcore STATIC
     src/core/AppSettings.cpp
     src/core/SingleInstance.cpp
     src/core/Updates.cpp
+    src/core/HardwareErrors.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
@@ -188,6 +190,7 @@ endforeach()
 
 # The manual page documents every option of --help, and only those.
 if(BUILD_TESTING)
+    add_subdirectory(tests/ui)
     add_test(NAME manpage
              COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/check-manpage.sh
                      $<TARGET_FILE:lhwmon> ${CMAKE_CURRENT_SOURCE_DIR}/packaging/linux/lhwmon.1)

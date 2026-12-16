@@ -96,18 +96,33 @@ LHW_CLONES void fillKernel(uint64_t* words, size_t count, uint64_t value) {
 constexpr int kFmaChains = 12;
 LHW_CLONES uint64_t fmaKernel(uint64_t seed, int rounds) {
   using V4d = double __attribute__((vector_size(32)));
-  V4d acc[kFmaChains];
+  V4d start[kFmaChains];
   for (int j = 0; j < kFmaChains; j++) {
     for (int l = 0; l < 4; l++)
-      acc[j][l] = static_cast<double>(mix64(seed + static_cast<uint64_t>(j * 4 + l)) >> 11) * 0x1p-53;
+      start[j][l] = static_cast<double>(mix64(seed + static_cast<uint64_t>(j * 4 + l)) >> 11) * 0x1p-53;
   }
   const V4d m = {0.9999999, 0.9999998, 0.9999997, 0.9999996};
   const V4d a = {1e-8, 2e-8, 3e-8, 4e-8};
+  // Twelve variables, not an array: an array stays in memory, and every
+  // step then waits for a store and a load instead of the arithmetic.
+  V4d x0 = start[0], x1 = start[1], x2 = start[2], x3 = start[3], x4 = start[4], x5 = start[5];
+  V4d x6 = start[6], x7 = start[7], x8 = start[8], x9 = start[9], x10 = start[10], x11 = start[11];
   for (int r = 0; r < rounds; r++) {
-    for (auto& x : acc) x = x * m + a;
+    x0 = x0 * m + a;
+    x1 = x1 * m + a;
+    x2 = x2 * m + a;
+    x3 = x3 * m + a;
+    x4 = x4 * m + a;
+    x5 = x5 * m + a;
+    x6 = x6 * m + a;
+    x7 = x7 * m + a;
+    x8 = x8 * m + a;
+    x9 = x9 * m + a;
+    x10 = x10 * m + a;
+    x11 = x11 * m + a;
   }
   uint64_t h = seed;
-  for (const auto& x : acc) {
+  for (const V4d& x : {x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11}) {
     for (int l = 0; l < 4; l++) {
       uint64_t bits = 0;
       const double v = x[l];
@@ -179,31 +194,50 @@ void counterBlock(uint64_t nonce, uint64_t counter, uint8_t out[16]) {
 }
 
 #if defined(LHW_AES_X86)
+// Nonce and counter as counterBlock() lays them out: both big-endian.
+__attribute__((target("aes,sse2"))) inline __m128i counterVector(uint64_t nonce, uint64_t counter) {
+  return _mm_set_epi64x(static_cast<long long>(__builtin_bswap64(counter)),
+                        static_cast<long long>(__builtin_bswap64(nonce)));
+}
+
 __attribute__((target("aes,sse2"))) void aesNiCtr(const uint8_t* rkBytes, uint8_t* data, size_t blocks, uint64_t nonce,
                                                   uint64_t counter) {
   __m128i rk[15];
   for (size_t i = 0; i < 15; i++) rk[i] = _mm_loadu_si128(reinterpret_cast<const __m128i*>(rkBytes + 16 * i));
   constexpr size_t kWide = 8;  // blocks in flight: the AES unit is pipelined
   size_t b = 0;
-  alignas(16) uint8_t ctr[kWide][16];
   for (; b + kWide <= blocks; b += kWide) {
-    __m128i s[kWide];
-    for (size_t j = 0; j < kWide; j++) {
-      counterBlock(nonce, counter + b + j, ctr[j]);
-      s[j] = _mm_xor_si128(_mm_load_si128(reinterpret_cast<const __m128i*>(ctr[j])), rk[0]);
-    }
+    // Eight variables, not an array, which would stay in memory.
+    __m128i s0 = _mm_xor_si128(counterVector(nonce, counter + b), rk[0]);
+    __m128i s1 = _mm_xor_si128(counterVector(nonce, counter + b + 1), rk[0]);
+    __m128i s2 = _mm_xor_si128(counterVector(nonce, counter + b + 2), rk[0]);
+    __m128i s3 = _mm_xor_si128(counterVector(nonce, counter + b + 3), rk[0]);
+    __m128i s4 = _mm_xor_si128(counterVector(nonce, counter + b + 4), rk[0]);
+    __m128i s5 = _mm_xor_si128(counterVector(nonce, counter + b + 5), rk[0]);
+    __m128i s6 = _mm_xor_si128(counterVector(nonce, counter + b + 6), rk[0]);
+    __m128i s7 = _mm_xor_si128(counterVector(nonce, counter + b + 7), rk[0]);
     for (int r = 1; r < 14; r++) {
-      for (auto& x : s) x = _mm_aesenc_si128(x, rk[r]);
+      const __m128i k = rk[r];
+      s0 = _mm_aesenc_si128(s0, k);
+      s1 = _mm_aesenc_si128(s1, k);
+      s2 = _mm_aesenc_si128(s2, k);
+      s3 = _mm_aesenc_si128(s3, k);
+      s4 = _mm_aesenc_si128(s4, k);
+      s5 = _mm_aesenc_si128(s5, k);
+      s6 = _mm_aesenc_si128(s6, k);
+      s7 = _mm_aesenc_si128(s7, k);
     }
+    const __m128i last[kWide] = {_mm_aesenclast_si128(s0, rk[14]), _mm_aesenclast_si128(s1, rk[14]),
+                                 _mm_aesenclast_si128(s2, rk[14]), _mm_aesenclast_si128(s3, rk[14]),
+                                 _mm_aesenclast_si128(s4, rk[14]), _mm_aesenclast_si128(s5, rk[14]),
+                                 _mm_aesenclast_si128(s6, rk[14]), _mm_aesenclast_si128(s7, rk[14])};
     for (size_t j = 0; j < kWide; j++) {
-      s[j] = _mm_aesenclast_si128(s[j], rk[14]);
       auto* p = reinterpret_cast<__m128i*>(data + 16 * (b + j));
-      _mm_storeu_si128(p, _mm_xor_si128(_mm_loadu_si128(p), s[j]));
+      _mm_storeu_si128(p, _mm_xor_si128(_mm_loadu_si128(p), last[j]));
     }
   }
   for (; b < blocks; b++) {
-    counterBlock(nonce, counter + b, ctr[0]);
-    __m128i x = _mm_xor_si128(_mm_load_si128(reinterpret_cast<const __m128i*>(ctr[0])), rk[0]);
+    __m128i x = _mm_xor_si128(counterVector(nonce, counter + b), rk[0]);
     for (int r = 1; r < 14; r++) x = _mm_aesenc_si128(x, rk[r]);
     x = _mm_aesenclast_si128(x, rk[14]);
     auto* p = reinterpret_cast<__m128i*>(data + 16 * b);
@@ -216,31 +250,38 @@ __attribute__((target("aes,sse2"))) void aesNiCtr(const uint8_t* rkBytes, uint8_
 #else
 #define LHW_ARM_AES_TARGET __attribute__((target("+crypto")))
 #endif
+// Nonce and counter as counterBlock() lays them out: both big-endian.
+inline uint8x16_t counterVector(uint64_t nonce, uint64_t counter) {
+  return vrev64q_u8(vreinterpretq_u8_u64(vcombine_u64(vcreate_u64(nonce), vcreate_u64(counter))));
+}
+
 LHW_ARM_AES_TARGET void armCeCtr(const uint8_t* rkBytes, uint8_t* data, size_t blocks, uint64_t nonce,
                                  uint64_t counter) {
   uint8x16_t rk[15];
   for (int i = 0; i < 15; i++) rk[i] = vld1q_u8(rkBytes + 16 * i);
   constexpr size_t kWide = 4;
   size_t b = 0;
-  uint8_t ctr[16];
   for (; b + kWide <= blocks; b += kWide) {
-    uint8x16_t s[kWide];
-    for (size_t j = 0; j < kWide; j++) {
-      counterBlock(nonce, counter + b + j, ctr);
-      s[j] = vld1q_u8(ctr);
-    }
+    // Four variables, not an array, which would stay in memory.
+    uint8x16_t s0 = counterVector(nonce, counter + b);
+    uint8x16_t s1 = counterVector(nonce, counter + b + 1);
+    uint8x16_t s2 = counterVector(nonce, counter + b + 2);
+    uint8x16_t s3 = counterVector(nonce, counter + b + 3);
     for (int r = 0; r < 13; r++) {
-      for (auto& x : s) x = vaesmcq_u8(vaeseq_u8(x, rk[r]));
+      const uint8x16_t k = rk[r];
+      s0 = vaesmcq_u8(vaeseq_u8(s0, k));
+      s1 = vaesmcq_u8(vaeseq_u8(s1, k));
+      s2 = vaesmcq_u8(vaeseq_u8(s2, k));
+      s3 = vaesmcq_u8(vaeseq_u8(s3, k));
     }
-    for (size_t j = 0; j < kWide; j++) {
-      const uint8x16_t ks = veorq_u8(vaeseq_u8(s[j], rk[13]), rk[14]);
-      uint8_t* p = data + 16 * (b + j);
-      vst1q_u8(p, veorq_u8(vld1q_u8(p), ks));
-    }
+    uint8_t* p = data + 16 * b;
+    vst1q_u8(p, veorq_u8(vld1q_u8(p), veorq_u8(vaeseq_u8(s0, rk[13]), rk[14])));
+    vst1q_u8(p + 16, veorq_u8(vld1q_u8(p + 16), veorq_u8(vaeseq_u8(s1, rk[13]), rk[14])));
+    vst1q_u8(p + 32, veorq_u8(vld1q_u8(p + 32), veorq_u8(vaeseq_u8(s2, rk[13]), rk[14])));
+    vst1q_u8(p + 48, veorq_u8(vld1q_u8(p + 48), veorq_u8(vaeseq_u8(s3, rk[13]), rk[14])));
   }
   for (; b < blocks; b++) {
-    counterBlock(nonce, counter + b, ctr);
-    uint8x16_t x = vld1q_u8(ctr);
+    uint8x16_t x = counterVector(nonce, counter + b);
     for (int r = 0; r < 13; r++) x = vaesmcq_u8(vaeseq_u8(x, rk[r]));
     x = veorq_u8(vaeseq_u8(x, rk[13]), rk[14]);
     uint8_t* p = data + 16 * b;
@@ -251,38 +292,81 @@ LHW_ARM_AES_TARGET void armCeCtr(const uint8_t* rkBytes, uint8_t* data, size_t b
 
 // ---- Keccak ------------------------------------------------------------------
 
-void keccakF(uint64_t st[25]) {
+LHW_CLONES void keccakF(uint64_t st[25]) {
   static constexpr uint64_t kRc[24] = {
       0x0000000000000001ULL, 0x0000000000008082ULL, 0x800000000000808aULL, 0x8000000080008000ULL, 0x000000000000808bULL,
       0x0000000080000001ULL, 0x8000000080008081ULL, 0x8000000000008009ULL, 0x000000000000008aULL, 0x0000000000000088ULL,
       0x0000000080008009ULL, 0x000000008000000aULL, 0x000000008000808bULL, 0x800000000000008bULL, 0x8000000000008089ULL,
       0x8000000000008003ULL, 0x8000000000008002ULL, 0x8000000000000080ULL, 0x000000000000800aULL, 0x800000008000000aULL,
       0x8000000080008081ULL, 0x8000000000008080ULL, 0x0000000080000001ULL, 0x8000000080008008ULL};
-  static constexpr int kRot[24] = {1,  3,  6,  10, 15, 21, 28, 36, 45, 55, 2,  14,
-                                   27, 41, 56, 8,  25, 43, 62, 18, 39, 61, 20, 44};
-  static constexpr int kPi[24] = {10, 7,  11, 17, 18, 3, 5,  16, 8,  21, 24, 4,
-                                  15, 23, 19, 13, 12, 2, 20, 14, 22, 9,  6,  1};
+  // Written out lane by lane: with loops and computed indexes the state
+  // stays in memory and the figure measures that, not the processor.
   auto rotl = [](uint64_t x, int r) { return (x << r) | (x >> (64 - r)); };
+  uint64_t a[25];
+  std::memcpy(a, st, sizeof a);
   for (uint64_t rc : kRc) {
-    uint64_t bc[5];
-    for (int i = 0; i < 5; i++) bc[i] = st[i] ^ st[i + 5] ^ st[i + 10] ^ st[i + 15] ^ st[i + 20];
-    for (int i = 0; i < 5; i++) {
-      const uint64_t t = bc[(i + 4) % 5] ^ rotl(bc[(i + 1) % 5], 1);
-      for (int j = 0; j < 25; j += 5) st[j + i] ^= t;
-    }
-    uint64_t t = st[1];
-    for (int i = 0; i < 24; i++) {
-      const int j = kPi[i];
-      const uint64_t next = st[j];
-      st[j] = rotl(t, kRot[i]);
-      t = next;
-    }
-    for (int j = 0; j < 25; j += 5) {
-      for (int i = 0; i < 5; i++) bc[i] = st[j + i];
-      for (int i = 0; i < 5; i++) st[j + i] ^= (~bc[(i + 1) % 5]) & bc[(i + 2) % 5];
-    }
-    st[0] ^= rc;
+    const uint64_t c0 = a[0] ^ a[5] ^ a[10] ^ a[15] ^ a[20];
+    const uint64_t c1 = a[1] ^ a[6] ^ a[11] ^ a[16] ^ a[21];
+    const uint64_t c2 = a[2] ^ a[7] ^ a[12] ^ a[17] ^ a[22];
+    const uint64_t c3 = a[3] ^ a[8] ^ a[13] ^ a[18] ^ a[23];
+    const uint64_t c4 = a[4] ^ a[9] ^ a[14] ^ a[19] ^ a[24];
+    const uint64_t d0 = c4 ^ rotl(c1, 1);
+    const uint64_t d1 = c0 ^ rotl(c2, 1);
+    const uint64_t d2 = c1 ^ rotl(c3, 1);
+    const uint64_t d3 = c2 ^ rotl(c4, 1);
+    const uint64_t d4 = c3 ^ rotl(c0, 1);
+    const uint64_t b0 = a[0] ^ d0;
+    const uint64_t b1 = rotl(a[6] ^ d1, 44);
+    const uint64_t b2 = rotl(a[12] ^ d2, 43);
+    const uint64_t b3 = rotl(a[18] ^ d3, 21);
+    const uint64_t b4 = rotl(a[24] ^ d4, 14);
+    const uint64_t b5 = rotl(a[3] ^ d3, 28);
+    const uint64_t b6 = rotl(a[9] ^ d4, 20);
+    const uint64_t b7 = rotl(a[10] ^ d0, 3);
+    const uint64_t b8 = rotl(a[16] ^ d1, 45);
+    const uint64_t b9 = rotl(a[22] ^ d2, 61);
+    const uint64_t b10 = rotl(a[1] ^ d1, 1);
+    const uint64_t b11 = rotl(a[7] ^ d2, 6);
+    const uint64_t b12 = rotl(a[13] ^ d3, 25);
+    const uint64_t b13 = rotl(a[19] ^ d4, 8);
+    const uint64_t b14 = rotl(a[20] ^ d0, 18);
+    const uint64_t b15 = rotl(a[4] ^ d4, 27);
+    const uint64_t b16 = rotl(a[5] ^ d0, 36);
+    const uint64_t b17 = rotl(a[11] ^ d1, 10);
+    const uint64_t b18 = rotl(a[17] ^ d2, 15);
+    const uint64_t b19 = rotl(a[23] ^ d3, 56);
+    const uint64_t b20 = rotl(a[2] ^ d2, 62);
+    const uint64_t b21 = rotl(a[8] ^ d3, 55);
+    const uint64_t b22 = rotl(a[14] ^ d4, 39);
+    const uint64_t b23 = rotl(a[15] ^ d0, 41);
+    const uint64_t b24 = rotl(a[21] ^ d1, 2);
+    a[0] = b0 ^ (~b1 & b2) ^ rc;
+    a[1] = b1 ^ (~b2 & b3);
+    a[2] = b2 ^ (~b3 & b4);
+    a[3] = b3 ^ (~b4 & b0);
+    a[4] = b4 ^ (~b0 & b1);
+    a[5] = b5 ^ (~b6 & b7);
+    a[6] = b6 ^ (~b7 & b8);
+    a[7] = b7 ^ (~b8 & b9);
+    a[8] = b8 ^ (~b9 & b5);
+    a[9] = b9 ^ (~b5 & b6);
+    a[10] = b10 ^ (~b11 & b12);
+    a[11] = b11 ^ (~b12 & b13);
+    a[12] = b12 ^ (~b13 & b14);
+    a[13] = b13 ^ (~b14 & b10);
+    a[14] = b14 ^ (~b10 & b11);
+    a[15] = b15 ^ (~b16 & b17);
+    a[16] = b16 ^ (~b17 & b18);
+    a[17] = b17 ^ (~b18 & b19);
+    a[18] = b18 ^ (~b19 & b15);
+    a[19] = b19 ^ (~b15 & b16);
+    a[20] = b20 ^ (~b21 & b22);
+    a[21] = b21 ^ (~b22 & b23);
+    a[22] = b22 ^ (~b23 & b24);
+    a[23] = b23 ^ (~b24 & b20);
+    a[24] = b24 ^ (~b20 & b21);
   }
+  std::memcpy(st, a, sizeof a);
 }
 
 uint64_t loadLe64(const uint8_t* p) {
@@ -367,10 +451,10 @@ const std::vector<BenchSpec>& benchTests() {
       {"cache.l3.latency", BenchGroup::Cache, "ns", false, false},
       {"cpu.integer.single", BenchGroup::Processor, "Mop/s", true, false},
       {"cpu.integer.multi", BenchGroup::Processor, "Mop/s", true, true},
-      {"cpu.float.single", BenchGroup::Processor, "GFLOPS", true, false},
-      {"cpu.float.multi", BenchGroup::Processor, "GFLOPS", true, true},
-      {"crypto.aes", BenchGroup::Crypto, "MB/s", true, true},
-      {"crypto.sha3", BenchGroup::Crypto, "MB/s", true, true},
+      {"cpu.fma.single", BenchGroup::Processor, "GFLOPS", true, false},
+      {"cpu.fma.multi", BenchGroup::Processor, "GFLOPS", true, true},
+      {"crypto.aes256", BenchGroup::Crypto, "MB/s", true, true},
+      {"crypto.sha3-256", BenchGroup::Crypto, "MB/s", true, true},
       {"compress.pack", BenchGroup::Compression, "MB/s", true, true},
       {"compress.unpack", BenchGroup::Compression, "MB/s", true, true},
   };
@@ -825,7 +909,7 @@ BenchResult BenchRunner::runTest(const BenchSpec& spec) {
       return [seed, expected] { return integerKernel(seed, kRounds) == expected ? uint64_t{kRounds} : 0; };
     });
     if (m.ok) r.value = m.perSecond / 1e6;
-  } else if (id == "cpu.float.single" || id == "cpu.float.multi") {
+  } else if (id == "cpu.fma.single" || id == "cpu.fma.multi") {
     constexpr int kRounds = 1 << 15;
     m = parallel(n, [](int i) -> Batch {
       const auto seed = static_cast<uint64_t>(i) + 1;
@@ -833,7 +917,7 @@ BenchResult BenchRunner::runTest(const BenchSpec& spec) {
       return [seed, expected] { return fmaKernel(seed, kRounds) == expected ? kRounds * kFmaFlops : 0; };
     });
     if (m.ok) r.value = m.perSecond / 1e9;
-  } else if (id == "crypto.aes") {
+  } else if (id == "crypto.aes256") {
     static constexpr size_t kBlock = 64 << 10;
     bool hw = false;
     m = parallel(n, [&hw](int i) -> Batch {
@@ -864,7 +948,7 @@ BenchResult BenchRunner::runTest(const BenchSpec& spec) {
     if (hw) r.engine = "ARMv8 Crypto";
 #endif
     if (m.ok) r.value = m.perSecond / 1e6;
-  } else if (id == "crypto.sha3") {
+  } else if (id == "crypto.sha3-256") {
     static constexpr size_t kBlock = 64 << 10;
     m = parallel(n, [](int i) -> Batch {
       auto data = std::make_shared<std::vector<uint8_t>>(benchText(kBlock, static_cast<uint64_t>(i)));

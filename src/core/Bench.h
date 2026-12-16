@@ -38,9 +38,9 @@ struct BenchSpec {
 //   cache.l1/.l2/.l3.latency       ns, one thread
 //   cpu.integer.single / .multi    Mop/s: millions of rounds of an integer mix
 //                                  (multiply, divide, shift, popcount, branches)
-//   cpu.float.single / .multi      GFLOPS: double-precision multiply-add
-//   crypto.aes                     MB/s, AES-256 in counter mode, all threads
-//   crypto.sha3                    MB/s, SHA3-256, all threads
+//   cpu.fma.single / .multi        GFLOPS: double-precision multiply-add
+//   crypto.aes256                  MB/s, AES-256 in counter mode, all threads
+//   crypto.sha3-256                MB/s, SHA3-256, all threads
 //   compress.pack / .unpack        MB/s of uncompressed data, LZ77, all threads
 const std::vector<BenchSpec>& benchTests();
 const BenchSpec* benchSpec(const std::string& id);

@@ -6,6 +6,7 @@
 #include <memory>
 #include <vector>
 
+#include "HardwareErrors.h"
 #include "Series.h"
 #include "Stress.h"
 #include "SysFs.h"
@@ -47,7 +48,7 @@ class StabilityPage : public TabbedPage {
   // command line's --stability-test).
   void startTest(double seconds);
   // Chooses the test by its id ("custom", "heat", "large", "blend",
-  // "power", "cores", "variable", "memory", "gpu", "system"); false when
+  // "power", "cores", "variable", "memory", "gpu", "gpu-memory", "system"); false when
   // there is no such test.
   bool setPreset(const QString& id);
   static QStringList presetIds();
@@ -64,7 +65,7 @@ class StabilityPage : public TabbedPage {
   QWidget* buildResults();
   void applyPreset();
   // The loads of the chosen test.
-  std::array<bool, lhw::kStressKinds> chosenKinds(bool* gpu) const;
+  std::array<bool, lhw::kStressKinds> chosenKinds(bool* gpu, bool* gpuMemory) const;
   QString presetName(int index) const;
   QString presetDescription(int index) const;
   QString coreName(int cpu) const;
@@ -75,6 +76,11 @@ class StabilityPage : public TabbedPage {
   // Logs new errors and refreshes the counters table.
   void refreshCounters();
   void logEvent(const QString& text, const QColor& color);
+  // Logs what the hardware's own error counters gained since last asked.
+  void checkHardware();
+  // Every error of the test: wrong results, wrong pictures and memory, and
+  // the serious ones the hardware reported.
+  uint64_t errorTotal() const;
   void updateControls();
   void updatePeaks();
   void showVerdict();
@@ -89,6 +95,7 @@ class StabilityPage : public TabbedPage {
   bool expert_ = false;
   int gpuIndex_ = -1;  // the GPU charted and watched: the one the screen boots on
   uint64_t lastMemAvailable_ = 0;
+  uint64_t lastVramFree_ = 0;  // 0: unknown
 
   lhw::StressEngine engine_;
   GpuStress* gpu_;
@@ -105,7 +112,12 @@ class StabilityPage : public TabbedPage {
   uint64_t gpuThrottleSeen_ = 0;  // reasons seen during the test
   uint64_t gpuThrottleLast_ = 0;
   size_t errorsLogged_ = 0;
-  quint64 gpuErrorsLogged_ = 0;
+  quint64 gpuErrorsLogged_ = 0, gpuMemoryErrorsLogged_ = 0;
+  lhw::HardwareErrors hardwareLast_;
+  uint64_t hardwareSerious_ = 0, hardwareCorrected_ = 0;  // during the test
+  int hardwareEvents_ = 0;
+  QElapsedTimer hardwareClock_;
+  QStringList missing_;  // parts asked for that did not run, or not to the end
   double peakCpuTemp_ = qQNaN(), peakGpuTemp_ = qQNaN();
   int cpuTempLost_ = 0;  // samples in a row without the processor temperature
 
@@ -117,6 +129,8 @@ class StabilityPage : public TabbedPage {
   // The last run: its loads, and the cores when it went core by core.
   std::array<bool, lhw::kStressKinds> runKinds_{};
   bool runGpu_ = false;
+  bool runGpuMemory_ = false;
+  bool runVariable_ = false;
   bool runCores_ = false;
   int lastCpu_ = -1;
   std::vector<int> coreCpus_;  // one logical CPU per physical core
@@ -126,7 +140,7 @@ class StabilityPage : public TabbedPage {
   QComboBox* presetBox_;
   QLabel* presetInfo_;
   QWidget* customLoads_;
-  QList<QCheckBox*> loads_;  // CPU, FPU, cache, memory, GPU
+  QList<QCheckBox*> loads_;  // CPU, FPU, cache, memory, GPU, GPU memory
   QComboBox* durationBox_;
   QPushButton* startStop_;
   QLabel* status_;
@@ -135,7 +149,11 @@ class StabilityPage : public TabbedPage {
   QSpinBox* threads_;
   QSpinBox* memoryPct_;
   QSpinBox* limit_;
+  QSpinBox* gpuLimit_;
   QCheckBox* stopOnError_;
+  QCheckBox* responsive_;
+  QLabel* patternLabel_;
+  QComboBox* patternBox_;  // steady or variable load
   QComboBox* isaBox_;
   QLabel* coreSecondsLabel_;
   QSpinBox* coreSeconds_;

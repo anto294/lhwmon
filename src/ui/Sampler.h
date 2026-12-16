@@ -13,6 +13,7 @@
 #include "Clock.h"
 #include "DeviceTree.h"
 #include "Gpu.h"
+#include "GpuSleep.h"
 #include "Hwmon.h"
 #include "Memory.h"
 #include "Network.h"
@@ -145,6 +146,11 @@ class Sampler : public QObject {
   // (NotTried when there is no NVIDIA card, or with a synthetic root).
   lhw::Nvml::Status attachGpus(std::vector<lhw::GpuDetails>& gpus);
 
+  // Thread-safe: whether an idle second graphics card may be left alone now
+  // and then, so that it can power down (lhw::GpuSleep). Off while every
+  // reading counts: a stability test, a fan that follows the card.
+  void setGpuPauses(bool allowed) { gpuPauses_ = allowed; }
+
   // Before start(): the drives and mounted file systems to watch.
   void attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems);
   // Before start(): the network interfaces to watch.
@@ -168,6 +174,8 @@ class Sampler : public QObject {
 
  private:
   void tick();
+  // Which graphics cards to read in this round; one entry per gpus_.
+  std::vector<lhw::GpuSleep::Read> planGpus(double now);
   // Goes on with the round of drive health requests, a little at each tick.
   void readHealth(lhw::priv::HelperClient& helper, qint64 monotonicMs, qint64 now);
   static void storeHealth(DriveHealthReading& r, const lhw::Drive& d, const std::optional<std::string>& payload,
@@ -182,6 +190,13 @@ class Sampler : public QObject {
   lhw::RaplMeter rapl_;
   std::vector<lhw::GpuDetails> gpus_;
   std::vector<lhw::GpuSysfsSampler> gpuSamplers_;
+  std::vector<lhw::GpuSleep> gpuSleep_;
+  std::vector<int> chipGpu_;                // per chip: the card it belongs to, or -1
+  std::vector<int> pciGpu_;                 // per PCI function: the card it is part of, or -1
+  std::vector<lhw::GpuSample> lastGpus_;    // shown again while a card is left alone
+  QVector<double> lastSensors_;             // the same for its sensors, as read
+  std::vector<lhw::PciLiveState> lastPci_;  // and for its PCI functions
+  std::atomic<bool> gpuPauses_{true};
   lhw::Nvml nvml_;
   std::vector<lhw::Drive> drives_;
   std::vector<lhw::MountedFs> filesystems_;

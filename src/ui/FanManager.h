@@ -63,6 +63,9 @@ class FanManager : public QObject {
   const QVector<TemperatureSource>& temperatureSources() const { return sources_; }
   Profile profile() const { return profile_; }
   bool canControl() const;
+  // A fan is being driven by a graphics card's temperature, or is one of
+  // its own: the card must then be read every time.
+  bool followsGraphicsCard() const;
 
   void applyProfile(Profile profile);
   // A hand edit of one channel: the profile becomes Custom.

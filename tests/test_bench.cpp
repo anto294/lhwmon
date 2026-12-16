@@ -131,7 +131,7 @@ TEST(bench_runs_save_and_load) {
   a.values["cache.l1.latency"] = 0.9512345;
   BenchRun b;
   b.time = 1765000100;
-  b.values["crypto.aes"] = 12000;
+  b.values["crypto.aes256"] = 12000;
   // A decimal-comma locale in the application must not change the file.
   const char* old = std::setlocale(LC_NUMERIC, "it_IT.UTF-8");
   const std::string text = serializeBenchRuns({a, b});
@@ -172,7 +172,7 @@ TEST(bench_runner_all_tests) {
   CHECK_EQ(p.done, p.total);
   CHECK(p.current.empty());
 
-  c.tests = {"cpu.integer.multi", "cpu.float.multi"};
+  c.tests = {"cpu.integer.multi", "cpu.fma.multi"};
   c.secondsPerTest = 30;
   CHECK(runner.start(c));
   std::this_thread::sleep_for(std::chrono::milliseconds(100));

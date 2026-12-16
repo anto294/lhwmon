@@ -632,9 +632,10 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   os_->onSnapshot(s);
   fanManager_->onSnapshot(s);
   stability_->onSnapshot(s);
+  sampler_->setGpuPauses(!stability_->running() && !fanManager_->followsGraphicsCard());
   statusLeft_->setText(
-      tr("%1 sensors on %2 chips  ·  updated %3")
-          .arg(sampler_->sensorCount())
-          .arg(sampler_->chips().size())
-          .arg(QDateTime::fromMSecsSinceEpoch(s.msecsSinceEpoch).toString(QStringLiteral("HH:mm:ss"))));
+      tr("%1 on %2  ·  updated %3")
+          .arg(tr("%n sensor(s)", nullptr, sampler_->sensorCount()),
+               tr("%n chip(s)", nullptr, static_cast<int>(sampler_->chips().size())),
+               QDateTime::fromMSecsSinceEpoch(s.msecsSinceEpoch).toString(QStringLiteral("HH:mm:ss"))));
 }

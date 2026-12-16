@@ -17,6 +17,7 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <climits>
 #include <cmath>
 #include <thread>
 
@@ -30,6 +31,17 @@
 namespace {
 
 constexpr int kGpuLoad = 4;  // index of the GPU checkbox in loads_
+constexpr int kGpuMemoryLoad = 5;
+// Graphics memory tested when the card does not say how much is free.
+constexpr uint64_t kVramFallback = uint64_t{512} << 20;
+constexpr int kHardwareCheckMs = 2000;
+constexpr int kMaxHardwareEvents = 20;  // lines in the events list
+
+const QStringList& loadKeys() {
+  static const QStringList keys = {QStringLiteral("cpu"),    QStringLiteral("fpu"), QStringLiteral("cache"),
+                                   QStringLiteral("memory"), QStringLiteral("gpu"), QStringLiteral("gpumemory")};
+  return keys;
+}
 
 // The tests on offer. Kinds: Cpu, Fpu, Cache, Memory, SmallFft, LargeFft,
 // Matrix.
@@ -37,21 +49,23 @@ struct PresetSpec {
   const char* id;
   std::array<bool, lhw::kStressKinds> kinds;
   bool gpu;
+  bool gpuMemory;
   bool variable;  // load switched on and off
   bool cores;     // core by core
 };
 constexpr int kCustom = 0;
 const PresetSpec kPresets[] = {
-    {"custom", {}, false, false, false},
-    {"heat", {{false, true, false, false, true, false, false}}, false, false, false},
-    {"large", {{false, false, false, false, false, true, false}}, false, false, false},
-    {"blend", {{true, false, false, true, true, true, false}}, false, false, false},
-    {"power", {{false, false, false, false, false, false, true}}, false, false, false},
-    {"cores", {{false, true, false, false, true, false, false}}, false, false, true},
-    {"variable", {{false, false, false, false, false, false, true}}, false, true, false},
-    {"memory", {{false, false, true, true, false, false, false}}, false, false, false},
-    {"gpu", {}, true, false, false},
-    {"system", {{false, false, false, false, false, false, true}}, true, false, false},
+    {"custom", {}, false, false, false, false},
+    {"heat", {{false, true, false, false, true, false, false}}, false, false, false, false},
+    {"large", {{false, false, false, false, false, true, false}}, false, false, false, false},
+    {"blend", {{true, false, false, true, true, true, false}}, false, false, false, false},
+    {"power", {{false, false, false, false, false, false, true}}, false, false, false, false},
+    {"cores", {{false, true, false, false, true, false, false}}, false, false, false, true},
+    {"variable", {{false, false, false, false, false, false, true}}, false, false, true, false},
+    {"memory", {{false, false, true, true, false, false, false}}, false, false, false, false},
+    {"gpu", {}, true, false, false, false},
+    {"gpu-memory", {}, false, true, false, false},
+    {"system", {{false, false, false, false, false, false, true}}, true, false, false, false},
 };
 constexpr int kPresetCount = static_cast<int>(std::size(kPresets));
 
@@ -99,6 +113,13 @@ QString clockText(double seconds) {
 
 QString hex(uint64_t v) { return QStringLiteral("0x%1").arg(v, 16, 16, QLatin1Char('0')); }
 
+// OpenGL drawn by the processor, for want of a graphics driver.
+bool softwareRenderer(const QString& renderer) {
+  for (const char* name : {"llvmpipe", "softpipe", "swrast", "SwiftShader"})
+    if (renderer.contains(QLatin1String(name), Qt::CaseInsensitive)) return true;
+  return false;
+}
+
 double average(const QVector<double>& values) {
   double sum = 0;
   int n = 0;
@@ -145,6 +166,7 @@ StabilityPage::StabilityPage(ChannelCatalog* catalog, const SystemProfile& profi
   addTab(QStringLiteral("results"), tr("Results"), buildResults());
   connect(gpu_, &GpuStress::failed, this, [this](const QString& reason) {
     gpuRunning_ = false;
+    missing_ << tr("the graphics card test stopped (%1)").arg(reason);
     logEvent(tr("Graphics card test stopped: %1").arg(reason), theme::colors().warn);
     if (running_ && !engine_.running()) stop(End::Failed, reason);
   });
@@ -190,6 +212,8 @@ QString StabilityPage::presetName(int index) const {
     case 8:
       return tr("Graphics card");
     case 9:
+      return tr("Graphics memory");
+    case 10:
       return tr("Whole system: processor and graphics card");
     default:
       break;
@@ -200,7 +224,7 @@ QString StabilityPage::presetName(int index) const {
 QString StabilityPage::presetDescription(int index) const {
   switch (index) {
     case 0:
-      return tr("Integer and floating-point work, caches, memory and graphics card, as ticked below.");
+      return tr("Integer and floating-point work, caches, memory and graphics card, as chosen below.");
     case 1:
       return tr(
           "Small Fourier transforms that stay inside each core's caches, in turn with fused multiply-add: the "
@@ -235,6 +259,10 @@ QString StabilityPage::presetDescription(int index) const {
           "memory and cooling.");
     case 9:
       return tr(
+          "Fills most of the graphics card's free memory with changing patterns, reads it back and compares every "
+          "word. Finds faulty graphics memory and a memory overclock that does not hold.");
+    case 10:
+      return tr(
           "Linear algebra on the processor and the graphics card at full load at once: the highest total "
           "power draw. Tests the power supply and the case cooling.");
     default:
@@ -264,18 +292,22 @@ void StabilityPage::applyPreset() {
   customLoads_->setVisible(p == kCustom);
   coreSecondsLabel_->setVisible(cores);
   coreSeconds_->setVisible(cores);
+  patternLabel_->setVisible(!kPresets[p].variable);
+  patternBox_->setVisible(!kPresets[p].variable);
   updateControls();
 }
 
-std::array<bool, lhw::kStressKinds> StabilityPage::chosenKinds(bool* gpu) const {
+std::array<bool, lhw::kStressKinds> StabilityPage::chosenKinds(bool* gpu, bool* gpuMemory) const {
   const int p = std::max(0, presetBox_->currentIndex());
   if (p != kCustom) {
     *gpu = kPresets[p].gpu;
+    *gpuMemory = kPresets[p].gpuMemory;
     return kPresets[p].kinds;
   }
   std::array<bool, lhw::kStressKinds> kinds{};
   for (int k = 0; k < kGpuLoad; k++) kinds[static_cast<size_t>(k)] = loads_[k]->isChecked();
   *gpu = loads_[kGpuLoad]->isChecked();
+  *gpuMemory = loads_[kGpuMemoryLoad]->isChecked();
   return kinds;
 }
 
@@ -344,7 +376,8 @@ QWidget* StabilityPage::buildTest() {
   auto* choices = new QHBoxLayout(customLoads_);
   choices->setContentsMargins(0, 0, 0, 0);
   choices->setSpacing(18);
-  const QStringList names = {tr("Processor"), tr("Floating point"), tr("Cache"), tr("Memory"), tr("Graphics card")};
+  const QStringList names = {tr("Processor"), tr("Floating point"), tr("Cache"),
+                             tr("Memory"),    tr("Graphics card"),  tr("Graphics memory")};
   const QStringList tips = {
       tr("Integer arithmetic on every thread"),
       tr("Floating-point arithmetic (with AVX2 and FMA where the processor has them): the load that heats a core "
@@ -352,14 +385,13 @@ QWidget* StabilityPage::buildTest() {
       tr("A working set the size of each core's L2 cache, written and read back"),
       tr("Writes and reads back a large share of the free memory"),
       tr("Draws a heavy shader off-screen with OpenGL, and checks the picture"),
+      tr("Fills a large share of the card's free memory with patterns, and checks every word read back"),
   };
-  const QList<bool> defaults = {true, true, true, true, false};
-  const QStringList keys = {QStringLiteral("cpu"), QStringLiteral("fpu"), QStringLiteral("cache"),
-                            QStringLiteral("memory"), QStringLiteral("gpu")};
+  const QList<bool> defaults = {true, true, true, true, false, false};
   for (int i = 0; i < names.size(); i++) {
     auto* box = new QCheckBox(names[i]);
     box->setToolTip(tips[i]);
-    box->setChecked(st.value(QStringLiteral("stability/") + keys[i], defaults[i]).toBool());
+    box->setChecked(st.value(QStringLiteral("stability/") + loadKeys()[i], defaults[i]).toBool());
     connect(box, &QCheckBox::toggled, this, [this] {
       saveSettings();
       updateControls();
@@ -411,22 +443,39 @@ QWidget* StabilityPage::buildTest() {
   memoryPct_->setSuffix(QStringLiteral(" %"));
   memoryPct_->setValue(std::clamp(st.value(QStringLiteral("stability/memoryPct"), 60).toInt(), 10, 90));
   memoryPct_->setToolTip(
-      tr("Share of the memory free when the test starts. More finds more faults; too much "
-         "makes the system swap."));
+      tr("Share of the memory free when the test starts, of the system and of the graphics card. More finds more "
+         "faults; too much makes the system swap."));
   limit_ = new QSpinBox;
   limit_->setRange(60, 110);
   limit_->setSuffix(QStringLiteral(" °C"));
   limit_->setValue(std::clamp(st.value(QStringLiteral("stability/limit"), 95).toInt(), 60, 110));
-  limit_->setToolTip(tr("The test stops by itself when the processor or the graphics card gets this hot."));
+  limit_->setToolTip(tr("The test stops by itself when the processor gets this hot."));
+  gpuLimit_ = new QSpinBox;
+  gpuLimit_->setRange(60, 110);
+  gpuLimit_->setSuffix(QStringLiteral(" °C"));
+  gpuLimit_->setValue(std::clamp(st.value(QStringLiteral("stability/gpuLimit"), limit_->value()).toInt(), 60, 110));
+  gpuLimit_->setToolTip(tr("The test stops by itself when the graphics card gets this hot."));
   stopOnError_ = new QCheckBox(tr("Stop at the first error"));
   stopOnError_->setChecked(st.value(QStringLiteral("stability/stopOnError"), true).toBool());
+  responsive_ = new QCheckBox(tr("Keep the desktop responsive"));
+  responsive_->setToolTip(
+      tr("The test gives way to other programs. Turn it off for a full, even load: the desktop may stutter."));
+  responsive_->setChecked(st.value(QStringLiteral("stability/responsive"), true).toBool());
+  patternBox_ = new QComboBox;
+  patternBox_->addItem(tr("Steady"), false);
+  patternBox_->addItem(tr("Variable"), true);
+  patternBox_->setCurrentIndex(st.value(QStringLiteral("stability/variable"), false).toBool() ? 1 : 0);
+  patternBox_->setToolTip(
+      tr("Steady: full load all the time, for heat. Variable: the processor's load goes on and off in steps from 0.1 "
+         "to 2 seconds, for the sudden changes of current that a weak voltage setting does not survive."));
+  connect(patternBox_, &QComboBox::currentIndexChanged, this, [this] { saveSettings(); });
   g->addWidget(label(tr("Threads"), c.muted, false), 0, 0);
   g->addWidget(threads_, 0, 1);
   g->addWidget(label(tr("Memory to test"), c.muted, false), 0, 2);
   g->addWidget(memoryPct_, 0, 3);
-  g->addWidget(label(tr("Stop above"), c.muted, false), 0, 4);
-  g->addWidget(limit_, 0, 5);
-  g->addWidget(stopOnError_, 0, 6);
+  patternLabel_ = label(tr("Load"), c.muted, false);
+  g->addWidget(patternLabel_, 0, 4);
+  g->addWidget(patternBox_, 0, 5);
   isaBox_ = new QComboBox;
   const lhw::StressIsa best = lhw::resolveIsa(lhw::StressIsa::Auto);
   const QString bestName = QString::fromLatin1(lhw::stressIsaName(best));
@@ -456,10 +505,21 @@ QWidget* StabilityPage::buildTest() {
   g->addWidget(isaBox_, 1, 1, 1, 3);
   g->addWidget(coreSecondsLabel_, 1, 4);
   g->addWidget(coreSeconds_, 1, 5);
-  g->setColumnStretch(7, 1);
-  for (QSpinBox* s : {threads_, memoryPct_, limit_})
+  g->addWidget(label(tr("Stop the processor above"), c.muted, false), 2, 0);
+  g->addWidget(limit_, 2, 1);
+  g->addWidget(label(tr("Graphics card above"), c.muted, false), 2, 2);
+  g->addWidget(gpuLimit_, 2, 3);
+  auto* ticks = new QHBoxLayout;
+  ticks->setSpacing(18);
+  ticks->addWidget(stopOnError_);
+  ticks->addWidget(responsive_);
+  ticks->addStretch(1);
+  g->addLayout(ticks, 3, 0, 1, 7);
+  g->setColumnStretch(6, 1);
+  for (QSpinBox* s : {threads_, memoryPct_, limit_, gpuLimit_})
     connect(s, &QSpinBox::valueChanged, this, [this] { saveSettings(); });
-  connect(stopOnError_, &QCheckBox::toggled, this, [this] { saveSettings(); });
+  for (QCheckBox* box : {stopOnError_, responsive_})
+    connect(box, &QCheckBox::toggled, this, [this] { saveSettings(); });
   card->body()->addWidget(settings_);
 
   auto* statusRow = new QHBoxLayout;
@@ -632,22 +692,26 @@ void StabilityPage::start() {
   if (running_) return;
   lhw::StressConfig config;
   bool wantGpu = false;
-  config.kinds = chosenKinds(&wantGpu);
+  bool wantGpuMemory = false;
+  config.kinds = chosenKinds(&wantGpu, &wantGpuMemory);
   const bool any = std::any_of(config.kinds.begin(), config.kinds.end(), [](bool on) { return on; });
-  if (!any && !wantGpu) {
+  if (!any && !wantGpu && !wantGpuMemory) {
     emit finished(2);
     return;
   }
   const PresetSpec& preset = kPresets[std::max(0, presetBox_->currentIndex())];
   config.threads = expert_ ? threads_->value() : 0;
   config.isa = expert_ ? static_cast<lhw::StressIsa>(isaBox_->currentData().toInt()) : lhw::StressIsa::Auto;
-  config.variableLoad = preset.variable;
+  config.variableLoad = preset.variable || (expert_ && patternBox_->currentData().toBool());
+  config.lowerPriority = !expert_ || responsive_->isChecked();
   if (preset.cores) {
     config.cores = coreCpus_;
     config.coreSeconds = expert_ ? coreSeconds_->value() : 60;
   }
   runKinds_ = config.kinds;
   runGpu_ = wantGpu;
+  runGpuMemory_ = wantGpuMemory;
+  runVariable_ = config.variableLoad;
   runCores_ = preset.cores && !coreCpus_.empty();
   lastCpu_ = -1;
   if (config.kinds[static_cast<size_t>(lhw::StressKind::Memory)]) {
@@ -659,7 +723,12 @@ void StabilityPage::start() {
   clock_.invalidate();
   events_->clear();
   errorsLogged_ = 0;
-  gpuErrorsLogged_ = 0;
+  gpuErrorsLogged_ = gpuMemoryErrorsLogged_ = 0;
+  missing_.clear();
+  hardwareLast_ = lhw::readHardwareErrors(fs_);
+  hardwareSerious_ = hardwareCorrected_ = 0;
+  hardwareEvents_ = 0;
+  hardwareClock_.start();
   gpuThrottleSeen_ = gpuThrottleLast_ = 0;
   peakCpuTemp_ = peakGpuTemp_ = qQNaN();
   cpuTempLost_ = 0;
@@ -674,18 +743,27 @@ void StabilityPage::start() {
     logEvent(tr("The test could not start: %1")
                  .arg(error == "not enough memory" ? tr("not enough free memory") : QString::fromStdString(error)),
              theme::colors().danger);
-    if (!wantGpu) {
+    missing_ << tr("the processor and memory test did not start");
+    if (!wantGpu && !wantGpuMemory) {
       end_ = End::Failed;
       showVerdict();
       emit finished(2);
       return;
     }
   }
-  if (wantGpu) {
+  if (config.kinds[static_cast<size_t>(lhw::StressKind::Memory)] && engine_.running() && engine_.memoryBytes() == 0)
+    missing_ << tr("the memory test did not start");
+  if (wantGpu || wantGpuMemory) {
+    const int pct = expert_ ? memoryPct_->value() : 60;
+    const uint64_t vram =
+        wantGpuMemory ? (lastVramFree_ > 0 ? lastVramFree_ / 100 * static_cast<uint64_t>(pct) : kVramFallback) : 0;
     QString reason;
-    gpuRunning_ = gpu_->start(&reason);
+    gpuRunning_ = gpu_->start(wantGpu, vram, &reason);
     gpuTested_ = gpuRunning_;
-    if (!gpuRunning_) logEvent(tr("Graphics card test unavailable: %1").arg(reason), theme::colors().warn);
+    if (!gpuRunning_) {
+      missing_ << tr("the graphics card test did not start (%1)").arg(reason);
+      logEvent(tr("Graphics card test unavailable: %1").arg(reason), theme::colors().warn);
+    }
   }
   if (!engine_.running() && !gpuRunning_) {
     end_ = End::Failed;
@@ -703,7 +781,7 @@ void StabilityPage::start() {
     parts << presetBox_->currentText();
   else {
     for (int k = 0; k < loads_.size(); k++) {
-      if (loads_[k]->isChecked() && (k != kGpuLoad || gpuRunning_)) parts << loads_[k]->text();
+      if (loads_[k]->isChecked() && (k < kGpuLoad || gpuRunning_)) parts << loads_[k]->text();
     }
   }
   QString what = parts.join(QStringLiteral(", "));
@@ -715,6 +793,7 @@ void StabilityPage::start() {
     what += QStringLiteral(" · ") + QString::fromLatin1(lhw::stressIsaName(engine_.isa()));
   if (engine_.memoryBytes() > 0)
     what += QStringLiteral(" · ") + tr("%1 of memory").arg(fmt::bytes(engine_.memoryBytes()));
+  if (engine_.running() && runVariable_ && !preset.variable) what += QStringLiteral(" · ") + tr("variable load");
   logEvent(tr("Started: %1").arg(what), theme::colors().text);
   if (engine_.running() && catalog_->cpuTemperature() < 0)
     logEvent(tr("No processor temperature here: the test cannot stop by itself when the processor gets hot. "
@@ -726,6 +805,13 @@ void StabilityPage::start() {
       if (gpuRunning_ && !gpu_->renderer().isEmpty())
         logEvent(tr("Graphics card under test: %1").arg(gpu_->renderer()), theme::colors().text);
     });
+    if (wantGpuMemory) {
+      // Taking the memory goes block by block: a little later.
+      QTimer::singleShot(4000, this, [this] {
+        if (gpuRunning_ && gpu_->memoryBytes() > 0)
+          logEvent(tr("Graphics memory under test: %1").arg(fmt::bytes(gpu_->memoryBytes())), theme::colors().text);
+      });
+    }
   }
   timer_->start();
   updateControls();
@@ -742,10 +828,15 @@ void StabilityPage::stop(End why, const QString& detail) {
   gpuRunning_ = false;
   // Once the workers are done: their last round counts too.
   refreshCounters();
-  const lhw::StressCounters counts = engine_.counters();
+  checkHardware();
+  if (gpuTested_ && softwareRenderer(gpu_->renderer()))
+    missing_ << tr("OpenGL runs on the processor here, not on a graphics card (%1)").arg(gpu_->renderer());
+  if (runGpuMemory_ && gpuTested_ && gpu_->memoryBlocks() == 0 && missing_.isEmpty())
+    missing_ << tr("no graphics memory was checked");
+  const uint64_t errors = errorTotal();
   end_ = why;
   endDetail_ = detail;
-  if (end_ == End::User && counts.totalErrors() + gpu_->errors() > 0) end_ = End::Errors;
+  if (end_ == End::User && errors > 0) end_ = End::Errors;
   if (end_ == End::User && durationSec_ > 0 && elapsed() >= durationSec_) end_ = End::Finished;
   switch (end_) {
     case End::Finished:
@@ -766,7 +857,6 @@ void StabilityPage::stop(End why, const QString& detail) {
   updateCores();
   showVerdict();
   setCurrent(1);
-  const uint64_t errors = counts.totalErrors() + gpu_->errors();
   emit finished(end_ == End::Temperature ? 3 : end_ == End::Failed ? 2 : errors > 0 ? 1 : 0);
 }
 
@@ -793,6 +883,12 @@ void StabilityPage::refreshCounters() {
              theme::colors().danger);
     gpuErrorsLogged_ = gpu_->errors();
   }
+  if (gpu_->memoryErrors() > gpuMemoryErrorsLogged_) {
+    logEvent(tr("Graphics memory: %n word(s) read back wrong", nullptr,
+                static_cast<int>(gpu_->memoryErrors() - gpuMemoryErrorsLogged_)),
+             theme::colors().danger);
+    gpuMemoryErrorsLogged_ = gpu_->memoryErrors();
+  }
 
   counters_->clear();
   for (int k = 0; k < lhw::kStressKinds; k++) {
@@ -811,13 +907,64 @@ void StabilityPage::refreshCounters() {
     item->setText(2, QLocale().toString(static_cast<qulonglong>(gpu_->errors())));
     item->setForeground(2, gpu_->errors() > 0 ? theme::colors().danger : theme::colors().ok);
   }
+  if (runGpuMemory_) {
+    auto* item = new QTreeWidgetItem(counters_);
+    item->setText(0, tr("Graphics memory (blocks of 16 MiB)"));
+    item->setText(1, QLocale().toString(static_cast<qulonglong>(gpu_->memoryBlocks())));
+    item->setText(2, QLocale().toString(static_cast<qulonglong>(gpu_->memoryErrors())));
+    item->setForeground(2, gpu_->memoryErrors() > 0 ? theme::colors().danger : theme::colors().ok);
+  }
+  auto* hardware = new QTreeWidgetItem(counters_);
+  hardware->setText(0, tr("Reported by the hardware"));
+  hardware->setToolTip(0, tr("Machine checks, ECC memory and PCI Express errors counted by the kernel during the "
+                             "test; those corrected on the fly are in the events, and do not fail it."));
+  hardware->setText(1, QStringLiteral("—"));
+  hardware->setText(2, QLocale().toString(static_cast<qulonglong>(hardwareSerious_)));
+  hardware->setForeground(2, hardwareSerious_ > 0 ? theme::colors().danger : theme::colors().ok);
+}
+
+uint64_t StabilityPage::errorTotal() const {
+  return engine_.counters().totalErrors() + gpu_->errors() + gpu_->memoryErrors() + hardwareSerious_;
+}
+
+void StabilityPage::checkHardware() {
+  const lhw::HardwareErrors now = lhw::readHardwareErrors(fs_);
+  for (const auto& e : lhw::hardwareErrorsSince(hardwareLast_, now)) {
+    (e.serious() ? hardwareSerious_ : hardwareCorrected_) += e.count;
+    if (++hardwareEvents_ > kMaxHardwareEvents) continue;
+    const int n = static_cast<int>(std::min<uint64_t>(e.count, INT_MAX));
+    const QString device = QString::fromStdString(e.device);
+    QString text;
+    switch (e.kind) {
+      case lhw::HardwareErrorEvent::Kind::MachineCheck:
+        text = tr("The processor reported %n hardware error(s) (machine check)", nullptr, n);
+        break;
+      case lhw::HardwareErrorEvent::Kind::MemoryCorrected:
+        text = tr("ECC memory corrected %n error(s)", nullptr, n);
+        break;
+      case lhw::HardwareErrorEvent::Kind::MemoryUncorrected:
+        text = tr("ECC memory found %n error(s) it could not correct", nullptr, n);
+        break;
+      case lhw::HardwareErrorEvent::Kind::LinkCorrected:
+        text = tr("PCI Express, device %1: %n error(s) corrected", nullptr, n).arg(device);
+        break;
+      case lhw::HardwareErrorEvent::Kind::LinkUncorrected:
+        text = tr("PCI Express, device %1: %n error(s) not corrected", nullptr, n).arg(device);
+        break;
+    }
+    logEvent(text, e.serious() ? theme::colors().danger : theme::colors().warn);
+  }
+  hardwareLast_ = now;
 }
 
 void StabilityPage::tick() {
   if (!running_) return;
+  if (hardwareClock_.elapsed() >= kHardwareCheckMs) {
+    hardwareClock_.start();
+    checkHardware();
+  }
   refreshCounters();
-  const lhw::StressCounters n = engine_.counters();
-  const uint64_t errorCount = n.totalErrors() + gpu_->errors();
+  const uint64_t errorCount = errorTotal();
   const double t = elapsed();
   status_->setText(durationSec_ > 0 ? tr("Running · %1 of %2").arg(clockText(t), clockText(durationSec_))
                                     : tr("Running · %1").arg(clockText(t)));
@@ -853,6 +1000,7 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
   const lhw::GpuSample* g = gpuIndex_ >= 0 && static_cast<size_t>(gpuIndex_) < s.gpus.size()
                                 ? &s.gpus[static_cast<size_t>(gpuIndex_)]
                                 : nullptr;
+  lastVramFree_ = g && g->vramTotal > g->vramUsed ? g->vramTotal - g->vramUsed : 0;
   const double nan = qQNaN();
   cpuTemp_.push(std::isfinite(cpuTemp) ? fmt::temperatureValue(cpuTemp) : nan);
   gpuTemp_.push(g && std::isfinite(g->temp) ? fmt::temperatureValue(g->temp) : nan);
@@ -876,7 +1024,7 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
   load.t = elapsed();
   // Core by core and variable load change the average clock on purpose:
   // only the throttle counters say anything there.
-  const bool steady = !runCores_ && !kPresets[std::max(0, presetBox_->currentIndex())].variable;
+  const bool steady = !runCores_ && !runVariable_;
   load.cpuMhz = steady && std::isfinite(cpuMhz) ? cpuMhz : 0;
   load.cpuTemp = cpuTemp;
   if (hasThrottleCounters_) load.throttleCount = lhw::readThrottleCount(fs_);
@@ -935,7 +1083,7 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
     stop(End::Temperature, tr("the processor reached %1").arg(fmt::temperature(guardTemp)));
     return;
   }
-  if (gpuRunning_ && g && std::isfinite(g->temp) && g->temp >= limit) {
+  if (gpuRunning_ && g && std::isfinite(g->temp) && g->temp >= gpuLimit_->value()) {
     stop(End::Temperature, tr("the graphics card reached %1").arg(fmt::temperature(g->temp)));
     return;
   }
@@ -983,8 +1131,7 @@ void StabilityPage::updatePeaks() {
 
 void StabilityPage::showVerdict() {
   const auto& c = theme::colors();
-  const lhw::StressCounters n = engine_.counters();
-  const uint64_t errors = n.totalErrors() + gpu_->errors();
+  const uint64_t errors = errorTotal();
   QString title;
   QColor color = c.text;
   switch (end_) {
@@ -1004,6 +1151,10 @@ void StabilityPage::showVerdict() {
       if (errors > 0) {
         title = tr("Unstable: %n error(s) in %1", nullptr, static_cast<int>(errors)).arg(clockText(elapsed()));
         color = c.danger;
+      } else if (!missing_.isEmpty()) {
+        // Never "passed" for something that was not tested.
+        title = tr("Incomplete: no errors in %1, but part of the test did not run").arg(clockText(elapsed()));
+        color = c.warn;
       } else if (end_ == End::Finished) {
         title = tr("Passed: no errors in %1").arg(clockText(elapsed()));
         color = c.ok;
@@ -1032,6 +1183,7 @@ void StabilityPage::showVerdict() {
     return;
   }
   QStringList lines;
+  for (const QString& m : missing_) lines << tr("Why incomplete: %1").arg(m.toHtmlEscaped());
   if (std::isfinite(peakCpuTemp_)) lines << tr("Hottest processor: %1").arg(fmt::temperature(peakCpuTemp_));
   if (std::isfinite(peakGpuTemp_)) lines << tr("Hottest graphics card: %1").arg(fmt::temperature(peakGpuTemp_));
   if (throttle_.drops() > 0)
@@ -1056,6 +1208,12 @@ void StabilityPage::showVerdict() {
     lines << (failing.isEmpty() ? tr("%n core(s) tested, none with errors", nullptr, tested)
                                 : tr("Cores with errors: %1").arg(failing.join(QStringLiteral(", "))));
   }
+  if (hardwareSerious_ > 0)
+    lines << tr("The hardware itself reported %n error(s): see the events", nullptr,
+                static_cast<int>(std::min<uint64_t>(hardwareSerious_, INT_MAX)));
+  if (hardwareCorrected_ > 0)
+    lines << tr("The hardware corrected %n error(s) on the fly: worth watching, see the events", nullptr,
+                static_cast<int>(std::min<uint64_t>(hardwareCorrected_, INT_MAX)));
   if (errors > 0)
     lines << tr(
         "Errors under load mean the machine is not stable: check overclock and undervolt settings, memory "
@@ -1076,6 +1234,8 @@ void StabilityPage::updateControls() {
   for (QCheckBox* b : loads_) b->setEnabled(!running_);
   presetBox_->setEnabled(!running_);
   isaBox_->setEnabled(!running_);
+  patternBox_->setEnabled(!running_);
+  responsive_->setEnabled(!running_);
   coreSeconds_->setEnabled(!running_);
   durationBox_->setEnabled(!running_);
   for (QWidget* w : {static_cast<QWidget*>(threads_), static_cast<QWidget*>(memoryPct_)}) w->setEnabled(!running_);
@@ -1083,14 +1243,16 @@ void StabilityPage::updateControls() {
 
 void StabilityPage::saveSettings() const {
   QSettings st;
-  const QStringList keys = {QStringLiteral("cpu"), QStringLiteral("fpu"), QStringLiteral("cache"),
-                            QStringLiteral("memory"), QStringLiteral("gpu")};
-  for (int i = 0; i < loads_.size(); i++) st.setValue(QStringLiteral("stability/") + keys[i], loads_[i]->isChecked());
+  for (int i = 0; i < loads_.size(); i++)
+    st.setValue(QStringLiteral("stability/") + loadKeys()[i], loads_[i]->isChecked());
   st.setValue(QStringLiteral("stability/duration"), durationBox_->currentData());
   st.setValue(QStringLiteral("stability/threads"), threads_->value());
   st.setValue(QStringLiteral("stability/memoryPct"), memoryPct_->value());
   st.setValue(QStringLiteral("stability/limit"), limit_->value());
+  st.setValue(QStringLiteral("stability/gpuLimit"), gpuLimit_->value());
   st.setValue(QStringLiteral("stability/stopOnError"), stopOnError_->isChecked());
+  st.setValue(QStringLiteral("stability/responsive"), responsive_->isChecked());
+  st.setValue(QStringLiteral("stability/variable"), patternBox_->currentData());
   st.setValue(QStringLiteral("stability/preset"), presetBox_->currentData());
   st.setValue(QStringLiteral("stability/isa"), isaBox_->currentData());
   st.setValue(QStringLiteral("stability/coreSeconds"), coreSeconds_->value());

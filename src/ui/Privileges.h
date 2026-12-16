@@ -3,6 +3,8 @@
 #include <QObject>
 #include <QString>
 #include <memory>
+#include <string>
+#include <vector>
 
 namespace lhw::priv {
 class HelperClient;
@@ -34,6 +36,9 @@ class Privileges : public QObject {
 
   // Asks for the password (polkit) and starts the helper, asynchronously.
   void unlock();
+  // The same with the command given: unlock() works it out; the tests start
+  // the helper on a synthetic tree.
+  void startHelper(std::vector<std::string> argv);
   // Stops the helper: every fan it touched goes back to its saved state.
   void lock();
 

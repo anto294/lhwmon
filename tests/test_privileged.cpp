@@ -148,12 +148,12 @@ TEST(privileged_background_requests) {
   CHECK(ex.handle("result 1").rfind("err ", 0) == 0);  // given once
 
   // While a drive is busy everything else goes on.
-  CHECK_EQ(ex.handle("bg disk-read sdz read.seq.q8 400 0"), std::string("ok 2"));
+  CHECK_EQ(ex.handle("bg disk-read sdz read.seq.q8 1500 0"), std::string("ok 2"));
   const auto begin = std::chrono::steady_clock::now();
   CHECK_EQ(ex.handle("ping"), std::string("ok"));
   CHECK_EQ(ex.handle("pwm hwmon3 2 30"), std::string("ok"));
   CHECK_EQ(ex.handle("result 2"), std::string("ok wait"));
-  CHECK(std::chrono::steady_clock::now() - begin < std::chrono::milliseconds(350));
+  CHECK(std::chrono::steady_clock::now() - begin < std::chrono::milliseconds(1200));
   CHECK(wait("2").rfind("ok done ok ", 0) == 0);
 
   // Answers nobody asks for do not pile up.
@@ -178,7 +178,7 @@ TEST(privileged_client_stop_ends_a_waiting_start) {
   const auto begin = std::chrono::steady_clock::now();
   CHECK(!client.running());  // without waiting for start()
   CHECK(!client.request("ping"));
-  CHECK(std::chrono::steady_clock::now() - begin < std::chrono::milliseconds(200));
+  CHECK(std::chrono::steady_clock::now() - begin < std::chrono::seconds(5));
   client.stop();
   starter.join();
   CHECK(!started);

@@ -1,14 +1,18 @@
 name: Audit
 
-# A deeper check of the whole code, started by hand from the Actions tab: a
-# wider clang-tidy, cppcheck, extra compiler warnings, ThreadSanitizer,
-# fuzzing of the parsers and a long soak run (shellcheck and actionlint
-# run with Lint on every push).
+# A deeper check of the whole code, every Sunday night and by hand from the
+# Actions tab: test coverage, a wider clang-tidy, cppcheck, extra compiler
+# warnings, ThreadSanitizer, fuzzing of the parsers and a long soak run
+# (shellcheck and actionlint run with Lint on every push).
 # Every job writes what it found to the run's summary and keeps the full log
-# as an artifact; a job is red when it found something to look at. Nothing
-# here gates a push: the everyday checks are Build, Test and Lint.
+# as an artifact. The style checks (clang-tidy, cppcheck, extra warnings)
+# only report; a job is red when something is wrong: a test, a crash found
+# by the fuzzer, memory or open files that keep growing. Nothing here gates
+# a push: the everyday checks are Build, Test and Lint.
 
 on:
+  schedule:
+    - cron: "17 2 * * 0"
   workflow_dispatch:
     inputs:
       fuzz_seconds:
@@ -25,6 +29,46 @@ env:
   APT: sudo apt-get -o Acquire::Retries=3
 
 jobs:
+  # How much of the code the unit tests run, file by file.
+  coverage:
+    name: Test coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          $APT update
+          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools gcovr
+
+      - name: Build and run the tests
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_CXX_FLAGS=--coverage -fprofile-update=atomic -O0"
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+
+      - name: Report
+        run: |
+          mkdir coverage
+          gcovr --root . --filter src/ --exclude-throw-branches --print-summary \
+            --html-details coverage/index.html --txt coverage/coverage.txt \
+            build/CMakeFiles/lhwcore.dir build/tests | tee summary.txt
+          {
+            echo '### Test coverage'
+            echo '```'
+            cat summary.txt
+            echo
+            cat coverage/coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
+
   tidy:
     name: clang-tidy, wider checks
     runs-on: ubuntu-24.04
@@ -55,7 +99,6 @@ jobs:
             grep -oE '\[[a-z0-9.,-]+\]$' tidy-findings.txt | sort | uniq -c | sort -rn
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          test ! -s tidy-findings.txt
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -87,7 +130,6 @@ jobs:
             grep -oE '\[[A-Za-z0-9_]+\]$' cppcheck.txt | sort | uniq -c | sort -rn
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          ! grep -q ': \(warning\|error\|style\|performance\|portability\)' cppcheck.txt
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -130,9 +172,6 @@ jobs:
             "-DCMAKE_CXX_FLAGS=-D_GLIBCXX_ASSERTIONS -D_FORTIFY_SOURCE=3 -fstack-protector-strong"
           cmake --build build-checked
           ctest --test-dir build-checked --output-on-failure
-
-      - name: Fail on warnings
-        run: test ! -s warnings.txt
 
       - uses: actions/upload-artifact@v7
         if: always()
@@ -212,7 +251,7 @@ jobs:
 
       - name: Fuzz
         run: |
-          ./build/fuzz/${{ matrix.target }} corpus -max_total_time=${{ inputs.fuzz_seconds }} \
+          ./build/fuzz/${{ matrix.target }} corpus -max_total_time=${{ inputs.fuzz_seconds || '600' }} \
             -artifact_prefix=crashes/ -print_final_stats=1 2>&1 | tail -40 | tee fuzz.log
           echo "### ${{ matrix.target }}: $(grep -oE 'Done [0-9]+ runs' fuzz.log || echo 'stopped early')" >> "$GITHUB_STEP_SUMMARY"
           test -z "$(ls crashes)"
@@ -226,7 +265,7 @@ jobs:
             fuzz.log
 
   soak:
-    name: Soak (${{ inputs.soak_minutes }} min)
+    name: Soak (${{ inputs.soak_minutes || '60' }} min)
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -265,7 +304,7 @@ jobs:
               sleep 1
             done ) &
           echo "minute,process,rss_kb,fds,threads" > soak.csv
-          start=$(date +%s) end=$(( $(date +%s) + ${{ inputs.soak_minutes }} * 60 ))
+          start=$(date +%s) end=$(( $(date +%s) + ${{ inputs.soak_minutes || '60' }} * 60 ))
           while [ "$(date +%s)" -lt "$end" ]; do
             m=$(( ( $(date +%s) - start ) / 60 ))
             for pair in window:$window serve:$serve; do
@@ -280,13 +319,18 @@ jobs:
           done
           kill "$window" "$serve"; wait "$window" "$serve" || true
           {
-            echo "### Soak, ${{ inputs.soak_minutes }} minutes: minute 5 → the end"
+            echo "### Soak, ${{ inputs.soak_minutes || '60' }} minutes: minute 5 → the end"
             echo '| | RSS kB | open files | threads |'
             echo '|---|---|---|---|'
             awk -F, 'NR > 1 && $1 >= 5 && !($2 in f) { f[$2] = $0 } NR > 1 { l[$2] = $0 }
               END { for (n in l) { split(f[n], a, ","); split(l[n], b, ",");
                 printf "| %s | %s → %s | %s → %s | %s → %s |\n", n, a[3], b[3], a[4], b[4], a[5], b[5] } }' soak.csv
           } >> "$GITHUB_STEP_SUMMARY"
+          # From minute 10, when the history is full, nothing should grow.
+          awk -F, 'NR > 1 && $1 >= 10 && !($2 in f) { f[$2] = 1; rss[$2] = $3; fds[$2] = $4; threads[$2] = $5 }
+            NR > 1 { r[$2] = $3; d[$2] = $4; t[$2] = $5 }
+            END { for (n in f) if (r[n] > rss[n] + 20000 || d[n] > fds[n] + 20 || t[n] > threads[n] + 5) {
+              print "::error::" n " keeps growing"; bad = 1 } exit bad }' soak.csv
 
       - uses: actions/upload-artifact@v7
         if: always()
