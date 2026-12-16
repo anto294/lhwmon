@@ -9,6 +9,7 @@ pkg="$1"
 case "$pkg" in
   *.deb)
     export DEBIAN_FRONTEND=noninteractive
+    ci/apt-mirror.sh
     apt-get update
     apt-get install -y "./$pkg" ;;
   *.rpm)
