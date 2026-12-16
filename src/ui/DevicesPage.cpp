@@ -4,6 +4,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QMap>
+#include <QTextDocument>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <algorithm>
@@ -20,6 +21,7 @@ QString hex4(uint16_t v) { return QStringLiteral("%1").arg(v, 4, 16, QLatin1Char
 
 QLabel* label(const QString& text, const QColor& color, bool wrap = true) {
   auto* l = new QLabel(text);
+  l->setTextFormat(Qt::PlainText);
   l->setWordWrap(wrap);
   l->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
   return l;
@@ -84,12 +86,15 @@ void clearLayout(QLayout* l) {
 
 constexpr int kKeyRole = Qt::UserRole;
 
+// Another device in the same port keeps the id but gets a new address.
+std::string usbKey(const lhw::UsbDevice& d) { return d.id + '#' + std::to_string(d.address); }
+
 }  // namespace
 
 DevicesPage::DevicesPage(const SystemProfile& profile, QWidget* parent) : TabbedPage(parent), profile_(profile) {
   for (const auto& d : profile_.pciDevices) pciLive_.push_back({d.powerState, d.linkNow});
   usb_ = profile_.usbDevices;
-  for (const auto& d : usb_) usbIds_.push_back(d.id);
+  for (const auto& d : usb_) usbIds_.push_back(usbKey(d));
   addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
   pciTab_ = addTab(QStringLiteral("pci"), tr("PCI"), buildPci(), true);
   usbTab_ = addTab(QStringLiteral("usb"), tr("USB"), buildUsb(), true);
@@ -688,7 +693,7 @@ void DevicesPage::rebuildUsb() {
     auto* item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(usbTree_);
     const QString key = QStringLiteral("usb:") + q(d.id);
     item->setText(0, usbTitle(d));
-    item->setToolTip(0, QStringLiteral("%1\n%2").arg(item->text(0), q(d.id)));
+    item->setToolTip(0, Qt::convertFromPlainText(QStringLiteral("%1\n%2").arg(item->text(0), q(d.id))));
     const bool hub = d.rootHub || d.isHub();
     item->setIcon(0, icons::icon(QStringLiteral("usb"), hub ? c.faint : c.muted, c.accent));
     item->setText(1, usbKind(d));
@@ -822,7 +827,7 @@ void DevicesPage::onSnapshot(const Snapshot& s) {
 
   std::vector<std::string> ids;
   ids.reserve(s.usb.size());
-  for (const auto& d : s.usb) ids.push_back(d.id);
+  for (const auto& d : s.usb) ids.push_back(usbKey(d));
   usb_ = s.usb;
   if (ids != usbIds_) {
     usbIds_ = std::move(ids);

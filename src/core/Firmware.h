@@ -18,6 +18,9 @@ namespace lhw {
 // sorted by name. Root-only ones (serial numbers, UUID) and the derived
 // modalias / uevent files are left out.
 std::vector<std::pair<std::string, std::string>> readDmiFields(const SysFs& fs);
+// Whether a field names this very machine: "product_serial", "product_uuid",
+// "chassis_asset_tag".
+bool dmiIdentifier(const std::string& field);
 
 // SMBIOS BIOS date ("MM/DD/YYYY", sometimes with a two-digit year).
 struct BiosDate {

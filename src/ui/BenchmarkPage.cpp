@@ -389,6 +389,7 @@ void BenchmarkPage::start(bool all) {
     return;
   }
   running_ = true;
+  status_->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().muted.name()));
   results_.clear();
   current_ = -1;
   resultThreads_ = runner_.threads();

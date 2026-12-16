@@ -4,7 +4,6 @@
 #include <QDateTime>
 #include <QDir>
 #include <QDragEnterEvent>
-#include <QFile>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -13,10 +12,12 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QMimeData>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPointer>
+#include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
 #include <QStandardPaths>
@@ -823,7 +824,8 @@ void GraphsPage::exportPng(const ChartBox& box) {
   const QString file =
       QFileDialog::getSaveFileName(this, tr("Save chart as image"), QDir(dir).filePath(name), tr("PNG image (*.png)"));
   if (file.isEmpty()) return;
-  box.card->grab().save(file, "PNG");
+  if (!box.card->grab().save(file, "PNG"))
+    QMessageBox::warning(this, tr("Save chart as image"), tr("Could not save %1.").arg(file));
 }
 
 void GraphsPage::exportCsv(const ChartBox& box) {
@@ -854,8 +856,10 @@ void GraphsPage::exportCsv(const ChartBox& box) {
         .toString(Qt::ISODateWithMs)
         .toStdString();
   });
-  QFile out(file);
-  if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) out.write(csv.data(), static_cast<qint64>(csv.size()));
+  QSaveFile out(file);
+  const auto size = static_cast<qint64>(csv.size());
+  if (!out.open(QIODevice::WriteOnly) || out.write(csv.data(), size) != size || !out.commit())
+    QMessageBox::warning(this, tr("Save samples as CSV"), tr("Could not save %1: %2").arg(file, out.errorString()));
 }
 
 void GraphsPage::load() {

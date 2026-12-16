@@ -71,9 +71,11 @@ if [ -n "$qmake_bin" ]; then
   qt_plugins_dir="$("$qmake_bin" -query QT_INSTALL_PLUGINS)"
   wayland_plugins="$(find "$qt_plugins_dir/platforms" -maxdepth 1 -name 'libqwayland*.so' -printf '%f;' 2>/dev/null || true)"
   if [ -n "$wayland_plugins" ]; then
-    export EXTRA_PLATFORM_PLUGINS="${wayland_plugins%;}"
-    echo "Bundling Wayland platform plugins: $EXTRA_PLATFORM_PLUGINS"
+    echo "Bundling Wayland platform plugins: ${wayland_plugins%;}"
   fi
+  # And the one without a screen: lhwmon names it to whoever runs --report,
+  # --screenshot or --serve on a machine that has none.
+  export EXTRA_PLATFORM_PLUGINS="${wayland_plugins}libqoffscreen.so"
 
   # Desktop installs often carry third-party Qt plugins: KDE's
   # kimageformats alone pulls in OpenEXR, libaom, libheif, ... (tens of MB
@@ -91,7 +93,7 @@ if [ -n "$qmake_bin" ]; then
       imageformats/libq*.so | iconengines/libq*.so) ;;
       imageformats/* | iconengines/*) continue ;;
     esac
-    if ldd "$so" 2>/dev/null | grep -q "not found"; then
+    if ldd "$so" 2>/dev/null | grep "not found" >/dev/null; then
       skipped="$skipped $rel"
       continue
     fi
@@ -111,7 +113,7 @@ fi
 # The strip bundled in linuxdeploy predates the .relr.dyn section that
 # rolling distros (Arch, Fedora) now emit, and fails on their libraries.
 # Release binaries are already stripped by CMake/distros, so skip it there.
-if ! strip --version >/dev/null 2>&1 || readelf -S "$(ldd "$exe" | awk '/libc.so/ {print $3}')" 2>/dev/null | grep -q relr.dyn; then
+if ! strip --version >/dev/null 2>&1 || readelf -S "$(ldd "$exe" | awk '/libc.so/ {print $3}')" 2>/dev/null | grep relr.dyn >/dev/null; then
   export NO_STRIP=1
 fi
 # SVG icons (app icon, the UI's own line icons) need the svg image format

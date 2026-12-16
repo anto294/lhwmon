@@ -20,7 +20,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="453"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="454"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finished: %n test.</numerusform>
@@ -28,7 +28,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="475"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="476"/>
         <source>A run takes about %n second(s).</source>
         <translation>
             <numerusform>A run takes about %n second.</numerusform>
@@ -36,7 +36,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="720"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="721"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n run added.</numerusform>
@@ -47,7 +47,7 @@
 <context>
     <name>DevicesPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/DevicesPage.cpp" line="660"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="665"/>
         <source>%n device(s)</source>
         <translation>
             <numerusform>%n device</numerusform>

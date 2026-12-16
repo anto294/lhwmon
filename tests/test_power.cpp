@@ -99,6 +99,19 @@ TEST(power_charge_battery) {
   CHECK_NEAR(b.remainingSeconds(), 3600, 1e-9);  // the kernel's own figure wins
 }
 
+TEST(power_design_voltage_of_zero) {
+  test::FakeRoot r;
+  const std::string d = "/sys/class/power_supply/BAT0/";
+  r.put(d + "type", "Battery");
+  r.put(d + "charge_now", "2000000");
+  r.put(d + "charge_full", "4000000");
+  r.put(d + "voltage_min_design", "0");
+  r.put(d + "voltage_now", "12000000");
+  const auto b = readPowerSupply(SysFs(r.root()), "BAT0");
+  CHECK_NEAR(b.energyNow, 24, 1e-9);  // the voltage now, for want of the design one
+  CHECK_NEAR(b.energyFull, 48, 1e-9);
+}
+
 TEST(power_idle_battery_and_usb_adapter) {
   test::FakeRoot r;
   const std::string d = "/sys/class/power_supply/BAT0/";

@@ -24,6 +24,7 @@ void addRow(InfoSection& s, const QString& field, const QString& value) {
 
 QLabel* label(const QString& text, const QColor& color, bool wrap = true) {
   auto* l = new QLabel(text);
+  l->setTextFormat(Qt::PlainText);
   l->setWordWrap(wrap);
   l->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
   return l;
@@ -306,6 +307,7 @@ QWidget* NetworkPage::buildAdapters() {
     if (!n.physical) continue;
     shown++;
     auto* heading = new QLabel(adapterTitle(n));
+    heading->setTextFormat(Qt::PlainText);
     heading->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 13pt;").arg(c.text.name()));
     v->addWidget(heading);
     auto* grid = new ResponsiveGrid(380, 2);

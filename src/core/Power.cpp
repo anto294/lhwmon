@@ -92,7 +92,8 @@ PowerSupply readPowerSupply(const SysFs& fs, const std::string& name) {
   p.energyDesign = micro(fs, dir + "energy_full_design");
   // Charge-based batteries (Ah): convert with the design voltage, which is
   // what the rated Wh figure uses; the present voltage moves with charge.
-  const double volts = std::isfinite(p.voltageDesign) ? p.voltageDesign : p.voltage;
+  // Some firmware gives 0 for it.
+  const double volts = p.voltageDesign > 0 ? p.voltageDesign : p.voltage;
   if (std::isfinite(volts)) {
     if (!std::isfinite(p.energyNow)) p.energyNow = micro(fs, dir + "charge_now") * volts;
     if (!std::isfinite(p.energyFull)) p.energyFull = micro(fs, dir + "charge_full") * volts;

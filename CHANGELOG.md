@@ -18,7 +18,6 @@ Notable changes to lhwmon, release by release. Format loosely follows
 ### Changed
 
 - lhwmon now also needs Qt's Network module.
-
 - Releases carry a SHA256SUMS file to check every download against.
 - Continuous integration also checks that every string is translated
   (Italian, English plural forms), runs shellcheck and actionlint on every
@@ -49,6 +48,23 @@ Notable changes to lhwmon, release by release. Format loosely follows
   and the fan curves keep going.
 - Closing the window, or waiting, while the administrator password prompt
   is open no longer freezes lhwmon or its readings.
+- Fans, Tuning tab: it shows a fan's new settings as soon as a profile is
+  applied; before, it kept the old ones, and the next change there put
+  them back. Removing a curve's point while dragging it no longer
+  crashes.
+- Reports made for sharing also leave out asset tags and, when lhwmon
+  runs as root, the serial numbers and UUID of the firmware tables.
+- Names given by devices, drives and networks are always shown as plain
+  text, never read as markup.
+- The links to the distribution's website and documentation open when
+  clicked.
+- Graphs: a chart or CSV file that cannot be saved says so.
+- A USB device swapped for another in the same port between two readings
+  is noticed.
+- Batteries that give a design voltage of zero show their energy.
+- The AppImage carries Qt's offscreen plugin: `--report` and
+  `--screenshot` with QT_QPA_PLATFORM=offscreen work on a machine without
+  a display, where they used to abort.
 - Fan control takes a channel back when the firmware, a resume from sleep
   or the helper's own watchdog returned it to automatic; before, speeds
   were sent with no effect.

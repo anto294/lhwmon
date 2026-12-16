@@ -70,6 +70,7 @@ CurveEditor::CurveEditor(QWidget* parent) : QWidget(parent) {
 
 void CurveEditor::setPoints(std::vector<CurvePoint> points) {
   points_ = std::move(points);
+  drag_ = hover_ = -1;  // they point into the old curve
   sortPoints();
   update();
 }
@@ -196,7 +197,8 @@ void CurveEditor::mousePressEvent(QMouseEvent* e) {
   if (e->button() == Qt::RightButton) {
     if (i >= 0 && points_.size() > 2) {
       points_.erase(points_.begin() + i);
-      hover_ = -1;
+      // Also the point being dragged, with the left button still down.
+      drag_ = hover_ = -1;
       update();
       emit pointsChanged();
     }
@@ -676,6 +678,12 @@ void FansPage::editorChanged() {
 }
 
 void FansPage::refresh() {
+  // A profile rewrites every fan's settings: the editor must show them, or
+  // the next change there would put the old ones back.
+  if (fans_->profile() != shownProfile_) {
+    shownProfile_ = fans_->profile();
+    if (shownProfile_ != FanManager::Profile::Custom) loadEditor();
+  }
   const bool elevated = fans_->canControl();
   lockBanner_->setVisible(!elevated && !fans_->channels().isEmpty());
   if (auto* b = profiles_->button(static_cast<int>(fans_->profile()))) b->setChecked(true);

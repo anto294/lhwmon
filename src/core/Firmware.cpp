@@ -124,6 +124,11 @@ std::vector<std::pair<std::string, std::string>> readDmiFields(const SysFs& fs) 
   return out;
 }
 
+bool dmiIdentifier(const std::string& field) {
+  return field.find("serial") != std::string::npos || field.find("uuid") != std::string::npos ||
+         field.find("asset_tag") != std::string::npos;
+}
+
 std::optional<BiosDate> parseBiosDate(const std::string& text) {
   // Three '/'-separated decimal numbers and nothing else.
   int parts[3] = {0, 0, 0};

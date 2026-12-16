@@ -249,6 +249,7 @@ QWidget* GraphicsPage::buildOverview() {
     int row = 0;
     for (const auto& m : profile_.monitors) {
       auto* name = new QLabel(monitorName(m));
+      name->setTextFormat(Qt::PlainText);
       name->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.text.name()));
       name->setTextInteractionFlags(Qt::TextSelectableByMouse);
       QStringList what;

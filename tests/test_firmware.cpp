@@ -181,6 +181,12 @@ TEST(dmi_fields_skip_root_only) {
   CHECK_EQ(fields[1].second, std::string("ROG STRIX B550-F GAMING"));
 }
 
+TEST(dmi_identifiers) {
+  for (const char* f : {"product_serial", "product_uuid", "board_serial", "board_asset_tag", "chassis_asset_tag"})
+    CHECK(dmiIdentifier(f));
+  for (const char* f : {"product_name", "board_vendor", "bios_version", "product_sku"}) CHECK(!dmiIdentifier(f));
+}
+
 TEST(tpm_and_platform) {
   test::FakeRoot r;
   r.put("/sys/devices/platform/MSFT0101:00/tpm/tpm0/tpm_version_major", "2");

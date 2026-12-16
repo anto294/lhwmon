@@ -242,6 +242,7 @@ StatCard::StatCard(const QString& icon, const QColor& accent, const QString& cap
   auto* valueRow = new QHBoxLayout;
   valueRow->setSpacing(4);
   value_ = new QLabel(QStringLiteral("—"));
+  value_->setTextFormat(Qt::PlainText);
   QFont vf = value_->font();
   vf.setPointSizeF(vf.pointSizeF() * 2.0);
   vf.setWeight(QFont::Bold);
@@ -255,6 +256,7 @@ StatCard::StatCard(const QString& icon, const QColor& accent, const QString& cap
   v->addLayout(valueRow);
 
   detail_ = new QLabel;
+  detail_->setTextFormat(Qt::PlainText);
   detail_->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
   detail_->setWordWrap(true);
   v->addWidget(detail_);
@@ -291,6 +293,7 @@ InfoCard::InfoCard(const InfoSection& section, QWidget* parent) : Card(parent) {
     head->addWidget(ic);
   }
   auto* title = new QLabel(section.title);
+  title->setTextFormat(Qt::PlainText);
   title->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 11.5pt;").arg(c.text.name()));
   head->addWidget(title, 1);
   v->addLayout(head);
@@ -302,9 +305,11 @@ InfoCard::InfoCard(const InfoSection& section, QWidget* parent) : Card(parent) {
   int row = 0;
   for (const InfoRow& r : section.rows) {
     auto* f = new QLabel(r.field);
+    f->setTextFormat(Qt::PlainText);
     f->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
     f->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     auto* val = new QLabel(r.value);
+    val->setTextFormat(Qt::PlainText);
     val->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
     val->setTextInteractionFlags(Qt::TextSelectableByMouse);
     val->setWordWrap(true);
@@ -332,6 +337,7 @@ SectionCard::SectionCard(const QString& icon, const QString& title, QWidget* par
     head->addWidget(ic);
   }
   auto* t = new QLabel(title);
+  t->setTextFormat(Qt::PlainText);
   t->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 11.5pt;").arg(c.text.name()));
   head->addWidget(t);
   head->addStretch(1);
@@ -361,17 +367,26 @@ LiveInfoCard::LiveInfoCard(const QString& icon, const QString& title, QWidget* p
 }
 
 void LiveInfoCard::setRow(const QString& key, const QString& field, const QString& value, const QString& tooltip) {
+  put(key, field, value, tooltip, false);
+}
+
+void LiveInfoCard::setRichRow(const QString& key, const QString& field, const QString& html, const QString& tooltip) {
+  put(key, field, html, tooltip, true);
+}
+
+void LiveInfoCard::put(const QString& key, const QString& field, const QString& value, const QString& tooltip,
+                       bool rich) {
   const auto& c = theme::colors();
   marked_.insert(key);
   auto it = rows_.find(key);
   if (it == rows_.end()) {
     Row r;
     r.field = new QLabel(field);
+    r.field->setTextFormat(Qt::PlainText);
     r.field->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
     r.field->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     r.value = new QLabel;
     r.value->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
-    r.value->setTextInteractionFlags(Qt::TextSelectableByMouse);
     r.value->setWordWrap(true);
     const int row = grid_->rowCount();
     grid_->addWidget(r.field, row, 0);
@@ -380,6 +395,12 @@ void LiveInfoCard::setRow(const QString& key, const QString& field, const QStrin
   }
   it->field->setText(field);
   it->field->setToolTip(tooltip);
+  const Qt::TextFormat format = rich ? Qt::RichText : Qt::PlainText;
+  if (it->value->textFormat() != format) {
+    it->value->setTextFormat(format);
+    it->value->setTextInteractionFlags(rich ? Qt::TextSelectableByMouse | Qt::LinksAccessibleByMouse
+                                            : Qt::TextInteractionFlags(Qt::TextSelectableByMouse));
+  }
   if (it->value->text() != value) it->value->setText(value);
   it->field->setVisible(true);
   it->value->setVisible(true);

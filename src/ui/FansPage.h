@@ -128,6 +128,7 @@ class FansPage : public TabbedPage {
   QPushButton* calibrate_;
   QProgressBar* calibrationBar_;
   QLabel* calibrationText_;
+  FanManager::Profile shownProfile_ = FanManager::Profile::Custom;  // the one the editor was loaded for
   QLabel* calibrationNote_;
   QLabel* emergency_;
   QLabel* tuningStatus_;

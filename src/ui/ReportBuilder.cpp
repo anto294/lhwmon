@@ -285,7 +285,13 @@ lhw::ReportSection ReportBuilder::motherboard() const {
 
   Tab dmi("dmi", tr("SMBIOS"));
   dmi.col("field", tr("Field")).col("value", tr("Value"));
-  for (const auto& [k, v] : p_.dmiFields) dmi.row({q(k), q(v)});
+  for (const auto& [k, v] : p_.dmiFields) {
+    // Serial numbers and UUIDs are readable as root, asset tags always.
+    if (lhw::dmiIdentifier(k))
+      s.add(k.c_str(), q(k), v, true);
+    else
+      dmi.row({q(k), q(v)});
+  }
   s.table(dmi.done());
 
   Tab boot("boot_entries", tr("Boot entries"));

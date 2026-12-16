@@ -305,9 +305,9 @@ QWidget* OsPage::buildOverview() {
     pk << QStringLiteral("%1 %2").arg(QLocale().toString(p.count), packageManagerName(p.manager));
   if (!pk.isEmpty())
     distro->setRow(QStringLiteral("packages"), tr("Installed packages"), pk.join(QStringLiteral(" · ")));
-  if (!os.homeUrl.empty()) distro->setRow(QStringLiteral("home"), tr("Website"), link(os.homeUrl));
+  if (!os.homeUrl.empty()) distro->setRichRow(QStringLiteral("home"), tr("Website"), link(os.homeUrl));
   if (!os.documentationUrl.empty())
-    distro->setRow(QStringLiteral("docs"), tr("Documentation"), link(os.documentationUrl));
+    distro->setRichRow(QStringLiteral("docs"), tr("Documentation"), link(os.documentationUrl));
   for (auto* l : distro->findChildren<QLabel*>()) l->setOpenExternalLinks(true);
   grid->addWidget(distro);
 
@@ -581,11 +581,11 @@ void OsPage::onSnapshot(const Snapshot& s) {
   const auto& c = theme::colors();
   kernelCard_->setRow(QStringLiteral("modules"), tr("Modules loaded"), QString::number(s.modules.size()));
   const QString taint = taintSummary(s.taint, s.modules);
-  kernelCard_->setRow(QStringLiteral("taint"), tr("State"),
-                      s.taint == 0 ? colored(taint, c.ok) : colored(taint, c.warn),
-                      s.taint == 0 ? QString()
-                                   : tr("A tainted kernel works normally; kernel developers just won't look into "
-                                        "crash reports from it"));
+  kernelCard_->setRichRow(QStringLiteral("taint"), tr("State"),
+                          s.taint == 0 ? colored(taint, c.ok) : colored(taint, c.warn),
+                          s.taint == 0 ? QString()
+                                       : tr("A tainted kernel works normally; kernel developers just won't look into "
+                                            "crash reports from it"));
 
   if (runningBoot_ && std::isfinite(s.uptime)) runningBoot_->setText(2, fmt::duration(s.uptime));
   if (std::isfinite(s.uptime)) runningCard_->setRow(QStringLiteral("uptime"), tr("Up for"), fmt::duration(s.uptime));
@@ -601,13 +601,13 @@ void OsPage::onSnapshot(const Snapshot& s) {
     QString sus = s.suspend.success == 0 ? tr("Not yet since it started")
                                          : tr("%1 times since it started").arg(s.suspend.success);
     if (s.suspend.failed > 0) sus += QStringLiteral(" · ") + colored(tr("%1 failed").arg(s.suspend.failed), c.warn);
-    runningCard_->setRow(QStringLiteral("suspend"), tr("Suspended"), sus,
-                         s.suspend.lastFailedDevice.empty()
-                             ? QString()
-                             : tr("Last failure caused by %1").arg(q(s.suspend.lastFailedDevice)));
+    runningCard_->setRichRow(QStringLiteral("suspend"), tr("Suspended"), sus,
+                             s.suspend.lastFailedDevice.empty()
+                                 ? QString()
+                                 : tr("Last failure caused by %1").arg(q(s.suspend.lastFailedDevice)));
   }
   if (s.clockSync)
-    desktopCard_->setRow(
+    desktopCard_->setRichRow(
         QStringLiteral("clock"), tr("Clock"),
         *s.clockSync ? tr("Synchronised with a time server") : colored(tr("Not synchronised"), c.warn));
 

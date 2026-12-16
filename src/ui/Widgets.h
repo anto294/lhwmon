@@ -199,7 +199,11 @@ class LiveInfoCard : public SectionCard {
   Q_OBJECT
  public:
   LiveInfoCard(const QString& icon, const QString& title, QWidget* parent = nullptr);
+  // The value is shown as it is: names come from devices and networks, and
+  // must not be read as markup.
   void setRow(const QString& key, const QString& field, const QString& value, const QString& tooltip = {});
+  // The value is HTML, with anything not ours escaped; its links can be clicked.
+  void setRichRow(const QString& key, const QString& field, const QString& html, const QString& tooltip = {});
   // Start of a refresh; hideUnmarked() then hides the rows it did not set.
   void clearMarks() { marked_.clear(); }
   void hideUnmarked();
@@ -209,6 +213,7 @@ class LiveInfoCard : public SectionCard {
     QLabel* field;
     QLabel* value;
   };
+  void put(const QString& key, const QString& field, const QString& value, const QString& tooltip, bool rich);
   class QGridLayout* grid_;
   QHash<QString, Row> rows_;
   QSet<QString> marked_;

@@ -380,8 +380,11 @@ void PowerPage::updateSupplyCards(const Snapshot& s) {
       const QString status = p.charging() ? tr("charging") : (p.status == "Full" ? tr("full") : QString());
       if (!status.isEmpty()) value += value.isEmpty() ? status : QStringLiteral(" · ") + status;
       if (has(p.capacity) && p.capacity < 15)
-        value = QStringLiteral("<span style='color:%1'>%2</span>").arg(theme::colors().danger.name(), value);
-      peripherals_->setRow(name, supplyTitle(p), value.isEmpty() ? tr("Connected") : value);
+        peripherals_->setRichRow(name, supplyTitle(p),
+                                 QStringLiteral("<span style='color:%1'>%2</span>")
+                                     .arg(theme::colors().danger.name(), value.toHtmlEscaped()));
+      else
+        peripherals_->setRow(name, supplyTitle(p), value.isEmpty() ? tr("Connected") : value);
       continue;
     }
     LiveInfoCard*& card = supplyCards_[name];
@@ -469,7 +472,7 @@ void PowerPage::fillDetails(LiveInfoCard* card, const lhw::PowerSupply& p) {
   const double left = p.remainingSeconds();
   if (has(left)) row("left", p.charging() ? tr("Full in") : tr("Time left"), fmt::duration(left));
   if (has(p.voltage)) row("volt", tr("Voltage"), volts(p.voltage));
-  if (has(p.voltageDesign)) row("vdesign", tr("Rated voltage"), volts(p.voltageDesign));
+  if (p.voltageDesign > 0) row("vdesign", tr("Rated voltage"), volts(p.voltageDesign));
   if (has(p.temperature)) row("temp", tr("Temperature"), fmt::temperature(p.temperature, 1));
   if (!p.health.empty() && p.health != "Unknown") row("khealth", tr("Condition"), q(p.health));
   if (p.chargeStart > 0) row("start", tr("Starts charging below"), QStringLiteral("%1 %").arg(p.chargeStart));

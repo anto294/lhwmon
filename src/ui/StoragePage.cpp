@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QLocale>
 #include <QPushButton>
+#include <QTextDocument>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
@@ -31,6 +32,7 @@ void addRow(InfoSection& s, const QString& field, const QString& value) {
 
 QLabel* label(const QString& text, const QColor& color, bool wrap = true) {
   auto* l = new QLabel(text);
+  l->setTextFormat(Qt::PlainText);
   l->setWordWrap(wrap);
   l->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
   return l;
@@ -391,11 +393,13 @@ QWidget* StoragePage::buildOverview() {
       const lhw::MountedFs& f = profile_.filesystems[i];
       if (f.drive != g.index) continue;
       auto* where = new QLabel(q(f.mountpoints.front()));
+      where->setTextFormat(Qt::PlainText);
       where->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.text.name()));
       where->setTextInteractionFlags(Qt::TextSelectableByMouse);
       QStringList tip;
       for (size_t m = 1; m < f.mountpoints.size(); m++) tip << q(f.mountpoints[m]);
-      if (!tip.isEmpty()) where->setToolTip(tr("Also mounted at %1").arg(tip.join(QStringLiteral(", "))));
+      if (!tip.isEmpty())
+        where->setToolTip(Qt::convertFromPlainText(tr("Also mounted at %1").arg(tip.join(QStringLiteral(", ")))));
       QString kind = fsName(f.fsType);
       if (!f.label.empty()) kind += QStringLiteral(" · ") + q(f.label);
       auto* name = new QVBoxLayout;
@@ -462,6 +466,7 @@ QWidget* StoragePage::buildDrives() {
     DriveView& g = *view;
     const lhw::Drive& d = profile_.drives[g.index];
     auto* heading = new QLabel(driveTitle(d));
+    heading->setTextFormat(Qt::PlainText);
     heading->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 13pt;").arg(c.text.name()));
     v->addWidget(heading);
     auto* grid = new ResponsiveGrid(380, 2);
@@ -556,7 +561,7 @@ QWidget* StoragePage::buildDrives() {
           if (col == 5 && vol.mountpoints.size() > 1) {
             QStringList all;
             for (const auto& m : vol.mountpoints) all << q(m);
-            l->setToolTip(all.join(QLatin1Char('\n')));
+            l->setToolTip(Qt::convertFromPlainText(all.join(QLatin1Char('\n'))));
           }
           pg->addWidget(l, row, col);
         }

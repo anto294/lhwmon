@@ -41,12 +41,14 @@ case "$answer" in
 esac
 
 # The manual page is in the package (container images may skip
-# installing /usr/share/man, so the package itself is read).
+# installing /usr/share/man, so the package itself is read). Not grep -q:
+# it stops reading at the match, and pipefail would then report the
+# listing's broken pipe.
 case "$pkg" in
   *.deb) dpkg-deb --contents "$pkg" ;;
   *.rpm) rpm -qlp "$pkg" ;;
   *) pacman -Qlp "$pkg" ;;
-esac | grep -q 'share/man/man1/lhwmon\.1' || { echo "no manual page in $pkg" >&2; exit 1; }
+esac | grep 'share/man/man1/lhwmon\.1' >/dev/null || { echo "no manual page in $pkg" >&2; exit 1; }
 
 # The polkit action must name the helper the package installed.
 policy=/usr/share/polkit-1/actions/io.github.anto294.lhwmon.policy

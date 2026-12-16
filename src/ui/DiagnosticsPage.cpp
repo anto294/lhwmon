@@ -132,7 +132,11 @@ int DiagnosticsPage::problemCount() const {
 void DiagnosticsPage::rebuild() {
   const auto& c = theme::colors();
   while (QLayoutItem* item = cards_->takeAt(0)) {
-    delete item->widget();
+    // Later: Unlock, inside a card, gets here from its own click.
+    if (QWidget* w = item->widget()) {
+      w->hide();
+      w->deleteLater();
+    }
     delete item;
   }
   const int problems = problemCount();
