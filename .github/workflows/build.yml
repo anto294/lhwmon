@@ -51,10 +51,12 @@ jobs:
             packages="$packages{\"name\":\"Debian 13\",\"kind\":\"deb\",\"image\":\"debian:trixie\",\"suffix\":\"debian13\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"Ubuntu 24.04\",\"kind\":\"deb\",\"image\":\"ubuntu:24.04\",\"suffix\":\"ubuntu24.04\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"Ubuntu 26.04\",\"kind\":\"deb\",\"image\":\"ubuntu:26.04\",\"suffix\":\"ubuntu26.04\",\"arch\":\"$arch\",\"os\":\"$os\"},"
-            packages="$packages{\"name\":\"Fedora\",\"kind\":\"rpm\",\"image\":\"fedora:latest\",\"suffix\":\"fedora\",\"arch\":\"$arch\",\"os\":\"$os\"},"
-            # The release before the latest, which packages.drsprojects.app
-            # serves as well: to move on with each new Fedora.
+            # Each Fedora by its number, never "latest": a new one would take the
+            # place of the one before it in the releases, and
+            # packages.drsprojects.app refuses a system it does not serve yet.
+            # A new Fedora goes in repository.toml there first, then here.
             packages="$packages{\"name\":\"Fedora 44\",\"kind\":\"rpm\",\"image\":\"fedora:44\",\"suffix\":\"fedora44\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+            packages="$packages{\"name\":\"Fedora 45\",\"kind\":\"rpm\",\"image\":\"fedora:45\",\"suffix\":\"fedora45\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"openSUSE Tumbleweed\",\"kind\":\"rpm\",\"image\":\"opensuse/tumbleweed\",\"suffix\":\"tumbleweed\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"openSUSE Leap 16.0\",\"kind\":\"rpm\",\"image\":\"opensuse/leap:16.0\",\"suffix\":\"leap16.0\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"openSUSE Leap 16.1\",\"kind\":\"rpm\",\"image\":\"opensuse/leap:16.1\",\"suffix\":\"leap16.1\",\"arch\":\"$arch\",\"os\":\"$os\"},"
