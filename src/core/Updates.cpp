@@ -114,6 +114,7 @@ std::string updateCommand(const SysFs& fs, InstallKind kind) {
   if (repositoryOn(fs, "/etc/apt/sources.list.d/drsprojects.sources"))
     return "sudo apt update && sudo apt install lhwmon";
   if (repositoryOn(fs, "/etc/yum.repos.d/drsprojects.repo")) return "sudo dnf upgrade --refresh lhwmon";
+  if (repositoryOn(fs, "/etc/zypp/repos.d/drsprojects.repo")) return "sudo zypper refresh && sudo zypper update lhwmon";
   if (repositoryOn(fs, "/etc/pacman.conf")) return "sudo pacman -Syu";
   return {};
 }
