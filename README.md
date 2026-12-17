@@ -214,6 +214,18 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
 ## Download
 
+**The AppImage is the recommended way to run lhwmon**: one file, every
+feature, nothing to install, and it updates itself.
+
+| How | For | Good to know |
+|---|---|---|
+| [**AppImage**](#appimage) (recommended) | any recent distribution | every feature; updates itself from the bell |
+| [Distribution packages](#distribution-packages) | Debian, Ubuntu, Fedora, openSUSE, Arch Linux | ready-built `.deb`, `.rpm` and Arch packages; every feature; a new version is installed by hand |
+| [Package repository](#package-repository) (experimental) | Debian, Ubuntu, Fedora, Arch Linux | the same packages through `apt`, `dnf` and `pacman`, updated with the system |
+| [Flatpak](#flatpak) (not recommended) | any distribution with Flatpak | no fan control, drive health, root-only sensors, disk space or disk benchmark |
+
+### AppImage
+
 Prebuilt AppImages for x86_64 and arm64 are attached to each
 [release](https://github.com/anto294/lhwmon/releases):
 
@@ -227,33 +239,11 @@ or newer (Ubuntu 24.04+, Debian 13+, Fedora 40+, openSUSE Tumbleweed, Arch,
 ...). On distributions without FUSE 2, run them with
 `--appimage-extract-and-run`.
 
-Every release also lists the SHA-256 of each file in `SHA256SUMS`; check a
-download with `sha256sum -c SHA256SUMS --ignore-missing`. From 0.8.0 on,
-GitHub also signs where the files come from: `gh attestation verify <file>
---repo anto294/lhwmon` tells that this repository built it.
-
-### Package repository
-
-On Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45 and Arch Linux
-(x86_64), [packages.drsprojects.app](https://packages.drsprojects.app) has
-the packages below for `apt`, `dnf` and `pacman`, signed. Add it once, with
-the few lines [its page](https://packages.drsprojects.app/#add) gives for your
-system; then
-
-```sh
-sudo apt install lhwmon      # Debian, Ubuntu
-sudo dnf install lhwmon      # Fedora
-sudo pacman -S lhwmon        # Arch Linux
-```
-
-installs lhwmon, and new versions come with the system's own updates, within a
-day of the release.
-
 ### Distribution packages
 
 Each [release](https://github.com/anto294/lhwmon/releases) also carries
-packages for x86_64 and arm64, which install like any other and pull in
-Qt from the distribution:
+the program already compiled for each distribution, as packages for x86_64
+and arm64 that install like any other and pull in Qt from the distribution:
 
 | Distribution | Package | Install |
 |---|---|---|
@@ -278,6 +268,49 @@ Ubuntu still in development is built and run as well, so a coming release
 that breaks the package shows up before it is out; between releases the
 AppImage and the Flatpak run there too.
 
+### Package repository
+
+**Experimental**: if it gives you trouble, use the AppImage or a package
+from the release.
+
+On Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45 and Arch Linux
+(x86_64), [packages.drsprojects.app](https://packages.drsprojects.app) has
+the packages above for `apt`, `dnf` and `pacman`, signed. Add it once, with
+the few lines [its page](https://packages.drsprojects.app/#add) gives for your
+system; then
+
+```sh
+sudo apt install lhwmon      # Debian, Ubuntu
+sudo dnf install lhwmon      # Fedora
+sudo pacman -S lhwmon        # Arch Linux
+```
+
+installs lhwmon, and new versions come with the system's own updates, within a
+day of the release.
+
+### Flatpak
+
+**Not recommended**: the sandbox takes features away, so prefer the AppImage
+or a package. The Flatpak reads the same sensors and system information, but
+
+- it never grants administrator access: no fan control, drive health or
+  root-only sensors;
+- it does not see the system's mounts: no mount points or free space on the
+  Storage page, no disk benchmark.
+
+If that is enough for you,
+[packages.drsprojects.app](https://packages.drsprojects.app) has it, signed,
+for x86_64 and aarch64. Add it once; updates then come with `flatpak update`:
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists drsprojects https://packages.drsprojects.app/flatpak/drsprojects.flatpakrepo
+flatpak install --user drsprojects io.github.anto294.lhwmon
+flatpak run io.github.anto294.lhwmon
+```
+
+The KDE runtime comes from Flathub.
+
 ### Updates
 
 The bell at the bottom of the sidebar lights up when a newer version is
@@ -297,32 +330,21 @@ update those by hand once. The Flatpak, and the packages where the
 [package repository](#package-repository) was added, are updated by the
 system's own tools: the bell gives the command.
 
+### Checking a download
+
+Every release lists the SHA-256 of each file in `SHA256SUMS`; check a
+download with `sha256sum -c SHA256SUMS --ignore-missing`. From 0.8.0 on,
+GitHub also signs where the files come from: `gh attestation verify <file>
+--repo anto294/lhwmon` tells that this repository built it.
+
 `SHA256SUMS.sig` is the Ed25519 signature of `SHA256SUMS`, in base64; the
-public key is `packaging/appimage/update-key.pub`. To check it by hand:
+public key is `packaging/appimage/update-key.pub`. The AppImage checks it by
+itself before it updates; to do it by hand:
 
 ```sh
 base64 -d SHA256SUMS.sig > sig
 openssl pkeyutl -verify -rawin -pubin -inkey packaging/appimage/update-key.pub -in SHA256SUMS -sigfile sig
 ```
-
-### Flatpak
-
-[packages.drsprojects.app](https://packages.drsprojects.app) has the Flatpak,
-signed, for x86_64 and aarch64. Add it once; updates then come with
-`flatpak update`:
-
-```sh
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists drsprojects https://packages.drsprojects.app/flatpak/drsprojects.flatpakrepo
-flatpak install --user drsprojects io.github.anto294.lhwmon
-flatpak run io.github.anto294.lhwmon
-```
-
-The KDE runtime comes from Flathub. The sandbox reads the same sensors and
-system information as the AppImage, with two exceptions: it never grants
-administrator access (no fan control, drive health or root-only sensors),
-and it does not see the system's mounts (no mount points or free space on
-the Storage page, no disk benchmark). For those, use the AppImage.
 
 ## Building
 
