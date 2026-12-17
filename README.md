@@ -274,7 +274,7 @@ and arm64 that install like any other and pull in Qt from the distribution:
 | Ubuntu 26.04 | `lhwmon_<version>-1.ubuntu26.04_<arch>.deb` | `sudo apt install ./lhwmon_*ubuntu26.04_amd64.deb` |
 | Fedora 44, 45 | `lhwmon-<version>-1.fc<N>.<arch>.rpm` | `sudo dnf install ./lhwmon-*.fc*.rpm` |
 | openSUSE Tumbleweed | `lhwmon-<version>-1.tumbleweed.<arch>.rpm` | `sudo zypper install --allow-unsigned-rpm ./lhwmon-*.tumbleweed.*.rpm` |
-| openSUSE Leap 16.0 | `lhwmon-<version>-1.leap16.0.<arch>.rpm` | `sudo zypper install --allow-unsigned-rpm ./lhwmon-*.leap16.0.*.rpm` |
+| openSUSE Leap 16.0, 16.1 | `lhwmon-<version>-1.leap<N>.<arch>.rpm` | `sudo zypper install --allow-unsigned-rpm ./lhwmon-*.leap*.rpm` |
 | Arch Linux | `lhwmon-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U lhwmon-*-x86_64.pkg.tar.zst` |
 | Arch Linux, from source | `lhwmon-<version>-aur.tar.gz` (the `PKGBUILD`) | `tar xf lhwmon-*-aur.tar.gz && cd lhwmon && makepkg -si` |
 

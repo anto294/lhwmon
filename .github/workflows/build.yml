@@ -57,6 +57,7 @@ jobs:
             packages="$packages{\"name\":\"Fedora 44\",\"kind\":\"rpm\",\"image\":\"fedora:44\",\"suffix\":\"fedora44\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"openSUSE Tumbleweed\",\"kind\":\"rpm\",\"image\":\"opensuse/tumbleweed\",\"suffix\":\"tumbleweed\",\"arch\":\"$arch\",\"os\":\"$os\"},"
             packages="$packages{\"name\":\"openSUSE Leap 16.0\",\"kind\":\"rpm\",\"image\":\"opensuse/leap:16.0\",\"suffix\":\"leap16.0\",\"arch\":\"$arch\",\"os\":\"$os\"},"
+            packages="$packages{\"name\":\"openSUSE Leap 16.1\",\"kind\":\"rpm\",\"image\":\"opensuse/leap:16.1\",\"suffix\":\"leap16.1\",\"arch\":\"$arch\",\"os\":\"$os\"},"
           done
           # The next Ubuntu, still in development: built and run as a warning
           # of what will break, never attached to a release nor failing it.

@@ -5,6 +5,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- Package for openSUSE Leap 16.1, next to the one for Leap 16.0.
+
 ## [v0.8.0] - 2026-12-16
 
 ### Added
