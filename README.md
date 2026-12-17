@@ -21,11 +21,32 @@ packages**, and the same AppImage runs on any recent distribution.
 
 <sub>If lhwmon is useful to you, a ⭐ on the repository helps others find it. Thank you!</sub>
 
-What does need root (CPU package power on most distributions, drive health, fan control, reading a whole drive for the disk benchmark) goes through `lhwmon-helper`, a small program started with pkexec when
-you click **Standard access** in the top-right corner, or directly when
-lhwmon already runs as root. The helper accepts only a fixed list of
-validated requests (no paths, no commands), and every fan it touched goes
-back to how it was when lhwmon exits, crashes or stops answering.
+What does need root (CPU package power on most distributions, drive health,
+fan control, reading a whole drive for the disk benchmark) goes through
+`lhwmon-helper`, a small program started with pkexec when you click
+**Standard access** in the top-right corner, or directly when lhwmon already
+runs as root. The helper accepts only a fixed list of validated requests (no
+paths, no commands), and every fan it touched goes back to how it was when
+lhwmon exits, crashes or stops answering.
+
+<p align="center">
+  <img src="img/screenshots/summary.png" alt="The Summary page: processor load and temperature, memory and uptime with their history, then the computer, motherboard, processor and graphics card">
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="img/screenshots/sensors.png" alt="The Sensors page: temperatures and fans of the processor, the motherboard and the memory, each with its current, minimum and maximum value and its history"><br><sub><b>Sensors</b>: every channel, live, with its history.</sub></td>
+    <td width="50%"><img src="img/screenshots/graphs.png" alt="The Graphs page: the temperatures of the processor and of the graphics card on one chart, their load on another"><br><sub><b>Graphs</b>: the readings you choose, up to an hour back.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="img/screenshots/fans.png" alt="The Tuning tab of the Fans page: a temperature curve with five points, the current temperature on it, and how the fan follows it"><br><sub><b>Fans</b>: a curve for each fan, from any temperature.</sub></td>
+    <td><img src="img/screenshots/graphics.png" alt="The Graphics page: load, temperature, power, video memory, clock and fan of the graphics card, with the history of its load"><br><sub><b>Graphics</b>: load, power, memory and clocks of each card.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="img/screenshots/stability.png" alt="The Stability test page in Expert mode: the parts to test, threads, memory, instructions and temperature limits, with live charts below"><br><sub><b>Stability test</b>: every result is checked, not only the heat.</sub></td>
+    <td><img src="img/screenshots/memory-light.png" alt="The Memory page in the light theme: memory in use, swap, what fills the RAM, its history and the installed modules"><br><sub><b>Memory</b>, in the light theme.</sub></td>
+  </tr>
+</table>
 
 ## Features
 
@@ -210,7 +231,8 @@ back to how it was when lhwmon exits, crashes or stops answering.
 - English and Italian UI: the desktop's language, or one chosen in
   Settings.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
+[docs/ROADMAP.md](docs/ROADMAP.md) tells how lhwmon got here, step by step;
+new ideas go to the [issues](https://github.com/anto294/lhwmon/issues).
 
 ## Download
 
@@ -368,7 +390,7 @@ ctest --test-dir build --output-on-failure
 `-DLHWMON_BUILD_APP=OFF` builds only the hardware library (`lhwcore`) and its
 tests, without Qt.
 
-### AppImage
+### AppImage build
 
 ```sh
 ci/package-appimage.sh build/lhwmon x86_64 lhwmon-linux-x86_64
@@ -404,7 +426,7 @@ Releases carry the Flatpak for x86_64 and aarch64, and
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |
 | `--monitor-test <pattern>` | Open a monitor test pattern full screen (black-level, gamma, grid, red, motion, ...); with `--screenshot`, the picture is of the pattern |
-| `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu`, `gpu-memory` or `system` |
+| `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu`, `gpu-memory` or `system` (saved for the next time) |
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
 | `--serve <[host:]port>` | Remote monitoring: no window, serve the readings over HTTP until stopped (see below) |
 | `--serve-new-token` | With `--serve`: make a new token, replacing the old |
@@ -472,10 +494,10 @@ only, is served only when lhwmon runs as root.
   read) and hands a snapshot to the pages.
 - `src/helper/` (`lhwmon-helper`): the only code that runs as root, a line
   protocol on stdin/stdout over `lhw::priv::Executor` (see
-  `src/core/Privileged.h`). System packages install it in `libexec` (`/usr/lib/lhwmon` on Debian
-  and Arch) with a
-  polkit action (`packaging/linux/*.policy.in`); the AppImage runs itself
-  through pkexec with `--helper`.
+  `src/core/Privileged.h`). System packages install it in `libexec`
+  (`/usr/lib/lhwmon` on Debian and Arch) with a polkit action
+  (`packaging/linux/*.policy.in`); the AppImage runs itself through pkexec
+  with `--helper`.
 - `tools/import-board-profiles.py` turns the board configurations of
   [lm-sensors](https://github.com/lm-sensors/lm-sensors) (`configs/`, GPL)
   into `src/core/BoardProfilesData.inc`: channel labels, linear scaling and

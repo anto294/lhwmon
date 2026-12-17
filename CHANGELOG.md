@@ -54,9 +54,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
   Report page or with `--debug-file`. Serial numbers, addresses and names
   are left out, and lhwmon sends nothing by itself. `--sysroot` opens it as
   if it were that machine.
-- Stability test: a graphics memory test (`--stability gpu-memory`, or the
-  "Graphics memory" load in a custom test) fills the card's memory with
-  patterns and reads them back.
+- Stability test: a graphics memory test (`--stability-preset gpu-memory`, or
+  the "Graphics memory" load in a custom test) fills the card's memory
+  with patterns and reads them back.
 - Stability test: the errors the hardware itself reports while it runs are
   in the verdict: machine checks, ECC memory, PCI Express. Those corrected
   by the hardware only warn.

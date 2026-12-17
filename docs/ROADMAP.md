@@ -47,8 +47,8 @@ Guiding rules for every step:
    under `/sys/class/hwmon`, RAPL counters, allow-listed MSRs) and no paths
    or commands. Fail-safe restore of every touched fan on exit, crash,
    signal or a 10 s watchdog. Works from the AppImage (`--helper`); system
-   packages install a polkit action. First user: CPU package power. SMART
-   requests arrive with the Storage page.
+   packages install a polkit action. First user: CPU package power; SMART
+   came with the Storage page.
    Alongside: Basic / Expert modes, tabs at the top of long pages, the
    access button in the header.
 
@@ -226,8 +226,9 @@ Guiding rules for every step:
     previous version stays next to it.
 
 37. **Package repository.** The packages and the Flatpak come from
-    packages.drsprojects.app too, with the system's own updates; releases
-    say who built them (signed provenance); a package for Fedora 44.
+    packages.drsprojects.app too (experimental), with the system's
+    own updates; releases say who built them (signed provenance); a package
+    for Fedora 44.
 
 ## Next
 
