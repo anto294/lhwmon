@@ -227,8 +227,8 @@ Guiding rules for every step:
 
 37. **Package repository.** The packages and the Flatpak come from
     packages.drsprojects.app too (experimental), with the system's
-    own updates; releases say who built them (signed provenance); a package
-    for Fedora 44.
+    own updates; releases say who built them (signed provenance); packages
+    for Fedora 44 and openSUSE Leap 16.1.
 
 ## Next
 

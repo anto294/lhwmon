@@ -5,12 +5,23 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.8.1] - 2026-12-17
+
 ### Added
 
 - Package for openSUSE Leap 16.1, next to the one for Leap 16.0.
 - On openSUSE too, where the packages come from
   <https://packages.drsprojects.app>, the bell gives the command that
   installs the new version.
+- README: pictures of the pages.
+
+### Changed
+
+- README: the AppImage is the recommended download and the Flatpak is not,
+  for what its sandbox takes away; the packages and the package repository
+  (experimental) are in the same table.
+- The packages for Fedora are built for each release by its number: a new
+  Fedora no longer takes the place of the one before it.
 
 ## [v0.8.0] - 2026-12-16
 
