@@ -243,7 +243,7 @@ feature, nothing to install, and it updates itself.
 |---|---|---|
 | [**AppImage**](#appimage) (recommended) | any recent distribution | every feature; updates itself from the bell |
 | [Distribution packages](#distribution-packages) | Debian, Ubuntu, Fedora, openSUSE, Arch Linux | ready-built `.deb`, `.rpm` and Arch packages; every feature; a new version is installed by hand |
-| [Package repository](#package-repository) (experimental) | Debian, Ubuntu, Fedora, Arch Linux | the same packages through `apt`, `dnf` and `pacman`, updated with the system |
+| [Package repository](#package-repository) (experimental) | Debian, Ubuntu, Fedora, openSUSE, Arch Linux | the same packages through `apt`, `dnf`, `zypper` and `pacman`, updated with the system |
 | [Flatpak](#flatpak) (not recommended) | any distribution with Flatpak | no fan control, drive health, root-only sensors, disk space or disk benchmark |
 
 ### AppImage
@@ -295,15 +295,17 @@ AppImage and the Flatpak run there too.
 **Experimental**: if it gives you trouble, use the AppImage or a package
 from the release.
 
-On Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45 and Arch Linux
-(x86_64), [packages.drsprojects.app](https://packages.drsprojects.app) has
-the packages above for `apt`, `dnf` and `pacman`, signed. Add it once, with
+On Debian 13, Ubuntu 24.04 and 26.04, Fedora 44 and 45, openSUSE Leap and
+Tumbleweed, and Arch Linux (x86_64),
+[packages.drsprojects.app](https://packages.drsprojects.app) has the packages
+above for `apt`, `dnf`, `zypper` and `pacman`, signed. Add it once, with
 the few lines [its page](https://packages.drsprojects.app/#add) gives for your
 system; then
 
 ```sh
 sudo apt install lhwmon      # Debian, Ubuntu
 sudo dnf install lhwmon      # Fedora
+sudo zypper install lhwmon   # openSUSE
 sudo pacman -S lhwmon        # Arch Linux
 ```
 

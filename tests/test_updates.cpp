@@ -82,6 +82,15 @@ TEST(updates_command_of_the_package_manager) {
   CHECK_EQ(command("/etc/yum.repos.d/drsprojects.repo",
                    "[drsprojects]\nbaseurl=https://packages.drsprojects.app/rpm/fedora/45/$basearch\nenabled = 0\n"),
            std::string());
+  const char* zypp = "/etc/zypp/repos.d/drsprojects.repo";
+  CHECK_EQ(command(zypp,
+                   "[drsprojects]\nbaseurl=https://packages.drsprojects.app/rpm/opensuse/leap$releasever/$basearch\n"
+                   "enabled=1\nautorefresh=1\n"),
+           std::string("sudo zypper refresh && sudo zypper update lhwmon"));
+  CHECK_EQ(command(zypp,
+                   "[drsprojects]\nenabled=0\nautorefresh=1\n"
+                   "baseurl=https://packages.drsprojects.app/rpm/opensuse/tumbleweed/$basearch\n"),
+           std::string());
   const char* server = "[drsprojects]\nSigLevel = Required\nServer = https://packages.drsprojects.app/arch/$arch\n";
   CHECK_EQ(command("/etc/pacman.conf", server), std::string("sudo pacman -Syu"));
   CHECK_EQ(command("/etc/pacman.conf", "[core]\n#Server = https://packages.drsprojects.app/arch/$arch\n"),

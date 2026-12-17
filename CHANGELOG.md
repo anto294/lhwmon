@@ -8,6 +8,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 ### Added
 
 - Package for openSUSE Leap 16.1, next to the one for Leap 16.0.
+- On openSUSE too, where the packages come from
+  <https://packages.drsprojects.app>, the bell gives the command that
+  installs the new version.
 
 ## [v0.8.0] - 2026-12-16
 
