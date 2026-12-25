@@ -31,6 +31,7 @@ struct Sensor {
   // From the board profile (BoardProfiles.h): reading = raw * factor + shift.
   double factor = 1.0, shift = 0.0;
   bool ignoredByProfile = false;  // not wired on this board: shown like an unused channel
+  bool hasEnable = false;         // Pwm: an automatic / manual switch of its own (pwmN_enable)
 };
 
 struct Chip {
@@ -66,8 +67,8 @@ bool looksConnected(SensorKind kind, double value);
 // "it8686", "f71882fg", ...), "" for anything else.
 std::string superIoModel(const std::string& name);
 
-// The chip+sensor best describing the CPU package temperature (k10temp Tctl
-// / Tdie, coretemp "Package id 0", zenpower, ...). nullopt if none.
+// The chip+sensor best describing the CPU package temperature (k10temp Tdie
+// / Tctl, coretemp "Package id 0", zenpower, ...). nullopt if none.
 struct SensorRef {
   size_t chip = 0;
   size_t sensor = 0;

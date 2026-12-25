@@ -73,6 +73,48 @@ TEST(hwmon_discovers_and_scales) {
   CHECK_EQ(chips[cpu->chip].sensors[cpu->sensor].label, std::string("Tctl"));
 }
 
+// The first Ryzen X and Threadrippers: Tctl is 10 to 27 °C above the real
+// temperature, which the driver then gives as Tdie.
+TEST(hwmon_cpu_temperature_without_the_offset) {
+  test::FakeRoot r;
+  makeChip(r, "hwmon0", "k10temp", "/sys/devices/pci0000:00/0000:00:18.3");
+  const std::string k = "/sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon0";
+  r.put(k + "/temp1_input", "85000");
+  r.put(k + "/temp1_label", "Tctl");
+  r.put(k + "/temp2_input", "65000");
+  r.put(k + "/temp2_label", "Tdie");
+  const SysFs fs(r.root());
+  const auto chips = discoverHwmon(fs);
+  const auto cpu = findCpuTemperature(chips);
+  CHECK(cpu.has_value());
+  CHECK_NEAR(readSensor(fs, chips[cpu->chip].sensors[cpu->sensor]).value(), 65, 1e-9);
+}
+
+// A laptop's embedded controller: its fans are the computer's.
+TEST(hwmon_laptop_controllers) {
+  test::FakeRoot r;
+  makeChip(r, "hwmon0", "thinkpad", "/sys/devices/platform/thinkpad_hwmon");
+  const std::string t = "/sys/devices/platform/thinkpad_hwmon/hwmon/hwmon0";
+  r.put(t + "/fan1_input", "2900");
+  r.put(t + "/pwm1", "128");
+  r.put(t + "/pwm1_enable", "2");
+  makeChip(r, "hwmon1", "dell_smm", "/sys/devices/platform/dell_smm_hwmon");
+  const std::string d = "/sys/devices/platform/dell_smm_hwmon/hwmon/hwmon1";
+  r.put(d + "/fan1_input", "2400");
+  r.put(d + "/pwm1", "128");
+  r.put(d + "/pwm1_enable", "2");
+  r.put(d + "/pwm2", "128");
+  const auto chips = discoverHwmon(SysFs(r.root()));
+  CHECK_EQ(chips.size(), size_t(2));
+  CHECK(chips[0].chipClass == ChipClass::Motherboard && chips[1].chipClass == ChipClass::Motherboard);
+  CHECK_EQ(chips[0].displayName, std::string("ThinkPad"));
+  CHECK_EQ(chips[1].displayName, std::string("Dell SMM"));
+  CHECK(chips[0].sensors[1].kind == SensorKind::Pwm && chips[0].sensors[1].hasEnable);
+  // Only the first of the two outputs has the switch.
+  CHECK(chips[1].sensors[1].kind == SensorKind::Pwm && chips[1].sensors[1].hasEnable);
+  CHECK(chips[1].sensors[2].kind == SensorKind::Pwm && !chips[1].sensors[2].hasEnable);
+}
+
 TEST(hwmon_names_nvme_and_dimms) {
   test::FakeRoot r;
   const std::string ctrl = "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.0/nvme/nvme0";

@@ -36,6 +36,7 @@ constexpr int kGpuMemoryLoad = 5;
 constexpr uint64_t kVramFallback = uint64_t{512} << 20;
 constexpr int kHardwareCheckMs = 2000;
 constexpr int kMaxHardwareEvents = 20;  // lines in the events list
+constexpr int kSilenceMs = 20000;       // readings come at most 5 s apart: past this something hangs
 
 const QStringList& loadKeys() {
   static const QStringList keys = {QStringLiteral("cpu"),    QStringLiteral("fpu"), QStringLiteral("cache"),
@@ -731,7 +732,7 @@ void StabilityPage::start() {
   hardwareClock_.start();
   gpuThrottleSeen_ = gpuThrottleLast_ = 0;
   peakCpuTemp_ = peakGpuTemp_ = qQNaN();
-  cpuTempLost_ = 0;
+  cpuTempLost_ = gpuTempLost_ = 0;
   throttle_.reset();
   peaks_.assign(catalog_->channels().size(), lhw::Series(2));
   end_ = End::None;
@@ -773,6 +774,7 @@ void StabilityPage::start() {
   }
 
   running_ = true;
+  sinceSample_.start();
   durationSec_ = durationOverride_ >= 0 ? durationOverride_ : durationBox_->currentData().toDouble();
   durationOverride_ = -1;
   clock_.start();
@@ -857,7 +859,12 @@ void StabilityPage::stop(End why, const QString& detail) {
   updateCores();
   showVerdict();
   setCurrent(1);
-  emit finished(end_ == End::Temperature ? 3 : end_ == End::Failed ? 2 : errors > 0 ? 1 : 0);
+  if (end_ == End::Temperature)
+    emit finished(3);
+  else if (errors > 0)
+    emit finished(1);
+  else
+    emit finished(end_ == End::Failed || !missing_.isEmpty() ? 2 : 0);
 }
 
 double StabilityPage::elapsed() const { return clock_.isValid() ? static_cast<double>(clock_.elapsed()) / 1000.0 : 0; }
@@ -959,6 +966,13 @@ void StabilityPage::checkHardware() {
 
 void StabilityPage::tick() {
   if (!running_) return;
+  // A sensor or a drive that hangs whoever reads it stops every reading:
+  // the load would go on with nobody watching the temperatures.
+  const bool guarded = catalog_->cpuTemperature() >= 0 || std::isfinite(peakGpuTemp_);
+  if (guarded && sinceSample_.elapsed() > kSilenceMs) {
+    stop(End::Temperature, tr("the temperatures are no longer being read"));
+    return;
+  }
   if (hardwareClock_.elapsed() >= kHardwareCheckMs) {
     hardwareClock_.start();
     checkHardware();
@@ -1014,6 +1028,7 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
   for (LiveChart* chart : charts_) chart->update();
 
   if (!running_) return;
+  sinceSample_.start();
   for (size_t i = 0; i < peaks_.size() && i < values.size(); i++) peaks_[i].push(values[i]);
   if (std::isfinite(cpuTemp)) peakCpuTemp_ = std::isfinite(peakCpuTemp_) ? std::max(peakCpuTemp_, cpuTemp) : cpuTemp;
   if (gpuRunning_ && g && std::isfinite(g->temp))
@@ -1070,6 +1085,13 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
     cpuTempLost_ = std::isfinite(cpuTemp) ? 0 : cpuTempLost_ + 1;
     if (cpuTempLost_ >= 5) {
       stop(End::Temperature, tr("the processor temperature could no longer be read"));
+      return;
+    }
+  }
+  if (gpuRunning_ && std::isfinite(peakGpuTemp_)) {
+    gpuTempLost_ = g && std::isfinite(g->temp) ? 0 : gpuTempLost_ + 1;
+    if (gpuTempLost_ >= 5) {
+      stop(End::Temperature, tr("the graphics card's temperature could no longer be read"));
       return;
     }
   }

@@ -54,8 +54,8 @@ class StabilityPage : public TabbedPage {
   static QStringList presetIds();
 
  signals:
-  // A test ended: 0 no errors, 1 errors, 2 it could not run, 3 stopped at
-  // the temperature limit.
+  // A test ended: 0 no errors, 1 errors, 2 it could not run, or not all of
+  // it, 3 stopped for safety (the temperature limit, or no more readings).
   void finished(int result);
 
  private:
@@ -119,7 +119,8 @@ class StabilityPage : public TabbedPage {
   QElapsedTimer hardwareClock_;
   QStringList missing_;  // parts asked for that did not run, or not to the end
   double peakCpuTemp_ = qQNaN(), peakGpuTemp_ = qQNaN();
-  int cpuTempLost_ = 0;  // samples in a row without the processor temperature
+  int cpuTempLost_ = 0, gpuTempLost_ = 0;  // samples in a row without the temperature
+  QElapsedTimer sinceSample_;              // the last snapshot: the safety stop is blind without them
 
   // Charts (always live) and peaks (only while a test runs).
   lhw::Series cpuTemp_{600}, gpuTemp_{600}, cpuClock_{600}, gpuClock_{600};

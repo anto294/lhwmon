@@ -329,7 +329,12 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
   };
   std::vector<std::thread> threads;
   threads.reserve(static_cast<size_t>(depth - 1));
-  for (int i = 1; i < depth; i++) threads.emplace_back(body, i);
+  try {
+    for (int i = 1; i < depth; i++) threads.emplace_back(body, i);
+  } catch (const std::exception&) {  // fewer at a time would measure something else
+    lanes[0].error = "cannot start a thread";
+    failed = true;
+  }
   body(0);
   for (auto& t : threads) t.join();
   // Writes count only once they are on the drive.

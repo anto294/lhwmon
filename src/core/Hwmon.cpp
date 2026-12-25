@@ -92,6 +92,22 @@ ChipClass classify(const std::string& name) {
       {"asusec", ChipClass::Motherboard},
       {"pch_cannonlake", ChipClass::Motherboard},
       {"gigabyte_wmi", ChipClass::Motherboard},
+      // The embedded controllers of laptops: their fans are the computer's own.
+      {"thinkpad", ChipClass::Motherboard},
+      {"dell_smm", ChipClass::Motherboard},
+      {"dell_ddv", ChipClass::Motherboard},
+      {"hp", ChipClass::Motherboard},
+      {"hp_wmi_sensors", ChipClass::Motherboard},
+      {"acer", ChipClass::Motherboard},
+      {"cros_ec", ChipClass::Motherboard},
+      {"gpdfan", ChipClass::Motherboard},
+      {"lenovo_wmi_other", ChipClass::Motherboard},
+      {"msi_wmi_platform", ChipClass::Motherboard},
+      {"oxp_ec", ChipClass::Motherboard},
+      {"surface_fan", ChipClass::Motherboard},
+      {"uniwill", ChipClass::Motherboard},
+      {"applesmc", ChipClass::Motherboard},
+      {"macsmc_hwmon", ChipClass::Motherboard},
   };
   auto it = known.find(name);
   if (it != known.end()) return it->second;
@@ -142,6 +158,16 @@ std::string displayNameFor(const SysFs& fs, const std::string& name, const std::
   if (name == "nouveau") return "NVIDIA GPU";
   if (name == "i915" || name == "xe") return "Intel GPU";
   if (name == "acpitz") return "ACPI thermal zone";
+  static const std::map<std::string, std::string> laptops = {
+      {"thinkpad", "ThinkPad"},           {"dell_smm", "Dell SMM"},
+      {"dell_ddv", "Dell DDV"},           {"hp", "HP"},
+      {"hp_wmi_sensors", "HP WMI"},       {"acer", "Acer"},
+      {"cros_ec", "ChromeOS EC"},         {"gpdfan", "GPD"},
+      {"lenovo_wmi_other", "Lenovo WMI"}, {"msi_wmi_platform", "MSI WMI"},
+      {"oxp_ec", "OneXPlayer EC"},        {"surface_fan", "Surface"},
+      {"uniwill", "Uniwill EC"},          {"applesmc", "Apple SMC"},
+      {"macsmc_hwmon", "Apple SMC"}};
+  if (const auto it = laptops.find(name); it != laptops.end()) return it->second;
   if (std::string sio = superIoModel(name); !sio.empty()) return sio;
   if (classify(name) == ChipClass::Motherboard && name.find('_') == std::string::npos && name != "asus") {
     std::string upper = name;
@@ -297,7 +323,9 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
         // Keeps the driver's numbering (voltages start at in0).
         s.label = std::string(generated) + " " + std::to_string(number);
       }
-      if (kind != SensorKind::Pwm) {
+      if (kind == SensorKind::Pwm) {
+        s.hasEnable = std::find(files.begin(), files.end(), attr + "_enable") != files.end();
+      } else {
         s.min = readLimit(fs, base, "min", kind);
         s.max = readLimit(fs, base, "max", kind);
         s.crit = readLimit(fs, base, "crit", kind);
@@ -350,8 +378,10 @@ std::optional<double> readSensor(const SysFs& fs, const Sensor& sensor) {
 }
 
 std::optional<SensorRef> findCpuTemperature(const std::vector<Chip>& chips) {
-  // Preferred labels, best first.
-  static const char* const kLabels[] = {"Tctl", "Tdie", "Package id 0", "CPU", "SoC"};
+  // Preferred labels, best first. Tctl is the real temperature (Tdie) plus an
+  // offset on the Ryzen X of the first two generations and the Threadrippers
+  // of the time (10 to 27 °C): Tdie is there exactly where the two differ.
+  static const char* const kLabels[] = {"Tdie", "Tctl", "Package id 0", "CPU", "SoC"};
   for (const char* wanted : kLabels) {
     for (size_t c = 0; c < chips.size(); c++) {
       if (chips[c].chipClass != ChipClass::Cpu) continue;

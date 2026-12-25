@@ -17,8 +17,8 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <sstream>
-#include <system_error>
 #include <thread>
 
 #include "DiskBench.h"
@@ -166,33 +166,146 @@ std::string Executor::pwmPath(const std::string& hwmon, int channel, bool enable
   return "/sys/class/hwmon/" + hwmon + "/pwm" + std::to_string(channel) + (enable ? "_enable" : "");
 }
 
-bool Executor::save(const std::string& hwmon, int channel, std::string* error) {
-  for (const auto& s : saved_)
-    if (s.hwmon == hwmon && s.channel == channel) return true;
-  Saved s{hwmon, channel, fs_.readInt(pwmPath(hwmon, channel, true)), fs_.readInt(pwmPath(hwmon, channel, false))};
-  if (!s.enable && !s.duty) {
-    if (error) *error = "cannot read the channel's current state";
-    return false;
-  }
-  saved_.push_back(s);
+namespace {
+
+// pwmN_enable: 0 is full speed, 1 manual, 2 (and more, on some chips) automatic.
+constexpr int64_t kManual = 1;
+constexpr int64_t kAutomatic = 2;
+
+template <size_t N>
+bool copyText(const std::string& text, std::array<char, N>& out) {
+  if (text.size() >= N) return false;
+  std::copy(text.begin(), text.end(), out.begin());
+  out[text.size()] = '\0';
   return true;
 }
 
-bool Executor::restore(const Saved& s) {
+}  // namespace
+
+Executor::Saved* Executor::save(const std::string& hwmon, int channel, std::string* error) {
+  for (auto& s : saved_)
+    if (s.hwmon == hwmon && s.channel == channel) return &s;
+  const std::string enable = pwmPath(hwmon, channel, true), duty = pwmPath(hwmon, channel, false);
+  Saved s;
+  s.hwmon = hwmon;
+  s.channel = channel;
+  s.enable = fs_.readInt(enable);
+  s.duty = fs_.readInt(duty);
+  if (!s.enable && fs_.exists(enable)) {
+    // Dell laptops have it write-only (their BIOS does not tell), and a read
+    // can fail. Automatic is how the firmware leaves its fans, and the one
+    // state that is safe to go back to without knowing.
+    s.enable = kAutomatic;
+    s.enableKnown = false;
+  }
+  if (!s.enable && !s.duty) {
+    if (error) *error = "cannot read the channel's current state";
+    return nullptr;
+  }
+  for (size_t i = 0; i < rescue_.size(); i++) {
+    Rescue& r = rescue_[i];
+    if (r.armed.load()) continue;
+    r.duty[0] = r.enable[0] = '\0';
+    bool fits = copyText(fs_.resolve(duty), r.dutyPath) && copyText(fs_.resolve(enable), r.enablePath);
+    if (s.duty && (!s.enable || *s.enable == kManual)) fits = copyText(std::to_string(*s.duty), r.duty) && fits;
+    if (s.enable) fits = copyText(std::to_string(*s.enable), r.enable) && fits;
+    if (!fits) break;
+    r.armed.store(true);
+    s.rescue = static_cast<int>(i);
+    break;
+  }
+  saved_.push_back(std::move(s));
+  return &saved_.back();
+}
+
+void Executor::forget(std::vector<Saved>::iterator it) {
+  if (it->rescue >= 0) rescue_[static_cast<size_t>(it->rescue)].armed.store(false);
+  saved_.erase(it);
+}
+
+bool Executor::restore(const Saved& s) const {
+  const std::string enable = pwmPath(s.hwmon, s.channel, true), duty = pwmPath(s.hwmon, s.channel, false);
+  // The chip is gone (a USB controller unplugged, its driver unloaded).
+  if (!fs_.exists(enable) && !fs_.exists(duty)) return true;
   bool ok = true;
   // Manual mode before: put the duty back first, so the fan never sits at
   // a stale duty once the mode is manual again. Automatic: the mode alone.
-  if (s.duty && (!s.enable || *s.enable == 1))
-    ok = writeAttribute(fs_, pwmPath(s.hwmon, s.channel, false), std::to_string(*s.duty), nullptr) && ok;
-  if (s.enable) ok = writeAttribute(fs_, pwmPath(s.hwmon, s.channel, true), std::to_string(*s.enable), nullptr) && ok;
+  if (s.duty && (!s.enable || *s.enable == kManual))
+    ok = writeAttribute(fs_, duty, std::to_string(*s.duty), nullptr) && ok;
+  if (s.enable) ok = writeAttribute(fs_, enable, std::to_string(*s.enable), nullptr) && ok;
+  // The firmware does not take it back: rather loud than at whatever speed
+  // the last request left it, with nobody watching the temperature.
+  if (!ok && s.enable && *s.enable != kManual) writeAttribute(fs_, duty, "255", nullptr);
   return ok;
+}
+
+bool Executor::asFound(const Saved& s) const {
+  if (!s.enableKnown) return false;
+  if (s.enable && fs_.readInt(pwmPath(s.hwmon, s.channel, true)) != s.enable) return false;
+  // In automatic the duty is the firmware's to change.
+  return (s.enable && *s.enable != kManual) || fs_.readInt(pwmPath(s.hwmon, s.channel, false)) == s.duty;
 }
 
 int Executor::restoreAll() {
   int n = 0;
-  for (const auto& s : saved_) n += restore(s) ? 1 : 0;
-  saved_.clear();
+  for (size_t i = 0; i < saved_.size();) {
+    if (!restore(saved_[i])) {
+      i++;
+      continue;
+    }
+    forget(saved_.begin() + static_cast<std::ptrdiff_t>(i));
+    n++;
+  }
   return n;
+}
+
+void Executor::restoreForGood() {
+  for (int tries = 0; tries < 5; tries++) {
+    if (tries > 0) ::usleep(100 * 1000);
+    restoreAll();
+    if (!controlling()) return;
+  }
+}
+
+void Executor::rescue() const noexcept {
+  const auto put = [](const char* path, const char* value) {
+    const int fd = ::open(path, O_WRONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (fd < 0) return false;
+    [[maybe_unused]] const int truncated = ::ftruncate(fd, 0);
+    const size_t size = std::strlen(value);
+    const bool ok = ::write(fd, value, size) == static_cast<ssize_t>(size);
+    ::close(fd);
+    return ok;
+  };
+  for (const Rescue& r : rescue_) {
+    if (!r.armed.load()) continue;
+    if (r.duty[0] != '\0') put(r.dutyPath.data(), r.duty.data());
+    if (r.enable[0] != '\0' && !put(r.enablePath.data(), r.enable.data())) put(r.dutyPath.data(), "255");
+  }
+}
+
+std::string Executor::setFan(const std::string& hwmon, int channel, bool mode, int value) {
+  const std::string duty = pwmPath(hwmon, channel, false), enable = pwmPath(hwmon, channel, true);
+  // An output without a switch is always in manual: nothing to write.
+  const bool noSwitch = mode && !fs_.exists(enable);
+  if (!fs_.exists(mode && !noSwitch ? enable : duty)) return err("no such channel");
+  if (noSwitch && value != kManual) return err("this channel has no automatic mode");
+  std::string e;
+  const Saved* saved = save(hwmon, channel, &e);
+  if (!saved) return err(e);
+  if (noSwitch) return "ok";
+  bool ok = true;
+  if (!mode) {
+    // Taken back since: by the watchdog, by a resume from sleep or by the
+    // firmware. A duty written in automatic mode would do nothing.
+    if (const auto now = fs_.readInt(enable); now && *now != kManual)
+      ok = writeAttribute(fs_, enable, std::to_string(kManual), &e);
+  }
+  ok = ok && writeAttribute(fs_, mode ? enable : duty, std::to_string(value), &e);
+  if (ok) return "ok";
+  // Refused, and all is as it was: nothing to put back later.
+  if (asFound(*saved)) forget(saved_.begin() + (saved - saved_.data()));
+  return err(e);
 }
 
 std::string Executor::readRapl() const {
@@ -386,12 +499,17 @@ std::string Executor::startJob(const std::string& request) {
   auto job = std::make_shared<Job>();
   try {
     std::thread([job, w, fs = fs_] {
-      std::string answer = askDrive(fs, w);
+      std::string answer;
+      try {
+        answer = askDrive(fs, w);
+      } catch (const std::exception&) {  // no memory, no threads: this request fails, not the fans' keeper
+        answer = err("out of memory");
+      }
       const std::lock_guard<std::mutex> lock(job->mutex);
       job->answer = std::move(answer);
       job->done = true;
     }).detach();
-  } catch (const std::system_error&) {
+  } catch (const std::exception&) {
     return err("busy");
   }
   jobs_[nextJob_] = std::move(job);
@@ -453,28 +571,16 @@ std::string Executor::handle(const std::string& line) {
     const int channel = static_cast<int>(*ch);
     const bool mode = op == "pwm-mode";
     if (!value || *value > (mode ? 7u : 255u)) return err(mode ? "bad mode" : "bad duty");
-    const std::string path = pwmPath(hwmon, channel, mode);
-    if (!fs_.exists(path)) return err("no such channel");
-    std::string e;
-    if (!save(hwmon, channel, &e)) return err(e);
-    if (!mode) {
-      // Taken back since: by the watchdog, by a resume from sleep or by the
-      // firmware. A duty written in automatic mode would do nothing.
-      const std::string enable = pwmPath(hwmon, channel, true);
-      if (const auto now = fs_.readInt(enable); now && *now != 1 && !writeAttribute(fs_, enable, "1", &e))
-        return err(e);
-    }
-    if (!writeAttribute(fs_, path, std::to_string(*value), &e)) return err(e);
-    return "ok";
+    return setFan(hwmon, channel, mode, static_cast<int>(*value));
   }
   if (op == "restore" && w.size() == 3) {
     const auto ch = number(w[2]);
     if (!validHwmonName(w[1]) || !ch) return err("bad channel");
     for (auto it = saved_.begin(); it != saved_.end(); ++it) {
       if (it->hwmon == w[1] && it->channel == static_cast<int>(*ch)) {
-        const bool ok = restore(*it);
-        saved_.erase(it);
-        return ok ? "ok" : err("restore failed");
+        if (!restore(*it)) return err("restore failed");
+        forget(it);
+        return "ok";
       }
     }
     return "ok";  // never touched: nothing to restore
@@ -508,8 +614,14 @@ void serve(int inFd, int outFd, Executor& executor, const ServeOptions& options)
           continue;
         }
         if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (!writeAll(outFd, executor.handle(line) + "\n")) {
-          executor.restoreAll();
+        std::string answer;
+        try {
+          answer = executor.handle(line);
+        } catch (const std::exception&) {
+          answer = err("out of memory");
+        }
+        if (!writeAll(outFd, answer + "\n")) {
+          executor.restoreForGood();
           return;
         }
         if (executor.quitRequested()) break;
@@ -520,9 +632,10 @@ void serve(int inFd, int outFd, Executor& executor, const ServeOptions& options)
         if (!writeAll(outFd, err("request too long") + "\n")) break;
       }
     }
+    // What cannot be put back is tried again at every turn.
     if (executor.controlling() && nowMs() - lastRequest > options.watchdogMs) executor.restoreAll();
   }
-  executor.restoreAll();
+  executor.restoreForGood();
 }
 
 // ---- HelperClient ------------------------------------------------------

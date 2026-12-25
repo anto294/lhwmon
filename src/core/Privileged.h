@@ -2,6 +2,7 @@
 
 #include <sys/types.h>
 
+#include <array>
 #include <atomic>
 #include <csignal>
 #include <cstdint>
@@ -24,10 +25,12 @@
 //
 //   hello <version>                  -> ok lhwmon-helper <version>
 //   ping                             -> ok                (watchdog keep-alive)
-//   pwm-mode <hwmonN> <ch> <mode>    -> ok                (pwmCH_enable = mode, 0..7)
+//   pwm-mode <hwmonN> <ch> <mode>    -> ok                (pwmCH_enable = mode, 0..7; 1, manual, is also
+//                                                          fine for an output that has no pwmCH_enable)
 //   pwm <hwmonN> <ch> <duty>         -> ok                (pwmCH = duty, 0..255; the mode goes back to
 //                                                          manual first if something else changed it)
-//   restore <hwmonN> <ch>            -> ok                (back to the saved state)
+//   restore <hwmonN> <ch>            -> ok                (back to the saved state; on "err restore failed"
+//                                                          the channel is still ours, to be asked again)
 //   restore-all                      -> ok
 //   rapl                             -> ok <zone>=<uj> ...  (powercap energy counters)
 //   msr <cpu> <register>             -> ok 0x<value>      (allow-listed registers only)
@@ -49,8 +52,10 @@
 // Errors come back as "err <message>". Fans fail safe: the first time a
 // channel is touched its pwmN_enable and pwmN are saved, and every channel
 // goes back to that state when the client says so, when the client goes
-// away (pipe closed: exit or crash), on SIGTERM/SIGINT/SIGHUP, and when the
-// watchdog sees no request for a while.
+// away (pipe closed: exit or crash), on SIGTERM/SIGINT/SIGHUP, when the
+// watchdog sees no request for a while, and when the helper itself crashes
+// (rescue()). A channel that cannot be put back to automatic runs at full
+// speed, and is tried again as long as the helper lives.
 namespace lhw::priv {
 
 constexpr int kProtocolVersion = 4;
@@ -80,22 +85,42 @@ class Executor {
 
   // One request line (no newline) -> one response line (no newline).
   std::string handle(const std::string& line);
-  // Puts every touched channel back; returns how many were restored.
+  // Puts every touched channel back; returns how many were restored. The
+  // others are kept, to be tried again: controlling() stays true.
   int restoreAll();
+  // restoreAll() for the last time: a few tries, for a chip busy just then.
+  void restoreForGood();
+  // The same from a signal handler, in a process about to die: nothing but
+  // open, write and close, on texts made ready when a channel was touched.
+  void rescue() const noexcept;
   // True while some fan channel is away from its saved state.
   bool controlling() const { return !saved_.empty(); }
   bool quitRequested() const { return quit_; }
 
  private:
+  // How a channel was when it was first touched.
   struct Saved {
     std::string hwmon;
     int channel = 0;
-    std::optional<int64_t> enable;
+    std::optional<int64_t> enable;  // nullopt: the output has no pwmN_enable
     std::optional<int64_t> duty;
+    bool enableKnown = true;  // false: write-only, or not readable then: taken for automatic
+    int rescue = -1;          // its place in rescue_, -1 none
+  };
+  // What puts it back, ready for rescue().
+  struct Rescue {
+    std::atomic<bool> armed{false};
+    std::array<char, 192> dutyPath{}, enablePath{};
+    std::array<char, 24> duty{}, enable{};
   };
   std::string pwmPath(const std::string& hwmon, int channel, bool enable) const;
-  bool save(const std::string& hwmon, int channel, std::string* error);
-  bool restore(const Saved& s);
+  // The channel's saved state, saved now if this is the first time.
+  Saved* save(const std::string& hwmon, int channel, std::string* error);
+  void forget(std::vector<Saved>::iterator it);
+  bool restore(const Saved& s) const;
+  // The channel is still (or again) as it was found.
+  bool asFound(const Saved& s) const;
+  std::string setFan(const std::string& hwmon, int channel, bool mode, int value);
   std::string readRapl() const;
   std::string readMsr(int cpu, uint32_t reg) const;
   std::string startJob(const std::string& request);
@@ -111,6 +136,7 @@ class Executor {
 
   SysFs fs_;
   std::vector<Saved> saved_;
+  std::array<Rescue, 64> rescue_;
   std::map<uint64_t, std::shared_ptr<Job>> jobs_;
   uint64_t nextJob_ = 1;
   bool quit_ = false;

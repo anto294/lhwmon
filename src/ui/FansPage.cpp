@@ -600,7 +600,7 @@ void FansPage::updateTemperatureUnit() {
   calibrationNote_->setText(
       tr("Runs the fan from full speed down to a stop and back up, measuring its speed at each step: finds "
          "which speed reading belongs to this output, the lowest duty it still turns at and the duty it "
-         "needs to start. Stops by itself if the CPU reaches %1.")
+         "needs to start. Stops by itself if the processor, or what this fan cools, reaches %1.")
           .arg(fmt::temperature(lhw::fan::kCalibrationAbortTemp, 0)));
   const bool wasLoading = loading_;
   loading_ = true;
