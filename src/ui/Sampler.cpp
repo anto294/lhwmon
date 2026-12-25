@@ -47,7 +47,7 @@ bool Sampler::stop(int ms) {
 
 void leaveSampler(std::unique_ptr<Sampler> sampler) {
   if (!sampler || sampler->stop(3000)) return;
-  (void)sampler.release();
+  [[maybe_unused]] const Sampler* left = sampler.release();
 #ifdef __GLIBC__
   // Its thread may wake up while the process takes itself apart.
   ::on_exit(

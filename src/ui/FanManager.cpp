@@ -294,7 +294,7 @@ bool FanManager::release(FanChannel& ch) {
 
 void FanManager::onSnapshot(const Snapshot& s) {
   const qint64 gap = lastSample_ > 0 ? s.monotonicMs - lastSample_ : 0;
-  const double dt = lastSample_ > 0 ? qBound(0.05, gap / 1000.0, 10.0) : 1.0;
+  const double dt = lastSample_ > 0 ? qBound(0.05, static_cast<double>(gap) / 1000.0, 10.0) : 1.0;
   const bool away = gap > kGapMs || (sinceSample_.isValid() && sinceSample_.elapsed() > kGapMs);
   lastSample_ = s.monotonicMs;
   sinceSample_.start();
