@@ -4,6 +4,9 @@
 #include <cctype>
 #include <set>
 #include <sstream>
+#include <tuple>
+
+#include "CpuDetails.h"
 
 namespace lhw {
 
@@ -311,6 +314,55 @@ CpuInfo parseCpuInfoText(const std::string& text) {
   return c;
 }
 
+namespace {
+
+// Every cache of every CPU: the kinds of core of a hybrid processor differ.
+std::vector<CacheInfo> readCaches(const SysFs& fs, const std::vector<LogicalCpu>& cpus) {
+  std::vector<CacheInfo> out;
+  std::set<std::pair<std::string, std::string>> seen;  // index folder, CPUs on it: one real cache
+  for (const LogicalCpu& cpu : cpus) {
+    const std::string dir = "/sys/devices/system/cpu/cpu" + std::to_string(cpu.index) + "/cache";
+    for (const std::string& index : fs.list(dir)) {
+      if (!startsWith(index, "index")) continue;
+      const std::string base = dir + "/" + index + "/";
+      // Without the list nothing tells one from the next: taken for one each.
+      const std::string shared = readTrim(fs, base + "shared_cpu_list");
+      const std::string who = shared.empty() ? "cpu" + std::to_string(cpu.index) : shared;
+      if (!seen.insert({index, who}).second) continue;
+      CacheInfo ci;
+      ci.level = static_cast<int>(fs.readInt(base + "level").value_or(0));
+      ci.type = readTrim(fs, base + "type");
+      ci.sizeBytes = parseCacheSize(readTrim(fs, base + "size"));
+      ci.ways = static_cast<int>(fs.readInt(base + "ways_of_associativity").value_or(0));
+      ci.lineSize = static_cast<int>(fs.readInt(base + "coherency_line_size").value_or(0));
+      if (ci.level == 0 || ci.sizeBytes == 0) continue;
+      ci.cpus = parseCpuList(shared);
+      if (ci.cpus.empty()) ci.cpus = {cpu.index};
+      ci.sharing = static_cast<int>(ci.cpus.size());
+      const auto same = std::find_if(out.begin(), out.end(), [&ci](const CacheInfo& k) {
+        return k.level == ci.level && k.type == ci.type && k.sizeBytes == ci.sizeBytes && k.ways == ci.ways &&
+               k.lineSize == ci.lineSize;
+      });
+      if (same == out.end()) {
+        ci.instances = 1;
+        out.push_back(std::move(ci));
+      } else {
+        same->instances++;
+        same->sharing = std::max(same->sharing, ci.sharing);
+        same->cpus.insert(same->cpus.end(), ci.cpus.begin(), ci.cpus.end());
+      }
+    }
+  }
+  for (CacheInfo& ci : out) std::sort(ci.cpus.begin(), ci.cpus.end());
+  // cpu0's first within each kind; "Data", "Instruction", "Unified" sort as they should.
+  std::stable_sort(out.begin(), out.end(), [](const CacheInfo& a, const CacheInfo& b) {
+    return std::tie(a.level, a.type) < std::tie(b.level, b.type);
+  });
+  return out;
+}
+
+}  // namespace
+
 CpuInfo readCpuInfo(const SysFs& fs) {
   CpuInfo c = parseCpuInfoText(fs.readText("/proc/cpuinfo", 4 * 1024 * 1024).value_or(""));
   const std::string cpu0 = "/sys/devices/system/cpu/cpu0";
@@ -321,45 +373,16 @@ CpuInfo readCpuInfo(const SysFs& fs) {
   c.governor = readTrim(fs, cpu0 + "/cpufreq/scaling_governor");
 
   // Topology from sysfs is more reliable than cpuinfo (ARM has no core id).
-  std::set<std::pair<int, int>> cores;
-  std::set<int> pkgs;
-  int online = 0;
-  for (const std::string& e : fs.list("/sys/devices/system/cpu")) {
-    if (!startsWith(e, "cpu") || e.size() < 4 || !std::isdigit(static_cast<unsigned char>(e[3]))) continue;
-    const std::string topo = "/sys/devices/system/cpu/" + e + "/topology/";
-    auto pkg = fs.readInt(topo + "physical_package_id");
-    auto core = fs.readInt(topo + "core_id");
-    if (!pkg || !core) continue;
-    online++;
-    pkgs.insert(static_cast<int>(*pkg));
-    cores.insert({static_cast<int>(*pkg), static_cast<int>(*core)});
+  const std::vector<LogicalCpu> cpus = readLogicalCpus(fs);
+  for (const LogicalCpu& cpu : cpus) c.maxMhz = std::max(c.maxMhz, cpu.maxMhz);
+  if (fs.exists(cpu0 + "/topology/core_id")) {
+    std::set<int> packages;
+    for (const LogicalCpu& cpu : cpus) packages.insert(cpu.package);
+    c.threads = std::max(c.threads, static_cast<int>(cpus.size()));
+    c.packages = static_cast<int>(packages.size());
+    c.cores = static_cast<int>(groupCores(cpus).size());
   }
-  if (online > 0) {
-    c.threads = std::max(c.threads, online);
-    c.packages = static_cast<int>(pkgs.size());
-    c.cores = static_cast<int>(cores.size());
-  }
-
-  // Caches: cpu0's view, then count distinct instances of each over all CPUs.
-  for (const std::string& idx : fs.list(cpu0 + "/cache")) {
-    if (!startsWith(idx, "index")) continue;
-    const std::string base = cpu0 + "/cache/" + idx + "/";
-    CacheInfo ci;
-    ci.level = static_cast<int>(fs.readInt(base + "level").value_or(0));
-    ci.type = readTrim(fs, base + "type");
-    ci.sizeBytes = parseCacheSize(readTrim(fs, base + "size"));
-    ci.ways = static_cast<int>(fs.readInt(base + "ways_of_associativity").value_or(0));
-    ci.lineSize = static_cast<int>(fs.readInt(base + "coherency_line_size").value_or(0));
-    if (ci.level == 0 || ci.sizeBytes == 0) continue;
-    std::set<std::string> shared;
-    for (const std::string& e : fs.list("/sys/devices/system/cpu")) {
-      if (!startsWith(e, "cpu") || e.size() < 4 || !std::isdigit(static_cast<unsigned char>(e[3]))) continue;
-      auto list = fs.readText("/sys/devices/system/cpu/" + e + "/cache/" + idx + "/shared_cpu_list");
-      if (list) shared.insert(trim(*list));
-    }
-    ci.instances = std::max<int>(1, static_cast<int>(shared.size()));
-    c.caches.push_back(ci);
-  }
+  c.caches = readCaches(fs, cpus);
   return c;
 }
 

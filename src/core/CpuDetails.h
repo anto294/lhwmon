@@ -19,8 +19,9 @@ struct LogicalCpu {
   int index = 0;
   int package = 0;
   int die = 0;
-  int core = 0;       // core_id: unique within a package/die, not contiguous
-  double maxMhz = 0;  // cpuinfo_max_freq (differs per core on hybrid CPUs)
+  int core = 0;        // core_id: not contiguous, and on ARM starting again in each cluster
+  int coreFirst = -1;  // the lowest CPU of its core: the same for its threads, and for no other core; -1 unknown
+  double maxMhz = 0;   // cpuinfo_max_freq (differs per core on hybrid CPUs)
   // Firmware performance ranking (amd-pstate preferred-core ranking or
   // ACPI CPPC highest_perf); higher = faster core. -1 when not exposed.
   int perfRank = -1;
@@ -36,6 +37,7 @@ std::vector<LogicalCpu> readLogicalCpus(const SysFs& fs);
 struct PhysicalCore {
   int package = 0;
   int core = 0;
+  int number = 0;               // its place in the package, from 0: the "Core N" people are shown
   std::vector<size_t> threads;  // positions in the readLogicalCpus() vector
   bool preferred = false;       // among the highest-ranked cores (only when ranks differ)
   std::string coreType;

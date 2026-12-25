@@ -129,3 +129,49 @@ TEST(cpu_sysfs_topology_and_caches) {
   CHECK_EQ(c.caches[1].sizeBytes, uint64_t(32) * 1024 * 1024);
   CHECK_EQ(c.caches[1].instances, 1);
 }
+
+// A hybrid processor: 2 fast cores of two threads, a cluster of 4 small ones.
+TEST(cpu_caches_of_a_hybrid_processor) {
+  test::FakeRoot r;
+  r.put("/proc/cpuinfo", "processor : 0\nmodel name : X\n");
+  const auto cache = [&r](int cpu, int index, int level, const std::string& type, const std::string& size,
+                          const std::string& shared) {
+    const std::string b = "/sys/devices/system/cpu/cpu" + std::to_string(cpu) + "/cache/index" + std::to_string(index);
+    r.put(b + "/level", std::to_string(level));
+    r.put(b + "/type", type);
+    r.put(b + "/size", size);
+    r.put(b + "/shared_cpu_list", shared);
+  };
+  for (int cpu = 0; cpu < 8; cpu++) {
+    const std::string topology = "/sys/devices/system/cpu/cpu" + std::to_string(cpu) + "/topology/";
+    const bool fast = cpu < 4;
+    const std::string own = !fast ? std::to_string(cpu) : cpu < 2 ? "0-1" : "2-3";
+    r.put(topology + "physical_package_id", "0");
+    r.put(topology + "core_id", std::to_string(fast ? cpu / 2 : cpu));
+    r.put(topology + "core_cpus_list", own);
+    cache(cpu, 0, 1, "Data", fast ? "48K" : "32K", own);
+    cache(cpu, 1, 1, "Instruction", fast ? "32K" : "64K", own);
+    cache(cpu, 2, 2, "Unified", fast ? "2048K" : "4096K", fast ? own : "4-7");
+    cache(cpu, 3, 3, "Unified", "24576K", "0-7");
+  }
+  const CpuInfo c = readCpuInfo(SysFs(r.root()));
+  CHECK_EQ(c.cores, 6);
+  CHECK_EQ(c.threads, 8);
+  CHECK_EQ(c.caches.size(), size_t(7));
+  const auto is = [&c](size_t i, int level, const char* type, uint64_t kib, int instances, int sharing) {
+    const CacheInfo& k = c.caches[i];
+    CHECK_EQ(k.level, level);
+    CHECK_EQ(k.type, std::string(type));
+    CHECK_EQ(k.sizeBytes, kib * 1024);
+    CHECK_EQ(k.instances, instances);
+    CHECK_EQ(k.sharing, sharing);
+    CHECK_EQ(k.cpus.size(), static_cast<size_t>(instances * sharing));
+  };
+  is(0, 1, "Data", 48, 2, 2);
+  is(1, 1, "Data", 32, 4, 1);
+  is(2, 1, "Instruction", 32, 2, 2);
+  is(3, 1, "Instruction", 64, 4, 1);
+  is(4, 2, "Unified", 2048, 2, 2);
+  is(5, 2, "Unified", 4096, 1, 4);
+  is(6, 3, "Unified", 24576, 1, 8);
+}

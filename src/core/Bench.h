@@ -80,6 +80,18 @@ bool lzDecompress(const uint8_t* data, size_t size, uint8_t* out, size_t outSize
 // as well as ordinary documents do.
 std::vector<uint8_t> benchText(size_t size, uint64_t seed);
 
+// What each thread of a cache bandwidth test works on.
+struct CacheWork {
+  int cpu = -1;        // the logical CPU to run on; -1 any
+  uint64_t bytes = 0;  // its own buffer
+};
+// One entry for each thread of a test of the cache at `level`: buffers that
+// all together stay in those caches, and that each core's own caches below
+// cannot hold. With a thread for every logical CPU each is given its CPU,
+// as the cores of a hybrid processor need different amounts; those without
+// a cache at that level get none. Empty: no such level.
+std::vector<CacheWork> cacheWork(const std::vector<CacheInfo>& caches, int level, int threads);
+
 // ---- Running ----------------------------------------------------------------
 
 struct BenchConfig {
@@ -136,9 +148,8 @@ class BenchRunner {
   BenchResult runTest(const BenchSpec& spec);
   // `make(i)` runs on thread i before the clock starts: it prepares the
   // thread's data and returns its batch.
-  Measured parallel(int threads, const std::function<Batch(int)>& make);
-  Measured latency(size_t bytes);
-  uint64_t cacheSize(int level, int* sharing) const;
+  Measured parallel(int threads, const std::function<Batch(int)>& make) const;
+  Measured latency(size_t bytes) const;
 
   BenchConfig config_;
   std::vector<const BenchSpec*> queue_;

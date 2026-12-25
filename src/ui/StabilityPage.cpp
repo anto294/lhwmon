@@ -133,14 +133,17 @@ double average(const QVector<double>& values) {
   return n > 0 ? sum / n : qQNaN();
 }
 
-// The L2 (or, failing that, L1d) cache of one core, in bytes; 0 unknown.
+// The L2 (or, failing that, L1d) cache of one core, in bytes; the smallest
+// where they differ; 0 unknown.
 uint64_t coreCache(const lhw::CpuInfo& cpu) {
+  uint64_t size = 0;
   for (int level : {2, 1}) {
     for (const auto& c : cpu.caches) {
-      if (c.level == level && c.type != "Instruction") return c.sizeBytes;
+      if (c.level == level && c.type != "Instruction") size = size == 0 ? c.sizeBytes : std::min(size, c.sizeBytes);
     }
+    if (size > 0) break;
   }
-  return 0;
+  return size;
 }
 
 }  // namespace
@@ -152,15 +155,13 @@ StabilityPage::StabilityPage(ChannelCatalog* catalog, const SystemProfile& profi
     if (profile_.gpuDetails[i].bootVga) break;
   }
   hasThrottleCounters_ = lhw::readThrottleCount(fs_).has_value();
-  // Core by core: the first logical CPU of every physical core.
-  QSet<QString> seen;
-  for (const auto& cpu : profile_.cpus) {
-    const QString key = QStringLiteral("%1:%2:%3").arg(cpu.package).arg(cpu.die).arg(cpu.core);
-    if (seen.contains(key)) continue;
-    seen.insert(key);
-    coreCpus_.push_back(cpu.index);
-    QString name = tr("Core %1").arg(coreCpus_.size());
-    if (!cpu.coreType.empty()) name += QStringLiteral(" (%1)").arg(QString::fromStdString(cpu.coreType));
+  // Core by core: the first logical CPU of every physical core, under the
+  // name the core has on the Processor page.
+  const auto cores = lhw::groupCores(profile_.cpus);
+  for (const auto& core : cores) {
+    coreCpus_.push_back(profile_.cpus[core.threads.front()].index);
+    QString name = physicalCoreName(core, cores.back().package != cores.front().package);
+    if (!core.coreType.empty()) name += QStringLiteral(" (%1)").arg(QString::fromStdString(core.coreType));
     coreLabels_ << name;
   }
   addTab(QStringLiteral("test"), tr("Test"), buildTest());

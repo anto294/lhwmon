@@ -82,6 +82,12 @@ std::vector<LogicalCpu> readLogicalCpus(const SysFs& fs) {
     c.package = static_cast<int>(fs.readInt(dir + "/topology/physical_package_id").value_or(0));
     c.die = static_cast<int>(fs.readInt(dir + "/topology/die_id").value_or(0));
     c.core = static_cast<int>(fs.readInt(dir + "/topology/core_id").value_or(c.index));
+    for (const char* list : {"/topology/core_cpus_list", "/topology/thread_siblings_list"}) {
+      const std::vector<int> threads = parseCpuList(fs.readText(dir + list).value_or(""));
+      if (threads.empty()) continue;
+      c.coreFirst = threads.front();
+      break;
+    }
     c.maxMhz = khzToMhz(fs.readInt(dir + "/cpufreq/cpuinfo_max_freq"));
     auto rank = fs.readInt(dir + "/cpufreq/amd_pstate_prefcore_ranking");
     if (!rank) rank = fs.readInt(dir + "/acpi_cppc/highest_perf");
@@ -100,7 +106,7 @@ std::vector<PhysicalCore> groupCores(const std::vector<LogicalCpu>& cpus) {
   std::map<std::tuple<int, int, int>, PhysicalCore> byKey;
   for (size_t i = 0; i < cpus.size(); i++) {
     const LogicalCpu& c = cpus[i];
-    PhysicalCore& pc = byKey[{c.package, c.die, c.core}];
+    PhysicalCore& pc = byKey[{c.package, c.die, c.coreFirst >= 0 ? c.coreFirst : c.core}];
     pc.package = c.package;
     pc.core = c.core;
     pc.threads.push_back(i);
@@ -108,7 +114,10 @@ std::vector<PhysicalCore> groupCores(const std::vector<LogicalCpu>& cpus) {
   }
   std::vector<PhysicalCore> out;
   out.reserve(byKey.size());
-  for (auto& kv : byKey) out.push_back(std::move(kv.second));
+  for (auto& kv : byKey) {
+    kv.second.number = out.empty() || out.back().package != kv.second.package ? 0 : out.back().number + 1;
+    out.push_back(std::move(kv.second));
+  }
 
   // Preferred cores: highest firmware rank, only meaningful when ranks differ.
   int lo = -1, hi = -1;
@@ -136,7 +145,10 @@ CpuPower readCpuPower(const SysFs& fs) {
   p.epp = readTrim(fs, freq + "energy_performance_preference");
   p.epps = words(readTrim(fs, freq + "energy_performance_available_preferences"));
   p.hwMinMhz = khzToMhz(fs.readInt(freq + "cpuinfo_min_freq"));
-  p.hwMaxMhz = khzToMhz(fs.readInt(freq + "cpuinfo_max_freq"));
+  // The fastest core's: cpu0 is one of the slow ones on most ARM boards.
+  for (const std::string& e : fs.list(kCpuDir))
+    if (isCpuEntry(e))
+      p.hwMaxMhz = std::max(p.hwMaxMhz, khzToMhz(fs.readInt(kCpuDir + "/" + e + "/cpufreq/cpuinfo_max_freq")));
   p.scalingMinMhz = khzToMhz(fs.readInt(freq + "scaling_min_freq"));
   p.scalingMaxMhz = khzToMhz(fs.readInt(freq + "scaling_max_freq"));
   p.baseMhz = khzToMhz(fs.readInt(freq + "base_frequency"));

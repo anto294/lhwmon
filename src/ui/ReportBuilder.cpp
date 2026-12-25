@@ -357,9 +357,13 @@ lhw::ReportSection ReportBuilder::processor() const {
   threads.num("cpu", tr("CPU")).num("core", tr("Core")).col("type", tr("Type")).num("max", tr("Highest clock"));
   const bool live = s_ != nullptr;
   if (live) threads.num("clock", tr("Clock")).num("load", tr("Load"));
+  // The numbers the Processor page shows, not the kernel's.
+  std::vector<int> core(p_.cpus.size(), 0);
+  for (const auto& pc : lhw::groupCores(p_.cpus))
+    for (const size_t t : pc.threads) core[t] = pc.number;
   for (size_t i = 0; i < p_.cpus.size(); i++) {
     const auto& t = p_.cpus[i];
-    QStringList row{QString::number(t.index), QString::number(t.core), q(t.coreType),
+    QStringList row{QString::number(t.index), QString::number(core[i]), q(t.coreType),
                     t.maxMhz > 0 ? fmt::mhz(t.maxMhz) : QString()};
     if (live) {
       const double mhz = i < static_cast<size_t>(s_->cpuMhz.size()) ? s_->cpuMhz[static_cast<int>(i)] : qQNaN();

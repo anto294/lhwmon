@@ -67,3 +67,6 @@ struct SystemProfile {
 
   static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds);
 };
+
+// "Core 3", or "S1 · Core 3" with several sockets: the same on every page.
+QString physicalCoreName(const lhw::PhysicalCore& core, bool severalSockets);

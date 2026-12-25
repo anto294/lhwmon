@@ -1,5 +1,6 @@
 #include "Bench.h"
 
+#include <sched.h>
 #include <sys/mman.h>
 #if defined(__aarch64__)
 #include <sys/auxv.h>
@@ -14,6 +15,7 @@
 #include <locale>
 #include <memory>
 #include <sstream>
+#include <system_error>
 
 #if defined(__x86_64__) || defined(__i386__)
 #include <immintrin.h>
@@ -716,7 +718,7 @@ void BenchRunner::run() {
   finished_ = true;
 }
 
-BenchRunner::Measured BenchRunner::parallel(int threads, const std::function<Batch(int)>& make) {
+BenchRunner::Measured BenchRunner::parallel(int threads, const std::function<Batch(int)>& make) const {
   std::atomic<int> ready{0};
   std::atomic<bool> go{false};
   Clock::time_point t0, deadline;
@@ -725,31 +727,37 @@ BenchRunner::Measured BenchRunner::parallel(int threads, const std::function<Bat
   std::vector<char> ok(static_cast<size_t>(threads), 1);
   std::vector<std::thread> pool;
   pool.reserve(static_cast<size_t>(threads));
-  for (int i = 0; i < threads; i++) {
-    pool.emplace_back([&, i] {
-      const auto k = static_cast<size_t>(i);
-      Batch batch = make(i);
-      ready++;
-      while (!go.load(std::memory_order_acquire)) std::this_thread::yield();
-      if (!batch) {
+  const auto body = [&](int i) {
+    const auto k = static_cast<size_t>(i);
+    Batch batch = make(i);
+    ready++;
+    while (!go.load(std::memory_order_acquire)) std::this_thread::yield();
+    if (!batch) {
+      ok[k] = 0;
+      ends[k] = t0;
+      return;
+    }
+    uint64_t done = 0;
+    Clock::time_point now;
+    do {
+      const uint64_t u = batch();
+      if (u == 0) {
         ok[k] = 0;
-        ends[k] = t0;
-        return;
+        break;
       }
-      uint64_t done = 0;
-      Clock::time_point now;
-      do {
-        const uint64_t u = batch();
-        if (u == 0) {
-          ok[k] = 0;
-          break;
-        }
-        done += u;
-        now = Clock::now();
-      } while (now < deadline && !cancel_.load(std::memory_order_relaxed));
-      units[k] = done;
-      ends[k] = Clock::now();
-    });
+      done += u;
+      now = Clock::now();
+    } while (now < deadline && !cancel_.load(std::memory_order_relaxed));
+    units[k] = done;
+    ends[k] = Clock::now();
+  };
+  try {
+    for (int i = 0; i < threads; i++) pool.emplace_back(body, i);
+  } catch (const std::system_error&) {  // a limit on processes: no figure, rather than one of fewer threads
+    deadline = Clock::now();
+    go.store(true, std::memory_order_release);
+    for (auto& t : pool) t.join();
+    return {};
   }
   while (ready.load() < threads) std::this_thread::sleep_for(std::chrono::milliseconds(1));
   t0 = Clock::now();
@@ -772,7 +780,7 @@ BenchRunner::Measured BenchRunner::parallel(int threads, const std::function<Bat
 // Random reads, each depending on the one before: one cache line per node,
 // all nodes in a single random cycle (Sattolo's shuffle), so the processor
 // can neither prefetch nor overlap them.
-BenchRunner::Measured BenchRunner::latency(size_t bytes) {
+BenchRunner::Measured BenchRunner::latency(size_t bytes) const {
   return parallel(1, [this, bytes](int) -> Batch {
     constexpr size_t kLine = 64;
     const size_t nodes = std::max<size_t>(bytes / kLine, 16);
@@ -806,17 +814,85 @@ BenchRunner::Measured BenchRunner::latency(size_t bytes) {
   });
 }
 
-// Bytes of the cache at `level` (data or unified) and how many of the
-// threads share one copy of it; 0 when the level is unknown.
-uint64_t BenchRunner::cacheSize(int level, int* sharing) const {
-  for (const auto& c : config_.caches) {
-    if (c.level != level || c.type == "Instruction" || c.sizeBytes == 0) continue;
-    const int instances = std::max(c.instances, 1);
-    *sharing = std::max(1, (threads_ + instances - 1) / instances);
-    return c.sizeBytes;
+namespace {
+
+// The data (or unified) caches at one level: one kind on most processors,
+// one for each kind of core on the hybrid ones.
+std::vector<const CacheInfo*> dataCaches(const std::vector<CacheInfo>& caches, int level) {
+  std::vector<const CacheInfo*> out;
+  for (const CacheInfo& c : caches)
+    if (c.level == level && c.type != "Instruction" && c.sizeBytes > 0) out.push_back(&c);
+  return out;
+}
+
+uint64_t smallestCache(const std::vector<CacheInfo>& caches, int level) {
+  uint64_t size = 0;
+  for (const CacheInfo* c : dataCaches(caches, level)) size = size == 0 ? c->sizeBytes : std::min(size, c->sizeBytes);
+  return size;
+}
+
+uint64_t largestCache(const std::vector<CacheInfo>& caches, int level) {
+  uint64_t size = 0;
+  for (const CacheInfo* c : dataCaches(caches, level)) size = std::max(size, c->sizeBytes);
+  return size;
+}
+
+// False (and any CPU) when the system does not allow it.
+bool runOn(int cpu) {
+  if (cpu < 0 || cpu >= CPU_SETSIZE) return false;
+  cpu_set_t set;
+  CPU_ZERO(&set);
+  CPU_SET(static_cast<size_t>(cpu), &set);
+  return ::sched_setaffinity(0, sizeof set, &set) == 0;
+}
+
+// Half of a thread's share of the cache, so that everybody's data fit with
+// room to spare; more where its share of the level below would hold that
+// much, or the test would measure that one (Intel, since the 12th
+// generation, has less L3 than L2 for each thread). Caches that keep no copy
+// of the level below, as those, hold both shares together.
+uint64_t threadBytes(uint64_t share, uint64_t below) {
+  const uint64_t bytes = std::max(share / 2, std::min(below + below / 2, share + below));
+  return std::max<uint64_t>(bytes / 256 * 256, 4096);
+}
+
+}  // namespace
+
+std::vector<CacheWork> cacheWork(const std::vector<CacheInfo>& caches, int level, int threads) {
+  const auto here = dataCaches(caches, level);
+  if (here.empty() || threads <= 0) return {};
+  const auto share = [](const CacheInfo& c) { return c.sizeBytes / static_cast<uint64_t>(std::max(c.sharing, 1)); };
+
+  // Every logical CPU has a first level cache, so that one lists them all.
+  size_t every = 0;
+  for (const CacheInfo* c : dataCaches(caches, 1)) every += c->cpus.size();
+  if (every > 0 && static_cast<size_t>(threads) == every) {
+    std::vector<CacheWork> out;
+    for (const CacheInfo* c : here) {
+      for (const int cpu : c->cpus) {
+        uint64_t below = 0;
+        for (const CacheInfo* b : dataCaches(caches, level - 1))
+          if (std::binary_search(b->cpus.begin(), b->cpus.end(), cpu)) below = share(*b);
+        out.push_back({cpu, threadBytes(share(*c), below)});
+      }
+    }
+    std::sort(out.begin(), out.end(), [](const CacheWork& a, const CacheWork& b) { return a.cpu < b.cpu; });
+    return out;
   }
-  *sharing = 1;
-  return 0;
+
+  // Fewer threads than CPUs: the system spreads them, nobody knows where.
+  const auto threadShare = [threads](const std::vector<const CacheInfo*>& kinds, bool smallest) {
+    int instances = 0;
+    uint64_t size = 0;
+    for (const CacheInfo* c : kinds) {
+      instances += std::max(c->instances, 1);
+      size = size == 0 ? c->sizeBytes : smallest ? std::min(size, c->sizeBytes) : std::max(size, c->sizeBytes);
+    }
+    return kinds.empty() ? uint64_t{0}
+                         : size / static_cast<uint64_t>(std::max(1, (threads + instances - 1) / instances));
+  };
+  const uint64_t bytes = threadBytes(threadShare(here, true), threadShare(dataCaches(caches, level - 1), false));
+  return std::vector<CacheWork>(static_cast<size_t>(threads), CacheWork{-1, bytes});
 }
 
 BenchResult BenchRunner::runTest(const BenchSpec& spec) {
@@ -861,30 +937,36 @@ BenchResult BenchRunner::runTest(const BenchSpec& spec) {
     if (m.ok && m.perSecond > 0) r.value = 1e9 / m.perSecond;
   } else if (spec.group == BenchGroup::Cache) {
     const int level = id[7] - '0';  // "cache.lN."
-    int sharing = 1;
-    uint64_t size = cacheSize(level, &sharing);
-    if (size == 0 && level == 1) size = 32 << 10;
-    if (size == 0 && level == 2) size = 256 << 10;
-    if (size == 0) return r;  // no such level: no result
+    std::vector<CacheInfo> caches = config_.caches;
+    if (level <= 2 && dataCaches(caches, level).empty()) {  // the least any processor has
+      CacheInfo least;
+      least.level = level;
+      least.sizeBytes = level == 1 ? 32 << 10 : 256 << 10;
+      least.instances = threads_;
+      caches.push_back(least);
+    }
     if (id.find("latency") != std::string::npos) {
-      // Half the level, minus what the level below already holds.
-      int below = 1;
-      const uint64_t lower = level > 1 ? cacheSize(level - 1, &below) : 0;
-      const uint64_t bytes = std::max<uint64_t>(size / 2, lower * 2);
+      const uint64_t size = smallestCache(caches, level);
+      if (size == 0) return r;  // no such level: no result
+      // Half the level, or more than what the level below holds. On a hybrid
+      // processor the thread may be on either kind of core: right for both.
+      const uint64_t bytes = std::max<uint64_t>(size / 2, largestCache(caches, level - 1) * 2);
       m = latency(static_cast<size_t>(bytes));
       r.workingSet = bytes;
       if (m.ok && m.perSecond > 0) r.value = 1e9 / m.perSecond;
     } else {
-      const size_t bytes =
-          std::max<size_t>(static_cast<size_t>(size / 2 / static_cast<uint64_t>(sharing)) / 256 * 256, 4096);
-      const size_t words = bytes / sizeof(uint64_t);
-      // Enough passes for a batch of a few hundred microseconds.
-      const size_t passes = std::max<size_t>(1, (size_t{2} << 20) / bytes);
-      m = parallel(n, [&](int) -> Batch {
-        auto buffer = std::make_shared<Buffer>(allocate(bytes));
+      const std::vector<CacheWork> work = cacheWork(caches, level, n);
+      if (work.empty()) return r;
+      m = parallel(static_cast<int>(work.size()), [&work](int i) -> Batch {
+        const CacheWork& mine = work[static_cast<size_t>(i)];
+        if (mine.cpu >= 0) runOn(mine.cpu);
+        const size_t words = static_cast<size_t>(mine.bytes) / sizeof(uint64_t);
+        auto buffer = std::make_shared<Buffer>(allocate(words * sizeof(uint64_t)));
         if (!*buffer) return nullptr;
         auto* w = reinterpret_cast<uint64_t*>(buffer->get());
         fillKernel(w, words, 1);
+        // Enough passes for a batch of a few hundred microseconds.
+        const size_t passes = std::max<size_t>(1, (size_t{2} << 20) / static_cast<size_t>(mine.bytes));
         return [buffer, w, words, passes] {
           uint64_t sum = 0;
           for (size_t p = 0; p < passes; p++) {
@@ -897,7 +979,7 @@ BenchResult BenchRunner::runTest(const BenchSpec& spec) {
           return sum == words * passes ? words * sizeof(uint64_t) * passes : 0;
         };
       });
-      r.workingSet = bytes;
+      for (const CacheWork& w : work) r.workingSet = std::max(r.workingSet, w.bytes);
       r.perThread = true;
       if (m.ok) r.value = m.perSecond / 1e9;
     }

@@ -54,6 +54,8 @@ struct CacheInfo {
   int instances = 0;  // how many separate caches of this kind (per core, per CCX, ...)
   int ways = 0;
   int lineSize = 0;
+  int sharing = 0;        // logical CPUs on each one (the most, if they differ); 0 unknown
+  std::vector<int> cpus;  // the logical CPUs that have it: not all of them, on a hybrid processor
 };
 
 struct CpuInfo {
@@ -67,7 +69,7 @@ struct CpuInfo {
   double minMhz = 0, maxMhz = 0, baseMhz = 0;
   std::string scalingDriver, governor;
   std::vector<std::string> flags;
-  std::vector<CacheInfo> caches;  // L1d, L1i, L2, L3 ...
+  std::vector<CacheInfo> caches;  // L1d, L1i, L2, L3 ...; one for each size, where cores differ
   std::string bugs;
   // ARM: what the device tree / cpuinfo "Model" line calls the machine
   // ("Raspberry Pi 4 Model B Rev 1.4"); empty on PCs.

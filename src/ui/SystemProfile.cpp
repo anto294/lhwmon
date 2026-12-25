@@ -1,5 +1,6 @@
 #include "SystemProfile.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QStandardPaths>
@@ -92,4 +93,9 @@ QString SystemProfile::machineKey() const {
   if (machine.isEmpty()) machine = QStringLiteral("default");
   machine.replace(QLatin1Char('/'), QLatin1Char('_'));
   return machine;
+}
+
+QString physicalCoreName(const lhw::PhysicalCore& core, bool severalSockets) {
+  return severalSockets ? QCoreApplication::translate("CoreGrid", "S%1 · Core %2").arg(core.package).arg(core.number)
+                        : QCoreApplication::translate("CoreGrid", "Core %1").arg(core.number);
 }

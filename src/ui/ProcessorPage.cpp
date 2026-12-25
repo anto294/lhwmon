@@ -88,15 +88,7 @@ QRectF CoreGrid::tileRect(int i, int width) const {
 }
 
 QString CoreGrid::coreLabel(int i) const {
-  // Sequential per package ("Core 0..5"), with the socket when there are several.
-  const lhw::PhysicalCore& pc = cores_[static_cast<size_t>(i)];
-  int n = 0;
-  bool multi = false;
-  for (int k = 0; k < i; k++) {
-    if (cores_[static_cast<size_t>(k)].package == pc.package) n++;
-  }
-  for (const auto& c : cores_) multi = multi || c.package != cores_.front().package;
-  return multi ? tr("S%1 · Core %2").arg(pc.package).arg(n) : tr("Core %1").arg(n);
+  return physicalCoreName(cores_[static_cast<size_t>(i)], cores_.back().package != cores_.front().package);
 }
 
 void CoreGrid::paintEvent(QPaintEvent*) {

@@ -81,6 +81,47 @@ TEST(logical_cpus_equal_ranks_and_hybrid) {
   CHECK(groupCores({}).empty());
 }
 
+// ARM boards: core_id starts again in each cluster, so that only the list of
+// a core's threads tells cpu0 from cpu4 (here an RK3588: 4 small, 4 big).
+TEST(logical_cpus_same_core_ids_in_two_clusters) {
+  test::FakeRoot r;
+  for (int i = 0; i < 8; i++) {
+    addCpu(r, i, i % 4);
+    r.put(kCpu + "/cpu" + std::to_string(i) + "/topology/core_cpus_list", std::to_string(i));
+    r.put(kCpu + "/cpu" + std::to_string(i) + "/cpufreq/cpuinfo_max_freq", i < 4 ? "1800000" : "2400000");
+  }
+  const SysFs fs(r.root());
+  const auto cpus = readLogicalCpus(fs);
+  const auto cores = groupCores(cpus);
+  CHECK_EQ(cores.size(), size_t(8));
+  for (size_t i = 0; i < cores.size(); i++) {
+    CHECK_EQ(cores[i].number, static_cast<int>(i));
+    CHECK_EQ(cores[i].threads.size(), size_t(1));
+    CHECK_EQ(cpus[cores[i].threads[0]].index, static_cast<int>(i));
+  }
+  // cpu0 is a slow one: the range is the whole processor's.
+  CHECK_NEAR(readCpuPower(fs).hwMaxMhz, 2400, 1e-9);
+}
+
+TEST(logical_cpus_two_sockets) {
+  test::FakeRoot r;
+  // cpu0..3: one thread of each core of both sockets; cpu4..7 the others.
+  for (int i = 0; i < 8; i++) {
+    addCpu(r, i, i % 4 / 2, -1, true, i % 2);
+    const int first = i % 4;
+    r.put(kCpu + "/cpu" + std::to_string(i) + "/topology/thread_siblings_list",
+          std::to_string(first) + "," + std::to_string(first + 4));
+  }
+  const auto cores = groupCores(readLogicalCpus(SysFs(r.root())));
+  CHECK_EQ(cores.size(), size_t(4));
+  CHECK_EQ(cores[0].package, 0);
+  CHECK_EQ(cores[1].package, 0);
+  CHECK_EQ(cores[1].number, 1);
+  CHECK_EQ(cores[2].package, 1);
+  CHECK_EQ(cores[2].number, 0);  // each socket counts its own
+  CHECK_EQ(cores[3].threads.size(), size_t(2));
+}
+
 TEST(cpu_power_amd_pstate) {
   test::FakeRoot r;
   const std::string f = kCpu + "/cpu0/cpufreq/";
