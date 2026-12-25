@@ -446,15 +446,27 @@ QWidget* StabilityPage::buildTest() {
   memoryPct_->setToolTip(
       tr("Share of the memory free when the test starts, of the system and of the graphics card. More finds more "
          "faults; too much makes the system swap."));
+  // Up to 0.8.1 the limit was saved whether chosen or not, for both of them at
+  // first: 95 there is what every processor started from.
+  standardLimit_ = static_cast<int>(lhw::stressTemperatureLimit(profile_.cpu));
+  const int saved = st.value(QStringLiteral("stability/limit"), 95).toInt();
   limit_ = new QSpinBox;
+  limit_->setObjectName(QStringLiteral("CpuLimit"));
   limit_->setRange(60, 110);
   limit_->setSuffix(QStringLiteral(" °C"));
-  limit_->setValue(std::clamp(st.value(QStringLiteral("stability/limit"), 95).toInt(), 60, 110));
-  limit_->setToolTip(tr("The test stops by itself when the processor gets this hot."));
+  limit_->setValue(std::clamp(
+      st.value(QStringLiteral("stability/cpuLimit"), saved == 95 ? standardLimit_ : saved).toInt(), 60, 110));
+  QString limitTip = tr("The test stops by itself when the processor gets this hot.");
+  if (standardLimit_ > 95)
+    limitTip +=
+        QLatin1Char(' ') + tr("This one is made to work at %1 °C under full load: it speeds up until it is there.")
+                               .arg(standardLimit_ - 5);
+  limit_->setToolTip(limitTip);
   gpuLimit_ = new QSpinBox;
+  gpuLimit_->setObjectName(QStringLiteral("GpuLimit"));
   gpuLimit_->setRange(60, 110);
   gpuLimit_->setSuffix(QStringLiteral(" °C"));
-  gpuLimit_->setValue(std::clamp(st.value(QStringLiteral("stability/gpuLimit"), limit_->value()).toInt(), 60, 110));
+  gpuLimit_->setValue(std::clamp(st.value(QStringLiteral("stability/gpuLimit"), saved).toInt(), 60, 110));
   gpuLimit_->setToolTip(tr("The test stops by itself when the graphics card gets this hot."));
   stopOnError_ = new QCheckBox(tr("Stop at the first error"));
   stopOnError_->setChecked(st.value(QStringLiteral("stability/stopOnError"), true).toBool());
@@ -1270,7 +1282,13 @@ void StabilityPage::saveSettings() const {
   st.setValue(QStringLiteral("stability/duration"), durationBox_->currentData());
   st.setValue(QStringLiteral("stability/threads"), threads_->value());
   st.setValue(QStringLiteral("stability/memoryPct"), memoryPct_->value());
-  st.setValue(QStringLiteral("stability/limit"), limit_->value());
+  // Only another choice is saved: what is right for this processor may not
+  // be for the next.
+  if (limit_->value() == standardLimit_)
+    st.remove(QStringLiteral("stability/cpuLimit"));
+  else
+    st.setValue(QStringLiteral("stability/cpuLimit"), limit_->value());
+  st.remove(QStringLiteral("stability/limit"));
   st.setValue(QStringLiteral("stability/gpuLimit"), gpuLimit_->value());
   st.setValue(QStringLiteral("stability/stopOnError"), stopOnError_->isChecked());
   st.setValue(QStringLiteral("stability/responsive"), responsive_->isChecked());

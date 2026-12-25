@@ -1,3 +1,5 @@
+#include <QSpinBox>
+
 #include "Channels.h"
 #include "SensorPrefs.h"
 #include "StabilityPage.h"
@@ -56,4 +58,56 @@ TEST(stability_incomplete_is_no_pass) {
     test::waitFor([&] { return t.result >= 0; }, 200);
   }
   CHECK_EQ(t.result, 2);
+}
+
+// A limit nobody chose follows the processor; one somebody did, never. The
+// graphics card's has nothing to do with either.
+TEST(stability_limit_follows_the_processor) {
+  const auto limits = [](const char* cpuinfo) {
+    Machine m;
+    m.root.put("/proc/cpuinfo", cpuinfo);
+    const SystemProfile profile = SystemProfile::read(m.fs, lhw::IdDatabase(), lhw::IdDatabase());
+    SensorPrefs prefs(QStringLiteral("test"));
+    ChannelCatalog catalog(profile, m.chips, &prefs);
+    StabilityPage page(&catalog, profile, m.fs);
+    // Any other choice on the page saves them all.
+    page.setPreset(QStringLiteral("memory"));
+    page.findChild<QSpinBox*>(QStringLiteral("GpuLimit"))->setValue(94);
+    page.findChild<QSpinBox*>(QStringLiteral("GpuLimit"))->setValue(95);
+    return std::pair(page.findChild<QSpinBox*>(QStringLiteral("CpuLimit"))->value(),
+                     page.findChild<QSpinBox*>(QStringLiteral("GpuLimit"))->value());
+  };
+  const char* ryzen5000 =
+      "processor\t: 0\nvendor_id\t: AuthenticAMD\ncpu family\t: 25\nmodel\t\t: 33\n"
+      "model name\t: AMD Ryzen 5 5600X 6-Core Processor\n";
+  const char* ryzen7000 =
+      "processor\t: 0\nvendor_id\t: AuthenticAMD\ncpu family\t: 25\nmodel\t\t: 97\n"
+      "model name\t: AMD Ryzen 9 7950X 16-Core Processor\n";
+  const auto saved = [](const char* key) { return QSettings().value(QLatin1String(key)); };
+
+  test::clearSettings();
+  CHECK(limits(ryzen5000) == std::pair(95, 95));
+  CHECK(!saved("stability/cpuLimit").isValid());
+  // The same settings after a new processor.
+  CHECK(limits(ryzen7000) == std::pair(100, 95));
+
+  // Saved by 0.8.1 without anybody choosing it.
+  test::clearSettings();
+  QSettings().setValue(QStringLiteral("stability/limit"), 95);
+  CHECK(limits(ryzen7000) == std::pair(100, 95));
+  CHECK(!saved("stability/limit").isValid());
+
+  // Chosen with 0.8.1.
+  test::clearSettings();
+  QSettings().setValue(QStringLiteral("stability/limit"), 85);
+  CHECK(limits(ryzen7000) == std::pair(85, 95));
+  CHECK_EQ(saved("stability/cpuLimit").toInt(), 85);
+  CHECK(limits(ryzen7000) == std::pair(85, 95));
+
+  // Chosen now, though it is what other processors start from.
+  test::clearSettings();
+  QSettings().setValue(QStringLiteral("stability/cpuLimit"), 95);
+  CHECK(limits(ryzen7000) == std::pair(95, 95));
+  CHECK(limits(ryzen7000) == std::pair(95, 95));
+  test::clearSettings();
 }

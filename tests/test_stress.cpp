@@ -6,6 +6,7 @@
 
 #include "Stress.h"
 #include "SysFs.h"
+#include "SystemInfo.h"
 #include "TestSupport.h"
 
 using namespace lhw;
@@ -109,6 +110,32 @@ TEST(throttle_detector_clock_drop_and_recovery) {
   CHECK(all[1].kind == ThrottleEvent::Kind::Recovered);
   CHECK_EQ(d.drops(), 1);
   CHECK_NEAR(d.lowestMhz(), 3800, 0.01);
+}
+
+TEST(stress_limit_of_each_processor) {
+  const auto limit = [](const char* vendor, int family, int modelNumber, const char* model) {
+    lhw::CpuInfo cpu;
+    cpu.vendor = vendor;
+    cpu.family = family;
+    cpu.modelNumber = modelNumber;
+    cpu.model = model;
+    return lhw::stressTemperatureLimit(cpu);
+  };
+  const char* amd = "AuthenticAMD";
+  // Under full load they are at 95 °C by design, their laptop versions at 100.
+  CHECK_EQ(limit(amd, 25, 97, "AMD Ryzen 9 7950X 16-Core Processor"), 100.0);
+  CHECK_EQ(limit(amd, 26, 68, "AMD Ryzen 7 9700X 8-Core Processor"), 100.0);
+  CHECK_EQ(limit(amd, 26, 68, "AMD Ryzen 7 9800X3D 8-Core Processor"), 100.0);
+  CHECK_EQ(limit(amd, 25, 97, "AMD Ryzen 9 7945HX with Radeon Graphics"), 105.0);
+  CHECK_EQ(limit(amd, 26, 68, "AMD Ryzen 9 9955HX 16-Core Processor"), 105.0);
+  // These stop at 89.
+  CHECK_EQ(limit(amd, 25, 97, "AMD Ryzen 7 7800X3D 8-Core Processor"), 95.0);
+  CHECK_EQ(limit(amd, 25, 97, "AMD Ryzen 9 7945HX3D with Radeon Graphics"), 95.0);
+  // Everything else as before.
+  CHECK_EQ(limit(amd, 25, 33, "AMD Ryzen 9 5950X 16-Core Processor"), 95.0);
+  CHECK_EQ(limit(amd, 25, 116, "AMD Ryzen 7 7840U w/ Radeon 780M Graphics"), 95.0);
+  CHECK_EQ(limit("GenuineIntel", 6, 183, "Intel(R) Core(TM) i9-14900K"), 95.0);
+  CHECK_EQ(lhw::stressTemperatureLimit(lhw::CpuInfo()), 95.0);
 }
 
 TEST(throttle_detector_counters) {
