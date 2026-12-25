@@ -107,14 +107,12 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
 DiskSample verifyDiskScratch(const DiskTarget& target, const DiskPages& written,
                              const std::atomic<bool>* cancel = nullptr);
 
-// The mounted file system (index into `filesystems`) holding `path`: the
-// one with the longest mount point that is a prefix of it; -1 if none.
-int filesystemOf(const std::vector<MountedFs>& filesystems, const std::string& path);
-// The same for the folder `path` really is, now: links are followed ("/home"
-// can lead to another drive) and every mount counts, so that a folder on a
-// network share, in memory or on a pool of drives is on none of them. -1
-// too when there is no such folder.
-int filesystemHolding(const SysFs& fs, const std::vector<MountedFs>& filesystems, const std::string& path);
+// Whether the folder `path` is on that drive (Volume and MountedFs count them
+// the same way), really and now: links are followed ("/home" can lead to
+// another drive) and every mount counts, so that a folder on a network share,
+// in memory or on a pool of drives is on none. One on a RAID is on each of
+// its drives.
+bool folderOnDrive(const SysFs& fs, const std::vector<MountedFs>& filesystems, const std::string& path, size_t drive);
 // Space the scratch file may take: what the user may still write, less a
 // margin (1 GiB or 5 % of the file system, the larger), never more than
 // `wanted`. 0 when it does not fit.

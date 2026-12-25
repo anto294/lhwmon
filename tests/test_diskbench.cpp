@@ -106,17 +106,6 @@ TEST(diskbench_names_and_space) {
                           "../sda", "sda/..", "zram0", "nvme0n", "vd", "sdabcd"})
     CHECK(!priv::validBlockDiskName(bad));
 
-  std::vector<MountedFs> fss(3);
-  fss[0].mountpoints = {"/"};
-  fss[1].mountpoints = {"/home"};
-  fss[2].mountpoints = {"/mnt/data", "/srv"};
-  CHECK_EQ(filesystemOf(fss, "/home/user"), 1);
-  CHECK_EQ(filesystemOf(fss, "/home"), 1);
-  CHECK_EQ(filesystemOf(fss, "/homework"), 0);
-  CHECK_EQ(filesystemOf(fss, "/srv/www"), 2);
-  CHECK_EQ(filesystemOf(fss, "/etc"), 0);
-  CHECK_EQ(filesystemOf({fss[1]}, "/etc"), -1);
-
   FsUsage u;
   u.total = uint64_t{100} << 30;
   u.available = uint64_t{50} << 30;
@@ -133,33 +122,46 @@ TEST(diskbench_names_and_space) {
 // Where a folder really is decides which drive the write tests write to.
 TEST(diskbench_folder_really_on_the_drive) {
   test::FakeRoot r;
-  std::vector<MountedFs> fss(2);
+  std::vector<MountedFs> fss(4);
+  fss[0].drive = 0;
   fss[0].mountpoints = {"/", "/mnt/other subvolume"};
+  fss[1].drive = 1;
   fss[1].mountpoints = {"/var/home"};
+  fss[2].drive = 2;  // a RAID of two drives
+  fss[2].mountpoints = {"/mnt/raid"};
+  fss[3] = fss[2];
+  fss[3].drive = 3;
+  fss[3].repeated = true;
   r.put("/proc/self/mounts",
         "/dev/nvme0n1p2 / btrfs rw 0 0\n"
         "/dev/nvme0n1p2 /mnt/other\\040subvolume btrfs rw 0 0\n"
         "/dev/sda1 /var/home ext4 rw 0 0\n"
+        "/dev/md0 /mnt/raid ext4 rw 0 0\n"
         "nas:/export /mnt/nas nfs4 rw 0 0\n"
         "tmpfs /tmp tmpfs rw 0 0\n");
-  r.mkdir("/var/home/user");
+  for (const char* folder : {"/var/home/user", "/var/homework", "/mnt/nas/folder", "/mnt/other subvolume/x",
+                             "/mnt/raid/x", "/tmp/x", "/srv"})
+    r.mkdir(folder);
   r.link("/home", "/var/home");
-  r.mkdir("/mnt/nas/folder");
-  r.mkdir("/mnt/other subvolume/x");
-  r.mkdir("/tmp/x");
-  r.mkdir("/srv");
   const SysFs fs(r.root());
-  CHECK_EQ(filesystemHolding(fs, fss, "/srv"), 0);
-  CHECK_EQ(filesystemHolding(fs, fss, "/"), 0);
-  CHECK_EQ(filesystemHolding(fs, fss, "/mnt/other subvolume/x"), 0);
-  CHECK_EQ(filesystemHolding(fs, fss, "/home/user"), 1);  // a link, to the other drive
-  CHECK_EQ(filesystemHolding(fs, fss, "/mnt/nas/folder"), -1);
-  CHECK_EQ(filesystemHolding(fs, fss, "/tmp/x"), -1);
-  CHECK_EQ(filesystemHolding(fs, fss, "/missing"), -1);
+  const auto drives = [&](const std::string& folder) {
+    std::string on;
+    for (size_t d = 0; d < 4; d++)
+      if (folderOnDrive(fs, fss, folder, d)) on += std::to_string(d);
+    return on;
+  };
+  CHECK_EQ(drives("/srv"), std::string("0"));
+  CHECK_EQ(drives("/"), std::string("0"));
+  CHECK_EQ(drives("/mnt/other subvolume/x"), std::string("0"));
+  CHECK_EQ(drives("/var/homework"), std::string("0"));
+  CHECK_EQ(drives("/home/user"), std::string("1"));  // a link, to the other drive
+  CHECK_EQ(drives("/mnt/raid/x"), std::string("23"));
+  CHECK_EQ(drives("/mnt/nas/folder"), std::string());
+  CHECK_EQ(drives("/tmp/x"), std::string());
+  CHECK_EQ(drives("/missing"), std::string());
   // Unmounted meanwhile: the folder is on the drive of the root now.
-  std::filesystem::remove(r.root() + "/proc/self/mounts");
   r.put("/proc/self/mounts", "/dev/nvme0n1p2 / btrfs rw 0 0\n");
-  CHECK_EQ(filesystemHolding(fs, fss, "/var/home/user"), 0);
+  CHECK_EQ(drives("/var/home/user"), std::string("0"));
 }
 
 TEST(diskbench_reads_on_a_file) {

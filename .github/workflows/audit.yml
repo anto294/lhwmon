@@ -242,7 +242,7 @@ jobs:
               printf 'HEAD /api/v1/sensors?x=1 HTTP/1.0\r\nAuthorization: Basic dTowMTIzNDU2Nzg5YWJjZGVm\r\n\r\n' > corpus/head
               printf '[::1]:9100' > corpus/addr ;;
             fuzz_helper)
-              printf 'hello 3\npwm hwmon0 1 200\npwm-mode hwmon0 1 1\nrestore hwmon0 1\nrapl\nmsr 0 0x611\nnvme-health nvme0\nata-smart sda\ndisk-read sda seq-read 100 0\nrestore-all\nping\nquit\n' > corpus/session ;;
+              printf 'hello 4\npwm hwmon0 1 200\npwm-mode hwmon0 1 1\npwm-mode hwmon0 2 1\npwm hwmon0 2 50\nrestore hwmon0 1\nrapl\nmsr 0 0x611\nnvme-health nvme0\nata-smart sda\ndisk-read sda seq-read 100 0\nrestore-all\nping\nquit\n' > corpus/session ;;
             fuzz_text)
               printf '\x000-3,8,10-11' > corpus/cpulist
               printf '\x03NAME="Arch Linux"\nID=arch\n' > corpus/osrelease

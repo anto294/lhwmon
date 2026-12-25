@@ -412,45 +412,25 @@ DiskSample verifyDiskScratch(const DiskTarget& target, const DiskPages& written,
   return out;
 }
 
-int filesystemOf(const std::vector<MountedFs>& filesystems, const std::string& path) {
-  int best = -1;
-  size_t bestLength = 0;
-  for (size_t i = 0; i < filesystems.size(); i++) {
-    for (const std::string& mp : filesystems[i].mountpoints) {
-      const bool inside = mp == "/" || path == mp ||
-                          (path.size() > mp.size() && path.compare(0, mp.size(), mp) == 0 && path[mp.size()] == '/');
-      if (inside && (best < 0 || mp.size() > bestLength)) {
-        best = static_cast<int>(i);
-        bestLength = mp.size();
-      }
-    }
-  }
-  return best;
-}
-
-int filesystemHolding(const SysFs& fs, const std::vector<MountedFs>& filesystems, const std::string& path) {
+bool folderOnDrive(const SysFs& fs, const std::vector<MountedFs>& filesystems, const std::string& path, size_t drive) {
   std::error_code ec;
-  std::string real = std::filesystem::canonical(fs.resolve(path), ec).string();
-  if (ec) return -1;
+  std::string at = std::filesystem::canonical(fs.resolve(path), ec).string();
+  if (ec) return false;
   if (!fs.root().empty()) {
     const std::string root = std::filesystem::canonical(fs.root(), ec).string();
-    if (ec || (real != root && !startsWith(real, root + "/"))) return -1;
-    real = real == root ? "/" : real.substr(root.size());
+    if (ec || (at != root && !startsWith(at, root + "/"))) return false;
+    at = at == root ? "/" : at.substr(root.size());
   }
-  const std::set<std::string> mounted = mountPoints(fs);
-  if (mounted.empty()) return filesystemOf(filesystems, real);
   // The mount point it is under: the first one met going up.
-  std::string mountpoint = real;
-  while (mounted.count(mountpoint) == 0) {
-    const size_t slash = mountpoint.rfind('/');
-    if (slash == std::string::npos || mountpoint == "/") return -1;
-    mountpoint = slash == 0 ? "/" : mountpoint.substr(0, slash);
+  const std::set<std::string> mounted = mountPoints(fs);
+  while (mounted.count(at) == 0) {
+    const size_t slash = at.rfind('/');
+    if (slash == std::string::npos || at == "/") return false;
+    at = slash == 0 ? "/" : at.substr(0, slash);
   }
-  for (size_t i = 0; i < filesystems.size(); i++) {
-    const auto& at = filesystems[i].mountpoints;
-    if (std::find(at.begin(), at.end(), mountpoint) != at.end()) return static_cast<int>(i);
-  }
-  return -1;
+  return std::any_of(filesystems.begin(), filesystems.end(), [&at, drive](const MountedFs& f) {
+    return f.drive == drive && std::find(f.mountpoints.begin(), f.mountpoints.end(), at) != f.mountpoints.end();
+  });
 }
 
 uint64_t diskScratchSize(const FsUsage& usage, uint64_t wanted) {

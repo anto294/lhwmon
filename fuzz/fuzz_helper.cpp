@@ -1,7 +1,9 @@
 // The root helper's request lines, as a compromised app could send them.
-// The executor runs against a synthetic tree in a temp dir (one hwmon fan
-// channel, one RAPL zone), so nothing on the machine is touched; every line
-// must come back as exactly one answer line starting with "ok" or "err".
+// The executor runs against a synthetic tree in a temp dir (two hwmon fan
+// channels, one without an automatic mode, one RAPL zone), so nothing on the
+// machine is touched; every line must come back as exactly one answer line
+// starting with "ok" or "err", and at the end both fans must be as they were,
+// whatever was asked.
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -32,6 +34,7 @@ extern "C" int LLVMFuzzerInitialize(int*, char***) {
   put("/sys/class/hwmon/hwmon0/name", "nct6775\n");
   put("/sys/class/hwmon/hwmon0/pwm1", "128\n");
   put("/sys/class/hwmon/hwmon0/pwm1_enable", "5\n");
+  put("/sys/class/hwmon/hwmon0/pwm2", "100\n");
   put("/sys/class/powercap/intel-rapl:0/energy_uj", "123456\n");
   return 0;
 }
@@ -49,7 +52,13 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     if (executor.quitRequested()) break;
     start = end + 1;
   }
+  const lhw::SysFs fs(g_root);
+  const auto asFound = [&fs] {
+    return fs.readInt("/sys/class/hwmon/hwmon0/pwm1_enable") == 5 && fs.readInt("/sys/class/hwmon/hwmon0/pwm2") == 100;
+  };
+  executor.rescue();  // as if it had crashed here
+  if (!asFound()) std::abort();
   executor.restoreAll();
-  if (executor.controlling()) std::abort();
+  if (executor.controlling() || !asFound()) std::abort();
   return 0;
 }

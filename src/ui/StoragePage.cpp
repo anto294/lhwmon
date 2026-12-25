@@ -423,12 +423,14 @@ QWidget* StoragePage::buildOverview() {
       sep->setStyleSheet(QStringLiteral("background: %1;").arg(c.border.name()));
       g.card->body()->addWidget(sep);
       g.card->body()->addLayout(fsGrid);
-    } else if (d.transport != "Optical") {
-      g.card->body()->addWidget(label(lhw::SysFs::inFlatpak()
-                                          ? tr("Mounted file systems and free space are not visible from the "
-                                               "Flatpak sandbox.")
-                                          : tr("No file system of this drive is mounted."),
-                                      c.faint));
+    } else {
+      delete fsGrid;  // nothing mounted: it has no parent to go with
+      if (d.transport != "Optical")
+        g.card->body()->addWidget(label(lhw::SysFs::inFlatpak()
+                                            ? tr("Mounted file systems and free space are not visible from the "
+                                                 "Flatpak sandbox.")
+                                            : tr("No file system of this drive is mounted."),
+                                        c.faint));
     }
     g.card->setNote(QStringLiteral("<span style='color:%1'>■</span> %2 &nbsp; <span style='color:%3'>■</span> %4")
                         .arg(c.accent.name(), tr("read"), c.pink.name(), tr("write")));
