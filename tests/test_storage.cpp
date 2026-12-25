@@ -258,6 +258,52 @@ TEST(storage_drives) {
   CHECK(!readFsUsage(fs, "/no/such/dir").has_value());
 }
 
+// An NVMe drive that may have several controllers: the kernel lists each path
+// too, hidden, and the drive hangs off its subsystem, not off a controller.
+TEST(storage_nvme_with_several_paths) {
+  test::FakeRoot r;
+  const std::string pci = "/sys/devices/pci0000:00/0000:00:1d.0/0000:03:00.0";
+  const std::string ctrl = pci + "/nvme/nvme1";
+  const std::string subsystem = "/sys/devices/virtual/nvme-subsystem/nvme-subsys1";
+  r.put(pci + "/vendor", "0x144d");
+  r.put(pci + "/device", "0xa80a");
+  r.put(pci + "/class", "0x010802");
+  r.put(ctrl + "/model", "SAMSUNG MZVL21T0HCLR   ");
+  r.put(ctrl + "/serial", "S64ANS0T123456");
+  r.put(ctrl + "/firmware_rev", "GXA7601Q");
+  r.link(ctrl + "/device", pci);
+  r.put(ctrl + "/hwmon2/temp1_input", "41850");
+  r.link("/sys/class/nvme/nvme1", ctrl);
+  r.link(subsystem + "/nvme1", ctrl);
+  r.put(subsystem + "/nvme1n1/size", "2000409264");
+  r.put(subsystem + "/nvme1n1/hidden", "0");
+  r.link(subsystem + "/nvme1n1/device", subsystem);
+  r.link("/sys/block/nvme1n1", subsystem + "/nvme1n1");
+  r.put(ctrl + "/nvme1c1n1/size", "2000409264");
+  r.put(ctrl + "/nvme1c1n1/hidden", "1");
+  r.link(ctrl + "/nvme1c1n1/device", ctrl);
+  r.link("/sys/block/nvme1c1n1", ctrl + "/nvme1c1n1");
+
+  const SysFs fs(r.root());
+  const auto drives = readDrives(fs);
+  CHECK_EQ(drives.size(), size_t(1));
+  CHECK_EQ(drives[0].name, std::string("nvme1n1"));
+  CHECK_EQ(drives[0].controller, std::string("nvme1"));
+  CHECK_EQ(drives[0].serial, std::string("S64ANS0T123456"));
+  CHECK_EQ(drives[0].model, std::string("SAMSUNG MZVL21T0HCLR"));
+  CHECK_EQ(drives[0].pci.slot, std::string("0000:03:00.0"));
+  CHECK_NEAR(readDriveTemperature(fs, drives[0]), 41.85, 1e-9);
+  CHECK_EQ(readDisks(fs).size(), size_t(1));
+}
+
+TEST(storage_mount_points_now) {
+  test::FakeRoot r;
+  r.put("/proc/self/mounts", "/dev/sda1 / ext4 rw 0 0\n/dev/sdb1 /run/media/disk\\040one vfat rw 0 0\n");
+  const auto mounted = mountPoints(SysFs(r.root()));
+  CHECK_EQ(mounted.size(), size_t(2));
+  CHECK_EQ(mounted.count("/run/media/disk one"), size_t(1));
+}
+
 TEST(smart_nvme_health) {
   std::vector<uint8_t> p(512, 0);
   p[0] = 0;

@@ -122,6 +122,10 @@ bool isVirtualBlockDevice(const std::string& name) {
   return false;
 }
 
+bool isHiddenBlockDevice(const SysFs& fs, const std::string& name) {
+  return fs.readInt("/sys/block/" + name + "/hidden").value_or(0) == 1;
+}
+
 std::string diskTransport(const SysFs& fs, const std::string& name) {
   const std::string target = fs.linkTarget("/sys/block/" + name);
   if (startsWith(name, "nvme")) return "NVMe";
@@ -136,7 +140,7 @@ std::string diskTransport(const SysFs& fs, const std::string& name) {
 std::vector<DiskInfo> readDisks(const SysFs& fs) {
   std::vector<DiskInfo> out;
   for (const std::string& name : fs.list("/sys/block")) {
-    if (isVirtualBlockDevice(name)) continue;
+    if (isVirtualBlockDevice(name) || isHiddenBlockDevice(fs, name)) continue;
     const std::string b = "/sys/block/" + name;
     DiskInfo d;
     d.name = name;

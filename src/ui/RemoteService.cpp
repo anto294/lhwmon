@@ -91,7 +91,8 @@ bool RemoteService::start(const lhw::ListenAddress& address, const std::string& 
 
 void RemoteService::stop() { server_.stop(); }
 
-MetricSet RemoteService::metrics(const SystemProfile& p, const std::vector<lhw::Chip>& chips, const Snapshot& s) {
+MetricSet RemoteService::metrics(const SystemProfile& p, const std::vector<lhw::Chip>& chips, const Snapshot& s,
+                                 std::vector<bool>* connected) {
   MetricSet m;
   m.add("lhwmon_info", "The machine and the lhwmon version serving it; always 1.", 1,
         {{"version", LHWMON_VERSION},
@@ -145,7 +146,11 @@ MetricSet RemoteService::metrics(const SystemProfile& p, const std::vector<lhw::
       const int i = flat++;
       if (sensor.ignoredByProfile || i >= s.sensors.size()) continue;
       // Inputs with nothing wired to them, as the Sensors page leaves out.
-      if (i < s.rawSensors.size() && !lhw::looksConnected(sensor.kind, s.rawSensors[i])) continue;
+      if (i < s.rawSensors.size() && !lhw::looksConnected(sensor.kind, s.rawSensors[i])) {
+        if (!connected || !(*connected)[static_cast<size_t>(i)]) continue;
+      } else if (connected) {
+        (*connected)[static_cast<size_t>(i)] = true;
+      }
       const char* help = nullptr;
       double scale = 1;
       bool counter = false;
@@ -255,7 +260,8 @@ MetricSet RemoteService::metrics(const SystemProfile& p, const std::vector<lhw::
 
 void RemoteService::update(const Snapshot& s) {
   if (catalog_) catalog_->update(s);
-  const MetricSet m = metrics(profile_, sampler_->chips(), s);
+  connected_.resize(static_cast<size_t>(s.sensors.size()), false);
+  const MetricSet m = metrics(profile_, sampler_->chips(), s, &connected_);
   std::string prometheus = lhw::renderPrometheus(m.families());
   std::string json = lhw::renderMetricsJson(m.families(), s.msecsSinceEpoch);
 

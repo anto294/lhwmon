@@ -59,7 +59,7 @@ class ChannelCatalog : public QObject {
 
  signals:
   void appeared();
-  void namesChanged();  // names, groups or hidden flags
+  void namesChanged();  // names, groups, decimals or hidden flags
 
  private:
   void build(const SystemProfile& profile);

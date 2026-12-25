@@ -62,6 +62,9 @@ std::vector<DiskInfo> readDisks(const SysFs& fs);
 // True for /sys/block entries that are not drives: loop, ram, zram,
 // device-mapper, md RAID and network block devices.
 bool isVirtualBlockDevice(const std::string& name);
+// One path to an NVMe drive that has several controllers ("nvme0c0n1"): the
+// drive itself is there too, under its own name.
+bool isHiddenBlockDevice(const SysFs& fs, const std::string& name);
 // How a block device is attached: "NVMe", "SATA", "USB", "MMC", "Virtual",
 // "Optical" or "" (SCSI, SAS and the like).
 std::string diskTransport(const SysFs& fs, const std::string& name);

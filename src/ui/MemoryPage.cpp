@@ -411,6 +411,9 @@ void MemoryPage::onSnapshot(const Snapshot& s) {
         memorySensors_.size() > 1
             ? tr("Hottest of %1 · coolest %2").arg(memorySensors_.size()).arg(fmt::temperature(cold, 1))
             : tr("Max %1").arg(fmt::temperature(hottest_.max(), 1)));
+  } else if (!memorySensors_.empty()) {
+    tempCard_->setValue(QStringLiteral("—"));  // not the last one they gave
+    tempCard_->setValueColor(theme::colors().faint);
   }
   for (int i = 0; i < moduleTemps_.size(); i++) {
     const int idx = moduleSensor_[static_cast<size_t>(i)];

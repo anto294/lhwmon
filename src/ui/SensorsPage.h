@@ -63,6 +63,9 @@ class SensorModel : public QAbstractItemModel {
  signals:
   // Emitted once, after the first snapshot decided which channels are connected.
   void activityKnown();
+  // One that had nothing to show then has now: a fan that started, a card
+  // that woke up. `chipIsNew`: the first of its chip.
+  void sensorAppeared(const QModelIndex& chip, bool chipIsNew);
 
  private:
   struct Row {
@@ -79,7 +82,8 @@ class SensorModel : public QAbstractItemModel {
   const SensorPrefs* prefs_;
   std::vector<int> chipStart_;  // flat index of each chip's first sensor
   std::vector<lhw::Series> series_;
-  std::vector<bool> active_;
+  std::vector<bool> active_;     // has something to show
+  std::vector<bool> mayAppear_;  // not yet, but could: watched
   std::vector<Group> groups_;
   lhw::SensorSettings applied_;  // corrections behind the current statistics
   bool activityDecided_ = false;

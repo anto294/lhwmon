@@ -420,8 +420,9 @@ std::vector<Route> parseDefaultRoutes4(const std::string& text) {
     std::string iface, dest, gw, flags, refcnt, use, metric, mask;
     if (!(in >> iface >> dest >> gw >> flags >> refcnt >> use >> metric >> mask)) continue;
     const unsigned long f = std::strtoul(flags.c_str(), nullptr, 16);
-    if ((f & 0x1U) == 0 || std::strtoul(dest.c_str(), nullptr, 16) != 0 || std::strtoul(mask.c_str(), nullptr, 16) != 0)
-      continue;
+    // Up, and not a reject route ("unreachable default", which some VPNs leave as a safety net).
+    if ((f & 0x1U) == 0 || (f & 0x200U) != 0) continue;
+    if (std::strtoul(dest.c_str(), nullptr, 16) != 0 || std::strtoul(mask.c_str(), nullptr, 16) != 0) continue;
     Route r;
     r.iface = iface;
     // The kernel prints the address as a host-order number: its bytes in

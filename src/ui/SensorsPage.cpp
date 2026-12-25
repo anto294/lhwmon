@@ -125,6 +125,7 @@ SensorModel::SensorModel(const std::vector<lhw::Chip>& chips, const SensorPrefs*
   }
   series_.assign(static_cast<size_t>(flat), lhw::Series(120));
   active_.assign(static_cast<size_t>(flat), true);
+  mayAppear_.assign(static_cast<size_t>(flat), false);
   applied_ = prefs_->settings();
   build();
 }
@@ -164,22 +165,29 @@ void SensorModel::refreshValues() {
 }
 
 void SensorModel::update(const Snapshot& s) {
+  std::vector<int> appeared;
+  size_t chip = 0;
   for (size_t i = 0; i < series_.size(); i++) {
     const int fi = static_cast<int>(i);
+    while (chip + 1 < chips_.size() && chipStart_[chip + 1] <= fi) chip++;
     const double v = fi < s.sensors.size() ? s.sensors[fi] : qQNaN();
     series_[i].push(v);
+    if (activityDecided_ && !mayAppear_[i]) continue;
+    // Decided on the reading the chip reports: a correction must not make
+    // an unconnected input look connected.
+    const double raw = fi < s.rawSensors.size() ? s.rawSensors[fi] : v;
+    const lhw::Sensor& sensor = chips_[chip].sensors[static_cast<size_t>(fi - chipStart_[chip])];
+    const bool connected = std::isfinite(raw) && lhw::looksConnected(sensor.kind, raw);
     if (!activityDecided_) {
-      // Decided on the reading the chip reports: a correction must not make
-      // an unconnected input look connected.
-      const double raw = fi < s.rawSensors.size() ? s.rawSensors[fi] : v;
-      const lhw::Sensor* sensor = [&]() -> const lhw::Sensor* {
-        for (size_t ci = chips_.size(); ci-- > 0;) {
-          if (chipStart_[ci] <= fi) return &chips_[ci].sensors[static_cast<size_t>(fi - chipStart_[ci])];
-        }
-        return nullptr;
-      }();
       // Inputs the board profile marks as not wired count as unused.
-      active_[i] = std::isfinite(raw) && sensor && !sensor->ignoredByProfile && lhw::looksConnected(sensor->kind, raw);
+      active_[i] = connected && !sensor.ignoredByProfile;
+      // A fan that stands still and a device that sleeps may start later. A
+      // temperature that cannot be true is an input with nothing on it,
+      // whatever it drifts to.
+      mayAppear_[i] = !connected && !sensor.ignoredByProfile &&
+                      !(sensor.kind == lhw::SensorKind::Temperature && std::isfinite(raw));
+    } else if (connected) {
+      appeared.push_back(fi);
     }
   }
   for (int gi = 0; gi < static_cast<int>(groups_.size()); gi++) {
@@ -191,6 +199,17 @@ void SensorModel::update(const Snapshot& s) {
   if (!activityDecided_) {
     activityDecided_ = true;
     emit activityKnown();
+  }
+  for (const int fi : appeared) {
+    const auto shown = [this](const Row& r) { return bool(active_[static_cast<size_t>(r.flat)]); };
+    for (int gi = 0; gi < static_cast<int>(groups_.size()); gi++) {
+      const auto& rows = groups_[gi].rows;
+      if (std::none_of(rows.begin(), rows.end(), [fi](const Row& r) { return r.flat == fi; })) continue;
+      const bool chipIsNew = std::none_of(rows.begin(), rows.end(), shown);
+      active_[static_cast<size_t>(fi)] = true;
+      mayAppear_[static_cast<size_t>(fi)] = false;
+      emit sensorAppeared(index(gi, 0), chipIsNew);
+    }
   }
 }
 
@@ -736,6 +755,10 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   connect(model_, &SensorModel::activityKnown, this, [this] {
     filter_->invalidate();
     expandAll();
+  });
+  connect(model_, &SensorModel::sensorAppeared, this, [this](const QModelIndex& chip, bool chipIsNew) {
+    filter_->invalidate();
+    if (chipIsNew) view_->expand(filter_->mapFromSource(chip));  // the others stay as they were left
   });
   connect(view_, &QTreeView::customContextMenuRequested, this, &SensorsPage::showMenu);
   connect(view_, &QTreeView::doubleClicked, this, [this](const QModelIndex& idx) {

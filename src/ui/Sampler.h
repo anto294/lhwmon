@@ -210,6 +210,14 @@ class Sampler : public QObject {
   std::vector<lhw::NetInterface> nets_;
   std::vector<lhw::NetRateMeter> netMeters_;
   std::unique_ptr<lhw::Nl80211> nl80211_;
+  // The wired ones' link modes, asked again only when the link changes:
+  // asking wakes up an adapter that sleeps because nothing is plugged in.
+  struct AskedModes {
+    bool asked = false, up = false;
+    uint64_t changes = 0;
+    std::optional<lhw::LinkModes> modes;
+  };
+  std::vector<AskedModes> netModes_;
   std::vector<std::string> pciSlots_;
   std::vector<lhw::UsbDevice> usb_;
   std::vector<std::string> usbEntries_;     // /sys/bus/usb/devices when usb_ was read

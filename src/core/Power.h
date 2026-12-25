@@ -58,6 +58,12 @@ PowerSupply readPowerSupply(const SysFs& fs, const std::string& name);
 // peripherals; absent batteries (an empty second bay) are left out.
 std::vector<PowerSupply> readPowerSupplies(const SysFs& fs);
 
+// The computer's own batteries as one: some laptops have two (one built in,
+// one that can be taken out) and drain them one after the other, so that
+// either may be resting while the other works. Charge, energy and power are
+// their sum; nullopt when there is none.
+std::optional<PowerSupply> computerBattery(const std::vector<PowerSupply>& supplies);
+
 // "s2idle [deep]" -> selected "deep", options {"s2idle", "deep"}.
 struct Choices {
   std::string selected;

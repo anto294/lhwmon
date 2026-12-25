@@ -15,6 +15,56 @@ TEST(power_choices) {
   CHECK(parseChoices("").options.empty());
 }
 
+TEST(power_two_batteries_as_one) {
+  const auto battery = [](const char* name, const char* status, double now, double full, double watts) {
+    PowerSupply p;
+    p.name = name;
+    p.type = "Battery";
+    p.status = status;
+    p.energyNow = now;
+    p.energyFull = full;
+    p.energyDesign = full + 2;
+    p.powerW = watts;
+    p.capacity = 100 * now / full;
+    return p;
+  };
+  // The one that can be taken out works, the built-in one rests.
+  const PowerSupply inside = battery("BAT0", "Not charging", 20, 24, 0);
+  const PowerSupply outside = battery("BAT1", "Discharging", 10, 48, 12);
+  PowerSupply mouse = battery("hidpp_battery_0", "Discharging", 1, 1, 0.1);
+  mouse.scope = "Device";
+  PowerSupply adapter;
+  adapter.type = "Mains";
+  adapter.online = 0;
+  auto all = computerBattery({inside, outside, adapter, mouse});
+  CHECK(all.has_value());
+  CHECK(all->discharging());
+  CHECK_NEAR(all->powerW, 12, 1e-9);
+  CHECK_NEAR(all->energyNow, 30, 1e-9);
+  CHECK_NEAR(all->capacity, 100 * 30 / 72.0, 1e-9);
+  CHECK_NEAR(all->remainingSeconds(), 30 / 12.0 * 3600, 1e-6);
+  // Charging, one full already; then both.
+  all = computerBattery({battery("BAT0", "Full", 24, 24, 0), battery("BAT1", "Charging", 28, 48, 20)});
+  CHECK(all->charging());
+  CHECK_NEAR(all->remainingSeconds(), 3600, 1e-6);
+  all = computerBattery({battery("BAT0", "Full", 24, 24, 0), battery("BAT1", "Full", 48, 48, 0)});
+  CHECK_EQ(all->status, std::string("Full"));
+  CHECK_NEAR(all->capacity, 100, 1e-9);
+  // Without energies the charges are averaged, and no time is made up.
+  PowerSupply a = battery("BAT0", "Discharging", 1, 1, 5), b = a;
+  a.energyNow = a.energyFull = kNaN;
+  a.capacity = 40;
+  b.capacity = 80;
+  all = computerBattery({a, b});
+  CHECK_NEAR(all->capacity, 60, 1e-9);
+  CHECK_NEAR(all->powerW, 10, 1e-9);
+  CHECK(!std::isfinite(all->remainingSeconds()));
+  // One battery is itself, untouched; none is none.
+  a.timeToEmpty = 1234;
+  CHECK_NEAR(computerBattery({mouse, a})->remainingSeconds(), 1234, 1e-9);
+  CHECK(!computerBattery({mouse, adapter}).has_value());
+}
+
 TEST(power_energy_battery) {
   test::FakeRoot r;
   const std::string d = "/sys/class/power_supply/BAT0/";

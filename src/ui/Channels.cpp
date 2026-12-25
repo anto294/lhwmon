@@ -135,6 +135,7 @@ void ChannelCatalog::refreshNames() {
         if (q(s.id) != ch.id) continue;
         ch.name = q(settings.sensorName(s));
         ch.group = q(settings.chipName(chip));
+        ch.decimals = settings.sensor(s.id).decimals.value_or(fmt::sensorDecimals(s.kind));
         ch.hidden = settings.sensor(s.id).hidden || settings.chip(chip.id).hidden;
       }
     }
