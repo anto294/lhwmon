@@ -12,6 +12,7 @@
 #include <QPainterPath>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -352,6 +353,10 @@ FansPage::FansPage(FanManager* fans, Privileges* privileges, QWidget* parent)
     const auto& sources = fans_->temperatureSources();
     for (int i = 0; i < sources.size() && i + 1 < source_->count(); i++) source_->setItemText(i + 1, sources[i].label);
   });
+  connect(fans_, &FanManager::grew, this, [this] {
+    addFans();
+    setExpert(expert_);  // the Tuning tab has something to tune
+  });
   connect(privileges_, &Privileges::stateChanged, this, &FansPage::refresh);
   connect(fans_, &FanManager::calibrationFinished, this, [this](int channel, bool ok, const QString& message) {
     if (channel == channel_->currentIndex()) {
@@ -361,8 +366,28 @@ FansPage::FansPage(FanManager* fans, Privileges* privileges, QWidget* parent)
       loadEditor();
     }
   });
+  addFans();
   updateTemperatureUnit();
   refresh();
+}
+
+void FansPage::addFans() {
+  const auto& chans = fans_->channels();
+  const bool wasLoading = loading_;
+  loading_ = true;
+  for (qsizetype i = cards_.size(); i < chans.size(); i++) {
+    auto* card = new FanCard;
+    cards_.push_back(card);
+    cardGrid_->addWidget(card);
+    const QSignalBlocker block(channel_);
+    channel_->addItem(QStringLiteral("%1 · %2").arg(chans[i].name, chans[i].chip));
+  }
+  // The first entry is the processor.
+  const auto& sources = fans_->temperatureSources();
+  for (qsizetype i = source_->count() - 1; i < sources.size(); i++) source_->addItem(sources[i].label, sources[i].id);
+  noFans_->setVisible(chans.isEmpty());
+  loading_ = wasLoading;
+  loadEditor();
 }
 
 QWidget* FansPage::buildOverview() {
@@ -422,16 +447,10 @@ QWidget* FansPage::buildOverview() {
   v->addWidget(profileCard);
 
   cardGrid_ = new ResponsiveGrid(230, 4);
-  for (int i = 0; i < fans_->channels().size(); i++) {
-    auto* card = new FanCard;
-    cards_.push_back(card);
-    cardGrid_->addWidget(card);
-  }
   v->addWidget(cardGrid_);
   noFans_ =
       muted(tr("No controllable fan outputs found. Fan control needs a hardware monitoring driver that "
                "exposes pwm outputs (for many motherboards: nct6775, it87)."));
-  noFans_->setVisible(fans_->channels().isEmpty());
   v->addWidget(noFans_);
   return page;
 }
@@ -445,7 +464,6 @@ QWidget* FansPage::buildTuning() {
 
   auto* top = new QHBoxLayout;
   channel_ = new QComboBox;
-  for (const auto& ch : fans_->channels()) channel_->addItem(QStringLiteral("%1 · %2").arg(ch.name, ch.chip));
   channel_->setMinimumWidth(280);
   top->addWidget(channel_);
   top->addSpacing(12);
@@ -489,7 +507,6 @@ QWidget* FansPage::buildTuning() {
   curveCard->setNote(tr("double-click adds a point · right-click removes"));
   source_ = new QComboBox;
   source_->addItem(tr("CPU package (automatic)"), QString());
-  for (const auto& s : fans_->temperatureSources()) source_->addItem(s.label, s.id);
   auto* sr = new QHBoxLayout;
   sr->addWidget(muted(tr("Follows")));
   sr->addWidget(source_, 1);

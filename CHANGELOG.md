@@ -11,6 +11,13 @@ Notable changes to lhwmon, release by release. Format loosely follows
   Linux can drive (ThinkPad, Dell, HP, Acer, Framework, GPD, OneXPlayer and
   others). They were on the Fans page, but no profile changed them.
 - Sensors: the power of AMD graphics cards that only give it as an average.
+- Devices plugged in while lhwmon runs appear by themselves, on every page and
+  in `--serve`: drives and their file systems, sensors, fan controllers,
+  network adapters, PCI devices and monitors, and the sensors of a driver
+  loaded meanwhile. They keep the names, corrections and fan settings they
+  had, and leave when they are unplugged. Before, lhwmon had to be started
+  again (it still has to for an external graphics card, and for the details
+  of the memory modules after their driver is loaded).
 
 ### Changed
 
@@ -75,6 +82,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
   where they are part of something else (the firmware's boot entries, network
   interfaces and sensors named after an address, encrypted volumes), and so are
   user names, disk labels and the names of wireless devices.
+- Graphs, recording and the compact panel: a sensor chosen there is no longer
+  forgotten when lhwmon runs for a while without its device. The settings of
+  a fan controller that is not plugged in are kept too.
 - Network: an adapter with no cable is left asleep; lhwmon woke it up at every
   reading. A default route that only refuses traffic is not shown as the way
   to the internet.

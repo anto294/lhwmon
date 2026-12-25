@@ -5,8 +5,85 @@
 #include <QFile>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <algorithm>
+#include <iterator>
 
 #include "ProcStats.h"
+
+namespace {
+
+// "Intel Corporation Ethernet Controller I225-V".
+std::string pciName(const lhw::IdDatabase& ids, const lhw::PciAddress& pci) {
+  const std::string vendor = ids.vendor(pci.vendor), device = ids.device(pci.vendor, pci.device);
+  return vendor.empty() || device.empty() ? vendor + device : vendor + ' ' + device;
+}
+
+bool samePciFunction(const lhw::PciAddress& a, const lhw::PciAddress& b) {
+  return a.slot == b.slot && a.vendor == b.vendor && a.device == b.device;
+}
+
+}  // namespace
+
+StorageLists readStorage(const lhw::SysFs& fs, const PciNames& names, const std::vector<lhw::Drive>& known) {
+  StorageLists out;
+  out.disks = lhw::readDisks(fs);
+  out.drives = lhw::readDrives(fs);
+  for (auto& d : out.drives) {
+    if (d.pci.vendor == 0) continue;
+    const auto before =
+        std::find_if(known.begin(), known.end(), [&d](const lhw::Drive& k) { return samePciFunction(k.pci, d.pci); });
+    d.controllerName = before != known.end() ? before->controllerName : pciName(names(), d.pci);
+  }
+  out.filesystems = lhw::mountedFilesystems(out.drives);
+  return out;
+}
+
+NetworkLists readNetworks(const lhw::SysFs& fs, const PciNames& names, const std::vector<lhw::NetInterface>& known) {
+  NetworkLists out;
+  out.networks = lhw::readNetInterfaces(fs, true);
+  std::copy_if(out.networks.begin(), out.networks.end(), std::back_inserter(out.nics),
+               [](const lhw::NetInterface& n) { return n.physical; });
+  for (auto& n : out.networks) {
+    const auto before = std::find_if(known.begin(), known.end(), [&n](const lhw::NetInterface& k) {
+      return k.name == n.name && k.ifindex == n.ifindex && k.driver == n.driver && samePciFunction(k.pci, n.pci);
+    });
+    if (before != known.end()) {
+      n.deviceName = before->deviceName;
+      n.driverVersion = before->driverVersion;
+      n.firmware = before->firmware;
+      continue;
+    }
+    if (n.pci.vendor != 0) {
+      n.deviceName = pciName(names(), n.pci);
+    } else if (!n.usbProductName.empty()) {
+      n.deviceName = n.usbManufacturer.empty() || n.usbProductName.rfind(n.usbManufacturer, 0) == 0
+                         ? n.usbProductName
+                         : n.usbManufacturer + ' ' + n.usbProductName;
+    }
+    if (n.physical && fs.root().empty()) {
+      if (auto d = lhw::readDriverInfo(n.name)) {
+        n.driverVersion = d->version;
+        n.firmware = d->firmware;
+      }
+    }
+  }
+  return out;
+}
+
+void SystemProfile::apply(const DeviceChanges& changes) {
+  if (changes.superIo) superIo = *changes.superIo;
+  if (changes.storage) {
+    disks = changes.storage->disks;
+    drives = changes.storage->drives;
+    filesystems = changes.storage->filesystems;
+  }
+  if (changes.networks) {
+    nics = changes.networks->nics;
+    networks = changes.networks->networks;
+  }
+  if (changes.pciDevices) pciDevices = *changes.pciDevices;
+  if (changes.monitors) monitors = *changes.monitors;
+}
 
 SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds) {
   SystemProfile p;
@@ -21,36 +98,11 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.gpus = lhw::readGpus(fs, pciIds);
   for (const auto& g : p.gpus) p.gpuDetails.push_back(lhw::readGpuDetails(fs, g));
   p.monitors = lhw::readMonitors(fs);
-  p.disks = lhw::readDisks(fs);
-  p.drives = lhw::readDrives(fs);
-  for (auto& d : p.drives) {
-    if (d.pci.vendor == 0) continue;
-    const std::string vendor = pciIds.vendor(d.pci.vendor), device = pciIds.device(d.pci.vendor, d.pci.device);
-    d.controllerName = vendor;
-    if (!vendor.empty() && !device.empty()) d.controllerName += ' ';
-    d.controllerName += device;
-  }
-  p.filesystems = lhw::mountedFilesystems(p.drives);
-  p.nics = lhw::readNetInterfaces(fs);
-  p.networks = lhw::readNetInterfaces(fs, true);
-  for (auto& n : p.networks) {
-    if (n.pci.vendor != 0) {
-      const std::string vendor = pciIds.vendor(n.pci.vendor), device = pciIds.device(n.pci.vendor, n.pci.device);
-      n.deviceName = vendor;
-      if (!vendor.empty() && !device.empty()) n.deviceName += ' ';
-      n.deviceName += device;
-    } else if (!n.usbProductName.empty()) {
-      n.deviceName = n.usbManufacturer.empty() || n.usbProductName.rfind(n.usbManufacturer, 0) == 0
-                         ? n.usbProductName
-                         : n.usbManufacturer + ' ' + n.usbProductName;
-    }
-    if (n.physical && fs.root().empty()) {
-      if (auto d = lhw::readDriverInfo(n.name)) {
-        n.driverVersion = d->version;
-        n.firmware = d->firmware;
-      }
-    }
-  }
+  const PciNames names = [&pciIds]() -> const lhw::IdDatabase& { return pciIds; };
+  DeviceChanges devices;
+  devices.storage = readStorage(fs, names);
+  devices.networks = readNetworks(fs, names);
+  p.apply(devices);
   p.pciDevices = lhw::readPciDevices(fs, pciIds);
   p.usbDevices = lhw::readUsbDevices(fs, usbIds);
   if (auto m = lhw::readMemInfo(fs)) p.memTotal = m->total;

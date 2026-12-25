@@ -25,8 +25,12 @@ struct Channel {
   int decimals = 1;
   bool zeroBased = false;  // the scale starts at 0 (speeds, power, traffic)
   std::function<double(const Snapshot&)> read;
-  bool seen = false;    // has had a valid value since start
-  bool hidden = false;  // hidden on the Sensors page
+  std::function<bool(const Snapshot&)> there = {};  // whether its device is plugged in; none: it always is
+  bool seen = false;                                // has had a valid value since start
+  bool hidden = false;                              // hidden on the Sensors page
+  bool gone = false;                                // its device was unplugged
+  // Belongs in a list to choose from.
+  bool offered() const { return seen && !hidden && !gone; }
 };
 
 // A value with its unit, for display ("45.2 °C", "1.2 MB/s").
@@ -35,7 +39,8 @@ QString channelValueText(const Channel& ch, double v);
 QString channelUnitText(const Channel& ch);
 
 // Every channel of this machine, named and ordered like the Sensors page,
-// with the values of the latest snapshot. Built once: indexes stay valid.
+// with the values of the latest snapshot. Those of a device plugged in later
+// go after the others and none is ever taken out: indexes stay valid.
 class ChannelCatalog : public QObject {
   Q_OBJECT
  public:
@@ -52,20 +57,27 @@ class ChannelCatalog : public QObject {
   // A first choice for lists of sensors: the processor temperature and
   // load, and the graphics cards' temperature and load.
   QStringList defaultChannels() const;
-  // Reads every channel; emits appeared() when some had their first value.
+  // Reads every channel; emits appeared() when some had their first value, or
+  // came or went with their device.
   void update(const Snapshot& s);
+  // New chips or network interfaces are there: gives them their channels.
+  void devicesAdded(const SystemProfile& profile);
   const std::vector<double>& values() const { return values_; }
   double time() const { return time_; }  // seconds since the epoch
 
  signals:
   void appeared();
+  void grew();          // more channels than before
   void namesChanged();  // names, groups, decimals or hidden flags
 
  private:
   void build(const SystemProfile& profile);
+  void addNetworks(const SystemProfile& profile);
+  void addChips();
   void refreshNames();
 
   const std::vector<lhw::Chip>& chips_;
+  size_t chipsDone_ = 0;  // the ones that have their channels
   SensorPrefs* prefs_;
   std::vector<Channel> channels_;
   std::vector<double> values_;

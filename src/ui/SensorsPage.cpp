@@ -16,9 +16,12 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
+#include <QScrollBar>
+#include <QSet>
 #include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <cmath>
 
 #include "Format.h"
@@ -118,16 +121,28 @@ QString correctionText(lhw::SensorKind kind, const lhw::SensorCustom& c) {
 
 SensorModel::SensorModel(const std::vector<lhw::Chip>& chips, const SensorPrefs* prefs, QObject* parent)
     : QAbstractItemModel(parent), chips_(chips), prefs_(prefs) {
-  int flat = 0;
-  for (const auto& chip : chips) {
-    chipStart_.push_back(flat);
-    flat += static_cast<int>(chip.sensors.size());
-  }
-  series_.assign(static_cast<size_t>(flat), lhw::Series(120));
-  active_.assign(static_cast<size_t>(flat), true);
-  mayAppear_.assign(static_cast<size_t>(flat), false);
+  addSensors();
   applied_ = prefs_->settings();
   build();
+}
+
+void SensorModel::addSensors() {
+  for (size_t ci = chipStart_.size(); ci < chips_.size(); ci++) {
+    chipStart_.push_back(static_cast<int>(series_.size()));
+    gone_.push_back(false);
+    const size_t all = series_.size() + chips_[ci].sensors.size();
+    series_.resize(all, lhw::Series(120));
+    decided_.resize(all, false);
+    active_.resize(all, true);
+    mayAppear_.resize(all, false);
+  }
+}
+
+void SensorModel::chipsAdded() {
+  beginResetModel();
+  addSensors();
+  build();
+  endResetModel();
 }
 
 void SensorModel::build() {
@@ -166,19 +181,22 @@ void SensorModel::refreshValues() {
 
 void SensorModel::update(const Snapshot& s) {
   std::vector<int> appeared;
+  std::vector<bool> newChip(chips_.size(), false);
   size_t chip = 0;
   for (size_t i = 0; i < series_.size(); i++) {
     const int fi = static_cast<int>(i);
     while (chip + 1 < chips_.size() && chipStart_[chip + 1] <= fi) chip++;
     const double v = fi < s.sensors.size() ? s.sensors[fi] : qQNaN();
     series_[i].push(v);
-    if (activityDecided_ && !mayAppear_[i]) continue;
+    if (decided_[i] && !mayAppear_[i]) continue;
     // Decided on the reading the chip reports: a correction must not make
     // an unconnected input look connected.
     const double raw = fi < s.rawSensors.size() ? s.rawSensors[fi] : v;
     const lhw::Sensor& sensor = chips_[chip].sensors[static_cast<size_t>(fi - chipStart_[chip])];
     const bool connected = std::isfinite(raw) && lhw::looksConnected(sensor.kind, raw);
-    if (!activityDecided_) {
+    if (!decided_[i]) {
+      decided_[i] = true;
+      newChip[chip] = true;
       // Inputs the board profile marks as not wired count as unused.
       active_[i] = connected && !sensor.ignoredByProfile;
       // A fan that stands still and a device that sleeps may start later. A
@@ -196,12 +214,21 @@ void SensorModel::update(const Snapshot& s) {
     const QModelIndex parent = index(gi, 0);
     emit dataChanged(index(0, Current, parent), index(n - 1, History, parent));
   }
-  if (!activityDecided_) {
-    activityDecided_ = true;
+  if (!activityKnown_) {
+    activityKnown_ = true;
+    newChip.assign(newChip.size(), false);
     emit activityKnown();
   }
+  const auto shown = [this](const Row& r) { return bool(active_[static_cast<size_t>(r.flat)]); };
+  for (int gi = 0; gi < static_cast<int>(groups_.size()); gi++) {
+    const size_t ci = groups_[gi].chip;
+    if (newChip[ci]) emit sensorAppeared(index(gi, 0), true);
+    const bool gone = ci < s.hwmon.size() && s.hwmon[ci].empty();
+    if (gone == gone_[ci]) continue;
+    gone_[ci] = gone;
+    emit chipMoved(index(gi, 0), gone);
+  }
   for (const int fi : appeared) {
-    const auto shown = [this](const Row& r) { return bool(active_[static_cast<size_t>(r.flat)]); };
     for (int gi = 0; gi < static_cast<int>(groups_.size()); gi++) {
       const auto& rows = groups_[gi].rows;
       if (std::none_of(rows.begin(), rows.end(), [fi](const Row& r) { return r.flat == fi; })) continue;
@@ -253,6 +280,7 @@ QVariant SensorModel::data(const QModelIndex& idx, int role) const {
     if (role == ChipRole) return static_cast<int>(g.chip);
     if (role == SensorRole) return -1;
     if (role == HiddenRole) return hidden;
+    if (role == GoneRole) return bool(gone_[g.chip]);
     if (role == ChipNameRole) return QString::fromStdString(settings.chipName(chip));
     if (idx.column() != Name) return {};
     switch (role) {
@@ -292,6 +320,8 @@ QVariant SensorModel::data(const QModelIndex& idx, int role) const {
       return false;
     case ActiveRole:
       return active;
+    case GoneRole:
+      return bool(gone_[g.chip]);
     case HiddenRole:
       return hidden;
     case ChipRole:
@@ -422,6 +452,7 @@ bool SensorFilter::filterAcceptsRow(int row, const QModelIndex& parent) const {
   const QModelIndex idx = sourceModel()->index(row, 0, parent);
   // Chip rows are shown when any child is (recursive filtering), never on their own.
   if (idx.data(SensorModel::IsChipRole).toBool()) return false;
+  if (idx.data(SensorModel::GoneRole).toBool()) return false;
   if (!showUnused_ && !idx.data(SensorModel::ActiveRole).toBool()) return false;
   if (!showHidden_ && idx.data(SensorModel::HiddenRole).toBool()) return false;
   if (essentialOnly_) {
@@ -756,10 +787,14 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
     filter_->invalidate();
     expandAll();
   });
-  connect(model_, &SensorModel::sensorAppeared, this, [this](const QModelIndex& chip, bool chipIsNew) {
+  const auto refilter = [this](const QModelIndex& chip, bool open) {
     filter_->invalidate();
-    if (chipIsNew) view_->expand(filter_->mapFromSource(chip));  // the others stay as they were left
-  });
+    if (open) view_->expand(filter_->mapFromSource(chip));  // the others stay as they were left
+    updateCount();
+  };
+  connect(model_, &SensorModel::sensorAppeared, this, refilter);
+  connect(model_, &SensorModel::chipMoved, this,
+          [refilter](const QModelIndex& chip, bool gone) { refilter(chip, !gone); });
   connect(view_, &QTreeView::customContextMenuRequested, this, &SensorsPage::showMenu);
   connect(view_, &QTreeView::doubleClicked, this, [this](const QModelIndex& idx) {
     const int sensor = idx.data(SensorModel::SensorRole).toInt();
@@ -850,7 +885,8 @@ void SensorsPage::showMenu(const QPoint& pos) {
 
 void SensorsPage::customise(size_t ci, size_t si) {
   if (ci >= chips_.size() || si >= chips_[ci].sensors.size()) return;
-  const lhw::Chip& chip = chips_[ci];
+  // Copies: a device may be plugged in while the dialog is open.
+  const lhw::Chip chip = chips_[ci];
   const lhw::Sensor& sensor = chip.sensors[si];
   int flat = static_cast<int>(si);
   for (size_t i = 0; i < ci; i++) flat += static_cast<int>(chips_[i].sensors.size());
@@ -875,7 +911,7 @@ bool SensorsPage::customiseSensor(const QString& id) {
 }
 
 void SensorsPage::renameChip(size_t ci) {
-  const lhw::Chip& chip = chips_[ci];
+  const lhw::Chip chip = chips_[ci];  // a copy, as above
   lhw::SensorSettings settings = prefs_->settings();
   lhw::ChipCustom custom = settings.chip(chip.id);
   bool ok = false;
@@ -901,6 +937,29 @@ void SensorsPage::setExpert(bool expert) {
 
 void SensorsPage::expandAll() {
   view_->expandAll();
+  updateCount();
+}
+
+void SensorsPage::chipsAdded() {
+  // The rows are made again: the chips the user closed stay closed, the view
+  // stays where it was.
+  QSet<int> closed;
+  for (int i = 0; i < filter_->rowCount(); i++) {
+    const QModelIndex row = filter_->index(i, 0);
+    if (!view_->isExpanded(row)) closed.insert(row.data(SensorModel::ChipRole).toInt());
+  }
+  const int scroll = view_->verticalScrollBar()->value();
+  model_->chipsAdded();
+  view_->expandAll();
+  for (int i = 0; i < filter_->rowCount(); i++) {
+    const QModelIndex row = filter_->index(i, 0);
+    if (closed.contains(row.data(SensorModel::ChipRole).toInt())) view_->collapse(row);
+  }
+  view_->verticalScrollBar()->setValue(scroll);
+  updateCount();
+}
+
+void SensorsPage::updateCount() {
   const int n = visibleSensorCount();
   count_->setText(n == 1 ? tr("1 sensor") : tr("%1 sensors").arg(n));
 }

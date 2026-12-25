@@ -203,6 +203,8 @@ BoardPage::BoardPage(const SystemProfile& profile, const std::vector<lhw::Chip>&
   setExpert(false);
 }
 
+void BoardPage::chipsAdded(const std::vector<lhw::Chip>& chips) { replaceTab(platformTab_, buildPlatform(chips)); }
+
 void BoardPage::setExpert(bool expert) {
   setTabVisible(bootTab_, expert);
   setTabVisible(platformTab_, expert);

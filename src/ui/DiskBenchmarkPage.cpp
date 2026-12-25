@@ -57,6 +57,7 @@ int kindOf(const lhw::DiskTestSpec& s) {
   return s.block == 0 ? 2 : 1;
 }
 
+constexpr int kTitleRole = Qt::UserRole + 1;  // of the drives: their name, plugged in or not
 constexpr uint64_t kGiB = uint64_t{1} << 30U;
 const uint64_t kFileSizes[] = {kGiB / 4, kGiB, 4 * kGiB, 16 * kGiB};
 
@@ -123,16 +124,9 @@ QWidget* DiskBenchmarkPage::buildRun() {
   driveRow->setSpacing(10);
   driveRow->addWidget(label(tr("Drive"), c.muted, false));
   driveBox_ = new QComboBox;
+  driveBox_->setObjectName(QStringLiteral("Drives"));
   driveBox_->setMinimumWidth(320);
-  const QString lastDrive = st.value(QStringLiteral("diskbench/drive")).toString();
-  for (size_t i = 0; i < profile_.drives.size(); i++) {
-    const lhw::Drive& d = profile_.drives[i];
-    if (d.size == 0 || d.transport == "Optical") continue;
-    driveBox_->addItem(StoragePage::driveTitle(d) + QStringLiteral(" — ") + fmt::bytesDecimal(d.size, 0) +
-                           QStringLiteral(" (") + q(d.name) + QLatin1Char(')'),
-                       static_cast<int>(i));
-    if (q(d.name) == lastDrive) driveBox_->setCurrentIndex(driveBox_->count() - 1);
-  }
+  fillDrives();
   connect(driveBox_, &QComboBox::currentIndexChanged, this, [this] {
     if (const lhw::Drive* d = drive()) QSettings().setValue(QStringLiteral("diskbench/drive"), q(d->name));
     driveChanged();
@@ -283,11 +277,69 @@ void DiskBenchmarkPage::setExpert(bool expert) {
   updateControls();
 }
 
+void DiskBenchmarkPage::fillDrives() {
+  const QString chosen = chosenDrive(), title = driveBox_->currentData(kTitleRole).toString();
+  const QString last = QSettings().value(QStringLiteral("diskbench/drive")).toString();
+  driveBox_->clear();
+  const auto add = [this](const QString& text, const QString& name, const QString& identity) {
+    driveBox_->addItem(text, identity);
+    driveBox_->setItemData(driveBox_->count() - 1, name, kTitleRole);
+  };
+  int pick = -1;
+  for (const lhw::Drive& d : profile_.drives) {
+    if (d.size == 0 || d.transport == "Optical") continue;
+    const QString name = StoragePage::driveTitle(d) + QStringLiteral(" — ") + fmt::bytesDecimal(d.size, 0) +
+                         QStringLiteral(" (") + q(d.name) + QLatin1Char(')');
+    const QString identity = q(lhw::driveIdentity(d));
+    add(name, name, identity);
+    if (chosen.isEmpty() ? q(d.name) == last : identity == chosen) pick = driveBox_->count() - 1;
+  }
+  // Never another one in its place without being asked.
+  if (!chosen.isEmpty() && pick < 0) {
+    add(tr("%1, unplugged").arg(title), title, chosen);
+    pick = driveBox_->count() - 1;
+  }
+  if (pick >= 0) driveBox_->setCurrentIndex(pick);
+}
+
+void DiskBenchmarkPage::drivesChanged() {
+  drivesDue_ = running_;
+  if (running_) return;
+  const QString before = chosenDrive();
+  {
+    const QSignalBlocker block(driveBox_);
+    fillDrives();
+  }
+  if (chosenDrive() != before) {  // the first one there is
+    driveChanged();
+    return;
+  }
+  // Its file systems may have come or gone, and so may the drive.
+  const lhw::Drive* d = drive();
+  if (!d || folder_.isEmpty() || !onDrive(folder_, *d)) {
+    folder_ = d ? writeFolderFor(*d) : QString();
+    const QSignalBlocker block(writes_);
+    writes_->setChecked(false);  // asked again for another folder
+  }
+  updateWriteFolder();
+  updateAccess();
+  updateControls();
+}
+
+QString DiskBenchmarkPage::chosenDrive() const { return driveBox_->currentData().toString(); }
+
 const lhw::Drive* DiskBenchmarkPage::drive() const {
-  const QVariant d = driveBox_->currentData();
-  if (!d.isValid()) return nullptr;
-  const int i = d.toInt();
-  return i >= 0 && i < static_cast<int>(profile_.drives.size()) ? &profile_.drives[static_cast<size_t>(i)] : nullptr;
+  const std::string identity = chosenDrive().toStdString();
+  for (const lhw::Drive& d : profile_.drives)
+    if (lhw::driveIdentity(d) == identity) return &d;
+  return nullptr;
+}
+
+bool DiskBenchmarkPage::stillOnDrive(const QString& folder, const QString& identity) {
+  const lhw::Drive* d = drive();
+  if (d && chosenDrive() == identity && onDrive(folder, *d)) return true;
+  status_->setText(tr("%1 is no longer on this drive.").arg(QDir::toNativeSeparators(folder)));
+  return false;
 }
 
 QString DiskBenchmarkPage::driveKey(const lhw::Drive& d) const {
@@ -369,11 +421,11 @@ void DiskBenchmarkPage::updateWriteFolder() {
 }
 
 void DiskBenchmarkPage::chooseFolder() {
-  const lhw::Drive* d = drive();
-  if (!d) return;
+  if (!drive()) return;
   const QString dir = QFileDialog::getExistingDirectory(this, tr("Folder for the write tests"),
                                                         folder_.isEmpty() ? QDir::homePath() : folder_);
-  if (dir.isEmpty()) return;
+  const lhw::Drive* d = drive();  // now: it may have been unplugged meanwhile
+  if (dir.isEmpty() || !d) return;
   if (!onDrive(dir, *d)) {
     QMessageBox::warning(this, tr("Folder for the write tests"),
                          tr("%1 is not on %2: choose a folder on the drive being measured.")
@@ -474,18 +526,17 @@ void DiskBenchmarkPage::start() {
   config.secondsPerTest = secondsPerTest();
   if (writing) {
     // Unmounted since: the folder of the same name is on another drive.
-    if (!onDrive(folder_, *d)) {
-      status_->setText(tr("%1 is no longer on this drive.").arg(QDir::toNativeSeparators(folder_)));
-      return;
-    }
+    const QString folder = folder_, identity = chosenDrive();
+    if (!stillOnDrive(folder, identity)) return;
     const auto usage = lhw::readFsUsage(lhw::SysFs(), folder_.toStdString());
     config.writeBytes = usage ? lhw::diskScratchSize(*usage, writeBytes()) : 0;
     if (config.writeBytes == 0) {
       status_->setText(tr("Not enough free space in %1 for the write tests.").arg(QDir::toNativeSeparators(folder_)));
       return;
     }
-    if (!confirmWriting(true)) return;
-    config.writeDirectory = folder_.toStdString();
+    // Again after the question, which waits for as long as it takes.
+    if (!confirmWriting(true) || !stillOnDrive(folder, identity)) return;
+    config.writeDirectory = folder.toStdString();
   }
   if (privileges_ && privileges_->state() == Privileges::State::Elevated) {
     auto client = privileges_->client();
@@ -520,6 +571,7 @@ void DiskBenchmarkPage::stop() {
   status_->setText(tr("Stopped: the results of a partial run are not saved."));
   showResults();
   updateControls();
+  if (drivesDue_) drivesChanged();
 }
 
 void DiskBenchmarkPage::tick() {
@@ -540,7 +592,9 @@ void DiskBenchmarkPage::tick() {
     results_ = now;
     showResults();
   }
-  if (!runner_.running()) finish();
+  if (runner_.running()) return;
+  finish();
+  if (drivesDue_) drivesChanged();
 }
 
 void DiskBenchmarkPage::finish() {

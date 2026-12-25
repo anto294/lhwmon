@@ -130,7 +130,21 @@ InfoSection MemoryPage::moduleSection(const lhw::MemoryModule& m) {
 
 MemoryPage::MemoryPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent)
     : TabbedPage(parent), profile_(profile) {
-  // Sensors: the first temperature of each memory chip, in flat order.
+  findSensors(chips);
+  addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
+  modulesTab_ = addTab(QStringLiteral("modules"), tr("Modules"), buildModules());
+  detailsTab_ = addTab(QStringLiteral("details"), tr("Details"), buildDetails());
+}
+
+void MemoryPage::chipsAdded(const std::vector<lhw::Chip>& chips) {
+  findSensors(chips);
+  tiles_->setItemVisible(tempCard_, !memorySensors_.empty());
+}
+
+void MemoryPage::findSensors(const std::vector<lhw::Chip>& chips) {
+  memorySensors_.clear();
+  moduleSensor_.clear();
+  // The first temperature of each memory chip, in flat order.
   int flat = 0;
   std::vector<std::pair<std::string, int>> byDevice;
   for (const auto& chip : chips) {
@@ -150,10 +164,6 @@ MemoryPage::MemoryPage(const SystemProfile& profile, const std::vector<lhw::Chip
     }
     moduleSensor_.push_back(idx);
   }
-
-  addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
-  modulesTab_ = addTab(QStringLiteral("modules"), tr("Modules"), buildModules());
-  detailsTab_ = addTab(QStringLiteral("details"), tr("Details"), buildDetails());
 }
 
 void MemoryPage::setExpert(bool expert) {
@@ -175,7 +185,7 @@ QWidget* MemoryPage::buildOverview() {
     ch->addSeries(s, col);
     return ch;
   };
-  auto* tiles = new ResponsiveGrid(190, 4);
+  tiles_ = new ResponsiveGrid(190, 4);
   usedCard_ = new StatCard(QStringLiteral("memory"), c.violet, tr("In use"));
   usedChart_ = chart(&used_, c.violet);
   usedChart_->setRange(0, 100);
@@ -202,9 +212,9 @@ QWidget* MemoryPage::buildOverview() {
 
   for (QWidget* t : {static_cast<QWidget*>(usedCard_), static_cast<QWidget*>(availCard_),
                      static_cast<QWidget*>(swapCard_), static_cast<QWidget*>(tempCard_)})
-    tiles->addWidget(t);
-  tiles->setItemVisible(tempCard_, !memorySensors_.empty());
-  v->addWidget(tiles);
+    tiles_->addWidget(t);
+  tiles_->setItemVisible(tempCard_, !memorySensors_.empty());
+  v->addWidget(tiles_);
 
   // What fills the RAM.
   auto* comp = new SectionCard(QStringLiteral("summary"), tr("What is in memory"));

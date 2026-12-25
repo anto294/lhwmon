@@ -2,6 +2,7 @@
 
 #include <unistd.h>
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDeadlineTimer>
 #include <QThread>
@@ -14,6 +15,60 @@
 
 #include "Privileged.h"
 
+namespace {
+
+// Some wireless devices are another chip at every connection, and none is
+// ever taken out of the list: this ends it, far from any real machine.
+constexpr size_t kMostChips = 500;
+
+}  // namespace
+
+// The core names a sensor its driver left unlabelled in English
+// ("Temperature 1"): put those names in the user's language, once, before
+// anything shows or keeps them.
+void localizeGeneratedLabels(std::vector<lhw::Chip>& chips) {
+  for (auto& chip : chips) {
+    for (auto& s : chip.sensors) {
+      if (s.hasLabel) continue;
+      const size_t digits = s.attr.find_last_not_of("0123456789") + 1;
+      if (digits >= s.attr.size()) continue;
+      const char* kind = nullptr;
+      switch (s.kind) {
+        case lhw::SensorKind::Temperature:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Temperature %1");
+          break;
+        case lhw::SensorKind::Fan:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Fan %1");
+          break;
+        case lhw::SensorKind::Voltage:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Voltage %1");
+          break;
+        case lhw::SensorKind::Current:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Current %1");
+          break;
+        case lhw::SensorKind::Power:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Power %1");
+          break;
+        case lhw::SensorKind::Energy:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Energy %1");
+          break;
+        case lhw::SensorKind::Humidity:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Humidity %1");
+          break;
+        case lhw::SensorKind::Pwm:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Fan control %1");
+          break;
+        case lhw::SensorKind::Frequency:
+          kind = QT_TRANSLATE_NOOP("Sensors", "Frequency %1");
+          break;
+      }
+      if (!kind) continue;
+      s.label =
+          QCoreApplication::translate("Sensors", kind).arg(QString::fromStdString(s.attr.substr(digits))).toStdString();
+    }
+  }
+}
+
 std::optional<int> cpuTemperatureIndex(const std::vector<lhw::Chip>& chips) {
   auto ref = lhw::findCpuTemperature(chips);
   if (!ref) return std::nullopt;
@@ -22,8 +77,16 @@ std::optional<int> cpuTemperatureIndex(const std::vector<lhw::Chip>& chips) {
   return flat + static_cast<int>(ref->sensor);
 }
 
-Sampler::Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips) : fs_(std::move(fs)), chips_(std::move(chips)) {
-  for (const auto& c : chips_) sensorCount_ += static_cast<int>(c.sensors.size());
+Sampler::Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips)
+    : fs_(std::move(fs)),
+      chips_([&chips] {
+        localizeGeneratedLabels(chips);
+        return std::move(chips);
+      }()),
+      all_(chips_),
+      chipGpu_(all_.size(), -1) {
+  for (const auto& chip : all_) places_.push_back(chip.hwmonPath);
+  watch_.check(fs_, static_cast<double>(lhw::bootClockMs()) / 1000.0);
   qRegisterMetaType<Snapshot>();
 }
 
@@ -59,26 +122,112 @@ void leaveSampler(std::unique_ptr<Sampler> sampler) {
 #endif
 }
 
-void Sampler::findChips() {
-  auto entries = fs_.list("/sys/class/hwmon");
-  const bool first = places_.empty();
-  if (first) {
-    for (const auto& chip : chips_) places_.push_back({chip.hwmonPath, fs_.readLink(chip.hwmonPath)});
-  } else {
-    const bool same = entries == entries_ && std::all_of(places_.begin(), places_.end(), [this](const ChipPlace& p) {
-                        return p.path.empty() || fs_.readLink(p.path) == p.link;
-                      });
-    if (!same) {
-      std::map<std::string, std::string> now;
-      for (const auto& chip : lhw::discoverHwmon(fs_)) now[chip.id] = chip.hwmonPath;
-      for (size_t c = 0; c < chips_.size(); c++) {
-        const auto it = now.find(chips_[c].id);
-        places_[c].path = it == now.end() ? std::string() : it->second;
-        places_[c].link = places_[c].path.empty() ? std::string() : fs_.readLink(places_[c].path);
+void Sampler::followDevices(lhw::DeviceWatch watch, const SystemProfile& profile,
+                            std::function<lhw::IdDatabase()> pciIds) {
+  watch_ = std::move(watch);
+  pci_ = profile.pciDevices;
+  monitors_ = profile.monitors;
+  pciIds_ = std::move(pciIds);
+  follow_ = true;
+}
+
+std::shared_ptr<const DeviceChanges> Sampler::findChanges(double now) {
+  const lhw::DeviceWatch::Due due = watch_.check(fs_, now);
+  auto changes = std::make_shared<DeviceChanges>();
+  if (due.chips) findChips(*changes);
+  if (follow_) {
+    std::optional<lhw::IdDatabase> ids;
+    const PciNames names = [this, &ids]() -> const lhw::IdDatabase& {
+      if (!ids) ids = pciIds_ ? pciIds_() : lhw::IdDatabase();
+      return *ids;
+    };
+    if (due.drives) {
+      StorageLists lists = readStorage(fs_, names, drives_);
+      if (!drivesIncomplete(lists.drives))
+        drivesHeldSince_ = -1;
+      else if (drivesHeldSince_ < 0)
+        drivesHeldSince_ = now;
+      const bool wait = drivesHeldSince_ >= 0 && now - drivesHeldSince_ < 2.5;  // not for ever
+      if (!wait && !lhw::sameDrives(lists.drives, drives_)) {
+        setDrives(lists.drives, lists.filesystems);
+        changes->storage = std::move(lists);
+      }
+    }
+    if (due.networks) {
+      NetworkLists lists = readNetworks(fs_, names, nets_);
+      if (!lhw::sameInterfaces(lists.networks, nets_)) {
+        setNetworks(lists.networks);
+        changes->networks = std::move(lists);
+      }
+    }
+    if (due.pci) {
+      std::vector<lhw::PciDevice> devices = lhw::readPciDevices(fs_, names());
+      if (!lhw::samePciDevices(devices, pci_)) {
+        pci_ = devices;
+        std::vector<std::string> addresses;
+        addresses.reserve(devices.size());
+        for (const auto& d : devices) addresses.push_back(d.addr.slot);
+        setPciSlots(std::move(addresses));
+        changes->pciDevices = std::move(devices);
+      }
+    }
+    if (due.monitors) {
+      std::vector<lhw::Monitor> monitors = lhw::readMonitors(fs_);
+      if (!lhw::sameMonitors(monitors, monitors_)) {
+        monitors_ = monitors;
+        changes->monitors = std::move(monitors);
       }
     }
   }
-  entries_ = std::move(entries);
+  if (changes->empty()) return nullptr;
+  return changes;
+}
+
+void Sampler::findChips(DeviceChanges& changes) {
+  std::map<std::string, size_t> known;
+  for (size_t c = 0; c < all_.size(); c++) known[all_[c].id] = c;
+  places_.assign(all_.size(), std::string());
+  std::map<std::string, size_t> arriving;
+  for (auto& chip : lhw::discoverHwmon(fs_)) {
+    if (const auto it = known.find(chip.id); it != known.end()) {
+      places_[it->second] = chip.hwmonPath;
+    } else if (follow_ && all_.size() < kMostChips) {
+      const auto before = arriving_.find(chip.id);
+      if (before != arriving_.end() && before->second == chip.sensors.size())
+        changes.newChips.push_back(std::move(chip));
+      else
+        arriving[chip.id] = chip.sensors.size();  // complete? the next look will tell
+    }
+  }
+  arriving_ = std::move(arriving);
+  if (changes.newChips.empty()) return;
+
+  localizeGeneratedLabels(changes.newChips);
+  bool superIo = false;
+  for (const auto& chip : changes.newChips) {
+    all_.push_back(chip);
+    places_.push_back(chip.hwmonPath);
+    chipGpu_.push_back(gpuOf(chip));
+    superIo = superIo || !lhw::superIoModel(chip.name).empty();
+  }
+  if (superIo) changes.superIo = lhw::readSuperIo(fs_);
+  const std::lock_guard lock(correctionsMutex_);
+  correctionsDue_ = true;
+}
+
+bool Sampler::drivesIncomplete(const std::vector<lhw::Drive>& drives) const {
+  if (!fs_.isDir("/run/udev/data")) return false;  // there is none, or it cannot be seen
+  return std::any_of(drives.begin(), drives.end(), [this](const lhw::Drive& d) {
+    const bool known = std::any_of(drives_.begin(), drives_.end(),
+                                   [&d](const lhw::Drive& k) { return k.name == d.name && k.devNum == d.devNum; });
+    return !known && !fs_.exists("/run/udev/data/b" + d.devNum);
+  });
+}
+
+int Sampler::gpuOf(const lhw::Chip& chip) const {
+  for (size_t i = 0; i < gpus_.size(); i++)
+    if (!gpus_[i].devicePath.empty() && chip.devicePath == gpus_[i].devicePath) return static_cast<int>(i);
+  return -1;
 }
 
 lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
@@ -103,29 +252,40 @@ lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
   gpuSamplers_.assign(gpus_.size(), lhw::GpuSysfsSampler());
   gpuSleep_.assign(gpus_.size(), lhw::GpuSleep());
   lastGpus_.assign(gpus_.size(), lhw::GpuSample());
-  chipGpu_.assign(chips_.size(), -1);
-  for (size_t c = 0; c < chips_.size(); c++) {
-    for (size_t i = 0; i < gpus_.size(); i++)
-      if (!gpus_[i].devicePath.empty() && chips_[c].devicePath == gpus_[i].devicePath)
-        chipGpu_[c] = static_cast<int>(i);
-  }
+  for (size_t c = 0; c < all_.size(); c++) chipGpu_[c] = gpuOf(all_[c]);
   return nvml_.status();
 }
 
-void Sampler::attachNetworks(std::vector<lhw::NetInterface> interfaces) {
+void Sampler::attachNetworks(std::vector<lhw::NetInterface> interfaces) { setNetworks(std::move(interfaces)); }
+
+void Sampler::setNetworks(std::vector<lhw::NetInterface> interfaces) {
+  std::vector<lhw::NetRateMeter> meters(interfaces.size());
+  std::vector<AskedModes> modes(interfaces.size());
+  for (size_t i = 0; i < interfaces.size(); i++) {
+    for (size_t k = 0; k < nets_.size(); k++) {
+      if (nets_[k].name != interfaces[i].name || nets_[k].ifindex != interfaces[i].ifindex) continue;
+      meters[i] = netMeters_[k];
+      modes[i] = netModes_[k];
+    }
+  }
   nets_ = std::move(interfaces);
-  netMeters_.assign(nets_.size(), lhw::NetRateMeter());
-  netModes_.assign(nets_.size(), AskedModes());
-  if (std::any_of(nets_.begin(), nets_.end(), [](const lhw::NetInterface& n) { return n.wireless; }))
+  netMeters_ = std::move(meters);
+  netModes_ = std::move(modes);
+  if (!nl80211_ && std::any_of(nets_.begin(), nets_.end(), [](const lhw::NetInterface& n) { return n.wireless; }))
     nl80211_ = std::make_unique<lhw::Nl80211>();
 }
 
 void Sampler::attachDevices(std::vector<std::string> pciSlots, std::vector<lhw::UsbDevice> usb,
                             std::shared_ptr<const lhw::IdDatabase> usbIds) {
-  pciSlots_ = std::move(pciSlots);
+  setPciSlots(std::move(pciSlots));
   usb_ = std::move(usb);
   usbIds_ = std::move(usbIds);
   usbEntries_ = fs_.list("/sys/bus/usb/devices");
+}
+
+void Sampler::setPciSlots(std::vector<std::string> pciSlots) {
+  pciSlots_ = std::move(pciSlots);
+  lastPci_.clear();  // in the order of before
   // A card's other functions (sound, USB-C) are powered with it: match on
   // the address without the function number.
   const auto device = [](const std::string& slot) { return slot.substr(0, slot.rfind('.')); };
@@ -151,16 +311,36 @@ std::vector<lhw::GpuSleep::Read> Sampler::planGpus(double now) {
 }
 
 void Sampler::attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems) {
+  setDrives(std::move(drives), std::move(filesystems));
+}
+
+void Sampler::setDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems) {
+  std::vector<lhw::DriveActivityMeter> meters(drives.size());
+  std::vector<DriveHealthReading> health(drives.size());
+  // A round of health requests goes by the places of before: begun again.
+  bool again = healthNext_ < drives_.size();
+  for (size_t i = 0; i < drives.size(); i++) {
+    const auto& d = drives[i];
+    const auto same = std::find_if(drives_.begin(), drives_.end(), [id = lhw::driveIdentity(d)](const lhw::Drive& k) {
+      return lhw::driveIdentity(k) == id;
+    });
+    if (same != drives_.end()) {
+      const auto before = static_cast<size_t>(same - drives_.begin());
+      meters[i] = driveMeters_[before];
+      health[i] = health_[before];
+    } else {
+      again = true;
+    }
+    health[i].supported = !d.controller.empty() ||
+                          (lhw::priv::validScsiDiskName(d.name) && (d.transport == "SATA" || d.transport == "USB"));
+  }
   drives_ = std::move(drives);
   filesystems_ = std::move(filesystems);
-  driveMeters_.assign(drives_.size(), lhw::DriveActivityMeter());
-  health_.assign(drives_.size(), DriveHealthReading());
+  driveMeters_ = std::move(meters);
+  health_ = std::move(health);
   healthNext_ = drives_.size();
-  for (size_t i = 0; i < drives_.size(); i++) {
-    const auto& d = drives_[i];
-    health_[i].supported = !d.controller.empty() ||
-                           (lhw::priv::validScsiDiskName(d.name) && (d.transport == "SATA" || d.transport == "USB"));
-  }
+  healthJob_.reset();
+  if (again) healthDue_ = true;
 }
 
 void Sampler::refreshHealth() { healthDue_ = true; }
@@ -245,18 +425,9 @@ void Sampler::setInterval(int intervalMs) {
 }
 
 void Sampler::setCorrections(const lhw::SensorSettings& settings) {
-  std::vector<std::pair<double, double>> flat;
-  bool any = false;
-  for (const auto& chip : chips_) {
-    for (const auto& sensor : chip.sensors) {
-      const lhw::SensorCustom c = settings.sensor(sensor.id);
-      flat.emplace_back(c.scale, c.offset);
-      any = any || c.corrects();
-    }
-  }
-  if (!any) flat.clear();
-  std::lock_guard lock(correctionsMutex_);
-  corrections_ = std::move(flat);
+  const std::lock_guard lock(correctionsMutex_);
+  settings_ = settings;
+  correctionsDue_ = true;
 }
 
 void Sampler::setHelper(std::shared_ptr<lhw::priv::HelperClient> helper) {
@@ -268,6 +439,7 @@ void Sampler::tick() {
   Snapshot s;
   s.monotonicMs = lhw::bootClockMs();
   s.msecsSinceEpoch = wallClock_.map(QDateTime::currentMSecsSinceEpoch(), s.monotonicMs);
+  s.changes = findChanges(static_cast<double>(s.monotonicMs) / 1000.0);
 
   if (auto st = lhw::readProcStat(fs_)) {
     if (prevStat_) {
@@ -329,22 +501,21 @@ void Sampler::tick() {
     return i < owner.size() && owner[i] >= 0 ? plan[static_cast<size_t>(owner[i])] : Read::Now;
   };
 
-  findChips();
-  s.rawSensors.reserve(sensorCount_);
-  for (size_t c = 0; c < chips_.size(); c++) {
+  s.rawSensors.reserve(lastSensors_.size());
+  for (size_t c = 0; c < all_.size(); c++) {
     const Read read = planned(chipGpu_, c);
-    const std::string& path = places_[c].path;
+    const std::string& path = places_[c];
     s.hwmon.push_back(path.substr(path.rfind('/') + 1));
-    for (const auto& sensor : chips_[c].sensors) {
+    for (const auto& sensor : all_[c].sensors) {
       if (path.empty()) {
         s.rawSensors.push_back(qQNaN());
       } else if (read == Read::Now) {
         std::optional<double> v;
-        if (path == chips_[c].hwmonPath) {
+        if (path == all_[c].hwmonPath) {
           v = lhw::readSensor(fs_, sensor);
         } else {
           lhw::Sensor moved = sensor;
-          moved.inputPath = path + sensor.inputPath.substr(chips_[c].hwmonPath.size());
+          moved.inputPath = path + sensor.inputPath.substr(all_[c].hwmonPath.size());
           v = lhw::readSensor(fs_, moved);
         }
         s.rawSensors.push_back(v ? *v : qQNaN());
@@ -356,7 +527,20 @@ void Sampler::tick() {
   lastSensors_ = s.rawSensors;
   s.sensors = s.rawSensors;
   {
-    std::lock_guard lock(correctionsMutex_);
+    const std::lock_guard lock(correctionsMutex_);
+    if (correctionsDue_) {
+      correctionsDue_ = false;
+      corrections_.clear();
+      bool any = false;
+      for (const auto& chip : all_) {
+        for (const auto& sensor : chip.sensors) {
+          const lhw::SensorCustom c = settings_.sensor(sensor.id);
+          corrections_.emplace_back(c.scale, c.offset);
+          any = any || c.corrects();
+        }
+      }
+      if (!any) corrections_.clear();
+    }
     if (corrections_.size() == static_cast<size_t>(s.sensors.size())) {
       for (int i = 0; i < s.sensors.size(); i++) {
         const auto& [scale, offset] = corrections_[static_cast<size_t>(i)];
@@ -436,6 +620,7 @@ void Sampler::tick() {
     for (size_t i = 0; i < nets_.size(); i++) {
       const lhw::NetInterface& n = nets_[i];
       NetSample x;
+      x.name = n.name;
       x.link = lhw::readLinkState(fs_, n.name);
       x.total = lhw::readNetCounters(fs_, n.name);
       if (x.total) x.rate = netMeters_[i].update(*x.total, now);

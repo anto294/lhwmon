@@ -69,6 +69,10 @@ class FanManager : public QObject {
              QObject* parent = nullptr);
   ~FanManager() override;
 
+  // Chips that came after the start: their fans go after the others, set as
+  // they were the last time.
+  void addChips(const std::vector<lhw::Chip>& chips);
+
   const QVector<FanChannel>& channels() const { return channels_; }
   const QVector<TemperatureSource>& temperatureSources() const { return sources_; }
   Profile profile() const { return profile_; }
@@ -95,6 +99,7 @@ class FanManager : public QObject {
  signals:
   void namesChanged();
   void changed();
+  void grew();  // more fans or temperatures than before
   void calibrationFinished(int channel, bool ok, const QString& message);
 
  private:
@@ -112,7 +117,9 @@ class FanManager : public QObject {
   const lhw::fan::ChannelConfig& effective(const FanChannel& ch) const;
   void checkSilence();
   int sourceIndexFor(const FanChannel& ch) const;
-  void load();
+  // Fans and temperatures of the chips from the `from`th on.
+  void findChannels(size_t from);
+  void load(qsizetype from);
   void save() const;
 
   Privileges* privileges_;

@@ -91,6 +91,8 @@ class FansPage : public TabbedPage {
  private:
   QWidget* buildOverview();
   QWidget* buildTuning();
+  // Cards and choices for the fans and temperatures that have none yet.
+  void addFans();
   void refresh();
   void loadEditor();
   void editorChanged();

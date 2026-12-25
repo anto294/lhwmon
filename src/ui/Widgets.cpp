@@ -11,7 +11,9 @@
 #include <QPainterPath>
 #include <QPropertyAnimation>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QStackedWidget>
+#include <QTimer>
 #include <QToolButton>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -577,6 +579,7 @@ void ResponsiveGrid::addWidget(QWidget* w) {
   w->setMinimumWidth(0);
   // Forced: a new item must be placed even when the column count stays the same.
   relayout(columnsFor(width() > 0 ? width() : 1200), true);
+  if (isVisible()) setMinimumHeight(heightForWidth(width()));
 }
 
 QList<QWidget*> ResponsiveGrid::visibleItems() const {
@@ -706,6 +709,20 @@ int TabbedPage::addTab(const QString& id, const QString& title, QWidget* content
   ids_.push_back(id);
   updateBar();
   return index;
+}
+
+void TabbedPage::replaceTab(int index, QWidget* content) {
+  auto* area = qobject_cast<QScrollArea*>(stack_->widget(index));
+  if (!area) return;
+  auto* layout = static_cast<QVBoxLayout*>(area->widget()->layout());
+  const int stretch = layout->stretch(0), scroll = area->verticalScrollBar()->value();
+  QLayoutItem* item = layout->takeAt(0);
+  delete item->widget();
+  delete item;
+  layout->insertWidget(0, content, stretch);
+  content->show();
+  // The new one has its height once it is laid out.
+  QTimer::singleShot(0, area, [area, scroll] { area->verticalScrollBar()->setValue(scroll); });
 }
 
 void TabbedPage::setTabVisible(int index, bool visible) {

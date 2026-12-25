@@ -89,6 +89,8 @@ class MainWindow : public QMainWindow {
   // in "ui/closedGroups" by the id of their first page.
   void setGroupOpen(class QTreeWidgetItem* group, bool open, bool remember);
   void onSnapshot(const Snapshot& s);
+  // Devices came or went: tells the pages that show them.
+  void takeOver(const DeviceChanges& changes);
   QWidget* buildSidebar();
   void updateAccess();
   // The bell at the bottom of the sidebar, lit when a newer version is out.
@@ -104,6 +106,9 @@ class MainWindow : public QMainWindow {
 
   SystemProfile profile_;
   std::unique_ptr<Sampler> sampler_;
+  // In the order of Snapshot::sensors: the ones found at startup, then those
+  // that came later. The pages read this list, so it lives as long as they do.
+  std::vector<lhw::Chip> chips_;
   QList<Page> pages_;
   QTreeWidget* nav_ = nullptr;
   QStackedWidget* stack_ = nullptr;

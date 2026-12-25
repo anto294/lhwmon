@@ -207,14 +207,32 @@ SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Ch
   for (int i = 0; i < 4; i++) tiles->setColumnStretch(i, 1);
   v->addLayout(tiles);
 
-  auto* grid = new QGridLayout;
+  cards_ = buildCards();
+  v->addWidget(cards_);
+  v->addStretch(1);
+}
+
+QWidget* SummaryPage::buildCards() const {
+  auto* cards = new QWidget;
+  auto* grid = new QGridLayout(cards);
+  grid->setContentsMargins(0, 0, 0, 0);
   grid->setSpacing(14);
   const QList<InfoSection> secs = sections(profile_);
   for (int i = 0; i < secs.size(); i++) grid->addWidget(new InfoCard(secs[i]), i / 2, i % 2);
   grid->setColumnStretch(0, 1);
   grid->setColumnStretch(1, 1);
-  v->addLayout(grid);
-  v->addStretch(1);
+  return cards;
+}
+
+void SummaryPage::devicesChanged(const std::vector<lhw::Chip>& chips) {
+  const auto cpuTemp = cpuTemperatureIndex(chips);
+  if (cpuTemp && !cpuTempIndex_) tempCard_->setDetail({});
+  cpuTempIndex_ = cpuTemp;
+  auto* cards = buildCards();
+  delete layout()->replaceWidget(cards_, cards);
+  delete cards_;
+  cards_ = cards;
+  cards_->show();
 }
 
 void SummaryPage::onSnapshot(const Snapshot& s) {

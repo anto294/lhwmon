@@ -8,6 +8,7 @@
 #include <QSet>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+#include <algorithm>
 
 #include "Channels.h"
 #include "Icons.h"
@@ -58,6 +59,7 @@ ChannelPicker::ChannelPicker(ChannelCatalog* catalog, QWidget* parent) : QWidget
     emit chosenChanged(chosen_);
   });
   connect(catalog_, &ChannelCatalog::appeared, this, &ChannelPicker::fill);
+  connect(catalog_, &ChannelCatalog::grew, this, &ChannelPicker::fill);
   connect(catalog_, &ChannelCatalog::namesChanged, this, &ChannelPicker::fill);
   fill();
 }
@@ -69,9 +71,14 @@ void ChannelPicker::setChosen(const QStringList& ids) {
 
 void ChannelPicker::setChosenFromSet(const QSet<QString>& ids) {
   chosen_.clear();
+  QSet<QString> missing = ids;
   for (const auto& ch : catalog_->channels()) {
-    if (ids.contains(ch.id)) chosen_ << ch.id;
+    if (missing.remove(ch.id)) chosen_ << ch.id;
   }
+  // Of a device that is not plugged in: still chosen for when it is.
+  QStringList later(missing.begin(), missing.end());
+  later.sort();
+  chosen_ << later;
 }
 
 void ChannelPicker::setListMinimumHeight(int height) { list_->setMinimumHeight(height); }
@@ -87,7 +94,7 @@ void ChannelPicker::fill() {
   QString groupName;
   for (const auto& ch : catalog_->channels()) {
     const bool on = chosen.contains(ch.id);
-    if (!on && (!ch.seen || ch.hidden)) continue;
+    if (!on && !ch.offered()) continue;
     if (!text.isEmpty() && !ch.name.contains(text, Qt::CaseInsensitive) &&
         !ch.group.contains(text, Qt::CaseInsensitive))
       continue;
@@ -106,8 +113,8 @@ void ChannelPicker::fill() {
     item->setForeground(0, c.muted);
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsUserCheckable);
     item->setCheckState(0, on ? Qt::Checked : Qt::Unchecked);
-    item->setToolTip(0, ch.seen ? QStringLiteral("%1 · %2").arg(ch.group, ch.name)
-                                : tr("%1 · %2\nNo reading at the moment").arg(ch.group, ch.name));
+    item->setToolTip(0, ch.seen && !ch.gone ? QStringLiteral("%1 · %2").arg(ch.group, ch.name)
+                                            : tr("%1 · %2\nNo reading at the moment").arg(ch.group, ch.name));
   }
   if (list_->topLevelItemCount() == 0) {
     auto* empty = new QTreeWidgetItem(list_, {text.isEmpty() ? tr("No readings yet") : tr("Nothing matches")});
@@ -121,7 +128,9 @@ void ChannelPicker::fill() {
 }
 
 void ChannelPicker::updateCount() {
-  const int n = static_cast<int>(chosen_.size());
+  // The ones on the list.
+  const auto n =
+      std::count_if(chosen_.begin(), chosen_.end(), [this](const QString& id) { return catalog_->indexOf(id) >= 0; });
   count_->setText(n == 0 ? tr("Nothing chosen yet") : n == 1 ? tr("1 sensor chosen") : tr("%1 sensors chosen").arg(n));
-  clear_->setEnabled(n > 0);
+  clear_->setEnabled(!chosen_.isEmpty());
 }

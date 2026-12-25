@@ -26,6 +26,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "Format.h"
 #include "Icons.h"
@@ -560,6 +561,7 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
     for (auto& box : charts_) box.chart->setChannels(box.chart->channels());
   });
   connect(catalog_, &ChannelCatalog::appeared, this, &GraphsPage::fillList);
+  connect(catalog_, &ChannelCatalog::grew, this, &GraphsPage::channelsAdded);
   connect(prefs_, &SensorPrefs::temperatureUnitChanged, this, [this] {
     updateTitles();
     for (auto& box : charts_) box.chart->update();
@@ -577,7 +579,7 @@ void GraphsPage::fillList() {
   QTreeWidgetItem* group = nullptr;
   QString groupName;
   for (const auto& ch : channels_) {
-    if (!ch.seen || ch.hidden) continue;
+    if (!ch.offered()) continue;
     if (!text.isEmpty() && !ch.name.contains(text, Qt::CaseInsensitive) &&
         !ch.group.contains(text, Qt::CaseInsensitive))
       continue;
@@ -632,7 +634,7 @@ void GraphsPage::addChart(const std::vector<size_t>& channels) {
   chart->setChannels(channels);
   title->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
   chartColumn_->insertWidget(chartColumn_->indexOf(dropZone_), card);
-  charts_.push_back({card, chart, title});
+  charts_.push_back({card, chart, title, {}});
 
   connect(chart, &GraphChart::zoomRequested, this, &GraphsPage::zoom);
   connect(chart, &GraphChart::panRequested, this, &GraphsPage::pan);
@@ -650,16 +652,12 @@ void GraphsPage::addChart(const std::vector<size_t>& channels) {
     save();
   });
   connect(close, &QToolButton::clicked, this, [this, chart] { removeChart(chart); });
-  connect(png, &QToolButton::clicked, this, [this, chart] {
-    for (const auto& box : charts_) {
-      if (box.chart == chart) exportPng(box);
-    }
-  });
-  connect(csv, &QToolButton::clicked, this, [this, chart] {
-    for (const auto& box : charts_) {
-      if (box.chart == chart) exportCsv(box);
-    }
-  });
+  // A copy: while a file is being chosen more charts may come.
+  const auto box = [this, chart]() -> ChartBox {
+    return *std::find_if(charts_.begin(), charts_.end(), [chart](const ChartBox& b) { return b.chart == chart; });
+  };
+  connect(png, &QToolButton::clicked, this, [this, box] { exportPng(box()); });
+  connect(csv, &QToolButton::clicked, this, [this, box] { exportCsv(box()); });
   updateTitles();
 }
 
@@ -810,9 +808,45 @@ QList<QStringList> GraphsPage::layout() const {
   for (const auto& box : charts_) {
     QStringList ids;
     for (size_t ch : box.chart->channels()) ids << channels_[ch].id;
-    out << ids;
+    out << ids + box.missing;
   }
+  for (const QStringList& ids : waiting_) out << ids;
   return out;
+}
+
+void GraphsPage::restore(const QStringList& ids) {
+  std::vector<size_t> list;
+  QStringList missing;
+  for (const QString& id : ids) {
+    if (const int i = catalog_->indexOf(id); i >= 0)
+      list.push_back(static_cast<size_t>(i));
+    else
+      missing << id;
+  }
+  if (!list.empty()) {
+    addChart(list);
+    charts_.back().missing = missing;
+  } else if (!missing.isEmpty()) {
+    waiting_.push_back(missing);
+  }
+}
+
+void GraphsPage::channelsAdded() {
+  history_->grow(channels_.size());
+  for (ChartBox& box : charts_) {
+    auto list = box.chart->channels();
+    QStringList missing;
+    for (const QString& id : box.missing) {
+      if (const int i = catalog_->indexOf(id); i >= 0)
+        list.push_back(static_cast<size_t>(i));
+      else
+        missing << id;
+    }
+    if (missing.size() == box.missing.size()) continue;
+    box.missing = missing;
+    box.chart->setChannels(list);
+  }
+  for (const QStringList& ids : std::exchange(waiting_, {})) restore(ids);
 }
 
 void GraphsPage::exportPng(const ChartBox& box) {
@@ -886,11 +920,9 @@ void GraphsPage::load() {
     return;
   }
   for (const auto& chartValue : charts) {
-    std::vector<size_t> list;
-    for (const auto& id : chartValue.toArray()) {
-      if (const int i = catalog_->indexOf(id.toString()); i >= 0) list.push_back(static_cast<size_t>(i));
-    }
-    if (!list.empty()) addChart(list);
+    QStringList ids;
+    for (const auto& id : chartValue.toArray()) ids << id.toString();
+    restore(ids);
   }
 }
 

@@ -51,6 +51,7 @@ TEST(report_private_names_nobody) {
 
   Snapshot s = m.snapshot();
   s.nets.resize(1);
+  s.nets[0].name = usb.name;
   s.nets[0].rate.rxBps = 1000;
   s.nets[0].addresses = {{false, "192.168.1.77", 24, "private"}};
   s.dns = {"192.168.1.250"};

@@ -321,6 +321,12 @@ QList<InfoSection> ProcessorPage::sections(const SystemProfile& p) {
   return out;
 }
 
+void ProcessorPage::chipsAdded(const std::vector<lhw::Chip>& chips) {
+  const auto cpuTemp = cpuTemperatureIndex(chips);
+  if (cpuTemp && !cpuTempIndex_) tempCard_->setDetail({});
+  cpuTempIndex_ = cpuTemp;
+}
+
 ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent)
     : TabbedPage(parent), profile_(profile) {
   const auto& c = theme::colors();
@@ -397,9 +403,9 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
     auto* none = new QLabel(tr("Not available on this system"));
     none->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
     coresCard->body()->addWidget(none);
-  } else {
-    coresCard->body()->addWidget(cores_);
   }
+  coresCard->body()->addWidget(cores_);
+  cores_->setVisible(!profile_.cpus.empty());
   v->addWidget(coresCard);
   addTab(QStringLiteral("overview"), tr("Overview"), overview);
 

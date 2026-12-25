@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <utility>
 
 #include "Format.h"
 #include "Icons.h"
@@ -208,6 +209,7 @@ const char* const kReasons[][2] = {
 // Live widgets of one drive.
 struct StoragePage::DriveView {
   size_t index = 0;
+  std::string identity;
   lhw::Series read{120}, write{120};
   SectionCard* card = nullptr;
   QLabel* readValue = nullptr;
@@ -223,17 +225,39 @@ struct StoragePage::DriveView {
 
 StoragePage::StoragePage(const SystemProfile& profile, Privileges* privileges, QWidget* parent)
     : TabbedPage(parent), profile_(profile), privileges_(privileges) {
-  for (size_t i = 0; i < profile_.drives.size(); i++) {
-    views_.push_back(std::make_unique<DriveView>());
-    views_.back()->index = i;
-  }
-  addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
+  views_ = makeViews();
+  overviewTab_ = addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
   healthTab_ = addTab(QStringLiteral("health"), tr("Health"), buildHealth());
   drivesTab_ = addTab(QStringLiteral("drives"), tr("Drives"), buildDrives());
   setExpert(false);
 }
 
 StoragePage::~StoragePage() = default;
+
+std::vector<std::unique_ptr<StoragePage::DriveView>> StoragePage::makeViews() const {
+  std::vector<std::unique_ptr<DriveView>> views;
+  for (size_t i = 0; i < profile_.drives.size(); i++) {
+    auto view = std::make_unique<DriveView>();
+    view->index = i;
+    view->identity = lhw::driveIdentity(profile_.drives[i]);
+    for (const auto& before : views_) {
+      if (before->identity != view->identity) continue;
+      view->read = before->read;
+      view->write = before->write;
+    }
+    views.push_back(std::move(view));
+  }
+  return views;
+}
+
+void StoragePage::drivesChanged() {
+  // The charts on the page draw what is in the views: the ones of before must
+  // last until the page has new charts.
+  const auto before = std::exchange(views_, makeViews());
+  replaceTab(overviewTab_, buildOverview());
+  replaceTab(healthTab_, buildHealth());
+  replaceTab(drivesTab_, buildDrives());
+}
 
 void StoragePage::setExpert(bool expert) {
   setTabVisible(healthTab_, expert);

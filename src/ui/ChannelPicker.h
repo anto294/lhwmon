@@ -17,7 +17,8 @@ class ChannelPicker : public QWidget {
   Q_OBJECT
  public:
   explicit ChannelPicker(ChannelCatalog* catalog, QWidget* parent = nullptr);
-  // Channel ids; kept in catalog order.
+  // Channel ids, in catalog order; those of a device that is not plugged in
+  // come last, and are not on the list until it is.
   QStringList chosen() const { return chosen_; }
   void setChosen(const QStringList& ids);
   void setListMinimumHeight(int height);

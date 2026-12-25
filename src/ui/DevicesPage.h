@@ -22,6 +22,9 @@ class DevicesPage : public TabbedPage {
   explicit DevicesPage(const SystemProfile& profile, QWidget* parent = nullptr);
   void onSnapshot(const Snapshot& s);
   void setExpert(bool expert);
+  // The profile has other PCI devices than before (the USB ones come with
+  // each snapshot).
+  void pciChanged();
 
   // The overview card a PCI function goes to; System ones (bridges, host
   // and platform functions) are only in the PCI tab.
@@ -75,11 +78,12 @@ class DevicesPage : public TabbedPage {
   QVBoxLayout* pciSide_ = nullptr;
   LiveInfoCard* pciCard_ = nullptr;
   int pciSelected_ = -1;
+  std::string pciSlot_;  // the selected one's
 
   QTreeWidget* usbTree_ = nullptr;
   QVBoxLayout* usbSide_ = nullptr;
   LiveInfoCard* usbDetails_ = nullptr;
   QString usbSelected_;  // "pci:<slot>" or "usb:<id>"
 
-  int pciTab_ = -1, usbTab_ = -1;
+  int overviewTab_ = -1, pciTab_ = -1, usbTab_ = -1;
 };
