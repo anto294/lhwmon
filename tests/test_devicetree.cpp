@@ -158,6 +158,25 @@ TEST(pci_tree) {
   CHECK(readPciDevices(SysFs(empty.root()), ids).empty());
 }
 
+TEST(pci_same_devices) {
+  test::FakeRoot r;
+  r.put("/sys/bus/pci/devices/0000:00:01.0/vendor", "0x8086");
+  r.put("/sys/bus/pci/devices/0000:00:01.0/device", "0x15f3");
+  r.put("/sys/bus/pci/devices/0000:00:01.0/class", "0x020000");
+  r.put("/sys/bus/pci/devices/0000:00:01.0/current_link_speed", "5.0 GT/s PCIe");
+  const lhw::SysFs fs(r.root());
+  const lhw::IdDatabase none;
+  const auto before = lhw::readPciDevices(fs, none);
+  CHECK_EQ(before.size(), size_t(1));
+  r.put("/sys/bus/pci/devices/0000:00:01.0/current_link_speed", "2.5 GT/s PCIe");
+  r.put("/sys/bus/pci/devices/0000:00:01.0/power_state", "D3hot");
+  CHECK(lhw::samePciDevices(before, lhw::readPciDevices(fs, none)));
+  // Its driver comes a moment after it.
+  r.link("/sys/bus/pci/devices/0000:00:01.0/driver", "/sys/bus/pci/drivers/igc");
+  r.mkdir("/sys/bus/pci/drivers/igc");
+  CHECK(!lhw::samePciDevices(before, lhw::readPciDevices(fs, none)));
+}
+
 TEST(usb_tree) {
   test::FakeRoot r;
   const std::string ctrl = "/sys/devices/pci0000:00/0000:00:08.1/0000:0a:00.3";

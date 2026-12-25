@@ -60,6 +60,11 @@ struct Drive {
 
 // Every drive (not loop, zram, device-mapper, ...), with its volumes.
 std::vector<Drive> readDrives(const SysFs& fs);
+// Whether two readings show the same drives with the same things on them.
+// The PCIe link does not count: it slows down at rest.
+bool sameDrives(const std::vector<Drive>& a, const std::vector<Drive>& b);
+// Tells a drive from another that gets its name ("sdb") once it is unplugged.
+std::string driveIdentity(const Drive& drive);
 
 // "E:KEY=VALUE" lines of a udev database entry.
 std::map<std::string, std::string> parseUdevProperties(const std::string& text);

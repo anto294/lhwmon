@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
+#include <tuple>
 
 namespace lhw {
 
@@ -343,6 +344,40 @@ std::vector<Drive> readDrives(const SysFs& fs) {
     out.push_back(std::move(d));
   }
   return out;
+}
+
+namespace {
+
+bool sameVolumes(const std::vector<Volume>& a, const std::vector<Volume>& b) {
+  const auto facts = [](const Volume& v) {
+    return std::tie(v.name, v.devNum, v.number, v.start, v.size, v.partName, v.partType, v.mapper, v.layer, v.fsType,
+                    v.fsLabel, v.fsUuid, v.fsVersion, v.mountpoints, v.readOnly, v.swapActive);
+  };
+  return std::equal(a.begin(), a.end(), b.begin(), b.end(), [&facts](const Volume& x, const Volume& y) {
+    return facts(x) == facts(y) && sameVolumes(x.children, y.children);
+  });
+}
+
+}  // namespace
+
+bool sameDrives(const std::vector<Drive>& a, const std::vector<Drive>& b) {
+  const auto what = [](const Drive& d) {
+    return std::tie(d.name, d.devNum, d.model, d.vendor, d.serial, d.firmware, d.wwid, d.transport, d.size, d.removable,
+                    d.rotational, d.readOnly, d.rpm);
+  };
+  const auto how = [](const Drive& d) {
+    return std::tie(d.logicalBlock, d.physicalBlock, d.scheduler, d.partTable, d.partTableUuid, d.controller,
+                    d.pci.slot, d.sataSpeed, d.usbSpeedMbps, d.hwmonPath);
+  };
+  return std::equal(a.begin(), a.end(), b.begin(), b.end(), [&](const Drive& x, const Drive& y) {
+    return what(x) == what(y) && how(x) == how(y) && sameVolumes(x.volumes, y.volumes);
+  });
+}
+
+std::string driveIdentity(const Drive& d) {
+  std::string id = d.name;
+  for (const std::string& part : {d.model, d.serial, d.wwid, std::to_string(d.size)}) id += '\n' + part;
+  return id;
 }
 
 std::vector<MountedFs> mountedFilesystems(const std::vector<Drive>& drives) {

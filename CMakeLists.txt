@@ -41,6 +41,7 @@ add_library(lhwcore STATIC
     src/core/Network.cpp
     src/core/DebugFile.cpp
     src/core/DeviceTree.cpp
+    src/core/DeviceWatch.cpp
     src/core/Power.cpp
     src/core/OsInfo.cpp
     src/core/SensorSettings.cpp

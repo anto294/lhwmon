@@ -133,6 +133,28 @@ TEST(net_interfaces) {
   CHECK(std::isnan(meter.update(*c, 11.0).rxBps));
 }
 
+TEST(net_same_interfaces) {
+  test::FakeRoot r;
+  r.put("/sys/class/net/enp1s0/ifindex", "2");
+  r.put("/sys/class/net/enp1s0/operstate", "down");
+  r.mkdir("/sys/class/net/enp1s0/device");
+  const SysFs fs(r.root());
+  const auto before = readNetInterfaces(fs, true);
+  CHECK_EQ(before.size(), size_t(1));
+  // Read live, on every page: no reason to build them again.
+  r.put("/sys/class/net/enp1s0/operstate", "up");
+  r.put("/sys/class/net/enp1s0/speed", "1000");
+  r.put("/sys/class/net/enp1s0/mtu", "9000");
+  CHECK(sameInterfaces(before, readNetInterfaces(fs, true)));
+  // Out and in again.
+  r.put("/sys/class/net/enp1s0/ifindex", "5");
+  CHECK(!sameInterfaces(before, readNetInterfaces(fs, true)));
+  r.put("/sys/class/net/enp1s0/ifindex", "2");
+  CHECK(sameInterfaces(before, readNetInterfaces(fs, true)));
+  r.put("/sys/class/net/wg0/ifindex", "6");
+  CHECK(!sameInterfaces(before, readNetInterfaces(fs, true)));
+}
+
 TEST(net_addresses_routes_dns) {
   CHECK_EQ(prefixLength({255, 255, 255, 0}), 24);
   CHECK_EQ(prefixLength({255, 255, 240, 0}), 20);

@@ -31,6 +31,26 @@ TEST(history_ring_and_lookup) {
   CHECK(h.empty());
 }
 
+// Sensors that come later get their place after the others.
+TEST(history_grows) {
+  History h(2, 3);
+  for (int t = 1; t <= 4; t++) h.push(t, {double(t * 10), double(-t)});
+  h.grow(3);
+  CHECK_EQ(h.channels(), size_t(3));
+  CHECK_EQ(h.size(), size_t(3));
+  CHECK_NEAR(h.time(0), 2.0, 0);
+  CHECK_NEAR(h.value(0, 2), 40.0, 0);
+  CHECK_NEAR(h.value(1, 0), -2.0, 0);
+  CHECK(std::isnan(h.value(2, 2)));
+  h.push(5, {50, -5, 0.5});
+  CHECK_NEAR(h.value(0, 1), 40.0, 0);
+  CHECK_NEAR(h.value(1, 2), -5.0, 0);
+  CHECK_NEAR(h.value(2, 2), 0.5, 0);
+  CHECK(std::isnan(h.value(2, 1)));
+  h.grow(1);  // never fewer
+  CHECK_EQ(h.channels(), size_t(3));
+}
+
 TEST(history_buckets_and_range) {
   History h(1, 100);
   for (int t = 0; t < 10; t++) h.push(t, {t == 4 ? std::nan("") : double(t % 3)});

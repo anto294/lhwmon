@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <tuple>
 
 namespace lhw {
 
@@ -185,6 +186,15 @@ std::vector<PciDevice> readPciDevices(const SysFs& fs, const IdDatabase& pciIds)
   out.reserve(ordered.size());
   for (PciNode& n : ordered) out.push_back(std::move(n.d));
   return out;
+}
+
+bool samePciDevices(const std::vector<PciDevice>& a, const std::vector<PciDevice>& b) {
+  const auto facts = [](const PciDevice& d) {
+    return std::tie(d.addr.slot, d.addr.vendor, d.addr.device, d.addr.subVendor, d.addr.subDevice, d.addr.driver,
+                    d.classCode, d.revision, d.parent);
+  };
+  return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                    [&facts](const PciDevice& x, const PciDevice& y) { return facts(x) == facts(y); });
 }
 
 PciLiveState readPciLiveState(const SysFs& fs, const std::string& slot) {

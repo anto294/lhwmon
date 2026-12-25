@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace lhw {
 
@@ -188,6 +189,16 @@ std::vector<Monitor> readMonitors(const SysFs& fs) {
     out.push_back(std::move(m));
   }
   return out;
+}
+
+bool sameMonitors(const std::vector<Monitor>& a, const std::vector<Monitor>& b) {
+  const auto facts = [](const Monitor& m) {
+    const EdidInfo& e = m.edid;
+    return std::tie(m.card, m.connector, m.enabled, e.vendorId, e.productCode, e.name, e.week, e.year, e.width,
+                    e.height, e.refresh, e.maxRefresh);
+  };
+  return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                    [&facts](const Monitor& x, const Monitor& y) { return facts(x) == facts(y); });
 }
 
 }  // namespace lhw

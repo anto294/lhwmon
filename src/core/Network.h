@@ -43,6 +43,9 @@ struct NetInterface {
 // Interfaces in /sys/class/net, physical ones first. lo is never listed;
 // virtual ones (bridges, VPN tunnels, containers) only with includeVirtual.
 std::vector<NetInterface> readNetInterfaces(const SysFs& fs, bool includeVirtual = false);
+// Whether two readings show the same interfaces. What changes while they
+// run (state, speed, MTU, PCIe link) is read live and does not count.
+bool sameInterfaces(const std::vector<NetInterface>& a, const std::vector<NetInterface>& b);
 
 // What can change while running, from sysfs.
 struct NetLinkState {
