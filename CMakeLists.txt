@@ -93,8 +93,9 @@ set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg DBus Network LinguistTools)
 
-add_executable(lhwmon
-    src/main.cpp
+# Everything but main(): a library, so that the app and its tests compile it
+# once and the tests can reach all of it.
+add_library(lhwui STATIC
     src/ui/Theme.cpp
     src/ui/Icons.cpp
     src/ui/Format.cpp
@@ -141,12 +142,14 @@ add_executable(lhwmon
     src/ui/UpdateChecker.cpp
     src/ui/SettingsPage.cpp
     src/ui/MainWindow.cpp
-    resources/resources.qrc
 )
-target_include_directories(lhwmon PRIVATE src src/ui)
-target_link_libraries(lhwmon PRIVATE lhwcore Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network)
+target_include_directories(lhwui PUBLIC src src/ui)
+target_link_libraries(lhwui PUBLIC lhwcore Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network)
 # Single source of the version number (project() above).
-target_compile_definitions(lhwmon PRIVATE LHWMON_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(lhwui PUBLIC LHWMON_VERSION="${PROJECT_VERSION}")
+
+add_executable(lhwmon src/main.cpp resources/resources.qrc)
+target_link_libraries(lhwmon PRIVATE lhwui)
 add_dependencies(lhwmon lhwmon-helper)
 
 # UI language: English is written directly in the code (tr() calls);
@@ -156,6 +159,7 @@ add_dependencies(lhwmon lhwmon-helper)
 # also the fallback for any language without its own translation.
 if(Qt6_VERSION VERSION_GREATER_EQUAL 6.7)
     qt_add_translations(lhwmon
+        SOURCE_TARGETS lhwmon lhwui
         TS_FILES i18n/lhwmon_it.ts
         PLURALS_TS_FILE i18n/lhwmon_en.ts
     )

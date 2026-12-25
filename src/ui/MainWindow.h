@@ -64,8 +64,8 @@ class MainWindow : public QMainWindow {
   // every tab and channel. Saved in the settings.
   void setExpert(bool expert);
   bool expert() const { return expert_; }
-  // "Start in the tray" is on and there is a tray to start in.
-  bool startsInTray() const;
+  // Shows the window, or leaves it in the tray if that is how it starts.
+  void showAtStart();
   void showAbout();
   // Daily checks for a newer lhwmon, when the user left them on.
   void startUpdateChecks();

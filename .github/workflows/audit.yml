@@ -53,7 +53,7 @@ jobs:
           mkdir coverage
           gcovr --root . --filter src/ --exclude-throw-branches --print-summary \
             --html-details coverage/index.html --txt coverage/coverage.txt \
-            build/CMakeFiles/lhwcore.dir build/tests | tee summary.txt
+            build/CMakeFiles/lhwcore.dir build/CMakeFiles/lhwui.dir build/tests | tee summary.txt
           {
             echo '### Test coverage'
             echo '```'

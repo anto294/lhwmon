@@ -235,8 +235,8 @@ int main(int argc, char* argv[]) {
       QStringLiteral("stability-test"),
       QApplication::translate("main",
                               "Run the stability test for this many seconds with the loads last chosen on its page, "
-                              "then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot. With "
-                              "--screenshot, the picture is taken at the end."),
+                              "then quit: exit code 0 no errors, 1 errors, 2 it could not run, or not all of it, 3 "
+                              "stopped for safety (too hot). With --screenshot, the picture is taken at the end."),
       QStringLiteral("seconds"));
   QCommandLineOption presetOpt(
       QStringLiteral("stability-preset"),
@@ -482,7 +482,10 @@ int main(int argc, char* argv[]) {
   }
   // The tray and the panel can outlive the window; MainWindow::closeEvent decides.
   QApplication::setQuitOnLastWindowClosed(false);
-  if (!w.startsInTray() || cli.isSet(shotOpt) || cli.isSet(pageOpt)) w.show();
+  if (cli.isSet(shotOpt) || cli.isSet(pageOpt))
+    w.show();
+  else
+    w.showAtStart();
   samplerPtr->start(okInterval ? interval : 1000);
 
   if (cli.isSet(stabilityOpt)) {

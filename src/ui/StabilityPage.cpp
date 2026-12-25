@@ -36,7 +36,6 @@ constexpr int kGpuMemoryLoad = 5;
 constexpr uint64_t kVramFallback = uint64_t{512} << 20;
 constexpr int kHardwareCheckMs = 2000;
 constexpr int kMaxHardwareEvents = 20;  // lines in the events list
-constexpr int kSilenceMs = 20000;       // readings come at most 5 s apart: past this something hangs
 
 const QStringList& loadKeys() {
   static const QStringList keys = {QStringLiteral("cpu"),    QStringLiteral("fpu"), QStringLiteral("cache"),
@@ -970,7 +969,7 @@ void StabilityPage::tick() {
   // A sensor or a drive that hangs whoever reads it stops every reading:
   // the load would go on with nobody watching the temperatures.
   const bool guarded = catalog_->cpuTemperature() >= 0 || std::isfinite(peakGpuTemp_);
-  if (guarded && sinceSample_.elapsed() > kSilenceMs) {
+  if (guarded && sinceSample_.elapsed() > silenceLimitMs_) {
     stop(End::Temperature, tr("the temperatures are no longer being read"));
     return;
   }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QElapsedTimer>
 #include <QIcon>
 #include <QObject>
 #include <QPoint>
@@ -13,6 +14,7 @@ class CompactPanel;
 class QAction;
 class QMenu;
 class QSystemTrayIcon;
+class QTimer;
 class QWidget;
 class SensorLogger;
 
@@ -46,7 +48,10 @@ class DesktopManager : public QObject {
   const DesktopSettings& settings() const { return settings_; }
   void setSettings(const DesktopSettings& settings);
 
-  static bool trayAvailable();
+  // The desktop has a tray. At login lhwmon may be there before it: until
+  // then trayExpected(), and trayChanged() when it is known.
+  bool trayAvailable() const { return trayAvailable_; }
+  bool trayExpected() const;
   bool trayShown() const;
   // Closing the window hides it to the tray instead of quitting.
   bool keepsRunning() const;
@@ -66,12 +71,14 @@ class DesktopManager : public QObject {
 
  signals:
   void settingsChanged();
+  void trayChanged();  // the tray is there, or was waited for long enough
   void panelShownChanged(bool shown);
   void pageRequested(const QString& id);  // show the window on this page
   void aboutRequested();
 
  private:
   void save() const;
+  void lookForTray();
   void applyTray();
   void applyPanel();
   void updateTray(bool force = false);
@@ -86,6 +93,10 @@ class DesktopManager : public QObject {
   QWidget* window_;
   DesktopSettings settings_;
   QSystemTrayIcon* tray_ = nullptr;
+  bool trayAvailable_ = false;
+  bool mayAskQt_ = false;       // see lookForTray()
+  QTimer* trayWait_ = nullptr;  // looks for it again until it is there or time is up
+  QElapsedTimer waited_;
   QMenu* menu_ = nullptr;
   QAction* windowAction_ = nullptr;
   QAction* panelAction_ = nullptr;

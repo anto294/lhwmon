@@ -2,6 +2,9 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusServiceWatcher>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -13,6 +16,7 @@
 #include <QScreen>
 #include <QSettings>
 #include <QSystemTrayIcon>
+#include <QTimer>
 #include <QWidget>
 #include <cmath>
 
@@ -23,6 +27,18 @@
 #include "Format.h"
 #include "SensorLogger.h"
 #include "Theme.h"
+
+namespace {
+
+// The session bus name of the tray: all there is on Wayland, and on X11 what
+// today's panels prefer to the older kind.
+const char* const kTrayService = "org.kde.StatusNotifierWatcher";
+// How long the desktop may take to show its tray after the login, and how
+// long the older kind waits for a panel to take the name above.
+constexpr int kTrayWaitMs = 15000;
+constexpr int kOldTrayMs = 3000;
+
+}  // namespace
 
 QByteArray DesktopSettings::toJson() const {
   QJsonObject o;
@@ -122,7 +138,19 @@ DesktopManager::DesktopManager(ChannelCatalog* catalog, AlertManager* alerts, Se
     if (recordAction_) recordAction_->setText(logger_->running() ? tr("Stop recording") : tr("Start recording"));
   });
   applyPanel();
-  applyTray();
+  // Whenever it comes: with a panel started again, or an extension that adds
+  // the tray to the desktop.
+  auto* service = new QDBusServiceWatcher(QLatin1String(kTrayService), QDBusConnection::sessionBus(),
+                                          QDBusServiceWatcher::WatchForRegistration, this);
+  connect(service, &QDBusServiceWatcher::serviceRegistered, this, [this] {
+    mayAskQt_ = true;
+    if (!trayAvailable_) lookForTray();
+  });
+  trayWait_ = new QTimer(this);
+  trayWait_->setInterval(500);
+  connect(trayWait_, &QTimer::timeout, this, &DesktopManager::lookForTray);
+  waited_.start();
+  lookForTray();
   if (settings_.panelAtStart) showPanel(true);
 }
 
@@ -136,7 +164,29 @@ DesktopManager::~DesktopManager() {
   delete menu_;
 }
 
-bool DesktopManager::trayAvailable() { return QSystemTrayIcon::isSystemTrayAvailable(); }
+bool DesktopManager::trayExpected() const { return trayWait_->isActive(); }
+
+void DesktopManager::lookForTray() {
+  const QString platform = QGuiApplication::platformName();
+  const bool wayland = platform.startsWith(QLatin1String("wayland"));
+  const bool desktop = wayland || platform == QLatin1String("xcb");
+  // Qt 6.4 looks for the service once and keeps to what it found: it must
+  // not be asked too early. On X11 it then falls back to the older kind of
+  // tray, which it does look for every time.
+  if (!mayAskQt_) {
+    const QDBusConnectionInterface* bus = QDBusConnection::sessionBus().interface();
+    const auto there = bus ? bus->isServiceRegistered(QLatin1String(kTrayService)) : QDBusReply<bool>();
+    mayAskQt_ = !desktop || (there.isValid() && there.value()) || (!wayland && waited_.elapsed() >= kOldTrayMs);
+  }
+  trayAvailable_ = mayAskQt_ && QSystemTrayIcon::isSystemTrayAvailable();
+  if (!trayAvailable_ && desktop && waited_.elapsed() < kTrayWaitMs) {
+    if (!trayWait_->isActive()) trayWait_->start();
+    return;
+  }
+  trayWait_->stop();
+  applyTray();
+  emit trayChanged();
+}
 
 bool DesktopManager::trayShown() const { return tray_ && tray_->isVisible(); }
 
@@ -197,7 +247,7 @@ void DesktopManager::buildMenu() {
 }
 
 void DesktopManager::applyTray() {
-  if (!settings_.tray || !trayAvailable()) {
+  if (!settings_.tray || !trayAvailable_) {
     if (tray_) tray_->hide();
     return;
   }

@@ -1,6 +1,12 @@
+#include <QDBusConnection>
+#include <QDBusContext>
+#include <QDBusMessage>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QThread>
+#include <atomic>
 
 #include "AlertManager.h"
 #include "Channels.h"
@@ -48,6 +54,86 @@ QString readFile(const QString& path) {
 }
 
 }  // namespace
+
+// The desktop's notification service, played by the tests: it can be as slow
+// as one that hangs. On a thread and a connection of its own, as the real one.
+class Notifications : public QObject, protected QDBusContext {
+  Q_OBJECT
+  Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Notifications")
+ public:
+  std::atomic<int> calls{0};
+  std::atomic<uint> lastReplaces{0};
+  std::atomic<int> delayMs{0};
+  QString icon;
+  QVariantMap hints;
+
+ public slots:
+  // NOLINTNEXTLINE(readability-identifier-naming): the name on the bus
+  uint Notify(const QString&, uint replaces, const QString& appIcon, const QString&, const QString&, const QStringList&,
+              const QVariantMap& moreHints, int) {
+    QThread::msleep(static_cast<unsigned long>(delayMs.load()));
+    icon = appIcon;
+    hints = moreHints;
+    lastReplaces = replaces;
+    return 100 + static_cast<uint>(++calls);
+  }
+};
+
+TEST(alerts_do_not_wait_for_the_desktop) {
+  if (!test::haveSessionBus()) return;
+  QThread thread;
+  auto* service = new Notifications;
+  service->moveToThread(&thread);
+  thread.start();
+  bool ready = false;
+  QMetaObject::invokeMethod(
+      service,
+      [service] {
+        QDBusConnection bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, QStringLiteral("service"));
+        return bus.registerObject(QStringLiteral("/org/freedesktop/Notifications"), service,
+                                  QDBusConnection::ExportAllSlots) &&
+               bus.registerService(QStringLiteral("org.freedesktop.Notifications"));
+      },
+      Qt::BlockingQueuedConnection, &ready);
+  CHECK(ready);
+
+  Alerts a;
+  Alert rule = loadAlert();
+  rule.notify = true;
+  a.alerts.add(rule);
+  service->delayMs = 1500;
+  a.load = 97;
+  QElapsedTimer clock;
+  clock.start();
+  a.run(3);
+  CHECK(clock.elapsed() < 1000);
+  CHECK_EQ(a.alerts.history().size(), 1);
+  CHECK(test::waitFor([&] { return service->calls == 1; }));
+  CHECK_EQ(service->lastReplaces.load(), 0U);
+  // The app's own icon and entry, or the desktop shows neither.
+  CHECK_EQ(service->icon.toStdString(), std::string("io.github.anto294.lhwmon"));
+  CHECK_EQ(service->hints.value(QStringLiteral("desktop-entry")).toString().toStdString(),
+           std::string("io.github.anto294.lhwmon"));
+
+  // Raised again: the same notification, not a second one, even though the
+  // alert has moved in the list meanwhile.
+  service->delayMs = 0;
+  test::waitFor([] { return false; }, 200);  // the answer comes in
+  Alert other = loadAlert();
+  other.rule.threshold = 200;
+  a.alerts.add(other);
+  a.load = 10;
+  a.run(1);
+  a.load = 97;
+  a.run(1);
+  CHECK(test::waitFor([&] { return service->calls == 2; }));
+  CHECK_EQ(service->lastReplaces.load(), 101U);
+
+  QDBusConnection::disconnectFromBus(QStringLiteral("service"));
+  service->deleteLater();
+  thread.quit();
+  thread.wait();
+}
 
 TEST(alerts_raise_and_clear) {
   Alerts a;
@@ -208,3 +294,5 @@ TEST(alerts_on_a_temperature_in_fahrenheit) {
   CHECK(test::waitFor([&] { return readFile(out).endsWith(QLatin1Char('\n')); }));
   CHECK_EQ(readFile(out).toStdString(), std::string("185.00 176.00\n"));
 }
+
+#include "test_alertmanager.moc"

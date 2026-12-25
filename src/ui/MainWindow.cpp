@@ -284,7 +284,21 @@ void MainWindow::present(const QString& page) {
   if (!page.isEmpty()) showPage(page);
 }
 
-bool MainWindow::startsInTray() const { return desktop_->settings().startInTray && desktop_->trayShown(); }
+void MainWindow::showAtStart() {
+  const DesktopSettings& s = desktop_->settings();
+  if (s.startInTray && desktop_->trayShown()) return;
+  if (!s.startInTray || !s.tray || !desktop_->trayExpected()) {
+    show();
+    return;
+  }
+  // At login the tray may come a little later than lhwmon.
+  connect(
+      desktop_, &DesktopManager::trayChanged, this,
+      [this] {
+        if (!desktop_->trayShown()) show();
+      },
+      Qt::SingleShotConnection);
+}
 
 void MainWindow::closeEvent(QCloseEvent* e) {
   if (desktop_->keepsRunning()) {
