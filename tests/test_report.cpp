@@ -115,13 +115,50 @@ TEST(report_json_of_an_empty_report_is_valid) {
   CHECK(contains(s, "\"sections\": []\n}"));
 }
 
-TEST(mac_addresses_are_found_in_free_text) {
-  CHECK_EQ(redactMacAddresses("a 00:11:22:AA:bb:cc b", "X"), std::string("a X b"));
-  CHECK_EQ(redactMacAddresses("00-11-22-33-44-55", "X"), std::string("X"));
-  CHECK_EQ(redactMacAddresses("fe80::1 and 2001:db8::1", "X"), std::string("fe80::1 and 2001:db8::1"));
-  CHECK_EQ(redactMacAddresses("00:11:22:33:44:55:66", "X"), std::string("00:11:22:33:44:55:66"));  // longer run
-  CHECK_EQ(redactMacAddresses("00:11-22:33:44:55", "X"), std::string("00:11-22:33:44:55"));        // mixed separators
-  CHECK_EQ(redactMacAddresses("short", "X"), std::string("short"));
+TEST(identifiers_are_found_in_free_text) {
+  const auto redact = [](const std::string& text) { return redactIdentifiers(text, "X"); };
+  // MAC addresses.
+  CHECK_EQ(redact("a 00:11:22:AA:bb:cc b"), std::string("a X b"));
+  CHECK_EQ(redact("00-11-22-33-44-55"), std::string("X"));
+  CHECK_EQ(redact("fe80::1 and 2001:db8::1"), std::string("fe80::1 and 2001:db8::1"));
+  CHECK_EQ(redact("00:11:22:33:44:55:66"), std::string("00:11:22:33:44:55:66"));  // longer run
+  CHECK_EQ(redact("00:11-22:33:44:55"), std::string("00:11-22:33:44:55"));        // mixed separators
+  CHECK_EQ(redact("hid-aa:bb:cc:dd:ee:ff-battery"), std::string("hid-X-battery"));
+  CHECK_EQ(redact("hci0/dev_AA_BB_CC_DD_EE_FF/player0"), std::string("hci0/dev_X/player0"));
+  CHECK_EQ(redact("short"), std::string("short"));
+  // Interfaces named after theirs.
+  CHECK_EQ(redact("net:enx001122aabbcc:rx"), std::string("net:enxX:rx"));
+  CHECK_EQ(redact("wlx001122aabbcc"), std::string("wlxX"));
+  CHECK_EQ(redact("enx001122aabbccd vfx001122aabbcc genx001122aabbcc"),
+           std::string("enx001122aabbccd vfx001122aabbcc genx001122aabbcc"));
+  // UUIDs.
+  CHECK_EQ(redact("luks-3f0c1e2d-1234-4bcd-9ef0-0123456789ab"), std::string("luks-X"));
+  CHECK_EQ(redact("3f0c1e2d-1234-4bcd-9ef0-0123456789abc"), std::string("3f0c1e2d-1234-4bcd-9ef0-0123456789abc"));
+  // Who uses the computer, and the names of the disks.
+  CHECK_EQ(redact("/home/mario/Data, /home/anna"), std::string("/home/X/Data, /home/X"));
+  CHECK_EQ(redact("/run/media/mario rossi/My disk, /boot"), std::string("/run/media/X, /boot"));
+  CHECK_EQ(redact("/home, /media, /var/home/"), std::string("/home, /media, /var/home/"));
+}
+
+// A sensitive value is masked wherever the report quotes it.
+TEST(report_private_masks_sensitive_values_everywhere) {
+  Report r = sample();
+  r.sections[0].fields.push_back({"boot", "Boot entry", "UEFI Samsung s6b0nx0t123 1, S6B0NX0T1234"});
+  r.sections[0].fields.push_back({"same", "Zeros", "register 00000000"});
+  r.sections[0].fields.push_back({"zero", "Serial", "00000000", true});
+  r.sections[0].fields.push_back({"addresses", "Addresses", "192.168.1.20, fe80::1234:5678", true});
+  r.sections[0].fields.push_back({"route", "Route", "via 192.168.1.20"});
+  ReportOptions o;
+  o.hidden = "(hidden)";
+  for (const ReportFormat f : {ReportFormat::Text, ReportFormat::Json, ReportFormat::Html}) {
+    const std::string s = renderReport(r, f, o);
+    CHECK(contains(s, "UEFI Samsung (hidden) 1"));
+    CHECK(contains(s, "S6B0NX0T1234"));  // another, longer number
+    CHECK(contains(s, "register 00000000"));
+    CHECK(contains(s, "via (hidden)"));
+  }
+  o.privacy = false;
+  CHECK(contains(renderReport(r, ReportFormat::Text, o), "UEFI Samsung s6b0nx0t123 1"));
 }
 
 TEST(report_format_from_extension) {

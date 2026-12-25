@@ -560,13 +560,18 @@ lhw::ReportSection ReportBuilder::storage() const {
     vols.col("name", tr("Name"))
         .num("size", tr("Size"))
         .col("fs", tr("File system"))
-        .col("label", tr("Label"))
+        .col("label", tr("Label"), true)
+        .col("volume", tr("Volume name"), true)
         .col("uuid", tr("UUID"), true)
         .col("mounted", tr("Mounted on"));
     std::function<void(const lhw::Volume&, int)> addVolume = [&](const lhw::Volume& v, int depth) {
       QString name = QString(depth * 2, QLatin1Char(' ')) + q(v.name);
-      if (!v.mapper.empty()) name += QStringLiteral(" (%1)").arg(q(v.mapper));
-      vols.row({name, fmt::bytesDecimal(v.size), q(v.fsType), q(v.fsLabel), q(v.fsUuid),
+      // The RAID level says what it is; the name of an encrypted or logical
+      // volume is one people (or their computer's name) gave it.
+      const bool raid = v.layer == "raid";
+      const std::string kind = raid && !v.mapper.empty() ? v.mapper : v.layer;
+      if (!kind.empty()) name += QStringLiteral(" (%1)").arg(q(kind));
+      vols.row({name, fmt::bytesDecimal(v.size), q(v.fsType), q(v.fsLabel), raid ? QString() : q(v.mapper), q(v.fsUuid),
                 v.swapActive ? tr("swap") : joined(v.mountpoints)});
       for (const auto& c : v.children) addVolume(c, depth + 1);
     };
@@ -699,7 +704,9 @@ lhw::ReportSection ReportBuilder::power() const {
     s.add("usb_autosuspend", tr("USB autosuspend"),
           *set.usbAutosuspend < 0 ? tr("Never") : tr("%1 s").arg(*set.usbAutosuspend));
   for (const auto& p : s_->supplies) {
-    Sec ps("supply", q(p.model.empty() ? p.name : p.model));
+    // A headset is often called after who wears it.
+    Sec ps("supply", p.isPeripheral() ? tr("Wireless device") : q(p.model.empty() ? p.name : p.model));
+    if (p.isPeripheral()) ps.add("name", tr("Name"), p.model.empty() ? p.name : p.model, true);
     ps.add("type", tr("Type"), p.type);
     ps.add("manufacturer", tr("Manufacturer"), p.manufacturer);
     ps.add("serial", tr("Serial number"), p.serial, true);

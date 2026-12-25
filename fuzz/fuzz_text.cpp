@@ -132,7 +132,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
       break;
     }
     case 30:
-      (void)lhw::redactMacAddresses(text, "xx:xx:xx:xx:xx:xx");
+      (void)lhw::redactIdentifiers(text, "xx:xx:xx:xx:xx:xx");
       break;
     default: {
       lhw::ListenAddress address;

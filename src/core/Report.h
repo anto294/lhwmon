@@ -11,7 +11,8 @@ namespace lhw {
 
 // One value. `key` is stable and English (JSON uses it); `label` is what
 // people read. Sensitive values (serial numbers, MAC addresses, UUIDs,
-// addresses, names of networks) go when the report is private.
+// addresses, names of networks and names people give) go when the report is
+// private.
 struct ReportField {
   std::string key, label, value;
   bool sensitive = false;
@@ -60,10 +61,13 @@ std::string renderReport(const Report& report, ReportFormat format, const Report
 // "html", "htm" -> Html; "txt", "text" -> Text; "json" -> Json; false when unknown.
 bool reportFormatFromExtension(const std::string& extension, ReportFormat* format);
 
-// Replaces every MAC address ("aa:bb:cc:dd:ee:ff", also with dashes) in
-// free text with `replacement`: the safety net for values not marked
-// sensitive that still quote one.
-std::string redactMacAddresses(const std::string& text, const std::string& replacement);
+// Replaces what identifies a machine or its owner wherever it stands in free
+// text: MAC addresses ("aa:bb:cc:dd:ee:ff", also with '-' or '_'), network
+// interfaces named after one ("enx001122334455"), UUIDs, and the folder names
+// under /home and /media. The safety net for values not marked sensitive that
+// still quote one; a private report also masks every sensitive value (a
+// drive's serial number) that turns up in another place.
+std::string redactIdentifiers(const std::string& text, const std::string& replacement);
 
 // For tests and other writers.
 std::string escapeHtml(const std::string& text);

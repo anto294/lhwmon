@@ -4,8 +4,10 @@
 #include <cctype>
 #include <cstdio>
 #include <sstream>
+#include <utility>
 
 #include "Format.h"
+#include "SysFs.h"
 
 namespace lhw {
 
@@ -35,9 +37,79 @@ std::string pad(const std::string& s, size_t width, bool right = false) {
   return right ? fill + s : s + fill;
 }
 
+bool isAlnum(char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; }
+
+std::string lower(std::string s) {
+  std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return s;
+}
+
+// The sensitive values of a report, to be masked wherever else they stand:
+// firmware lists drives by serial number, folders carry a disk's label.
+class Secrets {
+ public:
+  Secrets(const Report& report, bool wanted) {
+    if (!wanted) return;
+    for (const auto& s : report.sections) collect(s);
+    // The longest first: one may be part of another.
+    std::sort(values_.begin(), values_.end(), [](const std::string& a, const std::string& b) {
+      return a.size() != b.size() ? a.size() > b.size() : a < b;
+    });
+    values_.erase(std::unique(values_.begin(), values_.end()), values_.end());
+  }
+
+  std::string mask(const std::string& text, const std::string& replacement) const {
+    std::string out = text, low = lower(text);
+    for (const std::string& v : values_) {
+      for (size_t at = 0; (at = low.find(v, at)) != std::string::npos;) {
+        const size_t end = at + v.size();
+        // A whole word, not a piece of another number.
+        if ((at > 0 && isAlnum(low[at - 1])) || (end < low.size() && isAlnum(low[end]))) {
+          at++;
+          continue;
+        }
+        out.replace(at, v.size(), replacement);
+        low.replace(at, v.size(), std::string(replacement.size(), ' '));
+        at += replacement.size();
+      }
+    }
+    return out;
+  }
+
+ private:
+  void collect(const ReportSection& s) {
+    for (const auto& f : s.fields)
+      if (f.sensitive) add(f.value);
+    for (const auto& t : s.tables) {
+      for (size_t c = 0; c < t.columns.size(); c++) {
+        if (!t.columns[c].sensitive) continue;
+        for (const auto& row : t.rows)
+          if (c < row.size()) add(row[c]);
+      }
+    }
+    for (const auto& sub : s.sections) collect(sub);
+  }
+
+  // Only what cannot be an ordinary word or number: long enough, in one
+  // piece, with a digit, and not one character over and over.
+  void add(const std::string& value) {
+    std::istringstream parts(value);
+    for (std::string v; std::getline(parts, v, ',');) {
+      v = lower(trim(v));
+      if (v.size() < 8 || v.find_first_of(" \t\n") != std::string::npos) continue;
+      if (v.find_first_of("0123456789") == std::string::npos) continue;
+      if (v.find_first_not_of(v.front()) == std::string::npos) continue;
+      values_.push_back(std::move(v));
+    }
+  }
+
+  std::vector<std::string> values_;  // lower case
+};
+
 class Renderer {
  public:
-  Renderer(const Report& report, const ReportOptions& options) : report_(report), options_(options) {}
+  Renderer(const Report& report, const ReportOptions& options)
+      : report_(report), options_(options), secrets_(report, options.privacy) {}
 
   std::string text() {
     std::ostringstream out;
@@ -111,15 +183,17 @@ class Renderer {
 
   bool hides(bool sensitive) const { return options_.privacy && sensitive; }
 
-  // The value as written out: hidden, or with stray MAC addresses masked.
-  std::string shown(const std::string& value, bool sensitive) const {
+  // The value as written out: hidden, or with stray identifiers masked.
+  std::string shown(const std::string& value, bool sensitive = false) const {
     if (hides(sensitive)) return options_.hidden;
-    return options_.privacy ? redactMacAddresses(value, options_.hidden) : value;
+    if (!options_.privacy) return value;
+    return redactIdentifiers(secrets_.mask(value, options_.hidden), options_.hidden);
   }
 
   void textSection(std::ostringstream& out, const ReportSection& s, int depth) {
     if (s.empty()) return;
-    out << '\n' << s.title << '\n' << std::string(displayWidth(s.title), depth == 0 ? '-' : '~') << '\n';
+    const std::string title = shown(s.title);
+    out << '\n' << title << '\n' << std::string(displayWidth(title), depth == 0 ? '-' : '~') << '\n';
     size_t width = 0;
     for (const auto& f : s.fields) width = std::max(width, displayWidth(f.label));
     for (const auto& f : s.fields) {
@@ -178,7 +252,7 @@ class Renderer {
 
   std::string htmlValue(const std::string& value, bool sensitive) const {
     if (hides(sensitive)) return "<span class=\"hidden\">" + escapeHtml(options_.hidden) + "</span>";
-    return escapeHtml(shown(value, false));
+    return escapeHtml(shown(value));
   }
 
   void htmlSection(std::ostringstream& out, const ReportSection& s, int level) {
@@ -186,7 +260,7 @@ class Renderer {
     const int h = std::min(level, 4);
     out << "<section";
     if (level == 2) out << " id=\"" << escapeHtml(s.key) << "\"";
-    out << ">\n<h" << h << ">" << escapeHtml(s.title) << "</h" << h << ">\n";
+    out << ">\n<h" << h << ">" << escapeHtml(shown(s.title)) << "</h" << h << ">\n";
     if (!s.fields.empty()) {
       out << "<table class=\"fields\">\n";
       for (const auto& f : s.fields)
@@ -215,9 +289,7 @@ class Renderer {
 
   static std::string indent(int depth) { return std::string(static_cast<size_t>(depth) * 2, ' '); }
 
-  std::string jsonString(const std::string& value) const {
-    return "\"" + escapeJson(options_.privacy ? redactMacAddresses(value, options_.hidden) : value) + "\"";
-  }
+  std::string jsonString(const std::string& value) const { return "\"" + escapeJson(shown(value)) + "\""; }
 
   void jsonSections(std::ostringstream& out, const std::vector<ReportSection>& sections, int depth) {
     std::vector<const ReportSection*> list;
@@ -239,7 +311,7 @@ class Renderer {
     const std::string in = indent(depth), in1 = indent(depth + 1), in2 = indent(depth + 2);
     out << in << "{\n"
         << in1 << "\"key\": \"" << escapeJson(s.key) << "\",\n"
-        << in1 << "\"title\": \"" << escapeJson(s.title) << "\"";
+        << in1 << "\"title\": " << jsonString(s.title);
     std::vector<const ReportField*> fields;
     for (const auto& f : s.fields)
       if (!hides(f.sensitive)) fields.push_back(&f);
@@ -282,6 +354,7 @@ class Renderer {
 
   const Report& report_;
   const ReportOptions& options_;
+  const Secrets secrets_;
 };
 
 }  // namespace
@@ -316,31 +389,74 @@ bool reportFormatFromExtension(const std::string& extension, ReportFormat* forma
   return true;
 }
 
-std::string redactMacAddresses(const std::string& text, const std::string& replacement) {
-  // Six hex pairs with one separator kind, not inside a longer run of hex
-  // digits or separators (IPv6 addresses use single colons between groups
-  // of up to four digits, so "fe80::1" never matches).
+namespace {
+
+// How long the identifier that starts at `i` is; 0 when there is none.
+
+// Six hex pairs with one kind of separator, not inside a longer run of them
+// (IPv6 addresses use single colons between groups of up to four digits, so
+// "fe80::1" never matches).
+size_t macAt(const std::string& s, size_t i) {
   constexpr size_t kLen = 17;
-  if (text.size() < kLen) return text;
+  if (i + kLen > s.size()) return 0;
+  const char sep = s[i + 2];
+  if (sep != ':' && sep != '-' && sep != '_') return 0;
+  for (size_t k = 0; k < 6; k++) {
+    const size_t at = i + k * 3;
+    if (!isHex(s[at]) || !isHex(s[at + 1]) || (k < 5 && s[at + 2] != sep)) return 0;
+  }
+  // "dev_AA_BB_…": there the separator comes before the address too.
+  const auto goesOn = [sep](char c) { return isHex(c) || (c == sep && sep != '_'); };
+  if (i > 0 && goesOn(s[i - 1])) return 0;
+  if (i + kLen < s.size() && goesOn(s[i + kLen])) return 0;
+  return kLen;
+}
+
+size_t uuidAt(const std::string& s, size_t i) {
+  constexpr size_t kLen = 36;
+  if (i + kLen > s.size() || (i > 0 && isAlnum(s[i - 1])) || (i + kLen < s.size() && isAlnum(s[i + kLen]))) return 0;
+  for (size_t k = 0; k < kLen; k++) {
+    const bool dash = k == 8 || k == 13 || k == 18 || k == 23;
+    if (dash ? s[i + k] != '-' : !isHex(s[i + k])) return 0;
+  }
+  return kLen;
+}
+
+// The address in "enx001122334455": `i` is just after the "x".
+size_t interfaceAddressAt(const std::string& s, size_t i) {
+  constexpr size_t kLen = 12;
+  if (i < 3 || i + kLen > s.size() || s[i - 1] != 'x' || (i > 3 && isAlnum(s[i - 4]))) return 0;
+  const std::string kind = s.substr(i - 3, 2);
+  if (kind != "en" && kind != "wl" && kind != "ww" && kind != "sl" && kind != "ib") return 0;
+  for (size_t k = 0; k < kLen; k++)
+    if (!isHex(s[i + k])) return 0;
+  return i + kLen < s.size() && isAlnum(s[i + kLen]) ? 0 : kLen;
+}
+
+// The name after "/home/", and all that follows "/media/" (the user, then the
+// name of the disk). A list of folders has commas.
+size_t folderAt(const std::string& s, size_t i) {
+  const auto after = [&s, i](const std::string& prefix) {
+    return i >= prefix.size() && s.compare(i - prefix.size(), prefix.size(), prefix) == 0;
+  };
+  const bool home = after("/home/");
+  if (!home && !after("/media/")) return 0;
+  const size_t end = s.find_first_of(home ? "/,\n" : ",\n", i);
+  return (end == std::string::npos ? s.size() : end) - i;
+}
+
+}  // namespace
+
+std::string redactIdentifiers(const std::string& text, const std::string& replacement) {
   std::string out;
   size_t i = 0;
   while (i < text.size()) {
-    bool mac = false;
-    if (i + kLen <= text.size() && (i == 0 || (!isHex(text[i - 1]) && text[i - 1] != ':' && text[i - 1] != '-'))) {
-      const char sep = text[i + 2];
-      mac = sep == ':' || sep == '-';
-      for (size_t k = 0; mac && k < 6; k++) {
-        const size_t at = i + k * 3;
-        mac = isHex(text[at]) && isHex(text[at + 1]) && (k == 5 || text[at + 2] == sep);
-      }
-      if (mac && i + kLen < text.size()) {
-        const char next = text[i + kLen];
-        mac = !isHex(next) && next != ':' && next != '-';
-      }
-    }
-    if (mac) {
+    size_t length = 0;
+    for (const auto find : {uuidAt, macAt, interfaceAddressAt, folderAt})
+      if (length == 0) length = find(text, i);
+    if (length > 0) {
       out += replacement;
-      i += kLen;
+      i += length;
     } else {
       out += text[i++];
     }
