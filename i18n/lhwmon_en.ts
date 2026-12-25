@@ -47,7 +47,7 @@
 <context>
     <name>DevicesPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/DevicesPage.cpp" line="665"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="666"/>
         <source>%n device(s)</source>
         <translation>
             <numerusform>%n device</numerusform>
@@ -58,7 +58,7 @@
 <context>
     <name>DiskBenchmarkPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="452"/>
+        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="451"/>
         <source>%n write test(s) of %1 each, in a file of %2; everything written is then read back and checked.</source>
         <translation>
             <numerusform>%n write test of %1 each, in a file of %2; everything written is then read back and checked.</numerusform>
@@ -66,7 +66,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="578"/>
+        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="582"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finished: %n test.</numerusform>
@@ -89,7 +89,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="740"/>
+        <location filename="../src/ui/MainWindow.cpp" line="754"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -97,7 +97,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="741"/>
+        <location filename="../src/ui/MainWindow.cpp" line="755"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
@@ -119,7 +119,7 @@
 <context>
     <name>ProcessorPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="512"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="504"/>
         <source>%n vulnerable</source>
         <translation>
             <numerusform>%n vulnerable</numerusform>
@@ -127,7 +127,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="515"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="507"/>
         <source>%n unknown</source>
         <translation>
             <numerusform>%n unknown</numerusform>
@@ -135,7 +135,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="518"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="510"/>
         <source>%n mitigated</source>
         <translation>
             <numerusform>%n mitigated</numerusform>
@@ -143,7 +143,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="521"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="513"/>
         <source>%n not affected</source>
         <translation>
             <numerusform>%n not affected</numerusform>
@@ -154,7 +154,7 @@
 <context>
     <name>StabilityPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="288"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="289"/>
         <source>%n core(s), %1 each: one round takes %2.</source>
         <translation>
             <numerusform>%n core, %1 each: one round takes %2.</numerusform>
@@ -162,7 +162,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="411"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="412"/>
         <source>%n minute(s)</source>
         <translation>
             <numerusform>%n minute</numerusform>
@@ -170,7 +170,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="411"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="412"/>
         <source>%n hour(s)</source>
         <translation>
             <numerusform>%n hour</numerusform>
@@ -178,7 +178,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="440"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="441"/>
         <source>Threads for the processor, cache and memory loads (this machine has %n).</source>
         <translation>
             <numerusform>Threads for the processor, cache and memory loads (this machine has %n).</numerusform>
@@ -186,7 +186,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="677"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="678"/>
         <source>%1: %n word(s) read back wrong; the first at byte %2 (expected %3, read %4)</source>
         <translation>
             <numerusform>%1: %n word read back wrong; the first at byte %2 (expected %3, read %4)</numerusform>
@@ -194,7 +194,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="788"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="790"/>
         <source>%n thread(s)</source>
         <translation>
             <numerusform>%n thread</numerusform>
@@ -202,7 +202,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="881"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="888"/>
         <source>Graphics card: the picture came out different from the first frame (%n time(s))</source>
         <translation>
             <numerusform>Graphics card: the picture came out different from the first frame (%n time)</numerusform>
@@ -210,7 +210,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="887"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="894"/>
         <source>Graphics memory: %n word(s) read back wrong</source>
         <translation>
             <numerusform>Graphics memory: %n word read back wrong</numerusform>
@@ -218,7 +218,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="940"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="947"/>
         <source>The processor reported %n hardware error(s) (machine check)</source>
         <translation>
             <numerusform>The processor reported %n hardware error (machine check)</numerusform>
@@ -226,7 +226,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="943"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="950"/>
         <source>ECC memory corrected %n error(s)</source>
         <translation>
             <numerusform>ECC memory corrected %n error</numerusform>
@@ -234,7 +234,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="946"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="953"/>
         <source>ECC memory found %n error(s) it could not correct</source>
         <translation>
             <numerusform>ECC memory found %n error it could not correct</numerusform>
@@ -242,7 +242,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="949"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="956"/>
         <source>PCI Express, device %1: %n error(s) corrected</source>
         <translation>
             <numerusform>PCI Express, device %1: %n error corrected</numerusform>
@@ -250,7 +250,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="952"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="959"/>
         <source>PCI Express, device %1: %n error(s) not corrected</source>
         <translation>
             <numerusform>PCI Express, device %1: %n error not corrected</numerusform>
@@ -258,7 +258,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="981"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="995"/>
         <source>%n error(s)</source>
         <translation>
             <numerusform>%n error</numerusform>
@@ -266,7 +266,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1037"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1052"/>
         <source>The processor throttled itself to cool down (%n time(s))</source>
         <translation>
             <numerusform>The processor throttled itself to cool down (%n time)</numerusform>
@@ -274,7 +274,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1152"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1174"/>
         <source>Unstable: %n error(s) in %1</source>
         <translation>
             <numerusform>Unstable: %n error in %1</numerusform>
@@ -282,7 +282,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1190"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1212"/>
         <source>Throttling: the processor clock fell from %1 to %2 (%n time(s))</source>
         <translation>
             <numerusform>Throttling: the processor clock fell from %1 to %2 (%n time)</numerusform>
@@ -290,7 +290,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1193"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1215"/>
         <source>The processor throttled itself to cool down %n time(s)</source>
         <translation>
             <numerusform>The processor throttled itself to cool down %n time</numerusform>
@@ -298,7 +298,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1208"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1230"/>
         <source>%n core(s) tested, none with errors</source>
         <translation>
             <numerusform>%n core tested, none with errors</numerusform>
@@ -306,7 +306,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1212"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1234"/>
         <source>The hardware itself reported %n error(s): see the events</source>
         <translation>
             <numerusform>The hardware itself reported %n error: see the events</numerusform>
@@ -314,7 +314,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1215"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1237"/>
         <source>The hardware corrected %n error(s) on the fly: worth watching, see the events</source>
         <translation>
             <numerusform>The hardware corrected %n error on the fly: worth watching, see the events</numerusform>

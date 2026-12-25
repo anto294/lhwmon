@@ -590,7 +590,8 @@ void DevicesPage::fillPci(LiveInfoCard* card, int index) {
     windows << fmt::bytes(b.size, 0);
   }
   if (aperture) {
-    const bool on = aperture->size > (uint64_t{256} << 20U);
+    // 256 MiB is what every card has without it; some cannot do more.
+    const bool on = aperture->size > (uint64_t{256} << 20U) || aperture->size >= aperture->maxResizable;
     row("rebar", tr("Resizable BAR"),
         on ? tr("On, %1 window").arg(fmt::bytes(aperture->size, 0))
            : tr("Off, %1 window (can be %2)").arg(fmt::bytes(aperture->size, 0), fmt::bytes(aperture->maxResizable, 0)),

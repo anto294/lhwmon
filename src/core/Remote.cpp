@@ -38,8 +38,9 @@ std::string trim(std::string_view s) {
 }
 
 bool tokenChar(char c) {
-  // RFC 9110 tchar.
-  return std::isalnum(static_cast<unsigned char>(c)) != 0 || std::strchr("!#$%&'*+-.^_`|~", c) != nullptr;
+  // RFC 9110 tchar. strchr() finds the end of the list too: not a NUL.
+  return std::isalnum(static_cast<unsigned char>(c)) != 0 ||
+         (c != '\0' && std::strchr("!#$%&'*+-.^_`|~", c) != nullptr);
 }
 
 }  // namespace

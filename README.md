@@ -27,7 +27,7 @@ fan control, reading a whole drive for the disk benchmark) goes through
 **Standard access** in the top-right corner, or directly when lhwmon already
 runs as root. The helper accepts only a fixed list of validated requests (no
 paths, no commands), and every fan it touched goes back to how it was when
-lhwmon exits, crashes or stops answering.
+lhwmon exits, crashes, stops answering or can no longer read the sensors.
 
 <p align="center">
   <img src="img/screenshots/summary.png" alt="The Summary page: processor load and temperature, memory and uptime with their history, then the computer, motherboard, processor and graphics card">
@@ -144,8 +144,10 @@ lhwmon exits, crashes or stops answering.
   calibration that measures each fan (stall and start duty, full speed) and
   finds which speed reading belongs to which output. Settings are kept per
   machine; above 90 °C (its own sensor or the processor) every controlled
-  fan runs flat out, fixed speed included, and fans go back
-  to firmware control when lhwmon closes.
+  fan runs flat out, fixed speed included, and fans go back to firmware
+  control when lhwmon closes, or when the readings stop coming. Works with
+  motherboards and with the laptops whose controller Linux can drive
+  (ThinkPad, Dell, HP, Framework, ...).
 - **Diagnostics**: why a sensor is missing, and how to fix it. Checks the
   processor temperature driver, the motherboard's Super I/O chip (driver
   not loaded, or blocked by an ACPI resource conflict), drive temperatures
@@ -154,8 +156,9 @@ lhwmon exits, crashes or stops answering.
   and gives the commands to copy. The Sensors page links to it.
 - **Report**: everything the pages show in one file, as a web page (HTML),
   plain text or JSON, saved or copied to paste into a forum post. Serial
-  numbers, MAC addresses, UUIDs, the host name, network addresses and the
-  Wi-Fi network name are left out unless you untick the option. Expert
+  numbers, MAC addresses, UUIDs, network addresses and the names of people,
+  computers, networks, volumes and wireless devices are left out, wherever
+  they turn up, unless you untick the option. Expert
   mode picks the parts and shows a preview. `lhwmon --report file.html`
   writes one without opening the window.
 - **Stability test**: full load on the processor (integer and floating
@@ -429,7 +432,7 @@ Releases carry the Flatpak for x86_64 and aarch64, and
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |
 | `--monitor-test <pattern>` | Open a monitor test pattern full screen (black-level, gamma, grid, red, motion, ...); with `--screenshot`, the picture is of the pattern |
 | `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu`, `gpu-memory` or `system` (saved for the next time) |
-| `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, 3 too hot |
+| `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, or not all of it, 3 stopped for safety (too hot, or the temperatures could no longer be read) |
 | `--serve <[host:]port>` | Remote monitoring: no window, serve the readings over HTTP until stopped (see below) |
 | `--serve-new-token` | With `--serve`: make a new token, replacing the old |
 | `--check-update` | Ask GitHub whether a newer version is out, print the answer, then quit: exit code 0 up to date, 1 a newer version is out, 2 it could not be checked |
