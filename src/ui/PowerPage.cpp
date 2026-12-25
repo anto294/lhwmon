@@ -210,14 +210,14 @@ QWidget* PowerPage::buildOverview() {
 
 void PowerPage::updateTiles(const Snapshot& s) {
   const auto& c = theme::colors();
-  const lhw::PowerSupply* battery = nullptr;
+  const std::optional<lhw::PowerSupply> battery = lhw::computerBattery(s.supplies);
   const lhw::PowerSupply* ups = nullptr;
   const lhw::PowerSupply* adapter = nullptr;
-  bool adapterOnline = false;
+  bool adapterOnline = false, adapterOut = false;
   for (const auto& p : s.supplies) {
     if (p.isPeripheral()) continue;
-    if (p.isBattery() && !battery) battery = &p;
     if (p.isUps() && !ups) ups = &p;
+    if (p.isAdapter() && p.online == 0) adapterOut = true;
     if (p.isAdapter() && p.online == 1) {
       adapterOnline = true;
       if (!adapter || (!has(adapter->maxPowerW) && has(p.maxPowerW))) adapter = &p;
@@ -225,7 +225,8 @@ void PowerPage::updateTiles(const Snapshot& s) {
   }
 
   // Where the power comes from.
-  const bool onBattery = battery && battery->discharging() && !adapterOnline;
+  // Unplugged a moment ago, a battery may not say yet that it discharges.
+  const bool onBattery = battery && !adapterOnline && (battery->discharging() || (adapterOut && !battery->charging()));
   const bool onUps = ups && ups->discharging();
   if (onUps) {
     source_->setValue(tr("UPS"));
@@ -255,7 +256,7 @@ void PowerPage::updateTiles(const Snapshot& s) {
   }
 
   // The computer's own battery.
-  tiles_->setItemVisible(battery_, battery != nullptr);
+  tiles_->setItemVisible(battery_, battery.has_value());
   if (battery) {
     const double pct = battery->capacity;
     battery_->setValue(has(pct) ? fmt::number(pct, 0) : QStringLiteral("—"),

@@ -324,7 +324,7 @@ void storage(Collector& c) {
     // Not device-mapper: its names are the ones given to the volumes.
     if (!matches(name, {"nvme*", "sd*", "mmcblk*", "vd*", "sr*", "zram*", "md*"})) continue;
     const std::string block = c.enter("/sys/block/" + name);
-    c.files(block, {"size", "removable", "ro", "dev", "stat", "disksize", "comp_algorithm", "mm_stat"});
+    c.files(block, {"size", "removable", "ro", "dev", "hidden", "stat", "disksize", "comp_algorithm", "mm_stat"});
     c.files(block + "/queue", {"rotational", "logical_block_size", "physical_block_size", "scheduler", "write_cache"});
     for (const std::string& part : c.fs().list(block)) {
       if (c.fs().exists(block + "/" + part + "/partition"))

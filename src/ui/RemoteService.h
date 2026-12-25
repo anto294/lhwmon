@@ -33,8 +33,11 @@ class RemoteService : public QObject {
   const lhw::HttpServer& server() const { return server_; }
 
   // Every reading as metrics, named the Prometheus way (lhwmon_..., base
-  // units, counters ending in _total).
-  static lhw::MetricSet metrics(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, const Snapshot& s);
+  // units, counters ending in _total). `connected` remembers from one call
+  // to the next the inputs with something wired to them: a fan that stops
+  // reads 0, as an empty header does, and must not vanish for it.
+  static lhw::MetricSet metrics(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, const Snapshot& s,
+                                std::vector<bool>* connected = nullptr);
 
   // Where the token is kept: ~/.config/lhwmon/remote-token.
   static QString tokenFile();
@@ -52,6 +55,7 @@ class RemoteService : public QObject {
   ChannelCatalog* catalog_;
   lhw::HttpServer server_;
   std::string token_;
+  std::vector<bool> connected_;                                 // see metrics()
   qint64 lastReport_ = std::numeric_limits<qint64>::min() / 2;  // boot clock
 
   std::mutex mutex_;  // guards what follows: written on the UI thread, read on the server's

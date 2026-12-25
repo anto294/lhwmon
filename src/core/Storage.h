@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -92,7 +93,11 @@ struct FsUsage {
   // Used share as the usual tools show it: used / (used + available).
   double usedFraction() const;
 };
-// statvfs() of a mount point (under the SysFs root).
+// Where something is mounted right now. Empty when the system's own table
+// cannot be seen (a sandbox).
+std::set<std::string> mountPoints(const SysFs& fs);
+// statvfs() of a mount point (under the SysFs root). Of a folder nothing is
+// mounted on any more it would be the space of the file system above.
 std::optional<FsUsage> readFsUsage(const SysFs& fs, const std::string& mountpoint);
 
 // /sys/block/<disk>/stat.

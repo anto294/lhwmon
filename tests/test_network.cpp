@@ -152,7 +152,8 @@ TEST(net_addresses_routes_dns) {
       "wlan0\t00000000\t0102A8C0\t0003\t0\t0\t600\t00000000\t0\t0\t0\n"
       "enp7s0\t00000000\t010AA8C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n"
       "enp7s0\t000AA8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0\n"
-      "wg0\t00000000\t00000000\t0001\t0\t0\t50\t00000000\t0\t0\t0\n");
+      "wg0\t00000000\t00000000\t0001\t0\t0\t50\t00000000\t0\t0\t0\n"
+      "*\t00000000\t00000000\t0201\t0\t0\t20\t00000000\t0\t0\t0\n");  // "unreachable default"
   CHECK_EQ(v4.size(), size_t(3));
   CHECK_EQ(v4[0].iface, std::string("wg0"));  // lowest metric first
   CHECK(v4[0].gateway.empty());

@@ -190,7 +190,10 @@ VulnState classifyVulnerability(const std::string& status) {
   const std::string s = trim(status);
   if (s.empty()) return VulnState::Unknown;
   if (startsWith(s, "Not affected")) return VulnState::NotAffected;
-  if (startsWith(s, "Vulnerable")) return VulnState::Vulnerable;
+  // "KVM: Vulnerable" and "Processor vulnerable" are what the iTLB multihit
+  // flaw says for itself.
+  for (const char* bad : {"Vulnerable", "KVM: Vulnerable", "Processor vulnerable"})
+    if (startsWith(s, bad)) return VulnState::Vulnerable;
   if (s.find("Mitigation") != std::string::npos) return VulnState::Mitigated;
   return VulnState::Unknown;
 }

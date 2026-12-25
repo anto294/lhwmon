@@ -69,6 +69,7 @@ lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
 void Sampler::attachNetworks(std::vector<lhw::NetInterface> interfaces) {
   nets_ = std::move(interfaces);
   netMeters_.assign(nets_.size(), lhw::NetRateMeter());
+  netModes_.assign(nets_.size(), AskedModes());
   if (std::any_of(nets_.begin(), nets_.end(), [](const lhw::NetInterface& n) { return n.wireless; }))
     nl80211_ = std::make_unique<lhw::Nl80211>();
 }
@@ -333,8 +334,14 @@ void Sampler::tick() {
     d.temp = lhw::readDriveTemperature(fs_, drives_[i]);
     s.drives.push_back(d);
   }
-  s.filesystems.reserve(filesystems_.size());
-  for (const auto& f : filesystems_) s.filesystems.push_back(lhw::readFsUsage(fs_, f.mountpoints.front()));
+  if (!filesystems_.empty()) {
+    const std::set<std::string> mounted = lhw::mountPoints(fs_);
+    s.filesystems.reserve(filesystems_.size());
+    for (const auto& f : filesystems_) {
+      const bool there = mounted.empty() || mounted.count(f.mountpoints.front()) > 0;
+      s.filesystems.push_back(there ? lhw::readFsUsage(fs_, f.mountpoints.front()) : std::nullopt);
+    }
+  }
 
   // Drive health: once a minute (the counters move slowly), and right away
   // when administrator access arrives or the page asks.
@@ -386,7 +393,10 @@ void Sampler::tick() {
           }
         }
       } else if (n.physical && fs_.root().empty()) {
-        x.modes = lhw::readLinkModes(n.name);
+        AskedModes& last = netModes_[i];
+        if (!last.asked || last.up != x.link.up() || last.changes != x.link.carrierChanges)
+          last = {true, x.link.up(), x.link.carrierChanges, lhw::readLinkModes(n.name)};
+        x.modes = last.modes;
       }
       s.nets.push_back(std::move(x));
     }

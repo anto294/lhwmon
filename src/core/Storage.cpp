@@ -6,7 +6,6 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
-#include <set>
 #include <sstream>
 
 namespace lhw {
@@ -138,6 +137,19 @@ std::string ancestorWith(const SysFs& fs, std::string path, const std::string& f
   return {};
 }
 
+// nvme0n1 -> its controller, nvme0: where its "device" link leads, or, for a
+// drive that can have several, one of those of the subsystem it leads to.
+std::string nvmeController(const SysFs& fs, const std::string& name) {
+  const auto controller = [](const std::string& s) {
+    return s.size() > 4 && startsWith(s, "nvme") && s.find_first_not_of("0123456789", 4) == std::string::npos;
+  };
+  const std::string device = "/sys/block/" + name + "/device";
+  if (const std::string link = fs.linkName(device); controller(link)) return link;
+  for (const std::string& e : fs.list(device))
+    if (controller(e)) return e;
+  return name.substr(0, name.find('n', 4));
+}
+
 std::string firstHwmon(const SysFs& fs, const std::string& dir) {
   for (const std::string& base : {dir, dir + "/hwmon"}) {
     for (const auto& e : fs.list(base)) {
@@ -224,7 +236,7 @@ std::vector<Drive> readDrives(const SysFs& fs) {
   const MountIndex mounts = indexMounts(fs);
   std::vector<Drive> out;
   for (const std::string& name : fs.list("/sys/block")) {
-    if (isVirtualBlockDevice(name)) continue;
+    if (isVirtualBlockDevice(name) || isHiddenBlockDevice(fs, name)) continue;
     const std::string b = "/sys/block/" + name;
     Drive d;
     d.name = name;
@@ -259,11 +271,8 @@ std::vector<Drive> readDrives(const SysFs& fs) {
 
     const std::string target = fs.linkTarget(b);
     if (d.transport == "NVMe") {
-      // nvme0n1 -> controller nvme0 (its "device" link), PCI function above it.
-      std::string ctrl = fs.linkName(b + "/device");
-      if (!startsWith(ctrl, "nvme")) ctrl = name.substr(0, name.find('n', 4));
-      d.controller = ctrl;
-      const std::string c = "/sys/class/nvme/" + ctrl;
+      d.controller = nvmeController(fs, name);
+      const std::string c = "/sys/class/nvme/" + d.controller;
       if (d.serial.empty()) d.serial = readTrim(fs, c + "/serial");
       if (d.firmware.empty()) d.firmware = readTrim(fs, c + "/firmware_rev");
       if (d.model.empty()) d.model = readTrim(fs, c + "/model");
@@ -353,6 +362,14 @@ double FsUsage::usedFraction() const {
   const double u = static_cast<double>(used());
   const double denom = u + static_cast<double>(available);
   return denom > 0 ? u / denom : 0;
+}
+
+std::set<std::string> mountPoints(const SysFs& fs) {
+  std::set<std::string> out;
+  if (fs.sandboxed()) return out;
+  for (MountEntry& m : parseMounts(fs.readText("/proc/self/mounts", size_t{1024} * 1024).value_or("")))
+    out.insert(std::move(m.mountpoint));
+  return out;
 }
 
 std::optional<FsUsage> readFsUsage(const SysFs& fs, const std::string& mountpoint) {

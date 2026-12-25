@@ -241,6 +241,9 @@ void SummaryPage::onSnapshot(const Snapshot& s) {
       tempCard_->setValueColor(theme::temperatureColor(t));
       tempCard_->setDetail(
           tr("Min %1 · Max %2").arg(fmt::temperatureNumber(cpuTemp_.min(), 1), fmt::temperature(cpuTemp_.max(), 1)));
+    } else {
+      tempCard_->setValue(QStringLiteral("—"));  // not the last one it gave
+      tempCard_->setValueColor(theme::colors().faint);
     }
   }
 

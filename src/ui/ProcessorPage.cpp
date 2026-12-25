@@ -602,6 +602,9 @@ void ProcessorPage::onSnapshot(const Snapshot& s) {
       tempCard_->setValueColor(theme::temperatureColor(t));
       tempCard_->setDetail(
           tr("Min %1 · Max %2").arg(fmt::temperatureNumber(temp_.min(), 1), fmt::temperature(temp_.max(), 1)));
+    } else {
+      tempCard_->setValue(QStringLiteral("—"));  // not the last one it gave
+      tempCard_->setValueColor(theme::colors().faint);
     }
   }
 
@@ -609,9 +612,9 @@ void ProcessorPage::onSnapshot(const Snapshot& s) {
   if (std::isfinite(s.cpuPowerW)) {
     powerCard_->setValue(fmt::number(s.cpuPowerW, 1), QStringLiteral("W"));
     powerCard_->setDetail(tr("Min %1 · Max %2 W").arg(fmt::number(power_.min(), 1), fmt::number(power_.max(), 1)));
-  } else if (s.cpuPowerLocked) {
+  } else {
     powerCard_->setValue(QStringLiteral("—"));
-    powerCard_->setDetail(tr("Needs administrator access"));
+    if (s.cpuPowerLocked) powerCard_->setDetail(tr("Needs administrator access"));
   }
 
   cores_->setValues(s.cpuCores, s.cpuMhz);

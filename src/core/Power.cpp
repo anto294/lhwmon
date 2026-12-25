@@ -57,6 +57,49 @@ double PowerSupply::remainingSeconds() const {
   return kNaN;
 }
 
+std::optional<PowerSupply> computerBattery(const std::vector<PowerSupply>& supplies) {
+  std::vector<const PowerSupply*> own;
+  for (const PowerSupply& p : supplies)
+    if (p.isBattery() && !p.isPeripheral()) own.push_back(&p);
+  if (own.empty()) return std::nullopt;
+  PowerSupply all = *own.front();
+  if (own.size() == 1) return all;
+
+  const auto any = [&own](const char* status) {
+    return std::any_of(own.begin(), own.end(), [status](const PowerSupply* p) { return p->status == status; });
+  };
+  // One that rests while the other works says "Not charging" or "Unknown";
+  // "Full" only when all of them are.
+  if (std::any_of(own.begin(), own.end(), [](const PowerSupply* p) { return p->status != "Full"; })) {
+    all.status = "Unknown";
+    for (const char* status : {"Discharging", "Charging", "Not charging"}) {
+      if (!any(status)) continue;
+      all.status = status;
+      break;
+    }
+  }
+  // NaN as soon as one does not tell: half a sum would be wrong.
+  const auto sum = [&own](double PowerSupply::* field) {
+    double total = 0;
+    for (const PowerSupply* p : own) total += p->*field;
+    return total;
+  };
+  all.energyNow = sum(&PowerSupply::energyNow);
+  all.energyFull = sum(&PowerSupply::energyFull);
+  all.energyDesign = sum(&PowerSupply::energyDesign);
+  all.powerW = kNaN;
+  for (const PowerSupply* p : own) {
+    if (p->status != all.status || !std::isfinite(p->powerW)) continue;
+    all.powerW = std::isfinite(all.powerW) ? all.powerW + p->powerW : p->powerW;
+  }
+  all.capacity = all.energyFull > 0 ? std::min(100.0, 100 * all.energyNow / all.energyFull)
+                                    : sum(&PowerSupply::capacity) / static_cast<double>(own.size());
+  all.timeToEmpty = all.timeToFull = kNaN;  // each battery's own: worked out from the sums instead
+  all.voltage = all.voltageDesign = all.temperature = kNaN;
+  all.cycles = -1;
+  return all;
+}
+
 Choices parseChoices(const std::string& s) {
   Choices c;
   for (std::string w : words(s)) {
