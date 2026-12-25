@@ -147,13 +147,86 @@ TEST(bench_runs_save_and_load) {
   CHECK(parseBenchRuns("something else\n").empty());
 }
 
+namespace {
+
+// `count` caches of `kib` KiB, `sharing` logical CPUs each, from CPU `first` on.
+CacheInfo cache(int level, uint64_t kib, int count, int sharing, int first = 0) {
+  CacheInfo c;
+  c.level = level;
+  c.type = level == 1 ? "Data" : "Unified";
+  c.sizeBytes = kib * 1024;
+  c.instances = count;
+  c.sharing = sharing;
+  for (int i = 0; i < count * sharing; i++) c.cpus.push_back(first + i);
+  return c;
+}
+
+uint64_t total(const std::vector<CacheWork>& work) {
+  uint64_t sum = 0;
+  for (const CacheWork& w : work) sum += w.bytes;
+  return sum;
+}
+
+constexpr uint64_t kKib = 1024, kMibs = 1024 * 1024;
+
+}  // namespace
+
+// What a cache bandwidth test works on must fit in that cache and not in the
+// one below, or it measures something else.
+TEST(bench_cache_work_fits_the_level) {
+  // Six equal cores, two threads each, one large L3.
+  const std::vector<CacheInfo> six = {cache(1, 32, 6, 2), cache(2, 512, 6, 2), cache(3, 32768, 1, 12)};
+  auto l1 = cacheWork(six, 1, 12), l2 = cacheWork(six, 2, 12), l3 = cacheWork(six, 3, 12);
+  CHECK_EQ(l1.size(), size_t(12));
+  CHECK_EQ(l1[0].bytes, 8 * kKib);
+  CHECK_EQ(l2[0].bytes, 128 * kKib);
+  CHECK_EQ(l3[0].bytes, uint64_t(32768 * 1024 / 12 / 2 / 256 * 256));
+  CHECK_EQ(l3[11].cpu, 11);
+  // Half the threads: twice as much each, on whichever CPU.
+  l3 = cacheWork(six, 3, 6);
+  CHECK_EQ(l3.size(), size_t(6));
+  CHECK_EQ(l3[0].cpu, -1);
+  CHECK(l3[0].bytes > 2600 * kKib && l3[0].bytes <= 32768 * kKib / 12);
+  CHECK_EQ(cacheWork(six, 3, 1)[0].bytes, 16 * kMibs);
+
+  // 8 fast cores (two threads, 2 MiB of L2), 16 small ones (4 MiB for four)
+  // and 36 MiB of L3: less L3 than L2 for each thread.
+  const std::vector<CacheInfo> hybrid = {cache(1, 48, 8, 2), cache(1, 32, 16, 1, 16), cache(2, 2048, 8, 2),
+                                         cache(2, 4096, 4, 4, 16), cache(3, 36864, 1, 32)};
+  l3 = cacheWork(hybrid, 3, 32);
+  CHECK_EQ(l3.size(), size_t(32));
+  for (const CacheWork& w : l3) CHECK(w.bytes >= 1536 * kKib);  // its share of the L2 is 1 MiB
+  CHECK(total(l3) < (36 + 16 + 16) * kMibs);
+  l2 = cacheWork(hybrid, 2, 32);
+  CHECK_EQ(l2[0].bytes, 512 * kKib);
+  CHECK_EQ(l2[31].bytes, 512 * kKib);
+  l1 = cacheWork(hybrid, 1, 32);
+  CHECK_EQ(l1[0].bytes, 12 * kKib);
+  CHECK_EQ(l1[31].bytes, 16 * kKib);
+
+  // Fast cores without a second thread, small ones without an L3.
+  const std::vector<CacheInfo> mobile = {cache(1, 48, 4, 1), cache(1, 32, 4, 1, 4), cache(2, 2560, 4, 1),
+                                         cache(2, 4096, 1, 4, 4), cache(3, 12288, 1, 4)};
+  l3 = cacheWork(mobile, 3, 8);
+  CHECK_EQ(l3.size(), size_t(4));  // the others have nothing to measure
+  for (const CacheWork& w : l3) CHECK(w.cpu < 4 && w.bytes > 2560 * kKib);
+  CHECK(total(l3) < (12 + 10) * kMibs);
+
+  CHECK(cacheWork(six, 4, 12).empty());
+  CHECK(cacheWork({}, 1, 4).empty());
+  // From before the lists were known: sizes alone.
+  CacheInfo bare = cache(2, 512, 0, 0);
+  bare.instances = 2;
+  CHECK_EQ(cacheWork({bare}, 2, 4)[0].bytes, 128 * kKib);
+}
+
 // Every test runs, checks itself and gives a figure; cancelling is quick.
 TEST(bench_runner_all_tests) {
   BenchConfig c;
   c.threads = 2;
   c.secondsPerTest = 0.05;
   c.memoryBytes = 16 << 20;
-  c.caches = {{1, "Data", 32 << 10, 2, 8, 64}, {2, "Unified", 512 << 10, 2, 8, 64}, {3, "Unified", 4 << 20, 1, 16, 64}};
+  c.caches = {cache(1, 32, 2, 1), cache(2, 512, 2, 1), cache(3, 4096, 1, 2)};
   BenchRunner runner;
   std::string error;
   CHECK(runner.start(c, &error));
