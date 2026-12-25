@@ -5,6 +5,76 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- Fans: the profiles also drive the fans of the laptops whose controller
+  Linux can drive (ThinkPad, Dell, HP, Acer, Framework, GPD, OneXPlayer and
+  others). They were on the Fans page, but no profile changed them.
+
+### Changed
+
+- `--stability-test` ends with exit code 2 when a part of the test did not
+  run ("Incomplete"), and no longer with 0.
+- Processor cores have the same numbers on every page and in the report; the
+  stability test counted them from 1, the Processor page from 0.
+- Reports: the name of an encrypted or logical volume has a column of its
+  own, left out with the other identifiers.
+
+### Fixed
+
+- Fans: when the readings stop coming (a failing drive or a sensor that hangs
+  whoever reads it), the fans go back to the firmware within 15 seconds, and
+  the curves take over again once the readings are back. Before, they stayed
+  at the last speed. The stability test stops for the same reason.
+- Fans: one that cannot be given back to the firmware runs at full speed, says
+  so and is tried again; lhwmon used to consider it done.
+- Fans: one whose speed is refused goes back to the firmware for a while,
+  instead of keeping the last speed that went through.
+- Fans: the administrator helper gives them back even when it crashes itself.
+- Fans, on Dell laptops: the firmware takes its fans back when lhwmon closes.
+  Where it drives all of them or none, lhwmon drives them all too, instead of
+  leaving the others at the speed of that moment.
+- Fans: the calibration also stops for the temperature of what the fan cools
+  (a graphics card), and when no temperature can be read.
+- Processor temperature of the first Ryzen X (1600X, 1700X, 1800X, 2700X) and
+  Threadrippers: it was 10 to 27 °C above the real one, on every page and for
+  the 90 °C at which the fans go to full speed.
+- Processor: ARM boards with two kinds of cores show them all (an RK3588 has
+  8, lhwmon said 4); hybrid processors show the caches of each kind of core;
+  the highest clock is the fastest core's.
+- Benchmarks: on Intel processors since the 12th generation the L3 speed was
+  that of the L2. Where cores differ, each now gets the amount of data that
+  suits it. Compare the L3 results with new ones on those processors.
+- Drives: an NVMe drive that can have several controllers was listed twice, and
+  without temperature, serial number and health.
+- Drives: a volume unmounted while lhwmon runs no longer shows the space of
+  the file system above it.
+- Disk benchmark: the check at the end covers everything that was written, the
+  random writes too, and no longer blames the drive for blocks that were never
+  written. The folder for the write tests is on the chosen drive also when
+  `/home` is a link or a network share.
+- Drive health: a disk in light standby is left asleep too.
+- Power: laptops with two batteries count both; with one at rest the page said
+  "Mains".
+- Alerts: a notification service that hangs no longer freezes lhwmon, fans
+  included; notifications show lhwmon's icon.
+- Tray: started at login, lhwmon waits for the desktop's tray instead of going
+  without it for the whole session.
+- Private reports: serial numbers, UUIDs and MAC addresses are left out also
+  where they are part of something else (the firmware's boot entries, network
+  interfaces and sensors named after an address, encrypted volumes), and so are
+  user names, disk labels and the names of wireless devices.
+- Network: an adapter with no cable is left asleep; lhwmon woke it up at every
+  reading. A default route that only refuses traffic is not shown as the way
+  to the internet.
+- `/metrics`: a fan that stops goes on being reported, at 0.
+- Sensors: a fan that stood still when lhwmon started appears once it turns;
+  the number of decimals chosen for a sensor applies at once in graphs, tray
+  and panel; a temperature that can no longer be read shows a dash and not
+  the last value.
+- Vulnerabilities: two texts of the kernel for a vulnerable processor were
+  shown as "Unknown".
+
 ## [v0.8.1] - 2026-12-17
 
 ### Added

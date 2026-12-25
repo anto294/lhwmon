@@ -9,6 +9,7 @@
 #include <QVBoxLayout>
 #include <iterator>
 #include <optional>
+#include <algorithm>
 
 #include "Format.h"
 #include "Icons.h"
@@ -449,7 +450,10 @@ QWidget* BoardPage::buildBoot() {
   if (fw.loaderTime > 0) addRow(start, tr("Boot loader"), seconds(fw.loaderTime));
   addRow(start, tr("Boot loader in use"), q(fw.loader));
   addRow(start, tr("Entry started"), q(fw.loaderEntry));
-  if (fw.menuTimeout >= 0) addRow(start, tr("Firmware boot menu"), tr("waits %1 s").arg(fw.menuTimeout));
+  // FFFFh is not a time.
+  if (fw.menuTimeout >= 0)
+    addRow(start, tr("Firmware boot menu"),
+           fw.menuTimeout == 0xffff ? tr("waits for a choice") : tr("waits %1 s").arg(fw.menuTimeout));
   if (fw.resumeCount > 0 && fw.resumeTime > 0)
     addRow(start, tr("Resume from sleep"),
            fw.resumeCount == 1
@@ -564,8 +568,13 @@ QWidget* BoardPage::buildPlatform(const std::vector<lhw::Chip>& chips) {
     }
     auto* card = new InfoCard(dmi);
     v->addWidget(card);
-    v->addWidget(
-        noteLabel(tr("Serial numbers and the system UUID are readable only by root and are not shown."), c.faint));
+    const bool identified = std::any_of(profile_.dmiFields.begin(), profile_.dmiFields.end(), [](const auto& field) {
+      return field.first.find("serial") != std::string::npos || field.first == "product_uuid";
+    });
+    v->addWidget(noteLabel(identified
+                               ? tr("Serial numbers and the system UUID are here because lhwmon runs as root.")
+                               : tr("Serial numbers and the system UUID are readable only by root and are not shown."),
+                           c.faint));
   }
   v->addStretch(1);
   return page;

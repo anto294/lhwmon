@@ -425,7 +425,9 @@ std::string readAtaSmart(const SysFs& fs, const std::string& disk) {
     io.timeout = 5000;
     if (::ioctl(fd, SG_IO, &io) == 0) {
       sense.resize(io.sb_len_wr);
-      if (ataSenseCount(sense) == 0) {
+      // 0: standby; 1: standby too, the lighter of the two that drives with
+      // extended power conditions have (Standby_y).
+      if (const auto mode = ataSenseCount(sense); mode && *mode <= 1) {
         ::close(fd);
         return err("standby");
       }

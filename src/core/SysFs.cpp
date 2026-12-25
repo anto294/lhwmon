@@ -113,8 +113,9 @@ std::vector<std::string> SysFs::list(const std::string& path) const {
   std::vector<std::string> out;
   std::error_code ec;
   fs::directory_iterator it(resolve(path), ec);
-  if (ec) return out;
-  for (const auto& entry : it) out.push_back(entry.path().filename().string());
+  // Not a range-for: that one throws when the kernel fails halfway (a device
+  // going away while its folder is being read).
+  for (; !ec && it != fs::directory_iterator(); it.increment(ec)) out.push_back(it->path().filename().string());
   std::sort(out.begin(), out.end(), naturalLess);
   return out;
 }

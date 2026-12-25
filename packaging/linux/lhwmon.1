@@ -181,13 +181,13 @@ a newer version is out; without a display, the window cannot open;
 lhwmon is already running but does not answer.
 .TP
 .B 2
-The test or the server could not run (bad option value, port in use,
-lhwmon already running, ...), or the check for updates failed.
+The test, or a part of it, or the server could not run (bad option value,
+port in use, lhwmon already running, ...), or the check for updates failed.
 .TP
 .B 3
 With
 .BR \-\-stability\-test ,
-it stopped because the processor got too hot.
+it stopped for safety: too hot, or the temperatures could no longer be read.
 .SH ENVIRONMENT
 .TP
 .B LHWMON_TOKEN
