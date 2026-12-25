@@ -316,6 +316,15 @@ void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
     if (release(ch)) ch.problem.clear();
     return;
   }
+  if (ch.holdOff > 0) {
+    // The firmware has it for a while, after a refused request; if it did
+    // not take it then, it is offered again. The reason stays on the card.
+    const QString reason = ch.problem;
+    release(ch);
+    ch.problem = reason;
+    ch.holdOff -= dt;
+    return;
+  }
   // The processor is watched too: past the emergency limit every
   // controlled fan runs flat out, whatever its own source reads.
   const double cpuTemp =
@@ -335,18 +344,13 @@ void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
         tr("The firmware drives every fan of this computer or none: while lhwmon drives another one, this one "
            "follows the Balanced profile.");
   }
-  if (ch.holdOff > 0) {
-    ch.holdOff -= dt;
-    return;
-  }
   // Sent again every time: some firmware takes a manual channel back, and a
   // repeated write keeps the helper's watchdog fed.
   if (take(ch) && send(ch, QStringLiteral("pwm %1 %2 %3").arg(ch.hwmon).arg(ch.number).arg(lhw::fan::toRaw(*duty)))) {
     ch.problem = note;
     return;
   }
-  // Refused: better the firmware's speed than the last one that went
-  // through. The reason stays on the card until the next try.
+  // Refused: better the firmware's speed than the last one that went through.
   const QString reason = ch.problem;
   release(ch);
   ch.problem = reason;

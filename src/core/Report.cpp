@@ -99,7 +99,7 @@ class Secrets {
       if (v.size() < 8 || v.find_first_of(" \t\n") != std::string::npos) continue;
       if (v.find_first_of("0123456789") == std::string::npos) continue;
       if (v.find_first_not_of(v.front()) == std::string::npos) continue;
-      values_.push_back(std::move(v));
+      values_.push_back(v);
     }
   }
 

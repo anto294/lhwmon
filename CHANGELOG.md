@@ -23,7 +23,7 @@ Notable changes to lhwmon, release by release. Format loosely follows
 ### Fixed
 
 - Fans: when the readings stop coming (a failing drive or a sensor that hangs
-  whoever reads it), the fans go back to the firmware within 15 seconds, and
+  whoever reads it), the fans go back to the firmware after 15 seconds, and
   the curves take over again once the readings are back. Before, they stayed
   at the last speed. The stability test stops for the same reason.
 - Fans: one that cannot be given back to the firmware runs at full speed, says

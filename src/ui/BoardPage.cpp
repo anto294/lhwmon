@@ -7,9 +7,9 @@
 #include <QLabel>
 #include <QLocale>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <iterator>
 #include <optional>
-#include <algorithm>
 
 #include "Format.h"
 #include "Icons.h"

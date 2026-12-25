@@ -12,8 +12,9 @@ Guiding rules for every step:
   interface, served either by a small polkit helper or directly when lhwmon
   already runs as root. The UI says clearly which values need it.
 - **Fans fail safe.** Whenever lhwmon stops controlling a fan (exit, crash,
-  helper killed, sensor lost) the channel goes back to the firmware/automatic
-  mode it was in before.
+  helper crashed or stopped, sensor lost, readings that stop coming) the
+  channel goes back to the firmware/automatic mode it was in before, or, when
+  it cannot, runs at full speed.
 - **No distribution-specific dependencies.** Read `/sys` and `/proc`
   directly; `dlopen` optional vendor libraries (NVML) at runtime; look up
   database files (`pci.ids`, `usb.ids`) in every known location with a
@@ -159,8 +160,9 @@ Guiding rules for every step:
 22. **Report.** Report page and `--report <file>`: every page's data as
     self-contained HTML, aligned plain text or JSON (stable English keys),
     parts chosen in Expert mode with a preview; a privacy option, on by
-    default, that leaves out serial numbers, MAC addresses (also inside
-    free text), UUIDs, host name, network addresses and Wi-Fi network name.
+    default, that leaves out serial numbers, MAC addresses, UUIDs, network
+    addresses and the names of people, computers, networks, volumes and
+    wireless devices, also inside free text.
 23. **Stability test.** Checked loads on processor (integer, floating point
     with AVX2/FMA), caches, memory and GPU (OpenGL off-screen), live charts,
     throttling detection (throttle counters, clock drop under load, NVIDIA

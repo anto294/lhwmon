@@ -135,6 +135,8 @@ int main(int argc, char** argv) {
   for (const char* var : {"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"})
     qputenv(var, home.path().toLocal8Bit());
   qputenv("QT_QPA_PLATFORM", "offscreen");
+  // Nothing of the desktop they may be started from, its graphics card included.
+  for (const char* var : {"DISPLAY", "WAYLAND_DISPLAY"}) qunsetenv(var);
   const SessionBus bus(home.path());
   QApplication app(argc, argv);
   QCoreApplication::setApplicationName(QStringLiteral("lhwmon-tests"));

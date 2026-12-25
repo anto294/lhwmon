@@ -295,8 +295,8 @@ QString DiskBenchmarkPage::driveKey(const lhw::Drive& d) const {
 }
 
 bool DiskBenchmarkPage::onDrive(const QString& folder, const lhw::Drive& d) const {
-  const int fs = lhw::filesystemHolding(lhw::SysFs(), profile_.filesystems, folder.toStdString());
-  return fs >= 0 && &profile_.drives[profile_.filesystems[static_cast<size_t>(fs)].drive] == &d;
+  return lhw::folderOnDrive(lhw::SysFs(), profile_.filesystems, folder.toStdString(),
+                            static_cast<size_t>(&d - profile_.drives.data()));
 }
 
 QString DiskBenchmarkPage::writeFolderFor(const lhw::Drive& d) const {
