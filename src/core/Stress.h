@@ -16,6 +16,7 @@
 namespace lhw {
 
 class SysFs;
+struct CpuInfo;
 
 // Stability test: loads that keep the processor, its caches and the memory
 // busy and check every result, so an unstable machine (overclock, undervolt,
@@ -237,6 +238,13 @@ class ThrottleDetector {
   std::optional<uint64_t> lastCount_;
   uint64_t counted_ = 0;
 };
+
+// Where a test stops by itself unless the user says otherwise, in °C. 95: a
+// processor gets there when its cooling is not up to the load. Not so the
+// Ryzen 7000 and 9000 made of desktop parts: they go faster until they are at
+// the limit AMD gave them, and stay there. Theirs is 5 °C above it, where
+// their own control would have failed.
+double stressTemperatureLimit(const CpuInfo& cpu);
 
 // Sum of /sys/devices/system/cpu/cpu*/thermal_throttle/{core,package}_throttle_count
 // (Intel only); nullopt where the kernel has none.

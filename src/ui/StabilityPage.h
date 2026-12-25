@@ -155,6 +155,7 @@ class StabilityPage : public TabbedPage {
   QSpinBox* threads_;
   QSpinBox* memoryPct_;
   QSpinBox* limit_;
+  int standardLimit_ = 95;  // for this processor, unless the user chooses
   QSpinBox* gpuLimit_;
   QCheckBox* stopOnError_;
   QCheckBox* responsive_;

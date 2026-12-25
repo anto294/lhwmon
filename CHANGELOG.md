@@ -16,6 +16,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 - `--stability-test` ends with exit code 2 when a part of the test did not
   run ("Incomplete"), and no longer with 0.
+- Stability test: the desktop Ryzen 7000 and 9000 are stopped at 100 °C and
+  no longer at 95, unless you chose a limit yourself. Under full load they
+  work at 95 °C by design, so the test ended as soon as they got there. Their
+  laptop versions, which work at up to 100 °C, are stopped at 105; the 7000X3D,
+  which keep to 89, still at 95.
 - Processor cores have the same numbers on every page and in the report; the
   stability test counted them from 1, the Processor page from 0.
 - Reports: the name of an encrypted or logical volume has a column of its

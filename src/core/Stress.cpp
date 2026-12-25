@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "SysFs.h"
+#include "SystemInfo.h"
 
 namespace lhw {
 
@@ -871,6 +872,15 @@ std::vector<ThrottleEvent> ThrottleDetector::push(const LoadSample& s) {
     out.push_back(e);
   }
   return out;
+}
+
+double stressTemperatureLimit(const CpuInfo& cpu) {
+  const bool zen4 = cpu.family == 25 && cpu.modelNumber == 97;  // Ryzen 7000, and 7045 for laptops
+  const bool zen5 = cpu.family == 26 && cpu.modelNumber == 68;  // Ryzen 9000, and 9055 for laptops
+  if (cpu.vendor != "AuthenticAMD" || (!zen4 && !zen5)) return 95;
+  // The stacked cache of the 7000X3D holds them at 89 °C.
+  if (zen4 && cpu.model.find("X3D") != std::string::npos) return 95;
+  return cpu.model.find("HX") != std::string::npos ? 105 : 100;
 }
 
 std::optional<uint64_t> readThrottleCount(const SysFs& fs) {
