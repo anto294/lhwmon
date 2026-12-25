@@ -13,7 +13,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <memory>
+#include <set>
 
 #include "SysFs.h"
 
@@ -264,8 +266,19 @@ void closeDiskTarget(DiskTarget& target) {
   target.fd = -1;
 }
 
+void DiskPages::mark(uint64_t offset, uint64_t size) {
+  for (uint64_t at = offset; at + kDiskPage <= offset + size; at += kDiskPage)
+    if (const auto page = static_cast<size_t>(at / kDiskPage); page < count_)
+      written_[page].store(true, std::memory_order_relaxed);
+}
+
+bool DiskPages::empty() const {
+  return std::none_of(written_.begin(), written_.end(),
+                      [](const std::atomic<bool>& w) { return w.load(std::memory_order_relaxed); });
+}
+
 DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, double seconds, uint64_t start,
-                       const std::atomic<bool>* cancel) {
+                       const std::atomic<bool>* cancel, DiskPages* written) {
   DiskSample out;
   const uint32_t block = spec.block ? spec.block : std::max<uint32_t>(target.logicalBlock, 512);
   if (target.fd < 0 || target.span < block || (spec.write && block % kDiskPage != 0)) {
@@ -322,6 +335,7 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
         return;
       }
       const double took = since(t1);
+      if (written && spec.write) written->mark(offset, block);
       me.ops++;
       me.latencySum += took;
       me.latencyMax = std::max(me.latencyMax, took);
@@ -355,35 +369,44 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
   return out;
 }
 
-DiskSample verifyDiskScratch(const DiskTarget& target, uint64_t bytes, const std::atomic<bool>* cancel) {
+DiskSample verifyDiskScratch(const DiskTarget& target, const DiskPages& written, const std::atomic<bool>* cancel) {
   DiskSample out;
-  bytes = std::min(bytes, target.span) / kDiskPage * kDiskPage;
   Buffer buf = aligned(kMiB);
   if (target.fd < 0 || !buf) {
     out.ok = false;
     out.error = "nothing to check";
     return out;
   }
+  // From the drive, not from memory.
+  if (!target.direct) ::posix_fadvise(target.fd, 0, 0, POSIX_FADV_DONTNEED);
   const Clock::time_point begin = Clock::now();
-  for (uint64_t at = 0; at < bytes; at += kMiB) {
+  constexpr size_t kMost = kMiB / kDiskPage;
+  for (size_t page = 0; page < written.size() && out.ok;) {
     if (cancel && cancel->load()) break;
-    const size_t n = static_cast<size_t>(std::min<uint64_t>(kMiB, bytes - at));
-    if (transfer(target.fd, false, buf.get(), n, at) != static_cast<ssize_t>(n)) {
+    if (!written.has(page)) {
+      page++;
+      continue;
+    }
+    size_t pages = 1;
+    while (pages < kMost && written.has(page + pages)) pages++;
+    const uint64_t at = static_cast<uint64_t>(page) * kDiskPage;
+    const size_t n = pages * kDiskPage;
+    const ssize_t got = transfer(target.fd, false, buf.get(), n, at);
+    if (got != static_cast<ssize_t>(n)) {
       out.ok = false;
-      out.error = lhw::errnoText(errno);
+      out.error = got < 0 ? lhw::errnoText(errno) : "short transfer";
       break;
     }
-    if (!diskPatternMatches(at, buf.get(), n)) {
-      // Name the first 4 KiB page that differs.
-      uint64_t page = at;
-      while (page + kDiskPage <= at + n && diskPatternMatches(page, buf.get() + (page - at), kDiskPage))
-        page += kDiskPage;
+    for (size_t i = 0; i < pages && out.ok; i++) {
+      if (diskPatternMatches(at + i * kDiskPage, buf.get() + i * kDiskPage, kDiskPage)) continue;
       out.ok = false;
-      out.error = "different data read back at byte " + std::to_string(page);
-      break;
+      out.error = "different data read back at byte " + std::to_string(at + i * kDiskPage);
     }
-    out.ops++;
-    out.bytes += n;
+    if (out.ok) {
+      out.ops++;
+      out.bytes += n;
+    }
+    page += pages;
   }
   out.seconds = since(begin);
   return out;
@@ -403,6 +426,31 @@ int filesystemOf(const std::vector<MountedFs>& filesystems, const std::string& p
     }
   }
   return best;
+}
+
+int filesystemHolding(const SysFs& fs, const std::vector<MountedFs>& filesystems, const std::string& path) {
+  std::error_code ec;
+  std::string real = std::filesystem::canonical(fs.resolve(path), ec).string();
+  if (ec) return -1;
+  if (!fs.root().empty()) {
+    const std::string root = std::filesystem::canonical(fs.root(), ec).string();
+    if (ec || (real != root && !startsWith(real, root + "/"))) return -1;
+    real = real == root ? "/" : real.substr(root.size());
+  }
+  const std::set<std::string> mounted = mountPoints(fs);
+  if (mounted.empty()) return filesystemOf(filesystems, real);
+  // The mount point it is under: the first one met going up.
+  std::string mountpoint = real;
+  while (mounted.count(mountpoint) == 0) {
+    const size_t slash = mountpoint.rfind('/');
+    if (slash == std::string::npos || mountpoint == "/") return -1;
+    mountpoint = slash == 0 ? "/" : mountpoint.substr(0, slash);
+  }
+  for (size_t i = 0; i < filesystems.size(); i++) {
+    const auto& at = filesystems[i].mountpoints;
+    if (std::find(at.begin(), at.end(), mountpoint) != at.end()) return static_cast<int>(i);
+  }
+  return -1;
 }
 
 uint64_t diskScratchSize(const FsUsage& usage, uint64_t wanted) {
@@ -541,7 +589,8 @@ void DiskBenchRunner::run() {
   DiskTarget scratch;
   bool triedScratch = false;
   std::string scratchError;
-  uint64_t writeNext = 0, written = 0;
+  uint64_t writeNext = 0;
+  std::unique_ptr<DiskPages> written;
   int done = 0;
   for (const DiskTestSpec& spec : diskTests()) {
     if (cancel_.load()) break;
@@ -555,6 +604,7 @@ void DiskBenchRunner::run() {
       if (!triedScratch) {
         triedScratch = true;
         scratch = openDiskScratch(config_.writeDirectory, config_.writeBytes, &scratchError);
+        if (scratch.fd >= 0) written = std::make_unique<DiskPages>(scratch.span);
       }
       if (scratch.fd < 0) {
         r.sample.ok = false;
@@ -562,20 +612,18 @@ void DiskBenchRunner::run() {
       } else {
         r.direct = scratch.direct;
         const uint64_t seed = 0x7f4a7c15ULL * (static_cast<uint64_t>(spec.depth) + 3);
-        r.sample = runDiskTest(scratch, spec, config_.secondsPerTest, spec.sequential ? writeNext : seed, &cancel_);
-        if (spec.sequential) {
-          writeNext = r.sample.next;
-          written += r.sample.bytes;
-        }
+        r.sample = runDiskTest(scratch, spec, config_.secondsPerTest, spec.sequential ? writeNext : seed, &cancel_,
+                               written.get());
+        if (spec.sequential) writeNext = r.sample.next;
       }
     }
     if (cancel_.load()) break;  // a cut-short test is no result
     publish(std::move(r));
     done++;
   }
-  if (scratch.fd >= 0 && written > 0 && !cancel_.load()) {
+  if (scratch.fd >= 0 && !written->empty() && !cancel_.load()) {
     setCurrent("verify", done);
-    const DiskSample v = verifyDiskScratch(scratch, std::min(written, scratch.span), &cancel_);
+    const DiskSample v = verifyDiskScratch(scratch, *written, &cancel_);
     if (!v.ok) {
       verifyFailed_ = true;
       std::lock_guard<std::mutex> lock(mutex_);

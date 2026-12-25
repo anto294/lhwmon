@@ -130,6 +130,38 @@ TEST(diskbench_names_and_space) {
   CHECK_EQ(diskScratchSize(u, uint64_t{1} << 30), uint64_t(0));  // under 64 MiB left: no
 }
 
+// Where a folder really is decides which drive the write tests write to.
+TEST(diskbench_folder_really_on_the_drive) {
+  test::FakeRoot r;
+  std::vector<MountedFs> fss(2);
+  fss[0].mountpoints = {"/", "/mnt/other subvolume"};
+  fss[1].mountpoints = {"/var/home"};
+  r.put("/proc/self/mounts",
+        "/dev/nvme0n1p2 / btrfs rw 0 0\n"
+        "/dev/nvme0n1p2 /mnt/other\\040subvolume btrfs rw 0 0\n"
+        "/dev/sda1 /var/home ext4 rw 0 0\n"
+        "nas:/export /mnt/nas nfs4 rw 0 0\n"
+        "tmpfs /tmp tmpfs rw 0 0\n");
+  r.mkdir("/var/home/user");
+  r.link("/home", "/var/home");
+  r.mkdir("/mnt/nas/folder");
+  r.mkdir("/mnt/other subvolume/x");
+  r.mkdir("/tmp/x");
+  r.mkdir("/srv");
+  const SysFs fs(r.root());
+  CHECK_EQ(filesystemHolding(fs, fss, "/srv"), 0);
+  CHECK_EQ(filesystemHolding(fs, fss, "/"), 0);
+  CHECK_EQ(filesystemHolding(fs, fss, "/mnt/other subvolume/x"), 0);
+  CHECK_EQ(filesystemHolding(fs, fss, "/home/user"), 1);  // a link, to the other drive
+  CHECK_EQ(filesystemHolding(fs, fss, "/mnt/nas/folder"), -1);
+  CHECK_EQ(filesystemHolding(fs, fss, "/tmp/x"), -1);
+  CHECK_EQ(filesystemHolding(fs, fss, "/missing"), -1);
+  // Unmounted meanwhile: the folder is on the drive of the root now.
+  std::filesystem::remove(r.root() + "/proc/self/mounts");
+  r.put("/proc/self/mounts", "/dev/nvme0n1p2 / btrfs rw 0 0\n");
+  CHECK_EQ(filesystemHolding(fs, fss, "/var/home/user"), 0);
+}
+
 TEST(diskbench_reads_on_a_file) {
   test::FakeRoot r;
   const std::string path = makeDrive(r, "/dev/sdz", 8);
@@ -171,15 +203,21 @@ TEST(diskbench_writes_check_what_they_wrote) {
   // Created already deleted: the folder stays empty.
   CHECK(std::filesystem::is_empty(r.root() + "/scratch"));
 
-  const DiskSample seq = runDiskTest(t, *diskSpec("write.seq.q8"), 0.1, 0);
+  DiskPages written(t.span);
+  CHECK(written.empty());
+  const DiskSample seq = runDiskTest(t, *diskSpec("write.seq.q8"), 0.1, 0, nullptr, &written);
   CHECK(seq.ok);
   CHECK(seq.ops > 0);
-  const DiskSample rnd = runDiskTest(t, *diskSpec("write.rand.q32"), 0.05, 99);
+  const DiskSample rnd = runDiskTest(t, *diskSpec("write.rand.q32"), 0.05, 99, nullptr, &written);
   CHECK(rnd.ok);
   CHECK(rnd.ops > 0);
-  const uint64_t covered = std::min(seq.bytes, t.span);
-  CHECK(verifyDiskScratch(t, covered).ok);
-  CHECK_EQ(verifyDiskScratch(t, covered).bytes, covered);
+  uint64_t pages = 0;
+  for (size_t i = 0; i < written.size(); i++) pages += written.has(i) ? 1 : 0;
+  CHECK(pages * kDiskPage >= std::min(seq.bytes, t.span));
+  CHECK(written.has(1));
+  const DiskSample good = verifyDiskScratch(t, written);
+  CHECK(good.ok);
+  CHECK_EQ(good.bytes, pages * kDiskPage);
 
   // One page overwritten behind the test's back is caught, by offset.
   void* p = nullptr;
@@ -187,9 +225,28 @@ TEST(diskbench_writes_check_what_they_wrote) {
   std::memset(p, 0xee, kDiskPage);
   CHECK(::pwrite(t.fd, p, kDiskPage, kDiskPage) == static_cast<ssize_t>(kDiskPage));
   std::free(p);
-  const DiskSample bad = verifyDiskScratch(t, covered);
+  const DiskSample bad = verifyDiskScratch(t, written);
   CHECK(!bad.ok);
   CHECK_EQ(bad.error, std::string("different data read back at byte 4096"));
+  closeDiskTarget(t);
+
+  // Random writes alone are checked too, and only them: what was never
+  // written (or failed to be) is no fault of the drive.
+  t = openDiskScratch(r.root() + "/scratch", uint64_t{16} << 20, &e);
+  DiskPages few(t.span);
+  std::vector<uint8_t> page(2 * kDiskPage);
+  auto* aligned = page.data() + (kDiskPage - reinterpret_cast<uintptr_t>(page.data()) % kDiskPage);
+  for (const uint64_t at : {uint64_t{7} * kDiskPage, uint64_t{8} * kDiskPage, uint64_t{3000} * kDiskPage}) {
+    diskPattern(at, aligned, kDiskPage);
+    CHECK(::pwrite(t.fd, aligned, kDiskPage, static_cast<off_t>(at)) == static_cast<ssize_t>(kDiskPage));
+    few.mark(at, kDiskPage);
+  }
+  const DiskSample some = verifyDiskScratch(t, few);
+  CHECK(some.ok);
+  CHECK_EQ(some.ops, uint64_t(2));  // two next to each other are read at once
+  CHECK_EQ(some.bytes, uint64_t(3) * kDiskPage);
+  few.mark(uint64_t{100} * kDiskPage, kDiskPage);  // as if written, though it was not
+  CHECK_EQ(verifyDiskScratch(t, few).error, std::string("different data read back at byte 409600"));
   closeDiskTarget(t);
 
   CHECK(openDiskScratch(r.root() + "/missing", uint64_t{16} << 20, &e).fd < 0);

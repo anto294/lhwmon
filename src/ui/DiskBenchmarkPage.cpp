@@ -294,20 +294,21 @@ QString DiskBenchmarkPage::driveKey(const lhw::Drive& d) const {
   return (StoragePage::driveTitle(d) + QLatin1Char(' ') + q(d.serial)).trimmed();
 }
 
+bool DiskBenchmarkPage::onDrive(const QString& folder, const lhw::Drive& d) const {
+  const int fs = lhw::filesystemHolding(lhw::SysFs(), profile_.filesystems, folder.toStdString());
+  return fs >= 0 && &profile_.drives[profile_.filesystems[static_cast<size_t>(fs)].drive] == &d;
+}
+
 QString DiskBenchmarkPage::writeFolderFor(const lhw::Drive& d) const {
   const int index = static_cast<int>(&d - profile_.drives.data());
-  auto onDrive = [this, index](const QString& path) {
-    const int fs = lhw::filesystemOf(profile_.filesystems, path.toStdString());
-    return fs >= 0 && static_cast<int>(profile_.filesystems[static_cast<size_t>(fs)].drive) == index;
-  };
   auto writable = [](const QString& path) { return ::access(QFile::encodeName(path).constData(), W_OK) == 0; };
   // The home folder when it is on this drive, else any mount point of it the user can write to.
   QString home = QDir::homePath();
-  if (onDrive(home) && writable(home)) return home;
+  if (onDrive(home, d) && writable(home)) return home;
   for (const auto& fs : profile_.filesystems) {
     if (static_cast<int>(fs.drive) != index) continue;
     for (const std::string& mp : fs.mountpoints) {
-      if (writable(q(mp))) return q(mp);
+      if (writable(q(mp)) && onDrive(q(mp), d)) return q(mp);
     }
   }
   return {};
@@ -373,9 +374,7 @@ void DiskBenchmarkPage::chooseFolder() {
   const QString dir = QFileDialog::getExistingDirectory(this, tr("Folder for the write tests"),
                                                         folder_.isEmpty() ? QDir::homePath() : folder_);
   if (dir.isEmpty()) return;
-  const int fs = lhw::filesystemOf(profile_.filesystems, dir.toStdString());
-  const int index = static_cast<int>(d - profile_.drives.data());
-  if (fs < 0 || static_cast<int>(profile_.filesystems[static_cast<size_t>(fs)].drive) != index) {
+  if (!onDrive(dir, *d)) {
     QMessageBox::warning(this, tr("Folder for the write tests"),
                          tr("%1 is not on %2: choose a folder on the drive being measured.")
                              .arg(QDir::toNativeSeparators(dir), StoragePage::driveTitle(*d)));
@@ -474,6 +473,11 @@ void DiskBenchmarkPage::start() {
   for (const QString& id : tests) config.tests.push_back(id.toStdString());
   config.secondsPerTest = secondsPerTest();
   if (writing) {
+    // Unmounted since: the folder of the same name is on another drive.
+    if (!onDrive(folder_, *d)) {
+      status_->setText(tr("%1 is no longer on this drive.").arg(QDir::toNativeSeparators(folder_)));
+      return;
+    }
     const auto usage = lhw::readFsUsage(lhw::SysFs(), folder_.toStdString());
     config.writeBytes = usage ? lhw::diskScratchSize(*usage, writeBytes()) : 0;
     if (config.writeBytes == 0) {
