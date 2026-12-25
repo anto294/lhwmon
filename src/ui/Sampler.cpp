@@ -1,9 +1,16 @@
 #include "Sampler.h"
 
+#include <unistd.h>
+
 #include <QDateTime>
+#include <QDeadlineTimer>
 #include <QThread>
 #include <QTimer>
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <set>
 
 #include "Privileged.h"
 
@@ -20,19 +27,58 @@ Sampler::Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips) : fs_(std::move(fs
   qRegisterMetaType<Snapshot>();
 }
 
-Sampler::~Sampler() {
-  if (thread_) {
-    // The timer belongs to the worker thread: delete it there, then stop.
-    QMetaObject::invokeMethod(
-        this,
-        [this] {
-          delete timer_;
-          timer_ = nullptr;
-        },
-        Qt::BlockingQueuedConnection);
-    thread_->quit();
-    thread_->wait();
+Sampler::~Sampler() { stop(-1); }
+
+bool Sampler::stop(int ms) {
+  if (!thread_) return true;
+  // The timer belongs to the worker thread: deleted there, then the thread ends.
+  QMetaObject::invokeMethod(
+      this,
+      [this] {
+        delete timer_;
+        timer_ = nullptr;
+        QThread::currentThread()->quit();
+      },
+      Qt::QueuedConnection);
+  if (!thread_->wait(ms < 0 ? QDeadlineTimer(QDeadlineTimer::Forever) : QDeadlineTimer(ms))) return false;
+  thread_.reset();
+  return true;
+}
+
+void leaveSampler(std::unique_ptr<Sampler> sampler) {
+  if (!sampler || sampler->stop(3000)) return;
+  (void)sampler.release();
+#ifdef __GLIBC__
+  // Its thread may wake up while the process takes itself apart.
+  ::on_exit(
+      [](int status, void*) {
+        std::fflush(nullptr);
+        ::_exit(status);
+      },
+      nullptr);
+#endif
+}
+
+void Sampler::findChips() {
+  auto entries = fs_.list("/sys/class/hwmon");
+  const bool first = places_.empty();
+  if (first) {
+    for (const auto& chip : chips_) places_.push_back({chip.hwmonPath, fs_.readLink(chip.hwmonPath)});
+  } else {
+    const bool same = entries == entries_ && std::all_of(places_.begin(), places_.end(), [this](const ChipPlace& p) {
+                        return p.path.empty() || fs_.readLink(p.path) == p.link;
+                      });
+    if (!same) {
+      std::map<std::string, std::string> now;
+      for (const auto& chip : lhw::discoverHwmon(fs_)) now[chip.id] = chip.hwmonPath;
+      for (size_t c = 0; c < chips_.size(); c++) {
+        const auto it = now.find(chips_[c].id);
+        places_[c].path = it == now.end() ? std::string() : it->second;
+        places_[c].link = places_[c].path.empty() ? std::string() : fs_.readLink(places_[c].path);
+      }
+    }
   }
+  entries_ = std::move(entries);
 }
 
 lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
@@ -283,12 +329,24 @@ void Sampler::tick() {
     return i < owner.size() && owner[i] >= 0 ? plan[static_cast<size_t>(owner[i])] : Read::Now;
   };
 
+  findChips();
   s.rawSensors.reserve(sensorCount_);
   for (size_t c = 0; c < chips_.size(); c++) {
     const Read read = planned(chipGpu_, c);
+    const std::string& path = places_[c].path;
+    s.hwmon.push_back(path.substr(path.rfind('/') + 1));
     for (const auto& sensor : chips_[c].sensors) {
-      if (read == Read::Now) {
-        auto v = lhw::readSensor(fs_, sensor);
+      if (path.empty()) {
+        s.rawSensors.push_back(qQNaN());
+      } else if (read == Read::Now) {
+        std::optional<double> v;
+        if (path == chips_[c].hwmonPath) {
+          v = lhw::readSensor(fs_, sensor);
+        } else {
+          lhw::Sensor moved = sensor;
+          moved.inputPath = path + sensor.inputPath.substr(chips_[c].hwmonPath.size());
+          v = lhw::readSensor(fs_, moved);
+        }
         s.rawSensors.push_back(v ? *v : qQNaN());
       } else {
         s.rawSensors.push_back(read == Read::Hold ? lastSensors_.value(s.rawSensors.size(), qQNaN()) : qQNaN());

@@ -58,6 +58,9 @@ class SysFs {
   // stripped again (so it can be fed back into the other calls). Empty when
   // `path` is not a resolvable link.
   std::string linkTarget(const std::string& path) const;
+  // What the symlink itself says ("../../devices/..."), not followed: one
+  // system call, to see whether it is still the same. "" when it is no link.
+  std::string readLink(const std::string& path) const;
   // Last component of linkTarget() ("../../bus/pci/drivers/amdgpu" -> "amdgpu").
   std::string linkName(const std::string& path) const;
 

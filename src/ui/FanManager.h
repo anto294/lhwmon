@@ -22,7 +22,8 @@ struct FanChannel {
   QString name;    // "Fan control 2"
   QString chip;    // "Nuvoton NCT6798"
   QString chipId;  // hwmon chip id, for the user's chip name
-  QString hwmon;   // "hwmon8": the helper's name for the chip, this boot
+  int chipIndex = -1;
+  QString hwmon;   // "hwmon8": the helper's name for the chip, now; "" when it is gone
   int number = 0;  // N in pwmN
   bool motherboard = false;
   bool sharedSwitch = false;    // the chip takes all its fans back from the firmware, or none

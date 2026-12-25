@@ -269,7 +269,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   nav_->setCurrentItem(nav_->topLevelItem(0)->child(0));
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow() { leaveSampler(std::move(sampler_)); }
 
 void MainWindow::showAbout() {
   AboutDialog dialog(this);

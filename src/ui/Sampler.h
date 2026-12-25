@@ -84,6 +84,10 @@ struct Snapshot {
   // stop, which must not depend on a display setting.
   QVector<double> sensors;
   QVector<double> rawSensors;
+  // Where each of Sampler::chips() is now ("hwmon8"), "" for one that is
+  // gone: a device that comes back has another number, and its old one may
+  // be another chip's.
+  std::vector<std::string> hwmon;
   // Per GPU, in the order of SystemProfile::gpus.
   std::vector<lhw::GpuSample> gpus;
   // Per drive / mounted file system, in the order of SystemProfile::drives
@@ -138,6 +142,10 @@ class Sampler : public QObject {
   int sensorCount() const { return sensorCount_; }
 
   void start(int intervalMs);
+  // Ends the readings. False when one hangs (a failing drive, a sensor that
+  // never answers) and is still at it after `ms`: its thread goes on using
+  // this object, which must then never be deleted (see leaveSampler()).
+  bool stop(int ms);
   // Thread-safe: takes effect on the next tick.
   void setInterval(int intervalMs);
   // Before start(): the GPUs to sample (SystemProfile::gpuDetails). NVIDIA
@@ -174,6 +182,8 @@ class Sampler : public QObject {
 
  private:
   void tick();
+  // Notices the chips that went, came back or changed number.
+  void findChips();
   // Which graphics cards to read in this round; one entry per gpus_.
   std::vector<lhw::GpuSleep::Read> planGpus(double now);
   // Goes on with the round of drive health requests, a little at each tick.
@@ -184,6 +194,12 @@ class Sampler : public QObject {
   const lhw::SysFs fs_;
   const std::vector<lhw::Chip> chips_;
   int sensorCount_ = 0;
+  struct ChipPlace {
+    std::string path;  // "/sys/class/hwmon/hwmon8", "" gone
+    std::string link;  // what it leads to: the same number can become another chip
+  };
+  std::vector<ChipPlace> places_;     // one for each of chips_
+  std::vector<std::string> entries_;  // of /sys/class/hwmon when places_ was filled
   std::unique_ptr<QThread> thread_;
   QTimer* timer_ = nullptr;  // lives on the worker thread
   std::optional<lhw::ProcStat> prevStat_;
@@ -230,3 +246,7 @@ class Sampler : public QObject {
   std::mutex helperMutex_;
   std::shared_ptr<lhw::priv::HelperClient> helper_;
 };
+
+// Ends the readings and deletes the sampler, unless one of them hangs: then
+// it is left behind, and the process ends without waiting for it.
+void leaveSampler(std::unique_ptr<Sampler> sampler);

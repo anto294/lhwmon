@@ -302,6 +302,12 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
         kind = p->kind;
         generated = p->generatedLabel;
         attr = prefix + std::to_string(number);
+      } else if (parseChannel(f, "_average", prefix, number) && prefix == "power" &&
+                 std::find(files.begin(), files.end(), prefix + std::to_string(number) + "_input") == files.end()) {
+        // Some meters only give an average (AMD graphics cards).
+        kind = SensorKind::Power;
+        generated = "Power";
+        attr = prefix + std::to_string(number);
       } else if (parseChannel(f, "", prefix, number) && prefix == "pwm") {
         // pwmN carries the value itself (0..255), no _input suffix.
         kind = SensorKind::Pwm;

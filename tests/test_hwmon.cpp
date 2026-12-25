@@ -90,6 +90,26 @@ TEST(hwmon_cpu_temperature_without_the_offset) {
   CHECK_NEAR(readSensor(fs, chips[cpu->chip].sensors[cpu->sensor]).value(), 65, 1e-9);
 }
 
+// AMD graphics cards give their power as an average, some as an input too.
+TEST(hwmon_power_given_as_an_average) {
+  test::FakeRoot r;
+  makeChip(r, "hwmon0", "amdgpu", "/sys/devices/pci0000:00/0000:03:00.0");
+  const std::string g = "/sys/devices/pci0000:00/0000:03:00.0/hwmon/hwmon0";
+  r.put(g + "/power1_average", "35000000");
+  r.put(g + "/power1_label", "PPT");
+  r.put(g + "/power2_average", "1000000");
+  r.put(g + "/power2_input", "2000000");
+  r.put(g + "/fan1_average", "3");  // no such thing
+  const SysFs fs(r.root());
+  const auto chips = discoverHwmon(fs);
+  CHECK_EQ(chips.size(), size_t(1));
+  CHECK_EQ(chips[0].sensors.size(), size_t(2));
+  CHECK_EQ(chips[0].sensors[0].label, std::string("PPT"));
+  CHECK(chips[0].sensors[0].kind == SensorKind::Power);
+  CHECK_NEAR(readSensor(fs, chips[0].sensors[0]).value(), 35, 1e-9);
+  CHECK_NEAR(readSensor(fs, chips[0].sensors[1]).value(), 2, 1e-9);
+}
+
 // A laptop's embedded controller: its fans are the computer's.
 TEST(hwmon_laptop_controllers) {
   test::FakeRoot r;

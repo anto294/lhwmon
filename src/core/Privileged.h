@@ -101,6 +101,7 @@ class Executor {
   // How a channel was when it was first touched.
   struct Saved {
     std::string hwmon;
+    std::string device;  // what hwmonN was: the number may go to another chip once this one is gone
     int channel = 0;
     std::optional<int64_t> enable;  // nullopt: the output has no pwmN_enable
     std::optional<int64_t> duty;
@@ -114,6 +115,7 @@ class Executor {
     std::array<char, 24> duty{}, enable{};
   };
   std::string pwmPath(const std::string& hwmon, int channel, bool enable) const;
+  std::string deviceOf(const std::string& hwmon) const;
   // The channel's saved state, saved now if this is the first time.
   Saved* save(const std::string& hwmon, int channel, std::string* error);
   void forget(std::vector<Saved>::iterator it);

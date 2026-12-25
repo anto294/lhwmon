@@ -12,6 +12,7 @@
 #include <cstring>
 #include <iterator>
 #include <new>
+#include <system_error>
 #include <thread>
 
 #include "SysFs.h"
@@ -524,7 +525,13 @@ bool StressEngine::start(const StressConfig& config, std::string* error) {
   stop_ = false;
   threadCount_ = n;
   workers_.reserve(static_cast<size_t>(n));
-  for (int i = 0; i < n; i++) workers_.emplace_back(&StressEngine::worker, this, i);
+  try {
+    for (int i = 0; i < n; i++) workers_.emplace_back(&StressEngine::worker, this, i);
+  } catch (const std::system_error&) {  // a limit on processes
+    stop();
+    if (error) *error = "cannot start a thread for every processor";
+    return false;
+  }
   return true;
 }
 

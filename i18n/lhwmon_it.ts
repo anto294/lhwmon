@@ -3900,58 +3900,68 @@ Nessuna lettura al momento</translation>
 <context>
     <name>FanManager</name>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="194"/>
+        <location filename="../src/ui/FanManager.cpp" line="196"/>
         <source>No new readings: the firmware controls this fan until they are back</source>
         <translation>Nessuna nuova lettura: finché non tornano, questa ventola è controllata dal firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="196"/>
+        <location filename="../src/ui/FanManager.cpp" line="198"/>
         <source>Stopped: no new readings</source>
         <translation>Interrotta: nessuna nuova lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="269"/>
+        <location filename="../src/ui/FanManager.cpp" line="271"/>
         <source>The helper refused: %1</source>
         <translation>L&apos;helper ha rifiutato: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="328"/>
+        <location filename="../src/ui/FanManager.cpp" line="318"/>
+        <source>Stopped: the device is gone</source>
+        <translation>Interrotta: il dispositivo non c&apos;è più</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="319"/>
+        <source>The device is gone</source>
+        <translation>Il dispositivo non c&apos;è più</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/FanManager.cpp" line="355"/>
         <source>Temperature unavailable: the firmware controls this fan</source>
         <translation>Temperatura non disponibile: questa ventola è controllata dal firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="332"/>
+        <location filename="../src/ui/FanManager.cpp" line="359"/>
         <source>Temperature unavailable: full speed. The firmware drives every fan of this computer or none.</source>
         <translation>Temperatura non disponibile: massima velocità. Il firmware di questo computer controlla tutte le ventole o nessuna.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="335"/>
+        <location filename="../src/ui/FanManager.cpp" line="362"/>
         <source>The firmware drives every fan of this computer or none: while lhwmon drives another one, this one follows the Balanced profile.</source>
         <translation>Il firmware di questo computer controlla tutte le ventole o nessuna: mentre lhwmon ne controlla un&apos;altra, questa segue il profilo Bilanciato.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="392"/>
+        <location filename="../src/ui/FanManager.cpp" line="414"/>
         <source>Calibrated</source>
         <translation>Calibrata</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="394"/>
+        <location filename="../src/ui/FanManager.cpp" line="416"/>
         <source>Stopped: a temperature reached %1</source>
         <translation>Interrotta: una temperatura ha raggiunto %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="396"/>
+        <location filename="../src/ui/FanManager.cpp" line="418"/>
         <source>Stopped: no temperature can be read, neither the processor&apos;s nor the fan&apos;s own</source>
         <translation>Interrotta: non si legge nessuna temperatura, né quella del processore né quella della ventola</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="398"/>
+        <location filename="../src/ui/FanManager.cpp" line="420"/>
         <source>No fan speed changed: nothing seems connected to this output, or it controls a pump</source>
         <translation>Nessuna velocità è cambiata: a questa uscita non sembra collegato nulla, oppure comanda una pompa</translation>
     </message>
     <message>
-        <location filename="../src/ui/FanManager.cpp" line="159"/>
-        <location filename="../src/ui/FanManager.cpp" line="400"/>
+        <location filename="../src/ui/FanManager.cpp" line="161"/>
+        <location filename="../src/ui/FanManager.cpp" line="422"/>
         <source>Cancelled</source>
         <translation>Annullata</translation>
     </message>
@@ -12514,7 +12524,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="157"/>
-        <location filename="../src/ui/StoragePage.cpp" line="650"/>
+        <location filename="../src/ui/StoragePage.cpp" line="652"/>
         <source>Power cycles</source>
         <translation>Cicli di accensione</translation>
     </message>
@@ -12611,8 +12621,8 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="176"/>
         <location filename="../src/ui/StoragePage.cpp" line="368"/>
-        <location filename="../src/ui/StoragePage.cpp" line="657"/>
-        <location filename="../src/ui/StoragePage.cpp" line="673"/>
+        <location filename="../src/ui/StoragePage.cpp" line="659"/>
+        <location filename="../src/ui/StoragePage.cpp" line="675"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
@@ -12833,8 +12843,8 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="325"/>
-        <location filename="../src/ui/StoragePage.cpp" line="452"/>
-        <location filename="../src/ui/StoragePage.cpp" line="577"/>
+        <location filename="../src/ui/StoragePage.cpp" line="454"/>
+        <location filename="../src/ui/StoragePage.cpp" line="579"/>
         <source>No drives found.</source>
         <translation>Nessuna unità trovata.</translation>
     </message>
@@ -12855,7 +12865,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="365"/>
-        <location filename="../src/ui/StoragePage.cpp" line="745"/>
+        <location filename="../src/ui/StoragePage.cpp" line="747"/>
         <source>Read</source>
         <translation>Lettura</translation>
     </message>
@@ -12875,540 +12885,540 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Montato anche in %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="428"/>
+        <location filename="../src/ui/StoragePage.cpp" line="430"/>
         <source>Mounted file systems and free space are not visible from the Flatpak sandbox.</source>
         <translation>I file system montati e lo spazio libero non sono visibili dalla sandbox Flatpak.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="430"/>
+        <location filename="../src/ui/StoragePage.cpp" line="432"/>
         <source>No file system of this drive is mounted.</source>
         <translation>Nessun file system di questa unità è montato.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="434"/>
-        <location filename="../src/ui/StoragePage.cpp" line="591"/>
+        <location filename="../src/ui/StoragePage.cpp" line="436"/>
+        <location filename="../src/ui/StoragePage.cpp" line="593"/>
         <source>read</source>
         <translation>lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="434"/>
-        <location filename="../src/ui/StoragePage.cpp" line="591"/>
+        <location filename="../src/ui/StoragePage.cpp" line="436"/>
+        <location filename="../src/ui/StoragePage.cpp" line="593"/>
         <source>write</source>
         <translation>scrittura</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="448"/>
-        <location filename="../src/ui/StoragePage.cpp" line="618"/>
-        <location filename="../src/ui/StoragePage.cpp" line="632"/>
+        <location filename="../src/ui/StoragePage.cpp" line="450"/>
+        <location filename="../src/ui/StoragePage.cpp" line="620"/>
+        <location filename="../src/ui/StoragePage.cpp" line="634"/>
         <source>Health data</source>
         <translation>Dati di salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="448"/>
-        <location filename="../src/ui/StoragePage.cpp" line="624"/>
+        <location filename="../src/ui/StoragePage.cpp" line="450"/>
+        <location filename="../src/ui/StoragePage.cpp" line="626"/>
         <source>Waiting for the first reading…</source>
         <translation>In attesa della prima lettura…</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="453"/>
+        <location filename="../src/ui/StoragePage.cpp" line="455"/>
         <source>Read from the drive itself (NVMe health log or SATA SMART) once a minute. The verdict follows the drive&apos;s own limits; a single reallocated sector is worth watching, a growing count is a reason to replace the drive.</source>
         <translation>Letti dall&apos;unità stessa (registro di salute NVMe o SMART SATA) una volta al minuto. Il giudizio segue i limiti dichiarati dall&apos;unità; un singolo settore riallocato va tenuto d&apos;occhio, un numero che cresce è un motivo per sostituire l&apos;unità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="474"/>
+        <location filename="../src/ui/StoragePage.cpp" line="476"/>
         <source>Identification</source>
         <translation>Identificazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="475"/>
+        <location filename="../src/ui/StoragePage.cpp" line="477"/>
         <source>Model</source>
         <translation>Modello</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="476"/>
+        <location filename="../src/ui/StoragePage.cpp" line="478"/>
         <source>Manufacturer</source>
         <translation>Produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="477"/>
+        <location filename="../src/ui/StoragePage.cpp" line="479"/>
         <source>Serial number</source>
         <translation>Numero di serie</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="478"/>
+        <location filename="../src/ui/StoragePage.cpp" line="480"/>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="480"/>
+        <location filename="../src/ui/StoragePage.cpp" line="482"/>
         <source>Capacity</source>
         <translation>Capacità</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="481"/>
+        <location filename="../src/ui/StoragePage.cpp" line="483"/>
         <source>Identifier</source>
         <translation>Identificativo</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="482"/>
+        <location filename="../src/ui/StoragePage.cpp" line="484"/>
         <source>Device</source>
         <translation>Dispositivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="485"/>
+        <location filename="../src/ui/StoragePage.cpp" line="487"/>
         <source>Connection</source>
         <translation>Collegamento</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="486"/>
+        <location filename="../src/ui/StoragePage.cpp" line="488"/>
         <source>Interface</source>
         <translation>Interfaccia</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="490"/>
+        <location filename="../src/ui/StoragePage.cpp" line="492"/>
         <source>(the drive can do %1: the slot is slower)</source>
         <translation>(l&apos;unità supporta %1: lo slot è più lento)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="491"/>
+        <location filename="../src/ui/StoragePage.cpp" line="493"/>
         <source>PCIe link</source>
         <translation>Collegamento PCIe</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="493"/>
+        <location filename="../src/ui/StoragePage.cpp" line="495"/>
         <source>Controller</source>
         <translation>Controller</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="495"/>
+        <location filename="../src/ui/StoragePage.cpp" line="497"/>
         <source>Controller chip</source>
         <translation>Chip del controller</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="496"/>
+        <location filename="../src/ui/StoragePage.cpp" line="498"/>
         <source>SATA link</source>
         <translation>Collegamento SATA</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="497"/>
+        <location filename="../src/ui/StoragePage.cpp" line="499"/>
         <source>USB port</source>
         <translation>Porta USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="498"/>
+        <location filename="../src/ui/StoragePage.cpp" line="500"/>
         <source>Removable</source>
         <translation>Rimovibile</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="498"/>
+        <location filename="../src/ui/StoragePage.cpp" line="500"/>
         <source>Yes</source>
         <translation>Sì</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="498"/>
+        <location filename="../src/ui/StoragePage.cpp" line="500"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="501"/>
+        <location filename="../src/ui/StoragePage.cpp" line="503"/>
         <source>Layout</source>
         <translation>Organizzazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="503"/>
         <location filename="../src/ui/StoragePage.cpp" line="505"/>
-        <location filename="../src/ui/StoragePage.cpp" line="535"/>
+        <location filename="../src/ui/StoragePage.cpp" line="507"/>
+        <location filename="../src/ui/StoragePage.cpp" line="537"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="503"/>
+        <location filename="../src/ui/StoragePage.cpp" line="505"/>
         <source>Spinning disk, %1 rpm</source>
         <translation>Disco rotante, %1 giri/min</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="503"/>
+        <location filename="../src/ui/StoragePage.cpp" line="505"/>
         <source>Spinning disk</source>
         <translation>Disco rotante</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="505"/>
+        <location filename="../src/ui/StoragePage.cpp" line="507"/>
         <source>Solid state</source>
         <translation>A stato solido</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="507"/>
+        <location filename="../src/ui/StoragePage.cpp" line="509"/>
         <source>Sector size</source>
         <translation>Dimensione del settore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="509"/>
+        <location filename="../src/ui/StoragePage.cpp" line="511"/>
         <source>%1 bytes (%2 bytes physical)</source>
         <translation>%1 byte (%2 byte fisici)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="510"/>
+        <location filename="../src/ui/StoragePage.cpp" line="512"/>
         <source>%1 bytes</source>
         <translation>%1 byte</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="512"/>
         <location filename="../src/ui/StoragePage.cpp" line="514"/>
         <location filename="../src/ui/StoragePage.cpp" line="516"/>
+        <location filename="../src/ui/StoragePage.cpp" line="518"/>
         <source>Partition table</source>
         <translation>Tabella delle partizioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="514"/>
+        <location filename="../src/ui/StoragePage.cpp" line="516"/>
         <source>MBR (legacy)</source>
         <translation>MBR (legacy)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="517"/>
+        <location filename="../src/ui/StoragePage.cpp" line="519"/>
         <source>I/O scheduler</source>
         <translation>Scheduler I/O</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="518"/>
+        <location filename="../src/ui/StoragePage.cpp" line="520"/>
         <source>none (the drive orders requests itself)</source>
         <translation>nessuno (l&apos;unità ordina da sé le richieste)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="519"/>
+        <location filename="../src/ui/StoragePage.cpp" line="521"/>
         <source>Write protection</source>
         <translation>Protezione da scrittura</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="519"/>
+        <location filename="../src/ui/StoragePage.cpp" line="521"/>
         <source>Read-only</source>
         <translation>Sola lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="522"/>
+        <location filename="../src/ui/StoragePage.cpp" line="524"/>
         <source>Since the computer started</source>
         <translation>Dall&apos;accensione del computer</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="527"/>
+        <location filename="../src/ui/StoragePage.cpp" line="529"/>
         <source>Partitions</source>
         <translation>Partizioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="529"/>
+        <location filename="../src/ui/StoragePage.cpp" line="531"/>
         <source>No partitions.</source>
         <translation>Nessuna partizione.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="535"/>
+        <location filename="../src/ui/StoragePage.cpp" line="537"/>
         <source>Partition</source>
         <translation>Partizione</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="535"/>
+        <location filename="../src/ui/StoragePage.cpp" line="537"/>
         <source>Size</source>
         <translation>Dimensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="536"/>
+        <location filename="../src/ui/StoragePage.cpp" line="538"/>
         <source>File system</source>
         <translation>File system</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="536"/>
+        <location filename="../src/ui/StoragePage.cpp" line="538"/>
         <source>Label</source>
         <translation>Etichetta</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="536"/>
+        <location filename="../src/ui/StoragePage.cpp" line="538"/>
         <source>Mounted at</source>
         <translation>Montata in</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="548"/>
+        <location filename="../src/ui/StoragePage.cpp" line="550"/>
         <source>Unlocked encrypted volume</source>
         <translation>Volume cifrato sbloccato</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="549"/>
+        <location filename="../src/ui/StoragePage.cpp" line="551"/>
         <source>LVM logical volume</source>
         <translation>Volume logico LVM</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="550"/>
+        <location filename="../src/ui/StoragePage.cpp" line="552"/>
         <source>RAID array %1</source>
         <translation>Array RAID %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="554"/>
+        <location filename="../src/ui/StoragePage.cpp" line="556"/>
         <source>%1 and %2 more</source>
         <translation>%1 e altri %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="555"/>
+        <location filename="../src/ui/StoragePage.cpp" line="557"/>
         <source>in use as swap</source>
         <translation>in uso come swap</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="556"/>
+        <location filename="../src/ui/StoragePage.cpp" line="558"/>
         <source>(read-only)</source>
         <translation>(sola lettura)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="602"/>
+        <location filename="../src/ui/StoragePage.cpp" line="604"/>
         <source>%1 % of rated endurance used</source>
         <translation>%1 % della durata dichiarata consumato</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="603"/>
+        <location filename="../src/ui/StoragePage.cpp" line="605"/>
         <source>%1 hours in use</source>
         <translation>%1 ore di utilizzo</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="605"/>
+        <location filename="../src/ui/StoragePage.cpp" line="607"/>
         <source>%1 written</source>
         <translation>%1 scritti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="618"/>
+        <location filename="../src/ui/StoragePage.cpp" line="620"/>
         <source>Not available for this kind of drive.</source>
         <translation>Non disponibili per questo tipo di unità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="622"/>
+        <location filename="../src/ui/StoragePage.cpp" line="624"/>
         <source>Needs administrator access: use the button at the top right.</source>
         <translation>Servono i permessi di amministratore: usa il pulsante in alto a destra.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="626"/>
+        <location filename="../src/ui/StoragePage.cpp" line="628"/>
         <source>The disk is asleep: its health is read once it spins up again, not to wake it.</source>
         <translation>Il disco è in standby: il suo stato di salute verrà letto quando ripartirà, per non svegliarlo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="628"/>
+        <location filename="../src/ui/StoragePage.cpp" line="630"/>
         <source>The drive&apos;s device node is missing.</source>
         <translation>Manca il file di dispositivo dell&apos;unità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="631"/>
+        <location filename="../src/ui/StoragePage.cpp" line="633"/>
         <source>The drive did not answer (%1). Many USB enclosures do not pass health requests through.</source>
         <translation>L&apos;unità non ha risposto (%1). Molti box USB non lasciano passare le richieste sullo stato di salute.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="640"/>
+        <location filename="../src/ui/StoragePage.cpp" line="642"/>
         <source>Verdict</source>
         <translation>Giudizio</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="643"/>
-        <location filename="../src/ui/StoragePage.cpp" line="671"/>
+        <location filename="../src/ui/StoragePage.cpp" line="645"/>
+        <location filename="../src/ui/StoragePage.cpp" line="673"/>
         <source>Endurance used</source>
         <translation>Durata consumata</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="643"/>
+        <location filename="../src/ui/StoragePage.cpp" line="645"/>
         <source>%1 % of what the maker rates</source>
         <translation>%1 % di quella dichiarata dal produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="644"/>
+        <location filename="../src/ui/StoragePage.cpp" line="646"/>
         <source>Spare blocks</source>
         <translation>Blocchi di riserva</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="645"/>
+        <location filename="../src/ui/StoragePage.cpp" line="647"/>
         <source>%1 % left (warning below %2 %)</source>
         <translation>%1 % rimasti (avviso sotto il %2 %)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="646"/>
+        <location filename="../src/ui/StoragePage.cpp" line="648"/>
         <source>Data written</source>
         <translation>Dati scritti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="648"/>
+        <location filename="../src/ui/StoragePage.cpp" line="650"/>
         <source>Data read</source>
         <translation>Dati letti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="649"/>
-        <location filename="../src/ui/StoragePage.cpp" line="672"/>
+        <location filename="../src/ui/StoragePage.cpp" line="651"/>
+        <location filename="../src/ui/StoragePage.cpp" line="674"/>
         <source>Power-on time</source>
         <translation>Tempo di accensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="651"/>
+        <location filename="../src/ui/StoragePage.cpp" line="653"/>
         <source>Unsafe shutdowns</source>
         <translation>Spegnimenti non sicuri</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="652"/>
+        <location filename="../src/ui/StoragePage.cpp" line="654"/>
         <source>Power lost without the drive being told first (a crash, a cut, holding the power button).</source>
         <translation>Alimentazione persa senza avvisare prima l&apos;unità (un blocco, un&apos;interruzione di corrente, il pulsante di accensione tenuto premuto).</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="653"/>
+        <location filename="../src/ui/StoragePage.cpp" line="655"/>
         <source>Data errors</source>
         <translation>Errori sui dati</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="654"/>
+        <location filename="../src/ui/StoragePage.cpp" line="656"/>
         <source>Errors the drive could not correct. Anything above zero is worth a backup.</source>
         <translation>Errori che l&apos;unità non è riuscita a correggere. Sopra lo zero conviene fare un backup.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="655"/>
+        <location filename="../src/ui/StoragePage.cpp" line="657"/>
         <source>Error log entries</source>
         <translation>Voci nel registro errori</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="656"/>
+        <location filename="../src/ui/StoragePage.cpp" line="658"/>
         <source>Every error the controller logged, mostly harmless commands the drive rejected.</source>
         <translation>Tutti gli errori registrati dal controller, per lo più comandi innocui rifiutati dall&apos;unità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="659"/>
+        <location filename="../src/ui/StoragePage.cpp" line="661"/>
         <source>Sensor %1</source>
         <translation>Sensore %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="660"/>
+        <location filename="../src/ui/StoragePage.cpp" line="662"/>
         <source>Time above warning temperature</source>
         <translation>Tempo sopra la temperatura di avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="661"/>
         <location filename="../src/ui/StoragePage.cpp" line="663"/>
+        <location filename="../src/ui/StoragePage.cpp" line="665"/>
         <source>never</source>
         <translation>mai</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="662"/>
+        <location filename="../src/ui/StoragePage.cpp" line="664"/>
         <source>Time above critical temperature</source>
         <translation>Tempo sopra la temperatura critica</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="664"/>
-        <location filename="../src/ui/StoragePage.cpp" line="751"/>
+        <location filename="../src/ui/StoragePage.cpp" line="666"/>
+        <location filename="../src/ui/StoragePage.cpp" line="753"/>
         <source>Time busy</source>
         <translation>Tempo di attività</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="665"/>
+        <location filename="../src/ui/StoragePage.cpp" line="667"/>
         <source>Commands</source>
         <translation>Comandi</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="666"/>
+        <location filename="../src/ui/StoragePage.cpp" line="668"/>
         <source>%1 reads · %2 writes</source>
         <translation>%1 letture · %2 scritture</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="671"/>
+        <location filename="../src/ui/StoragePage.cpp" line="673"/>
         <source>%1 %</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="677"/>
+        <location filename="../src/ui/StoragePage.cpp" line="679"/>
         <source>Passed, or never run</source>
         <translation>Superato, o mai eseguito</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="680"/>
+        <location filename="../src/ui/StoragePage.cpp" line="682"/>
         <source>Running, %1 % left</source>
         <translation>In corso, manca il %1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="684"/>
+        <location filename="../src/ui/StoragePage.cpp" line="686"/>
         <source>Interrupted</source>
         <translation>Interrotto</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="687"/>
+        <location filename="../src/ui/StoragePage.cpp" line="689"/>
         <source>Failed (code %1)</source>
         <translation>Fallito (codice %1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="689"/>
+        <location filename="../src/ui/StoragePage.cpp" line="691"/>
         <source>Last self-test</source>
         <translation>Ultimo autotest</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="693"/>
+        <location filename="../src/ui/StoragePage.cpp" line="695"/>
         <source>Vendor specific</source>
         <translation>Specifico del produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="694"/>
+        <location filename="../src/ui/StoragePage.cpp" line="696"/>
         <source>%1 (worst %2, limit %3) · raw %4</source>
         <translation>%1 (peggiore %2, limite %3) · grezzo %4</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="700"/>
+        <location filename="../src/ui/StoragePage.cpp" line="702"/>
         <source>— below the limit</source>
         <translation>— sotto il limite</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="702"/>
+        <location filename="../src/ui/StoragePage.cpp" line="704"/>
         <source>— was below the limit</source>
         <translation>— è stato sotto il limite</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="704"/>
+        <location filename="../src/ui/StoragePage.cpp" line="706"/>
         <source>Pre-failure attribute: below its limit, the drive is expected to fail soon.</source>
         <translation>Attributo di pre-guasto: sotto il suo limite, l&apos;unità probabilmente si guasterà a breve.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="705"/>
+        <location filename="../src/ui/StoragePage.cpp" line="707"/>
         <source>Wear and age attribute.</source>
         <translation>Attributo di usura e invecchiamento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="708"/>
+        <location filename="../src/ui/StoragePage.cpp" line="710"/>
         <source>Note</source>
         <translation>Nota</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="708"/>
+        <location filename="../src/ui/StoragePage.cpp" line="710"/>
         <source>The drive&apos;s data block has a bad checksum.</source>
         <translation>Il blocco dati dell&apos;unità ha un checksum errato.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="710"/>
+        <location filename="../src/ui/StoragePage.cpp" line="712"/>
         <source>Read at</source>
         <translation>Letti alle</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="746"/>
+        <location filename="../src/ui/StoragePage.cpp" line="748"/>
         <source>Written</source>
         <translation>Scritti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="748"/>
+        <location filename="../src/ui/StoragePage.cpp" line="750"/>
         <source>Freed with TRIM</source>
         <translation>Liberati con TRIM</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="749"/>
+        <location filename="../src/ui/StoragePage.cpp" line="751"/>
         <source>Space the file system told the drive it no longer uses, so the drive can erase it ahead of time.</source>
         <translation>Spazio che il file system ha segnalato all&apos;unità come non più usato, così l&apos;unità può cancellarlo in anticipo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="753"/>
+        <location filename="../src/ui/StoragePage.cpp" line="755"/>
         <source>Operations now</source>
         <translation>Operazioni ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="754"/>
+        <location filename="../src/ui/StoragePage.cpp" line="756"/>
         <source>%1 reads/s · %2 writes/s</source>
         <translation>%1 letture/s · %2 scritture/s</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="765"/>
+        <location filename="../src/ui/StoragePage.cpp" line="767"/>
         <source>size unknown</source>
         <translation>dimensione sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="770"/>
+        <location filename="../src/ui/StoragePage.cpp" line="772"/>
         <source>%1 free of %2</source>
         <translation>%1 liberi su %2</translation>
     </message>

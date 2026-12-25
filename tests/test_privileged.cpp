@@ -216,6 +216,29 @@ TEST(privileged_restore_of_a_chip_that_is_gone) {
   CHECK(!ex.controlling());
 }
 
+// The number of a chip that is gone goes to the next one that comes.
+TEST(privileged_restore_spares_another_chip_with_the_same_number) {
+  test::FakeRoot r;
+  const std::string one = "/sys/devices/usb1/hwmon/hwmon3/", two = "/sys/devices/usb2/hwmon/hwmon3/";
+  for (const std::string& chip : {one, two}) {
+    r.put(chip + "pwm1", "77");
+    r.put(chip + "pwm1_enable", "5");
+  }
+  r.link("/sys/class/hwmon/hwmon3", one);
+  const SysFs fs(r.root());
+  Executor ex{fs};
+  CHECK_EQ(ex.handle("pwm hwmon3 1 200"), std::string("ok"));
+  std::filesystem::remove(r.root() + "/sys/class/hwmon/hwmon3");
+  r.link("/sys/class/hwmon/hwmon3", two);
+  r.put(two + "pwm1_enable", "2");  // someone else's setting
+  CHECK_EQ(ex.handle("restore hwmon3 1"), std::string("ok"));
+  CHECK_EQ(fs.readInt(two + "pwm1_enable").value_or(-1), int64_t(2));
+  // Taken anew, it is given back to its own state, not to the other's.
+  CHECK_EQ(ex.handle("pwm hwmon3 1 200"), std::string("ok"));
+  CHECK_EQ(ex.restoreAll(), 1);
+  CHECK_EQ(fs.readInt(two + "pwm1_enable").value_or(-1), int64_t(2));
+}
+
 TEST(privileged_rescue_writes_what_was_saved) {
   test::FakeRoot r;
   addFans(r);

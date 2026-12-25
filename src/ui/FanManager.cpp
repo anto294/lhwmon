@@ -20,8 +20,9 @@ namespace {
 
 // Snapshots come at most 5 s apart: after this long something hangs.
 constexpr int kSilenceMs = 15000;
-// Samples further apart than this: the computer slept in between.
-constexpr qint64 kGapMs = 10000;
+// Samples further apart than this: the computer slept in between, or this
+// thread was held up for so long that the helper gave the fans back.
+constexpr qint64 kGapMs = 9000;
 // How long the firmware keeps a fan after a refused request.
 constexpr double kHoldOffSeconds = 10;
 
@@ -88,7 +89,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
   connect(silence_, &QTimer::timeout, this, &FanManager::checkSilence);
   setSilenceLimit(kSilenceMs);
   cpuTempIndex_ = cpuTemperatureIndex(chips).value_or(-1);
-  int flat = 0;
+  int flat = 0, chipIndex = 0;
   for (const auto& chip : chips) {
     const int chipStart = flat;
     QVector<int> fans;
@@ -122,6 +123,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       ch.name = q(s.label);
       ch.chip = q(chip.displayName);
       ch.chipId = q(chip.id);
+      ch.chipIndex = chipIndex;
       ch.hwmon = hwmon;
       ch.number = QString::fromStdString(s.attr).mid(3).toInt();
       ch.motherboard = chip.chipClass == lhw::ChipClass::Motherboard;
@@ -139,6 +141,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       channels_.push_back(ch);
     }
     flat += static_cast<int>(chip.sensors.size());
+    chipIndex++;
   }
   load();
   for (auto& ch : channels_) ch.sourceIndex = sourceIndexFor(ch);
@@ -292,6 +295,7 @@ bool FanManager::release(FanChannel& ch) {
 void FanManager::onSnapshot(const Snapshot& s) {
   const qint64 gap = lastSample_ > 0 ? s.monotonicMs - lastSample_ : 0;
   const double dt = lastSample_ > 0 ? qBound(0.05, gap / 1000.0, 10.0) : 1.0;
+  const bool away = gap > kGapMs || (sinceSample_.isValid() && sinceSample_.elapsed() > kGapMs);
   lastSample_ = s.monotonicMs;
   sinceSample_.start();
   const auto at = [&s](int i) { return i >= 0 && i < s.rawSensors.size() ? s.rawSensors[i] : qQNaN(); };
@@ -300,8 +304,24 @@ void FanManager::onSnapshot(const Snapshot& s) {
     ch.duty = at(ch.pwmIndex);
     ch.rpm = at(ch.fanIndex);
     ch.temp = at(ch.sourceIndex);
+    if (static_cast<size_t>(ch.chipIndex) < s.hwmon.size()) {
+      const QString now = q(s.hwmon[static_cast<size_t>(ch.chipIndex)]);
+      if (now != ch.hwmon) {
+        // Gone, or back under another number (a USB controller): a new
+        // start for its driver, so nothing of before is left to give back.
+        ch.hwmon = now;
+        ch.controlled = ch.retake = false;
+        ch.holdOff = 0;
+        ch.state = {};
+      }
+    }
     if (!canControl()) continue;
-    if (gap > kGapMs) ch.retake = ch.controlled;
+    if (ch.hwmon.isEmpty()) {
+      if (i == calibrating_) endCalibration(false, tr("Stopped: the device is gone"));
+      ch.problem = tr("The device is gone");
+      continue;
+    }
+    if (away) ch.retake = ch.controlled;
     if (i == calibrating_)
       runCalibration(ch, dt, s);
     else
