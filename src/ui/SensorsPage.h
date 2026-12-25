@@ -36,6 +36,7 @@ class SensorModel : public QAbstractItemModel {
     SeriesRole = Qt::UserRole + 1,
     KindRole,
     ActiveRole,
+    GoneRole,  // the device was unplugged
     IsChipRole,
     ChipNameRole,
     HiddenRole,  // the channel or its whole chip is hidden
@@ -50,6 +51,8 @@ class SensorModel : public QAbstractItemModel {
   // The customisations changed: rebuilds the rows, and restarts the
   // statistics of channels whose correction changed.
   void reload();
+  // There are more chips, after the others, which go on as they were.
+  void chipsAdded();
   // The temperature unit changed: repaint every value.
   void refreshValues();
 
@@ -66,6 +69,8 @@ class SensorModel : public QAbstractItemModel {
   // One that had nothing to show then has now: a fan that started, a card
   // that woke up. `chipIsNew`: the first of its chip.
   void sensorAppeared(const QModelIndex& chip, bool chipIsNew);
+  // The device of this chip was unplugged, or is back.
+  void chipMoved(const QModelIndex& chip, bool gone);
 
  private:
   struct Row {
@@ -77,16 +82,19 @@ class SensorModel : public QAbstractItemModel {
     std::vector<Row> rows;
   };
   void build();
+  void addSensors();  // of the chips that have none here yet
 
   const std::vector<lhw::Chip>& chips_;
   const SensorPrefs* prefs_;
   std::vector<int> chipStart_;  // flat index of each chip's first sensor
+  std::vector<bool> gone_;      // per chip
   std::vector<lhw::Series> series_;
+  std::vector<bool> decided_;    // whether the next two are known: from its first reading on
   std::vector<bool> active_;     // has something to show
   std::vector<bool> mayAppear_;  // not yet, but could: watched
   std::vector<Group> groups_;
   lhw::SensorSettings applied_;  // corrections behind the current statistics
-  bool activityDecided_ = false;
+  bool activityKnown_ = false;
 };
 
 class SensorFilter : public QSortFilterProxyModel {
@@ -133,7 +141,7 @@ class SensorDialog : public QDialog {
   void updatePreview();
   void setFields(const lhw::SensorCustom& c);
 
-  const lhw::Sensor& sensor_;
+  const lhw::Sensor sensor_;  // a copy: the lists may change while the dialog is open
   double raw_;
   QLineEdit* name_;
   QDoubleSpinBox* scale_;
@@ -148,6 +156,8 @@ class SensorsPage : public QWidget {
  public:
   SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs, QWidget* parent = nullptr);
   void onSnapshot(const Snapshot& s);
+  // There are more chips, after the others.
+  void chipsAdded();
   int visibleSensorCount() const;
   // Basic mode: temperatures and fans, no unused channels, no average column.
   void setExpert(bool expert);
@@ -162,6 +172,7 @@ class SensorsPage : public QWidget {
 
  private:
   void expandAll();
+  void updateCount();
   void showMenu(const QPoint& pos);
   void customise(size_t chip, size_t sensor);
   void renameChip(size_t chip);

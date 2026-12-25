@@ -1041,7 +1041,8 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
 
   if (!running_) return;
   sinceSample_.start();
-  for (size_t i = 0; i < peaks_.size() && i < values.size(); i++) peaks_[i].push(values[i]);
+  if (peaks_.size() < values.size()) peaks_.resize(values.size(), lhw::Series(2));  // plugged in during the test
+  for (size_t i = 0; i < values.size(); i++) peaks_[i].push(values[i]);
   if (std::isfinite(cpuTemp)) peakCpuTemp_ = std::isfinite(peakCpuTemp_) ? std::max(peakCpuTemp_, cpuTemp) : cpuTemp;
   if (gpuRunning_ && g && std::isfinite(g->temp))
     peakGpuTemp_ = std::isfinite(peakGpuTemp_) ? std::max(peakGpuTemp_, g->temp) : g->temp;
@@ -1127,7 +1128,7 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
 void StabilityPage::updatePeaks() {
   peaksTree_->clear();
   const auto& chs = catalog_->channels();
-  if (peaks_.size() != chs.size()) return;
+  if (peaks_.empty()) return;
   // Basic: the figures a stability test is about; Expert: every sensor.
   QStringList keyIds = {QStringLiteral("cpu:clock"), QStringLiteral("cpu:power"), QStringLiteral("cpu:load")};
   if (const int t = catalog_->cpuTemperature(); t >= 0) keyIds.prepend(chs[static_cast<size_t>(t)].id);
@@ -1137,7 +1138,7 @@ void StabilityPage::updatePeaks() {
     for (const char* f : {"temp", "hotspot", "power", "clock", "load", "fan"}) keyIds << base + QLatin1String(f);
   }
   QHash<QString, QTreeWidgetItem*> groups;
-  for (size_t i = 0; i < chs.size(); i++) {
+  for (size_t i = 0; i < chs.size() && i < peaks_.size(); i++) {
     const Channel& ch = chs[i];
     const lhw::Series& p = peaks_[i];
     if (!p.hasStats() || ch.hidden) continue;

@@ -23,6 +23,8 @@ class MemoryPage : public TabbedPage {
   Q_OBJECT
  public:
   MemoryPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent = nullptr);
+  // There are more chips than before: the modules' sensors may be among them.
+  void chipsAdded(const std::vector<lhw::Chip>& chips);
   void onSnapshot(const Snapshot& s);
   void setExpert(bool expert);
 
@@ -35,6 +37,7 @@ class MemoryPage : public TabbedPage {
   QWidget* buildOverview();
   QWidget* buildModules();
   QWidget* buildDetails();
+  void findSensors(const std::vector<lhw::Chip>& chips);
   void updateDetails(const Snapshot& s);
   void updateSwapDevices(const Snapshot& s);
 
@@ -47,6 +50,7 @@ class MemoryPage : public TabbedPage {
   std::vector<int> memorySensors_;
 
   lhw::Series used_{300}, swap_{300}, hottest_{90};
+  ResponsiveGrid* tiles_;
   StatCard* usedCard_;
   Meter* usedMeter_;
   StatCard* availCard_;

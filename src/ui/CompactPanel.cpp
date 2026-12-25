@@ -32,6 +32,7 @@ CompactPanel::CompactPanel(ChannelCatalog* catalog, QWidget* parent)
   setCursor(Qt::OpenHandCursor);
   setToolTip(tr("Drag to move · double click to open lhwmon · right click for options"));
   connect(catalog_, &ChannelCatalog::namesChanged, this, [this] { setChannels(ids_); });
+  connect(catalog_, &ChannelCatalog::grew, this, [this] { setChannels(ids_); });
 }
 
 void CompactPanel::setChannels(const QStringList& ids) {

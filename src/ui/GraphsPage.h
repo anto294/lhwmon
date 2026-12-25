@@ -114,9 +114,14 @@ class GraphsPage : public QWidget {
     QWidget* card;
     GraphChart* chart;
     QLabel* title;
+    QStringList missing;  // channels it had whose device is not plugged in
   };
   void fillList();
   void addChart(const std::vector<size_t>& channels);
+  // A chart as it was saved.
+  void restore(const QStringList& ids);
+  // The catalogue has more channels: some may be what a chart is missing.
+  void channelsAdded();
   void removeChart(GraphChart* chart);
   // Puts channels on new charts (one per unit), or on `target` when it
   // plots their unit, else on the first chart of their unit, else a new one.
@@ -141,6 +146,7 @@ class GraphsPage : public QWidget {
   double latest_ = 0;
   int ticks_ = 0;
   std::vector<ChartBox> charts_;
+  std::vector<QStringList> waiting_;  // saved charts with none of their channels here
   QLineEdit* filter_;
   ChannelList* list_;
   QButtonGroup* spans_;

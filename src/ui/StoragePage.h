@@ -26,6 +26,8 @@ class StoragePage : public TabbedPage {
   ~StoragePage() override;
   void onSnapshot(const Snapshot& s);
   void setExpert(bool expert);
+  // The profile has other drives or file systems than before.
+  void drivesChanged();
 
   // "Crucial CT500P2SSD8" (vendor when the model does not carry it).
   static QString driveTitle(const lhw::Drive& drive);
@@ -40,6 +42,8 @@ class StoragePage : public TabbedPage {
 
  private:
   struct DriveView;
+  // One for each drive of the profile; the drives that were there keep their charts.
+  std::vector<std::unique_ptr<DriveView>> makeViews() const;
   QWidget* buildOverview();
   QWidget* buildHealth();
   QWidget* buildDrives();
@@ -50,5 +54,5 @@ class StoragePage : public TabbedPage {
   std::vector<std::unique_ptr<DriveView>> views_;
   std::vector<std::pair<class Meter*, QLabel*>> fsRows_;  // per SystemProfile::filesystems
   QWidget* lockBanner_ = nullptr;
-  int healthTab_ = -1, drivesTab_ = -1;
+  int overviewTab_ = -1, healthTab_ = -1, drivesTab_ = -1;
 };

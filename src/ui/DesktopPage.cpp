@@ -166,7 +166,7 @@ void DesktopPage::fillTrayChannels() {
   trayChannel_->clear();
   trayChannel_->addItem(tr("The lhwmon logo"), QString());
   for (const auto& ch : catalog_->channels()) {
-    if ((!ch.seen || ch.hidden) && ch.id != current) continue;
+    if (!ch.offered() && ch.id != current) continue;
     trayChannel_->addItem(QStringLiteral("%1 · %2").arg(ch.group, ch.name), ch.id);
   }
   trayChannel_->setCurrentIndex(std::max(0, trayChannel_->findData(current)));

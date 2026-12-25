@@ -26,7 +26,9 @@
 #include <vector>
 
 #include "AppSettings.h"
+#include "Clock.h"
 #include "DebugFile.h"
+#include "DeviceWatch.h"
 #include "Hwmon.h"
 #include "PciIds.h"
 #include "Report.h"
@@ -54,52 +56,6 @@ bool hasDisplay(int argc, char* argv[]) {
   for (int i = 1; i < argc; i++)
     if (std::strcmp(argv[i], "-platform") == 0 || std::strcmp(argv[i], "--platform") == 0) return true;
   return false;
-}
-
-// The core names a sensor its driver left unlabelled in English
-// ("Temperature 1"): put those names in the user's language, once, before
-// anything shows or keeps them.
-void localizeGeneratedLabels(std::vector<lhw::Chip>& chips) {
-  for (auto& chip : chips) {
-    for (auto& s : chip.sensors) {
-      if (s.hasLabel) continue;
-      const size_t digits = s.attr.find_last_not_of("0123456789") + 1;
-      if (digits >= s.attr.size()) continue;
-      const char* kind = nullptr;
-      switch (s.kind) {
-        case lhw::SensorKind::Temperature:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Temperature %1");
-          break;
-        case lhw::SensorKind::Fan:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Fan %1");
-          break;
-        case lhw::SensorKind::Voltage:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Voltage %1");
-          break;
-        case lhw::SensorKind::Current:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Current %1");
-          break;
-        case lhw::SensorKind::Power:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Power %1");
-          break;
-        case lhw::SensorKind::Energy:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Energy %1");
-          break;
-        case lhw::SensorKind::Humidity:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Humidity %1");
-          break;
-        case lhw::SensorKind::Pwm:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Fan control %1");
-          break;
-        case lhw::SensorKind::Frequency:
-          kind = QT_TRANSLATE_NOOP("Sensors", "Frequency %1");
-          break;
-      }
-      if (!kind) continue;
-      s.label =
-          QCoreApplication::translate("Sensors", kind).arg(QString::fromStdString(s.attr.substr(digits))).toStdString();
-    }
-  }
 }
 
 }  // namespace
@@ -383,22 +339,23 @@ int main(int argc, char* argv[]) {
   // own under usr/share/lhwmon next to the binary for systems without them.
   // A debug file has none: this machine's serve as well.
   const lhw::SysFs idsFrom(debugTree ? std::string() : sysroot);
-  auto loadIds = [&idsFrom](std::vector<std::string> paths, const QString& bundled) {
+  const std::string bundledIds =
+      QDir(QApplication::applicationDirPath()).filePath(QStringLiteral("../share/lhwmon/")).toStdString();
+  const auto loadIds = [idsFrom, bundledIds](std::vector<std::string> paths, const std::string& bundled) {
     lhw::IdDatabase ids;
     // The bundled copy is an absolute host path, outside any --sysroot.
-    if (idsFrom.root().empty())
-      paths.push_back(QDir(QApplication::applicationDirPath())
-                          .filePath(QStringLiteral("../share/lhwmon/") + bundled)
-                          .toStdString());
+    if (idsFrom.root().empty()) paths.push_back(bundledIds + bundled);
     ids.loadFirst(idsFrom, paths);
     return ids;
   };
-  const lhw::IdDatabase pciIds = loadIds(lhw::defaultPciIdsPaths(), QStringLiteral("pci.ids"));
-  auto usbIds = std::make_shared<const lhw::IdDatabase>(loadIds(lhw::defaultUsbIdsPaths(), QStringLiteral("usb.ids")));
+  const auto loadPciIds = [loadIds] { return loadIds(lhw::defaultPciIdsPaths(), "pci.ids"); };
+  auto usbIds = std::make_shared<const lhw::IdDatabase>(loadIds(lhw::defaultUsbIdsPaths(), "usb.ids"));
 
-  SystemProfile profile = SystemProfile::read(fs, pciIds, *usbIds);
+  // What is plugged in while the lists are being read is not missed.
+  lhw::DeviceWatch watch;
+  watch.check(fs, static_cast<double>(lhw::bootClockMs()) / 1000.0);
+  SystemProfile profile = SystemProfile::read(fs, loadPciIds(), *usbIds);
   std::vector<lhw::Chip> chips = lhw::discoverHwmon(fs);
-  localizeGeneratedLabels(chips);
   auto sampler = std::make_unique<Sampler>(fs, std::move(chips));
   Sampler* samplerPtr = sampler.get();
   profile.nvmlStatus = sampler->attachGpus(profile.gpuDetails);
@@ -407,6 +364,7 @@ int main(int argc, char* argv[]) {
   std::vector<std::string> pciSlots;
   for (const auto& d : profile.pciDevices) pciSlots.push_back(d.addr.slot);
   sampler->attachDevices(std::move(pciSlots), profile.usbDevices, usbIds);
+  sampler->followDevices(std::move(watch), profile, loadPciIds);
   for (size_t i = 0; i < profile.gpus.size(); i++) {
     if (profile.gpus[i].vramBytes == 0) profile.gpus[i].vramBytes = profile.gpuDetails[i].vramTotal;
   }

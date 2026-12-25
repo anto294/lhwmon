@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "FanManager.h"
+#include "FansPage.h"
 #include "Privileged.h"
 #include "Privileges.h"
 #include "UiTestSupport.h"
@@ -118,6 +119,103 @@ TEST(fans_settings_are_kept) {
   CHECK(again.fans.profile() == Profile::Custom);
   CHECK(again.fans.channels()[i].config.mode == Mode::Fixed);
   CHECK_NEAR(again.fans.channels()[i].config.fixedDuty, 42, 1e-9);
+}
+
+namespace {
+
+// A fan controller on USB with a temperature of its own, as the sampler
+// tells of it when it is plugged in.
+std::vector<lhw::Chip> plugController(Machine& m) {
+  const std::string hwmon = "/sys/class/hwmon/hwmon7/";
+  m.root.put(hwmon + "name", "corsaircpro");
+  m.root.put(hwmon + "temp1_input", "31000");
+  m.root.put(hwmon + "fan1_input", "1234");
+  m.root.put(hwmon + "pwm1", "100");
+  m.root.put(hwmon + "pwm1_enable", "2");
+  std::vector<lhw::Chip> added;
+  for (const auto& chip : lhw::discoverHwmon(m.fs))
+    if (chip.name == "corsaircpro") added.push_back(chip);
+  CHECK_EQ(added.size(), size_t(1));
+  m.chips.push_back(added[0]);
+  return added;
+}
+
+}  // namespace
+
+// Plugged in while lhwmon runs, a controller has the settings of last time,
+// also when they were saved again without it in between.
+TEST(fans_of_a_controller_plugged_in_later) {
+  {
+    FansOn<Machine> before;
+    before.fans.addChips(plugController(before.m));
+    CHECK_EQ(before.fans.channels().size(), 4);
+    ChannelConfig c = before.fans.channels()[3].config;
+    CHECK_EQ(c.sourceId, std::string("corsaircpro/temp1"));  // its own temperature
+    c.mode = Mode::Fixed;
+    c.fixedDuty = 60;
+    before.fans.setConfig(3, c);
+  }
+  Fans f;
+  CHECK_EQ(f.fans.channels().size(), 3);
+  int grew = 0;
+  QObject::connect(&f.fans, &FanManager::grew, [&grew] { grew++; });
+  // A case fan that follows the controller's temperature: the processor's
+  // until that is there.
+  const int one = f.channel("/pwm1");
+  ChannelConfig follows = f.fans.channels()[one].config;
+  follows.mode = Mode::Curve;
+  follows.points = {{20, 20}, {60, 100}};
+  follows.sourceId = "corsaircpro/temp1";
+  f.fans.setConfig(one, follows);
+  const int cpu = f.fans.channels()[one].sourceIndex;
+  f.run(1);
+  CHECK_NEAR(f.fans.channels()[one].temp, 40, 0.1);
+
+  const QVector<FanChannel> known = f.fans.channels();
+  const auto sensors = f.m.snapshot().rawSensors.size();
+  f.fans.addChips(plugController(f.m));
+  CHECK_EQ(grew, 1);
+  CHECK_EQ(f.fans.channels().size(), 4);
+  for (int i = 0; i < known.size(); i++) {
+    CHECK(f.fans.channels()[i].id == known[i].id);
+    CHECK_EQ(f.fans.channels()[i].pwmIndex, known[i].pwmIndex);
+    CHECK_EQ(f.fans.channels()[i].fanIndex, known[i].fanIndex);
+  }
+  const FanChannel& added = f.fans.channels()[3];
+  CHECK(added.config.mode == Mode::Fixed);
+  CHECK_NEAR(added.config.fixedDuty, 60, 1e-9);
+  CHECK(added.pwmIndex >= sensors);
+  CHECK(f.fans.channels()[one].sourceIndex != cpu);
+  f.run(1);
+  CHECK_NEAR(f.fans.channels()[one].temp, 31, 0.1);
+  CHECK_NEAR(added.rpm, 1234, 0.1);
+
+  if (root()) return;
+  f.unlock();
+  f.run(3);
+  CHECK(f.fans.channels()[3].controlled);
+  CHECK_EQ(f.m.file("/sys/class/hwmon/hwmon7/pwm1"), int64_t(lhw::fan::toRaw(60)));
+  CHECK_EQ(f.m.file("/sys/class/hwmon/hwmon7/pwm1_enable"), int64_t(1));
+  f.privileges.lock();
+  CHECK(test::waitFor([&f] { return f.m.file("/sys/class/hwmon/hwmon7/pwm1_enable") == 2; }));
+}
+
+// The page has a card and an editor for it, though there were no fans at all.
+TEST(fans_page_grows) {
+  Machine m;
+  m.chips.erase(m.chips.begin() + 1, m.chips.end());  // the processor alone
+  Privileges privileges;
+  FanManager fans(m.chips, &privileges, QStringLiteral("test"));
+  FansPage page(&fans, &privileges);
+  page.setExpert(true);
+  CHECK(page.findChildren<FanCard*>().isEmpty());
+  CHECK(!page.showTab(QStringLiteral("tuning")));
+  fans.addChips(plugController(m));
+  fans.onSnapshot(m.snapshot());
+  CHECK_EQ(page.findChildren<FanCard*>().size(), 1);
+  CHECK(page.showTab(QStringLiteral("tuning")));
+  fans.addChips({});
+  CHECK_EQ(page.findChildren<FanCard*>().size(), 1);
 }
 
 TEST(fans_damaged_settings_are_harmless) {

@@ -25,6 +25,8 @@ class GraphicsPage : public TabbedPage {
   ~GraphicsPage() override;
   void onSnapshot(const Snapshot& s);
   void setExpert(bool expert);
+  // The profile has other monitors than before.
+  void monitorsChanged();
 
   // "NVIDIA GeForce RTX 3060" plus what tells two cards apart, for headings.
   static QString gpuTitle(const lhw::GpuInfo& gpu);
@@ -37,9 +39,11 @@ class GraphicsPage : public TabbedPage {
   struct GpuView;
   QWidget* buildOverview();
   QWidget* buildDetails();
+  QWidget* buildMonitorsCard() const;
   QWidget* buildMonitors();
 
   const SystemProfile& profile_;
   std::vector<std::unique_ptr<GpuView>> views_;
+  QWidget* monitorsCard_ = nullptr;  // on the overview
   int detailsTab_ = -1, monitorsTab_ = -1;
 };

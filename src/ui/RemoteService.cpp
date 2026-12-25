@@ -72,9 +72,12 @@ lhw::HttpResponse text(int status, const std::string& body) { return {status, "t
 
 }  // namespace
 
-RemoteService::RemoteService(const SystemProfile& profile, Sampler* sampler, ChannelCatalog* catalog, QObject* parent)
-    : QObject(parent), profile_(profile), sampler_(sampler), catalog_(catalog) {
-  connect(sampler_, &Sampler::sampled, this, &RemoteService::update);
+RemoteService::RemoteService(SystemProfile profile, Sampler* sampler, SensorPrefs* prefs, QObject* parent)
+    : QObject(parent),
+      profile_(std::move(profile)),
+      chips_(sampler->chips()),
+      catalog_(std::make_unique<ChannelCatalog>(profile_, chips_, prefs)) {
+  connect(sampler, &Sampler::sampled, this, &RemoteService::update);
 }
 
 RemoteService::~RemoteService() { stop(); }
@@ -259,26 +262,31 @@ MetricSet RemoteService::metrics(const SystemProfile& p, const std::vector<lhw::
 }
 
 void RemoteService::update(const Snapshot& s) {
-  if (catalog_) catalog_->update(s);
+  if (s.changes) {
+    profile_.apply(*s.changes);
+    chips_.insert(chips_.end(), s.changes->newChips.begin(), s.changes->newChips.end());
+    catalog_->devicesAdded(profile_);
+  }
+  catalog_->update(s);
   connected_.resize(static_cast<size_t>(s.sensors.size()), false);
-  const MetricSet m = metrics(profile_, sampler_->chips(), s, &connected_);
+  const MetricSet m = metrics(profile_, chips_, s, &connected_);
   std::string prometheus = lhw::renderPrometheus(m.families());
   std::string json = lhw::renderMetricsJson(m.families(), s.msecsSinceEpoch);
 
   // Every channel as the Sensors page names it; temperatures in °C.
   std::string sensors = "{\"time\":" + std::to_string(s.msecsSinceEpoch) + ",\"sensors\":[";
-  if (catalog_) {
-    const auto& channels = catalog_->channels();
-    const auto& values = catalog_->values();
-    for (size_t i = 0; i < channels.size(); i++) {
-      const Channel& ch = channels[i];
-      if (i > 0) sensors += ',';
-      const std::string unit = ch.unit == QLatin1String("temp") ? "°C" : s8(ch.unit);
-      sensors += "{\"id\":\"" + lhw::escapeJson(s8(ch.id)) + "\",\"name\":\"" + lhw::escapeJson(s8(ch.name)) +
-                 "\",\"group\":\"" + lhw::escapeJson(s8(ch.group)) + "\",\"unit\":\"" + lhw::escapeJson(unit) +
-                 "\",\"hidden\":" + (ch.hidden ? "true" : "false") +
-                 ",\"value\":" + lhw::jsonNumber(i < values.size() ? values[i] : NAN) + "}";
-    }
+  const auto& channels = catalog_->channels();
+  const auto& values = catalog_->values();
+  bool first = true;
+  for (size_t i = 0; i < channels.size(); i++) {
+    const Channel& ch = channels[i];
+    if (ch.gone) continue;
+    if (!first) sensors += ',';
+    first = false;
+    const std::string unit = ch.unit == QLatin1String("temp") ? "°C" : s8(ch.unit);
+    sensors += "{\"id\":\"" + lhw::escapeJson(s8(ch.id)) + "\",\"name\":\"" + lhw::escapeJson(s8(ch.name)) +
+               "\",\"group\":\"" + lhw::escapeJson(s8(ch.group)) + "\",\"unit\":\"" + lhw::escapeJson(unit) +
+               "\",\"hidden\":" + (ch.hidden ? "true" : "false") + ",\"value\":" + lhw::jsonNumber(values[i]) + "}";
   }
   sensors += "]}\n";
 
@@ -287,7 +295,7 @@ void RemoteService::update(const Snapshot& s) {
   const bool reportDue = s.monotonicMs - lastReport_ >= 15000;
   if (reportDue) {
     lastReport_ = s.monotonicMs;
-    report = lhw::renderReport(ReportBuilder(profile_, &s, catalog_).build(), lhw::ReportFormat::Json,
+    report = lhw::renderReport(ReportBuilder(profile_, &s, catalog_.get()).build(), lhw::ReportFormat::Json,
                                ReportBuilder::options(true));
   }
 
@@ -411,8 +419,7 @@ int runRemoteServer(const SystemProfile& profile, std::unique_ptr<Sampler> sampl
   }
   SensorPrefs prefs(profile.machineKey());
   sampler->setCorrections(prefs.settings());
-  ChannelCatalog catalog(profile, sampler->chips(), &prefs);
-  RemoteService service(profile, sampler.get(), &catalog);
+  RemoteService service(profile, sampler.get(), &prefs);
   if (!service.start(address, token, &error)) {
     std::fprintf(stderr, "%s %s: %s\n", qPrintable(QCoreApplication::translate("RemoteService", "Cannot listen on")),
                  qPrintable(listen), qPrintable(error));

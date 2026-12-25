@@ -8,6 +8,7 @@
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 #include "Format.h"
 #include "Sampler.h"
@@ -89,6 +90,8 @@ QString count(uint64_t v) { return QLocale().toString(static_cast<qulonglong>(v)
 // Live widgets of one interface.
 struct NetworkPage::View {
   size_t index = 0;
+  std::string name;
+  int ifindex = 0;
   lhw::Series rx{120}, tx{120};
   // Overview (physical interfaces only).
   SectionCard* card = nullptr;
@@ -110,17 +113,40 @@ struct NetworkPage::View {
 };
 
 NetworkPage::NetworkPage(const SystemProfile& profile, QWidget* parent) : TabbedPage(parent), profile_(profile) {
-  for (size_t i = 0; i < profile_.networks.size(); i++) {
-    views_.push_back(std::make_unique<View>());
-    views_.back()->index = i;
-  }
-  addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
+  views_ = makeViews();
+  overviewTab_ = addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
   addressesTab_ = addTab(QStringLiteral("addresses"), tr("Addresses"), buildAddresses());
   adaptersTab_ = addTab(QStringLiteral("adapters"), tr("Adapters"), buildAdapters());
   setExpert(false);
 }
 
 NetworkPage::~NetworkPage() = default;
+
+std::vector<std::unique_ptr<NetworkPage::View>> NetworkPage::makeViews() const {
+  std::vector<std::unique_ptr<View>> views;
+  for (size_t i = 0; i < profile_.networks.size(); i++) {
+    auto view = std::make_unique<View>();
+    view->index = i;
+    view->name = profile_.networks[i].name;
+    view->ifindex = profile_.networks[i].ifindex;
+    for (const auto& before : views_) {
+      if (before->name != view->name || before->ifindex != view->ifindex) continue;
+      view->rx = before->rx;
+      view->tx = before->tx;
+    }
+    views.push_back(std::move(view));
+  }
+  return views;
+}
+
+void NetworkPage::interfacesChanged() {
+  // The charts on the page draw what is in the views: the ones of before must
+  // last until the page has new charts.
+  const auto before = std::exchange(views_, makeViews());
+  replaceTab(overviewTab_, buildOverview());
+  replaceTab(addressesTab_, buildAddresses());
+  replaceTab(adaptersTab_, buildAdapters());
+}
 
 void NetworkPage::setExpert(bool expert) {
   setTabVisible(addressesTab_, expert);
@@ -289,9 +315,8 @@ QWidget* NetworkPage::buildAddresses() {
   }
   v->addWidget(grid);
   if (views_.empty()) v->addWidget(label(tr("No network interfaces found."), c.muted));
-  v->addWidget(label(tr("Virtual interfaces are made by software: VPNs, containers, virtual machines and bridges. "
-                        "Interfaces that appear after the app started are not listed here."),
-                     c.faint));
+  v->addWidget(
+      label(tr("Virtual interfaces are made by software: VPNs, containers, virtual machines and bridges."), c.faint));
   v->addStretch(1);
   return page;
 }

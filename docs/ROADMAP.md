@@ -232,6 +232,11 @@ Guiding rules for every step:
     own updates; releases say who built them (signed provenance); packages
     for Fedora 44 and openSUSE Leap 16.1.
 
+38. **Devices that come and go.** Drives, sensors, fan controllers, network
+    adapters, PCI devices and monitors plugged in while lhwmon runs appear on
+    their pages, keep their settings and leave when they are unplugged;
+    `--serve` tells of them too.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the

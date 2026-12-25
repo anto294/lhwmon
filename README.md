@@ -167,8 +167,9 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   unstable overclock, undervolt or faulty memory shows up as errors and not
   only as heat. Live charts of temperature, clock, power and load;
   throttling detection (thermal throttle counters, clock falling under
-  load, NVIDIA limit reasons); a safety stop at a temperature limit; then a
-  verdict, the events and the minimum, average and maximum of the sensors.
+  load, NVIDIA limit reasons); a safety stop at a temperature limit, which
+  suits the processor unless you choose one; then a verdict, the events and
+  the minimum, average and maximum of the sensors.
   The graphics card's memory has its own test, and errors the hardware
   reports by itself (machine checks, ECC memory, PCI Express) count too.
   Expert mode sets threads, memory share, steady or variable load, separate
@@ -229,6 +230,13 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   and **Reset app**, which puts everything back as on the first start
   (optionally deleting saved results and the remote token too; recorded
   files are never touched) and starts lhwmon again.
+- **Plug and unplug**: a drive, a fan controller, a network adapter, a
+  monitor or any other device with sensors shows up on its pages as soon as
+  it is there, with the names, corrections and fan settings it had, and
+  leaves them when it is unplugged; the same goes for the sensors of a
+  driver loaded meanwhile. lhwmon has to start again only for an external
+  graphics card, and for the details of the memory modules once their driver
+  is loaded.
 - **One window**: starting lhwmon while it runs brings its window forward
   (out of the tray, on `--page` if given) instead of opening a second copy.
 - English and Italian UI: the desktop's language, or one chosen in

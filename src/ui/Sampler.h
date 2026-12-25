@@ -4,7 +4,9 @@
 #include <QObject>
 #include <QVector>
 #include <atomic>
+#include <functional>
 #include <limits>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -12,6 +14,7 @@
 
 #include "Clock.h"
 #include "DeviceTree.h"
+#include "DeviceWatch.h"
 #include "Gpu.h"
 #include "GpuSleep.h"
 #include "Hwmon.h"
@@ -25,6 +28,7 @@
 #include "Smart.h"
 #include "Storage.h"
 #include "SysFs.h"
+#include "SystemProfile.h"
 
 class QTimer;
 namespace lhw::priv {
@@ -52,6 +56,7 @@ struct DriveHealthReading {
 
 // Live state of one network interface.
 struct NetSample {
+  std::string name;  // "enp7s0"
   lhw::NetLinkState link;
   std::optional<lhw::NetCounters> total;  // since the interface came up
   lhw::NetRates rate;
@@ -60,11 +65,15 @@ struct NetSample {
   std::optional<lhw::LinkModes> modes;  // wired ones, from ethtool
 };
 
-// One round of live readings. Sensor values are flat, in the order of
-// Sampler::chips() (chip by chip, sensor by sensor); NaN = read failed.
+// One round of live readings. Sensor values are flat, in the order of the
+// chips (chip by chip, sensor by sensor): those found at startup, then the
+// ones that came later (see `changes`); NaN = read failed.
 struct Snapshot {
   qint64 msecsSinceEpoch = 0;  // wall clock, but never going back (lhw::SteadyWallClock)
   qint64 monotonicMs = 0;      // the boot clock: for intervals and rates
+  // The devices that came or went since the last one, usually none. The
+  // lists below are already in the new order: to be taken over first.
+  std::shared_ptr<const DeviceChanges> changes;
   double cpuTotal = qQNaN();
   QVector<double> cpuCores;  // per logical CPU, 0..100
   QVector<double> cpuMhz;    // per logical CPU
@@ -84,9 +93,9 @@ struct Snapshot {
   // stop, which must not depend on a display setting.
   QVector<double> sensors;
   QVector<double> rawSensors;
-  // Where each of Sampler::chips() is now ("hwmon8"), "" for one that is
-  // gone: a device that comes back has another number, and its old one may
-  // be another chip's.
+  // Where each of the chips is now ("hwmon8"), "" for one that is gone: a
+  // device that comes back has another number, and its old one may be
+  // another chip's.
   std::vector<std::string> hwmon;
   // Per GPU, in the order of SystemProfile::gpus.
   std::vector<lhw::GpuSample> gpus;
@@ -118,6 +127,9 @@ struct Snapshot {
 };
 Q_DECLARE_METATYPE(Snapshot)
 
+// Gives the channels the driver has no name for ("Fan 2") one in the UI language.
+void localizeGeneratedLabels(std::vector<lhw::Chip>& chips);
+
 // Position of the CPU package temperature in Snapshot::sensors, if any.
 std::optional<int> cpuTemperatureIndex(const std::vector<lhw::Chip>& chips);
 
@@ -136,10 +148,9 @@ class Sampler : public QObject {
   const lhw::SysFs& fs() const { return fs_; }
   ~Sampler() override;
 
-  // Topology discovered at startup (never changes while running; read-only,
-  // so safe to share with the UI thread).
+  // The chips found at startup. The list never changes, so both threads may
+  // read it; the ones that come later are in Snapshot::changes.
   const std::vector<lhw::Chip>& chips() const { return chips_; }
-  int sensorCount() const { return sensorCount_; }
 
   void start(int intervalMs);
   // Ends the readings. False when one hangs (a failing drive, a sensor that
@@ -167,6 +178,11 @@ class Sampler : public QObject {
   // at startup, with the names database for those plugged in later.
   void attachDevices(std::vector<std::string> pciSlots, std::vector<lhw::UsbDevice> usb,
                      std::shared_ptr<const lhw::IdDatabase> usbIds);
+  // Before start(), after the ones above: tell of the devices that come and
+  // go as well (Snapshot::changes). `watch` made its first check before the
+  // lists of `profile` were read; `pciIds` reads the names of PCI devices,
+  // again each time a new one needs them.
+  void followDevices(lhw::DeviceWatch watch, const SystemProfile& profile, std::function<lhw::IdDatabase()> pciIds);
   // Thread-safe: read drive health again on the next tick.
   void refreshHealth();
 
@@ -182,8 +198,16 @@ class Sampler : public QObject {
 
  private:
   void tick();
-  // Notices the chips that went, came back or changed number.
-  void findChips();
+  // What came or went; null when nothing did.
+  std::shared_ptr<const DeviceChanges> findChanges(double now);
+  // The chips that went, came back or changed number, and the new ones.
+  void findChips(DeviceChanges& changes);
+  // Whether udev has yet to say who a drive that has just come is.
+  bool drivesIncomplete(const std::vector<lhw::Drive>& drives) const;
+  void setDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems);
+  void setNetworks(std::vector<lhw::NetInterface> interfaces);
+  void setPciSlots(std::vector<std::string> pciSlots);
+  int gpuOf(const lhw::Chip& chip) const;  // the card it belongs to, or -1
   // Which graphics cards to read in this round; one entry per gpus_.
   std::vector<lhw::GpuSleep::Read> planGpus(double now);
   // Goes on with the round of drive health requests, a little at each tick.
@@ -193,13 +217,14 @@ class Sampler : public QObject {
 
   const lhw::SysFs fs_;
   const std::vector<lhw::Chip> chips_;
-  int sensorCount_ = 0;
-  struct ChipPlace {
-    std::string path;  // "/sys/class/hwmon/hwmon8", "" gone
-    std::string link;  // what it leads to: the same number can become another chip
-  };
-  std::vector<ChipPlace> places_;     // one for each of chips_
-  std::vector<std::string> entries_;  // of /sys/class/hwmon when places_ was filled
+  std::vector<lhw::Chip> all_;       // chips_, then the ones that came later
+  std::vector<std::string> places_;  // where each of all_ is, "/sys/class/hwmon/hwmon8"; "" gone
+  // New chips seen once, with their sensors: the driver may still be adding some.
+  std::map<std::string, size_t> arriving_;
+  double drivesHeldSince_ = -1;  // since when udev is not done with a new drive; -1: it is
+  lhw::DeviceWatch watch_;
+  bool follow_ = false;
+  std::function<lhw::IdDatabase()> pciIds_;
   std::unique_ptr<QThread> thread_;
   QTimer* timer_ = nullptr;  // lives on the worker thread
   std::optional<lhw::ProcStat> prevStat_;
@@ -207,7 +232,7 @@ class Sampler : public QObject {
   std::vector<lhw::GpuDetails> gpus_;
   std::vector<lhw::GpuSysfsSampler> gpuSamplers_;
   std::vector<lhw::GpuSleep> gpuSleep_;
-  std::vector<int> chipGpu_;                // per chip: the card it belongs to, or -1
+  std::vector<int> chipGpu_;                // per chip: gpuOf()
   std::vector<int> pciGpu_;                 // per PCI function: the card it is part of, or -1
   std::vector<lhw::GpuSample> lastGpus_;    // shown again while a card is left alone
   QVector<double> lastSensors_;             // the same for its sensors, as read
@@ -234,6 +259,8 @@ class Sampler : public QObject {
     std::optional<lhw::LinkModes> modes;
   };
   std::vector<AskedModes> netModes_;
+  std::vector<lhw::PciDevice> pci_;  // as last told of, like the monitors
+  std::vector<lhw::Monitor> monitors_;
   std::vector<std::string> pciSlots_;
   std::vector<lhw::UsbDevice> usb_;
   std::vector<std::string> usbEntries_;     // /sys/bus/usb/devices when usb_ was read
@@ -242,6 +269,8 @@ class Sampler : public QObject {
   std::shared_ptr<const lhw::IdDatabase> usbIds_;
   std::atomic<bool> healthDue_{true};
   std::mutex correctionsMutex_;
+  lhw::SensorSettings settings_;  // guarded by it, like the next
+  bool correctionsDue_ = false;
   std::vector<std::pair<double, double>> corrections_;  // flat, scale/offset; empty = none
   std::mutex helperMutex_;
   std::shared_ptr<lhw::priv::HelperClient> helper_;

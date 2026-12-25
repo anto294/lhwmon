@@ -94,7 +94,7 @@ AlertDialog::AlertDialog(AlertManager* manager, ChannelCatalog* catalog, const A
   for (size_t i = 0; i < all.size(); i++) {
     const Channel& ch = all[i];
     const bool current = ch.id == QString::fromStdString(alert.rule.channel);
-    if (!current && (!ch.seen || ch.hidden)) continue;
+    if (!current && !ch.offered()) continue;
     channel_->addItem(icons::icon(ch.icon, c.muted), QStringLiteral("%1 · %2").arg(ch.group, ch.name),
                       static_cast<int>(i));
     if (current) channel_->setCurrentIndex(channel_->count() - 1);
@@ -339,6 +339,7 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
     fillHistory();
   });
   connect(catalog_, &ChannelCatalog::namesChanged, this, &AlertsPage::fillAlerts);
+  connect(catalog_, &ChannelCatalog::grew, this, &AlertsPage::fillAlerts);  // one may watch what has just come
 
   fillAlerts();
   fillHistory();

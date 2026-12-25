@@ -24,6 +24,8 @@ class NetworkPage : public TabbedPage {
   ~NetworkPage() override;
   void onSnapshot(const Snapshot& s);
   void setExpert(bool expert);
+  // The profile has other interfaces than before.
+  void interfacesChanged();
 
   // "Intel Corporation Ethernet Controller I225-V", or a generic name.
   static QString adapterTitle(const lhw::NetInterface& n);
@@ -42,6 +44,8 @@ class NetworkPage : public TabbedPage {
 
  private:
   struct View;
+  // One for each interface of the profile; those that were there keep their charts.
+  std::vector<std::unique_ptr<View>> makeViews() const;
   QWidget* buildOverview();
   QWidget* buildAddresses();
   QWidget* buildAdapters();
@@ -51,5 +55,5 @@ class NetworkPage : public TabbedPage {
   const SystemProfile& profile_;
   std::vector<std::unique_ptr<View>> views_;  // per SystemProfile::networks
   LiveInfoCard* connection_ = nullptr;
-  int addressesTab_ = -1, adaptersTab_ = -1;
+  int overviewTab_ = -1, addressesTab_ = -1, adaptersTab_ = -1;
 };

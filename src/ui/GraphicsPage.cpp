@@ -243,7 +243,23 @@ QWidget* GraphicsPage::buildOverview() {
     v->addWidget(g.history);
   }
 
-  // Monitors.
+  monitorsCard_ = buildMonitorsCard();
+  v->addWidget(monitorsCard_);
+  v->addStretch(1);
+  return page;
+}
+
+void GraphicsPage::monitorsChanged() {
+  auto* card = buildMonitorsCard();
+  delete monitorsCard_->parentWidget()->layout()->replaceWidget(monitorsCard_, card);
+  delete monitorsCard_;
+  monitorsCard_ = card;
+  monitorsCard_->show();
+  replaceTab(monitorsTab_, buildMonitors());
+}
+
+QWidget* GraphicsPage::buildMonitorsCard() const {
+  const auto& c = theme::colors();
   auto* mons = new SectionCard(QStringLiteral("gpu"), tr("Monitors"));
   if (profile_.monitors.empty()) {
     mons->body()->addWidget(
@@ -276,9 +292,7 @@ QWidget* GraphicsPage::buildOverview() {
     }
     mons->body()->addLayout(grid);
   }
-  v->addWidget(mons);
-  v->addStretch(1);
-  return page;
+  return mons;
 }
 
 QWidget* GraphicsPage::buildDetails() {

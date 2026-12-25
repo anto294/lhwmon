@@ -65,6 +65,9 @@ class TabbedPage : public QWidget {
   // With `fill`, the content gets the whole height of the page (for views
   // that scroll by themselves, like a tree next to a details panel).
   int addTab(const QString& id, const QString& title, QWidget* content, bool fill = false);
+  // Another content for a tab, scrolled as far as the one before, which is
+  // deleted at once.
+  void replaceTab(int index, QWidget* content);
   void setTabVisible(int index, bool visible);
   bool showTab(const QString& id);
   void setCurrent(int index, bool animate = true);

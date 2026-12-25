@@ -47,7 +47,7 @@
 <context>
     <name>DevicesPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/DevicesPage.cpp" line="666"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="683"/>
         <source>%n device(s)</source>
         <translation>
             <numerusform>%n device</numerusform>
@@ -58,7 +58,7 @@
 <context>
     <name>DiskBenchmarkPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="451"/>
+        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="503"/>
         <source>%n write test(s) of %1 each, in a file of %2; everything written is then read back and checked.</source>
         <translation>
             <numerusform>%n write test of %1 each, in a file of %2; everything written is then read back and checked.</numerusform>
@@ -66,7 +66,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="582"/>
+        <location filename="../src/ui/DiskBenchmarkPage.cpp" line="636"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finished: %n test.</numerusform>
@@ -89,7 +89,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="754"/>
+        <location filename="../src/ui/MainWindow.cpp" line="784"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -97,7 +97,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="755"/>
+        <location filename="../src/ui/MainWindow.cpp" line="784"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
@@ -119,7 +119,7 @@
 <context>
     <name>ProcessorPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="504"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="510"/>
         <source>%n vulnerable</source>
         <translation>
             <numerusform>%n vulnerable</numerusform>
@@ -127,7 +127,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="507"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="513"/>
         <source>%n unknown</source>
         <translation>
             <numerusform>%n unknown</numerusform>
@@ -135,7 +135,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="510"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="516"/>
         <source>%n mitigated</source>
         <translation>
             <numerusform>%n mitigated</numerusform>
@@ -143,7 +143,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="513"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="519"/>
         <source>%n not affected</source>
         <translation>
             <numerusform>%n not affected</numerusform>
@@ -266,7 +266,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1064"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1065"/>
         <source>The processor throttled itself to cool down (%n time(s))</source>
         <translation>
             <numerusform>The processor throttled itself to cool down (%n time)</numerusform>
@@ -274,7 +274,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1186"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1187"/>
         <source>Unstable: %n error(s) in %1</source>
         <translation>
             <numerusform>Unstable: %n error in %1</numerusform>
@@ -282,7 +282,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1224"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1225"/>
         <source>Throttling: the processor clock fell from %1 to %2 (%n time(s))</source>
         <translation>
             <numerusform>Throttling: the processor clock fell from %1 to %2 (%n time)</numerusform>
@@ -290,7 +290,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1227"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1228"/>
         <source>The processor throttled itself to cool down %n time(s)</source>
         <translation>
             <numerusform>The processor throttled itself to cool down %n time</numerusform>
@@ -298,7 +298,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1242"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1243"/>
         <source>%n core(s) tested, none with errors</source>
         <translation>
             <numerusform>%n core tested, none with errors</numerusform>
@@ -306,7 +306,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1246"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1247"/>
         <source>The hardware itself reported %n error(s): see the events</source>
         <translation>
             <numerusform>The hardware itself reported %n error: see the events</numerusform>
@@ -314,7 +314,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1249"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1250"/>
         <source>The hardware corrected %n error(s) on the fly: worth watching, see the events</source>
         <translation>
             <numerusform>The hardware corrected %n error on the fly: worth watching, see the events</numerusform>

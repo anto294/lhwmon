@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -10,6 +11,7 @@
 #include "Edid.h"
 #include "Firmware.h"
 #include "Gpu.h"
+#include "Hwmon.h"
 #include "Memory.h"
 #include "Network.h"
 #include "OsInfo.h"
@@ -19,8 +21,34 @@
 #include "SysFs.h"
 #include "SystemInfo.h"
 
-// Static facts about the machine, read once at startup (they do not change
-// while the app runs): what the Summary page and, later, the report show.
+// The parts of the profile that follow what is plugged in.
+struct StorageLists {
+  std::vector<lhw::DiskInfo> disks;
+  std::vector<lhw::Drive> drives;           // with partitions and file systems
+  std::vector<lhw::MountedFs> filesystems;  // mounted, indexes into drives
+};
+struct NetworkLists {
+  std::vector<lhw::NetInterface> nics;      // physical
+  std::vector<lhw::NetInterface> networks;  // physical, then virtual; with names and driver details
+};
+
+// What was plugged in, removed or mounted since the last readings, as the
+// sampler found it. Only what changed is here.
+struct DeviceChanges {
+  // New ones: they go after the others, so that nothing that points at a
+  // sensor by its place has to move. One that is gone keeps its place.
+  std::vector<lhw::Chip> newChips;
+  std::optional<std::vector<lhw::SuperIoChip>> superIo;
+  // These take the place of the ones before.
+  std::optional<StorageLists> storage;
+  std::optional<NetworkLists> networks;
+  std::optional<std::vector<lhw::PciDevice>> pciDevices;
+  std::optional<std::vector<lhw::Monitor>> monitors;
+  bool empty() const { return newChips.empty() && !superIo && !storage && !networks && !pciDevices && !monitors; }
+};
+
+// Facts about the machine, read at startup. Of them only the devices change
+// while the app runs: see apply().
 struct SystemProfile {
   lhw::OsRelease os;
   lhw::KernelInfo kernel;
@@ -66,7 +94,19 @@ struct SystemProfile {
   QString machineKey() const;
 
   static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds);
+  // Takes over the lists that changed (not the chips, which are not here).
+  void apply(const DeviceChanges& changes);
 };
+
+// The names of PCI devices, asked for only when one is needed: the database
+// is large, and read again each time after the start.
+using PciNames = std::function<const lhw::IdDatabase&()>;
+// The drives or the network interfaces now. What is among `known` already
+// keeps its name and driver details: asking a network adapter for them wakes
+// it up.
+StorageLists readStorage(const lhw::SysFs& fs, const PciNames& names, const std::vector<lhw::Drive>& known = {});
+NetworkLists readNetworks(const lhw::SysFs& fs, const PciNames& names,
+                          const std::vector<lhw::NetInterface>& known = {});
 
 // "Core 3", or "S1 · Core 3" with several sockets: the same on every page.
 QString physicalCoreName(const lhw::PhysicalCore& core, bool severalSockets);

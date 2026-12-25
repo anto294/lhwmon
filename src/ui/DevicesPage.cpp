@@ -95,12 +95,28 @@ DevicesPage::DevicesPage(const SystemProfile& profile, QWidget* parent) : Tabbed
   for (const auto& d : profile_.pciDevices) pciLive_.push_back({d.powerState, d.linkNow});
   usb_ = profile_.usbDevices;
   for (const auto& d : usb_) usbIds_.push_back(usbKey(d));
-  addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
+  overviewTab_ = addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
   pciTab_ = addTab(QStringLiteral("pci"), tr("PCI"), buildPci(), true);
   usbTab_ = addTab(QStringLiteral("usb"), tr("USB"), buildUsb(), true);
   rebuildUsb();
   updateOverview();
   setExpert(false);
+}
+
+void DevicesPage::pciChanged() {
+  const std::string selected = pciSlot_;
+  pciLive_.clear();
+  for (const auto& d : profile_.pciDevices) pciLive_.push_back({d.powerState, d.linkNow});
+  // They point into the pages that are about to go.
+  pciRows_.clear();
+  pciItems_.clear();
+  pciCard_ = nullptr;
+  pciSelected_ = -1;
+  replaceTab(overviewTab_, buildOverview());
+  replaceTab(pciTab_, buildPci());
+  if (const int again = pciIndex(selected); again >= 0) pciTree_->setCurrentItem(pciItems_[again]);
+  rebuildUsb();  // under the names of their controllers
+  updateOverview();
 }
 
 void DevicesPage::setExpert(bool expert) {
@@ -534,6 +550,7 @@ void DevicesPage::showPciDetails(int index, bool fresh) {
     pciSide_->insertWidget(0, pciCard_);
   }
   pciSelected_ = index;
+  pciSlot_ = profile_.pciDevices[index].addr.slot;
   fillPci(pciCard_, index);
 }
 

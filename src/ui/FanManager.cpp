@@ -88,10 +88,44 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       stopgap_(lhw::fan::presetConfig(lhw::fan::Preset::Balanced)) {
   connect(silence_, &QTimer::timeout, this, &FanManager::checkSilence);
   setSilenceLimit(kSilenceMs);
-  cpuTempIndex_ = cpuTemperatureIndex(chips).value_or(-1);
-  int flat = 0, chipIndex = 0;
-  for (const auto& chip : chips) {
+  findChannels(0);
+
+  // Losing the helper means the helper already put the fans back.
+  connect(privileges_, &Privileges::stateChanged, this, [this] {
+    for (auto& ch : channels_) {
+      ch.controlled = ch.retake = false;
+      ch.holdOff = 0;
+      ch.problem.clear();
+      ch.state = {};
+    }
+    if (canControl())
+      silence_->start();
+    else
+      silence_->stop();
+    // Nor is there anyone left to run a calibration to its end.
+    if (!canControl() && calibrating_ >= 0) endCalibration(false, tr("Cancelled"));
+    emit changed();
+  });
+  if (canControl()) silence_->start();
+}
+
+void FanManager::addChips(const std::vector<lhw::Chip>& chips) {
+  const size_t before = chips_.size();
+  const qsizetype fans = channels_.size(), sources = sources_.size();
+  chips_.insert(chips_.end(), chips.begin(), chips.end());
+  findChannels(before);
+  if (channels_.size() > fans || sources_.size() > sources) emit grew();
+}
+
+void FanManager::findChannels(size_t from) {
+  cpuTempIndex_ = cpuTemperatureIndex(chips_).value_or(-1);
+  const qsizetype known = channels_.size();
+  int flat = 0;
+  for (size_t c = 0; c < chips_.size(); c++) {
+    const auto& chip = chips_[c];
     const int chipStart = flat;
+    flat += static_cast<int>(chip.sensors.size());
+    if (c < from) continue;
     QVector<int> fans;
     QStringList fanIds;
     int firstTemp = -1;
@@ -123,7 +157,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       ch.name = q(s.label);
       ch.chip = q(chip.displayName);
       ch.chipId = q(chip.id);
-      ch.chipIndex = chipIndex;
+      ch.chipIndex = static_cast<int>(c);
       ch.hwmon = hwmon;
       ch.number = QString::fromStdString(s.attr).mid(3).toInt();
       ch.motherboard = chip.chipClass == lhw::ChipClass::Motherboard;
@@ -140,29 +174,14 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
         ch.config.sourceId = chip.sensors[static_cast<size_t>(firstTemp - chipStart)].id;
       channels_.push_back(ch);
     }
-    flat += static_cast<int>(chip.sensors.size());
-    chipIndex++;
   }
-  load();
-  for (auto& ch : channels_) ch.sourceIndex = sourceIndexFor(ch);
-
-  // Losing the helper means the helper already put the fans back.
-  connect(privileges_, &Privileges::stateChanged, this, [this] {
-    for (auto& ch : channels_) {
-      ch.controlled = ch.retake = false;
-      ch.holdOff = 0;
-      ch.problem.clear();
-      ch.state = {};
-    }
-    if (canControl())
-      silence_->start();
-    else
-      silence_->stop();
-    // Nor is there anyone left to run a calibration to its end.
-    if (!canControl() && calibrating_ >= 0) endCalibration(false, tr("Cancelled"));
-    emit changed();
-  });
-  if (canControl()) silence_->start();
+  load(known);
+  // All of them: one may follow a temperature that has just come.
+  for (auto& ch : channels_) {
+    const int source = sourceIndexFor(ch);
+    if (source != ch.sourceIndex) ch.state = {};
+    ch.sourceIndex = source;
+  }
 }
 
 FanManager::~FanManager() = default;
@@ -460,16 +479,17 @@ void FanManager::setNames(const lhw::SensorSettings& settings) {
   emit changed();
 }
 
-void FanManager::load() {
+void FanManager::load(qsizetype from) {
   const QJsonObject root =
       QJsonDocument::fromJson(QSettings().value(QStringLiteral("fans/") + machineKey_).toByteArray()).object();
   const QString p = root.value(QStringLiteral("profile")).toString();
   for (auto candidate : {Profile::Firmware, Profile::Silent, Profile::Balanced, Profile::Performance,
                          Profile::FullSpeed, Profile::Custom}) {
-    if (p == QLatin1String(profileKey(candidate))) profile_ = candidate;
+    if (from == 0 && p == QLatin1String(profileKey(candidate))) profile_ = candidate;
   }
   const QJsonObject chans = root.value(QStringLiteral("channels")).toObject();
-  for (auto& ch : channels_) {
+  for (qsizetype i = from; i < channels_.size(); i++) {
+    FanChannel& ch = channels_[i];
     const QJsonObject o = chans.value(ch.id).toObject();
     if (o.isEmpty()) continue;
     ch.config = fromJson(o.value(QStringLiteral("config")).toObject());
@@ -492,7 +512,11 @@ void FanManager::load() {
 }
 
 void FanManager::save() const {
-  QJsonObject chans;
+  // The settings of a controller that is not plugged in now stay as they are.
+  QJsonObject chans = QJsonDocument::fromJson(QSettings().value(QStringLiteral("fans/") + machineKey_).toByteArray())
+                          .object()
+                          .value(QStringLiteral("channels"))
+                          .toObject();
   for (const auto& ch : channels_) {
     QJsonObject o{{QStringLiteral("config"), toJson(ch.config)}};
     if (const int pair = ch.candidateFans.indexOf(ch.fanIndex); pair >= 0)

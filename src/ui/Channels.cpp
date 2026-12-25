@@ -1,5 +1,6 @@
 #include "Channels.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "Format.h"
@@ -29,28 +30,6 @@ QString sensorIcon(lhw::SensorKind k) {
       return QStringLiteral("gauge");
   }
   return QStringLiteral("gauge");
-}
-
-QString chipIcon(lhw::ChipClass c) {
-  switch (c) {
-    case lhw::ChipClass::Cpu:
-      return QStringLiteral("cpu");
-    case lhw::ChipClass::Gpu:
-      return QStringLiteral("gpu");
-    case lhw::ChipClass::Storage:
-      return QStringLiteral("disk");
-    case lhw::ChipClass::Memory:
-      return QStringLiteral("memory");
-    case lhw::ChipClass::Motherboard:
-      return QStringLiteral("board");
-    case lhw::ChipClass::Network:
-      return QStringLiteral("network");
-    case lhw::ChipClass::Battery:
-      return QStringLiteral("battery");
-    case lhw::ChipClass::Other:
-      return QStringLiteral("chip");
-  }
-  return QStringLiteral("chip");
 }
 
 QString unitKey(lhw::SensorKind k) {
@@ -121,6 +100,10 @@ void ChannelCatalog::update(const Snapshot& s) {
     if (!ch.seen && std::isfinite(v)) {
       ch.seen = true;
       appeared = true;
+    }
+    if (const bool gone = ch.there && !ch.there(s); gone != ch.gone) {
+      ch.gone = gone;
+      appeared = appeared || ch.seen;
     }
   }
   time_ = static_cast<double>(s.msecsSinceEpoch) / 1000.0;
@@ -193,17 +176,49 @@ void ChannelCatalog::build(const SystemProfile& profile) {
     channels_.push_back(
         {base + "fanpct", tr("Fan duty"), group, icon, QStringLiteral("%"), 0, true, gpu(&lhw::GpuSample::fanPercent)});
   }
-  for (size_t i = 0; i < profile.networks.size(); i++) {
-    const auto& n = profile.networks[i];
+  addNetworks(profile);
+  addChips();
+}
+
+void ChannelCatalog::devicesAdded(const SystemProfile& profile) {
+  const size_t before = channels_.size();
+  addNetworks(profile);
+  addChips();
+  values_.resize(channels_.size(), qQNaN());
+  if (channels_.size() > before) emit grew();
+}
+
+void ChannelCatalog::addNetworks(const SystemProfile& profile) {
+  for (const auto& n : profile.networks) {
     if (!n.physical) continue;
     const QString group = q(n.name);
+    const QString id = QStringLiteral("net:%1:").arg(group);
+    if (indexOf(id + QStringLiteral("rx")) >= 0) continue;
+    // By name: the interfaces before it may come and go.
+    const auto sample = [name = n.name](const Snapshot& s) {
+      const auto it =
+          std::find_if(s.nets.begin(), s.nets.end(), [&name](const NetSample& x) { return x.name == name; });
+      return it == s.nets.end() ? nullptr : &*it;
+    };
+    const auto rate = [sample](double lhw::NetRates::* field) {
+      return [sample, field](const Snapshot& s) {
+        const NetSample* x = sample(s);
+        return x ? x->rate.*field : qQNaN();
+      };
+    };
     const QString icon = n.wireless ? QStringLiteral("wifi") : QStringLiteral("network");
-    channels_.push_back({QStringLiteral("net:%1:rx").arg(group), tr("Download"), group, icon, QStringLiteral("B/s"), 0,
-                         true, [i](const Snapshot& s) { return i < s.nets.size() ? s.nets[i].rate.rxBps : qQNaN(); }});
-    channels_.push_back({QStringLiteral("net:%1:tx").arg(group), tr("Upload"), group, icon, QStringLiteral("B/s"), 0,
-                         true, [i](const Snapshot& s) { return i < s.nets.size() ? s.nets[i].rate.txBps : qQNaN(); }});
+    for (Channel ch : {Channel{id + QStringLiteral("rx"), tr("Download"), group, icon, QStringLiteral("B/s"), 0, true,
+                               rate(&lhw::NetRates::rxBps)},
+                       Channel{id + QStringLiteral("tx"), tr("Upload"), group, icon, QStringLiteral("B/s"), 0, true,
+                               rate(&lhw::NetRates::txBps)}}) {
+      ch.there = [sample](const Snapshot& s) { return sample(s) != nullptr; };
+      channels_.push_back(std::move(ch));
+    }
   }
-  // Every hwmon channel, named and ordered like the Sensors page.
+}
+
+// Every hwmon channel, named and ordered like the Sensors page.
+void ChannelCatalog::addChips() {
   const auto& settings = prefs_->settings();
   std::vector<int> start;
   int flat = 0;
@@ -212,6 +227,7 @@ void ChannelCatalog::build(const SystemProfile& profile) {
     flat += static_cast<int>(chip.sensors.size());
   }
   for (size_t ci : settings.chipIndexes(chips_)) {
+    if (ci < chipsDone_) continue;
     const auto& chip = chips_[ci];
     for (size_t si : settings.sensorIndexes(chip)) {
       const auto& s = chip.sensors[si];
@@ -219,14 +235,15 @@ void ChannelCatalog::build(const SystemProfile& profile) {
       Channel ch{q(s.id),
                  q(settings.sensorName(s)),
                  q(settings.chipName(chip)),
-                 chipIcon(chip.chipClass),
+                 sensorIcon(s.kind),
                  unitKey(s.kind),
                  settings.sensor(s.id).decimals.value_or(fmt::sensorDecimals(s.kind)),
                  s.kind == lhw::SensorKind::Fan || s.kind == lhw::SensorKind::Power || s.kind == lhw::SensorKind::Pwm,
                  [index](const Snapshot& snap) { return index < snap.sensors.size() ? snap.sensors[index] : qQNaN(); }};
+      ch.there = [ci](const Snapshot& snap) { return ci >= snap.hwmon.size() || !snap.hwmon[ci].empty(); };
       ch.hidden = settings.sensor(s.id).hidden || settings.chip(chip.id).hidden;
-      ch.icon = sensorIcon(s.kind);
       channels_.push_back(std::move(ch));
     }
   }
+  chipsDone_ = chips_.size();
 }

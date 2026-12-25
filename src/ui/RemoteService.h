@@ -25,7 +25,7 @@ class ChannelCatalog;
 class RemoteService : public QObject {
   Q_OBJECT
  public:
-  RemoteService(const SystemProfile& profile, Sampler* sampler, ChannelCatalog* catalog, QObject* parent = nullptr);
+  RemoteService(SystemProfile profile, Sampler* sampler, SensorPrefs* prefs, QObject* parent = nullptr);
   ~RemoteService() override;
 
   bool start(const lhw::ListenAddress& address, const std::string& token, QString* error);
@@ -50,9 +50,10 @@ class RemoteService : public QObject {
   void update(const Snapshot& s);
   lhw::HttpResponse handle(const lhw::HttpRequest& request);
 
-  const SystemProfile& profile_;
-  Sampler* sampler_;
-  ChannelCatalog* catalog_;
+  // Kept up to date with the devices that come and go.
+  SystemProfile profile_;
+  std::vector<lhw::Chip> chips_;
+  std::unique_ptr<ChannelCatalog> catalog_;
   lhw::HttpServer server_;
   std::string token_;
   std::vector<bool> connected_;                                 // see metrics()

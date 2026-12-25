@@ -54,6 +54,8 @@ class ProcessorPage : public TabbedPage {
   Q_OBJECT
  public:
   ProcessorPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent = nullptr);
+  // There are more chips than before: its sensor may be among them.
+  void chipsAdded(const std::vector<lhw::Chip>& chips);
   void onSnapshot(const Snapshot& s);
   void setExpert(bool expert);
 

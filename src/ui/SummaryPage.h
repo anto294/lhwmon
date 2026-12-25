@@ -24,11 +24,15 @@ class SummaryPage : public QWidget {
  public:
   SummaryPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent = nullptr);
   void onSnapshot(const Snapshot& s);
+  // The profile or the chips are not the ones of before.
+  void devicesChanged(const std::vector<lhw::Chip>& chips);
 
   // Also used by the report later; no live values.
   static QList<InfoSection> sections(const SystemProfile& p);
 
  private:
+  QWidget* buildCards() const;
+
   const SystemProfile& profile_;
   std::optional<int> cpuTempIndex_;  // flat sensor index
   lhw::Series cpuLoad_{90}, cpuTemp_{90}, memUsed_{90};
@@ -42,4 +46,5 @@ class SummaryPage : public QWidget {
   Meter* memMeter_;
   Meter* loadMeter_;
   QLabel* loadLabel_;
+  QWidget* cards_;
 };

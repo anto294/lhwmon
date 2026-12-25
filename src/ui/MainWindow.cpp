@@ -91,7 +91,7 @@ QWidget* padded(QWidget* page) {
 }  // namespace
 
 MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, QWidget* parent)
-    : QMainWindow(parent), profile_(std::move(profile)), sampler_(std::move(sampler)) {
+    : QMainWindow(parent), profile_(std::move(profile)), sampler_(std::move(sampler)), chips_(sampler_->chips()) {
   const auto& c = theme::colors();
   setWindowTitle(QStringLiteral("lhwmon"));
   resize(1320, 860);
@@ -152,13 +152,13 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   h->addWidget(content, 1);
   setCentralWidget(central);
 
-  summary_ = new SummaryPage(profile_, sampler_->chips());
-  sensors_ = new SensorsPage(sampler_->chips(), sensorPrefs_);
+  summary_ = new SummaryPage(profile_, chips_);
+  sensors_ = new SensorsPage(chips_, sensorPrefs_);
   addPage({QStringLiteral("summary"), tr("Summary"), tr("Your machine at a glance"), QStringLiteral("summary"),
            tr("Overview"), scrolled(summary_)});
   addPage({QStringLiteral("sensors"), tr("Sensors"), tr("Every hardware monitoring channel, live"),
            QStringLiteral("sensors"), tr("Overview"), padded(sensors_)});
-  catalog_ = new ChannelCatalog(profile_, sampler_->chips(), sensorPrefs_, this);
+  catalog_ = new ChannelCatalog(profile_, chips_, sensorPrefs_, this);
   graphs_ = new GraphsPage(catalog_, sensorPrefs_, machine);
   addPage({QStringLiteral("graphs"), tr("Graphs"), tr("Any sensors on charts, up to the last hour"),
            QStringLiteral("chart"), tr("Overview"), padded(graphs_)});
@@ -181,10 +181,10 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
     showAbout();
   });
   connect(desktop_, &DesktopManager::pageRequested, this, [this](const QString& id) { present(id); });
-  processor_ = new ProcessorPage(profile_, sampler_->chips());
+  processor_ = new ProcessorPage(profile_, chips_);
   addPage({QStringLiteral("processor"), tr("Processor"), tr("Cores, clocks, caches and security"),
            QStringLiteral("cpu"), tr("Hardware"), processor_});
-  memory_ = new MemoryPage(profile_, sampler_->chips());
+  memory_ = new MemoryPage(profile_, chips_);
   addPage({QStringLiteral("memory"), tr("Memory"), tr("Usage, modules, swap and compression"), QStringLiteral("memory"),
            tr("Hardware"), memory_});
   graphics_ = new GraphicsPage(profile_);
@@ -196,7 +196,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   network_ = new NetworkPage(profile_);
   addPage({QStringLiteral("network"), tr("Network"), tr("Connection, adapters, speed and Wi-Fi signal"),
            QStringLiteral("network"), tr("Hardware"), network_});
-  board_ = new BoardPage(profile_, sampler_->chips());
+  board_ = new BoardPage(profile_, chips_);
   addPage({QStringLiteral("board"), tr("Motherboard"), tr("Board, firmware, boot and security"),
            QStringLiteral("board"), tr("Hardware"), board_});
   devices_ = new DevicesPage(profile_);
@@ -208,7 +208,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   os_ = new OsPage(profile_);
   addPage({QStringLiteral("os"), tr("Operating system"), tr("Distribution, kernel, desktop, modules and boots"),
            QStringLiteral("os"), tr("Software"), os_});
-  fanManager_ = new FanManager(sampler_->chips(), privileges_, machine, this);
+  fanManager_ = new FanManager(chips_, privileges_, machine, this);
   fanManager_->setNames(sensorPrefs_->settings());
   fans_ = new FansPage(fanManager_, privileges_);
   connect(sensorPrefs_, &SensorPrefs::changed, this, [this] {
@@ -724,7 +724,31 @@ void MainWindow::setExpert(bool expert) {
   QSettings().setValue(QStringLiteral("ui/expert"), expert);
 }
 
+void MainWindow::takeOver(const DeviceChanges& changes) {
+  profile_.apply(changes);
+  if (!changes.newChips.empty()) {
+    chips_.insert(chips_.end(), changes.newChips.begin(), changes.newChips.end());
+    sensors_->chipsAdded();
+    processor_->chipsAdded(chips_);
+    memory_->chipsAdded(chips_);
+    board_->chipsAdded(chips_);
+    fanManager_->addChips(changes.newChips);
+    fanManager_->setNames(sensorPrefs_->settings());
+    diagnostics_->refresh();  // one of its fixes may be what brought them
+  }
+  if (!changes.newChips.empty() || changes.networks) catalog_->devicesAdded(profile_);
+  if (!changes.newChips.empty() || changes.storage || changes.networks) summary_->devicesChanged(chips_);
+  if (changes.storage) {
+    storage_->drivesChanged();
+    diskBenchmark_->drivesChanged();
+  }
+  if (changes.networks) network_->interfacesChanged();
+  if (changes.pciDevices) devices_->pciChanged();
+  if (changes.monitors) graphics_->monitorsChanged();
+}
+
 void MainWindow::onSnapshot(const Snapshot& s) {
+  if (s.changes) takeOver(*s.changes);
   if (last_)
     *last_ = s;
   else
@@ -749,9 +773,14 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   fanManager_->onSnapshot(s);
   stability_->onSnapshot(s);
   sampler_->setGpuPauses(!stability_->running() && !fanManager_->followsGraphicsCard());
+  int sensors = 0, chips = 0;
+  for (size_t c = 0; c < chips_.size() && c < s.hwmon.size(); c++) {
+    if (s.hwmon[c].empty()) continue;  // unplugged
+    chips++;
+    sensors += static_cast<int>(chips_[c].sensors.size());
+  }
   statusLeft_->setText(
       tr("%1 on %2  ·  updated %3")
-          .arg(tr("%n sensor(s)", nullptr, sampler_->sensorCount()),
-               tr("%n chip(s)", nullptr, static_cast<int>(sampler_->chips().size())),
+          .arg(tr("%n sensor(s)", nullptr, sensors), tr("%n chip(s)", nullptr, chips),
                QDateTime::fromMSecsSinceEpoch(s.msecsSinceEpoch).toString(QStringLiteral("HH:mm:ss"))));
 }
