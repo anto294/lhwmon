@@ -15,6 +15,8 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QTranslator>
+#include <cmath>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -119,6 +121,10 @@ int main(int argc, char* argv[]) {
     std::perror("lhwmon-helper");
     return 127;
   }
+
+  // Writing to a program that has gone (the administrator helper, a client
+  // of --serve) is an error to handle, not a reason to die.
+  std::signal(SIGPIPE, SIG_IGN);
 
   // The desktop's token for raising a window, meant for the copy already
   // running if there is one; read before Qt can take it.
@@ -482,7 +488,7 @@ int main(int argc, char* argv[]) {
   if (cli.isSet(stabilityOpt)) {
     bool okSeconds = false;
     const double seconds = cli.value(stabilityOpt).toDouble(&okSeconds);
-    if (!okSeconds || seconds <= 0) {
+    if (!okSeconds || !std::isfinite(seconds) || seconds <= 0) {
       std::fprintf(stderr, "%s\n", qPrintable(QApplication::translate("main", "Invalid --stability-test duration")));
       return 2;
     }

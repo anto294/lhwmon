@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QVector>
@@ -13,6 +14,7 @@
 
 struct Snapshot;
 class Privileges;
+class QTimer;
 
 // One PWM output (fan header) and everything the UI shows about it.
 struct FanChannel {
@@ -23,6 +25,7 @@ struct FanChannel {
   QString hwmon;   // "hwmon8": the helper's name for the chip, this boot
   int number = 0;  // N in pwmN
   bool motherboard = false;
+  bool sharedSwitch = false;    // the chip takes all its fans back from the firmware, or none
   int pwmIndex = -1;            // flat Snapshot::sensors index of pwmN
   int fanIndex = -1;            // paired tachometer (fanN, or what calibration found)
   QVector<int> candidateFans;   // tachometers on the same chip
@@ -37,6 +40,8 @@ struct FanChannel {
   double rpm = qQNaN();
   double temp = qQNaN();
   bool controlled = false;  // lhwmon drives it right now
+  bool retake = false;      // the firmware may have it again (a sleep): set manual mode once more
+  double holdOff = 0;       // seconds the firmware keeps it after a refused request
   QString problem;          // last error, shown on the card
 };
 
@@ -50,6 +55,10 @@ struct TemperatureSource {
 // Runs fan control on the UI thread, once per snapshot: computes each
 // controlled channel's duty and sends it through lhwmon-helper. Settings
 // are kept per machine. Without administrator access it only reports.
+//
+// When the snapshots stop coming (a sensor or a drive that hangs whoever
+// reads it) the curves are blind: the fans go back to the firmware until
+// the readings are back.
 class FanManager : public QObject {
   Q_OBJECT
  public:
@@ -79,6 +88,8 @@ class FanManager : public QObject {
   void onSnapshot(const Snapshot& s);
   // Channel and source names as the user renamed them on the Sensors page.
   void setNames(const lhw::SensorSettings& settings);
+  // How long without a snapshot is too long (the tests are in a hurry).
+  void setSilenceLimit(int ms);
 
  signals:
   void namesChanged();
@@ -88,8 +99,17 @@ class FanManager : public QObject {
  private:
   void control(FanChannel& ch, double dt, const Snapshot& s);
   void runCalibration(FanChannel& ch, double dt, const Snapshot& s);
+  void endCalibration(bool ok, const QString& message);
   bool send(FanChannel& ch, const QString& request);
-  void release(FanChannel& ch);
+  // Sets manual mode, where it is not already. False if refused.
+  bool take(FanChannel& ch);
+  // Back to the firmware. False if the helper could not: the channel is
+  // still controlled, and must be released again.
+  bool release(FanChannel& ch);
+  // The settings that drive `ch` now: its own, unless it is left to the
+  // firmware on a chip (sharedSwitch) where another fan is not.
+  const lhw::fan::ChannelConfig& effective(const FanChannel& ch) const;
+  void checkSilence();
   int sourceIndexFor(const FanChannel& ch) const;
   void load();
   void save() const;
@@ -102,6 +122,10 @@ class FanManager : public QObject {
   int cpuTempIndex_ = -1;
   Profile profile_ = Profile::Firmware;
   qint64 lastSample_ = 0;
+  QElapsedTimer sinceSample_;  // does not count sleep, unlike the samples' clock
+  QTimer* silence_;
+  int silenceLimitMs_ = 0;
+  lhw::fan::ChannelConfig stopgap_;  // see effective()
   int calibrating_ = -1;
   std::unique_ptr<lhw::fan::Calibrator> calibrator_;
 };

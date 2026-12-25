@@ -199,6 +199,12 @@ Calibrator::Step Calibrator::tick(const std::vector<double>& rpms, double temp, 
     finish(false, "too hot");
     return {100, true};
   }
+  // It stops the fan for a while: not without seeing how hot it gets.
+  blind_ = std::isfinite(temp) ? 0 : blind_ + dt;
+  if (blind_ > kCalibrationBlindSeconds) {
+    finish(false, "no temperature");
+    return {100, true};
+  }
   const auto& steps = calibrationSteps();
   elapsed_ += dt;
   if (phase_ == Phase::Sweep) {

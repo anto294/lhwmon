@@ -1,4 +1,7 @@
 #include <fcntl.h>
+#include <spawn.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include <chrono>
@@ -29,6 +32,14 @@ void addFans(const test::FakeRoot& r) {
 int64_t value(const test::FakeRoot& r, const std::string& file) {
   return SysFs(r.root()).readInt(kHw + file).value_or(-1);
 }
+
+void mode(const test::FakeRoot& r, const std::string& file, mode_t m) {
+  CHECK_EQ(::chmod((r.root() + kHw + file).c_str(), m), 0);
+}
+
+// Permissions do not stop root (package builders in a container): the tests
+// that take them away have nothing to check there.
+bool root() { return ::geteuid() == 0; }
 
 }  // namespace
 
@@ -121,6 +132,148 @@ TEST(privileged_duty_takes_manual_mode_back) {
   CHECK_EQ(value(r, "pwm1"), int64_t(210));
   ex.restoreAll();
   CHECK_EQ(value(r, "pwm1_enable"), int64_t(5));
+}
+
+TEST(privileged_restore_that_fails_is_not_forgotten) {
+  if (root()) return;
+  test::FakeRoot r;
+  addFans(r);
+  Executor ex{SysFs(r.root())};
+  CHECK_EQ(ex.handle("pwm-mode hwmon3 1 1"), std::string("ok"));
+  CHECK_EQ(ex.handle("pwm hwmon3 1 40"), std::string("ok"));
+  // The chip refuses to go back to automatic: full speed meanwhile, and
+  // the channel is still ours to give back.
+  mode(r, "pwm1_enable", 0444);
+  CHECK_EQ(ex.handle("restore hwmon3 1"), std::string("err restore failed"));
+  CHECK(ex.controlling());
+  CHECK_EQ(value(r, "pwm1"), int64_t(255));
+  CHECK_EQ(ex.restoreAll(), 0);
+  CHECK(ex.controlling());
+  mode(r, "pwm1_enable", 0644);
+  CHECK_EQ(ex.handle("restore hwmon3 1"), std::string("ok"));
+  CHECK(!ex.controlling());
+  CHECK_EQ(value(r, "pwm1_enable"), int64_t(5));
+}
+
+TEST(privileged_refused_write_leaves_nothing_behind) {
+  if (root()) return;
+  test::FakeRoot r;
+  addFans(r);
+  mode(r, "pwm1_enable", 0444);
+  mode(r, "pwm2", 0444);
+  Executor ex{SysFs(r.root())};
+  // Like a ThinkPad whose driver is loaded without fan control.
+  CHECK(ex.handle("pwm-mode hwmon3 1 1").rfind("err ", 0) == 0);
+  CHECK(ex.handle("pwm hwmon3 2 10").rfind("err ", 0) == 0);
+  CHECK(!ex.controlling());
+  CHECK_EQ(value(r, "pwm1"), int64_t(77));
+  // Taken, then refused: that one must still be given back.
+  mode(r, "pwm2", 0644);
+  CHECK_EQ(ex.handle("pwm hwmon3 2 10"), std::string("ok"));
+  mode(r, "pwm2", 0444);
+  CHECK(ex.handle("pwm hwmon3 2 20").rfind("err ", 0) == 0);
+  CHECK(ex.controlling());
+  mode(r, "pwm2", 0644);
+  CHECK_EQ(ex.restoreAll(), 1);
+  CHECK_EQ(value(r, "pwm2"), int64_t(120));
+}
+
+// Dell laptops: one switch for every fan, write-only.
+TEST(privileged_switch_that_cannot_be_read) {
+  if (root()) return;
+  test::FakeRoot r;
+  r.put(kHw + "name", "dell_smm");
+  r.put(kHw + "pwm1", "128");
+  r.put(kHw + "pwm1_enable", "2");
+  r.put(kHw + "pwm2", "128");
+  mode(r, "pwm1_enable", 0200);
+  {
+    Executor ex{SysFs(r.root())};
+    CHECK_EQ(ex.handle("pwm-mode hwmon3 1 1"), std::string("ok"));
+    CHECK_EQ(ex.handle("pwm hwmon3 1 255"), std::string("ok"));
+    // No switch of its own: it is as manual as it gets.
+    CHECK_EQ(ex.handle("pwm-mode hwmon3 2 1"), std::string("ok"));
+    CHECK(ex.handle("pwm-mode hwmon3 2 2").rfind("err ", 0) == 0);
+    CHECK_EQ(ex.handle("pwm hwmon3 2 0"), std::string("ok"));
+    CHECK(ex.handle("pwm-mode hwmon3 3 1").rfind("err ", 0) == 0);  // no such output
+    mode(r, "pwm1_enable", 0600);
+    CHECK_EQ(value(r, "pwm1_enable"), int64_t(1));
+    mode(r, "pwm1_enable", 0200);
+  }
+  // The BIOS has them back, though nobody could tell it had them before.
+  mode(r, "pwm1_enable", 0600);
+  CHECK_EQ(value(r, "pwm1_enable"), int64_t(2));
+  CHECK_EQ(value(r, "pwm2"), int64_t(128));
+}
+
+TEST(privileged_restore_of_a_chip_that_is_gone) {
+  test::FakeRoot r;
+  addFans(r);
+  Executor ex{SysFs(r.root())};
+  CHECK_EQ(ex.handle("pwm hwmon3 1 200"), std::string("ok"));
+  std::filesystem::remove_all(r.root() + kHw);
+  CHECK_EQ(ex.handle("restore hwmon3 1"), std::string("ok"));
+  CHECK(!ex.controlling());
+}
+
+TEST(privileged_rescue_writes_what_was_saved) {
+  test::FakeRoot r;
+  addFans(r);
+  Executor ex{SysFs(r.root())};
+  ex.rescue();  // nothing touched, nothing written
+  CHECK_EQ(value(r, "pwm1_enable"), int64_t(5));
+  CHECK_EQ(ex.handle("pwm hwmon3 1 10"), std::string("ok"));
+  CHECK_EQ(ex.handle("pwm hwmon3 2 10"), std::string("ok"));
+  ex.rescue();
+  CHECK_EQ(value(r, "pwm1_enable"), int64_t(5));
+  CHECK_EQ(value(r, "pwm1"), int64_t(10));  // the firmware's to set again
+  CHECK_EQ(value(r, "pwm2_enable"), int64_t(1));
+  CHECK_EQ(value(r, "pwm2"), int64_t(120));
+  // Given back: no longer among those to rescue.
+  CHECK_EQ(ex.handle("restore hwmon3 1"), std::string("ok"));
+  r.put(kHw + "pwm1_enable", "3");
+  ex.rescue();
+  CHECK_EQ(value(r, "pwm1_enable"), int64_t(3));
+}
+
+// The helper itself crashes, or is told to stop: the fans go back all the same.
+TEST(privileged_helper_killed_gives_the_fans_back) {
+  if (root()) return;
+  for (const int sig : {SIGSEGV, SIGABRT, SIGTERM}) {
+    test::FakeRoot r;
+    addFans(r);
+    int in[2], out[2];
+    CHECK_EQ(::pipe2(in, O_CLOEXEC), 0);
+    CHECK_EQ(::pipe2(out, O_CLOEXEC), 0);
+    posix_spawn_file_actions_t actions;
+    posix_spawn_file_actions_init(&actions);
+    posix_spawn_file_actions_adddup2(&actions, in[0], STDIN_FILENO);
+    posix_spawn_file_actions_adddup2(&actions, out[1], STDOUT_FILENO);
+    std::string helper = LHWMON_HELPER_PATH, option = "--root", tree = r.root();
+    char* argv[] = {helper.data(), option.data(), tree.data(), nullptr};
+    char* env[] = {nullptr};
+    pid_t pid = -1;
+    CHECK_EQ(::posix_spawn(&pid, helper.c_str(), &actions, nullptr, argv, env), 0);
+    posix_spawn_file_actions_destroy(&actions);
+    ::close(in[0]);
+    ::close(out[1]);
+    const std::string requests = "pwm hwmon3 1 30\npwm hwmon3 2 30\n";
+    CHECK(::write(in[1], requests.data(), requests.size()) == static_cast<ssize_t>(requests.size()));
+    std::string answers;
+    char c;
+    while (answers != "ok\nok\n" && ::read(out[0], &c, 1) == 1) answers += c;
+    CHECK_EQ(answers, std::string("ok\nok\n"));
+    CHECK_EQ(value(r, "pwm1_enable"), int64_t(1));
+    CHECK_EQ(::kill(pid, sig), 0);
+    int status = 0;
+    CHECK_EQ(::waitpid(pid, &status, 0), pid);
+    // A crash still ends as one, for whoever collects them.
+    CHECK(sig == SIGTERM ? WIFEXITED(status) : WIFSIGNALED(status) && WTERMSIG(status) == sig);
+    CHECK_EQ(value(r, "pwm1_enable"), int64_t(5));
+    CHECK_EQ(value(r, "pwm2"), int64_t(120));
+    ::close(in[1]);
+    ::close(out[0]);
+  }
 }
 
 TEST(privileged_background_requests) {

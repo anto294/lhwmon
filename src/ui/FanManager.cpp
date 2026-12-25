@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
+#include <QTimer>
 #include <algorithm>
 #include <cmath>
 
@@ -16,6 +17,13 @@ using lhw::fan::ChannelConfig;
 using lhw::fan::Mode;
 
 namespace {
+
+// Snapshots come at most 5 s apart: after this long something hangs.
+constexpr int kSilenceMs = 15000;
+// Samples further apart than this: the computer slept in between.
+constexpr qint64 kGapMs = 10000;
+// How long the firmware keeps a fan after a refused request.
+constexpr double kHoldOffSeconds = 10;
 
 QString q(const std::string& s) { return QString::fromStdString(s); }
 
@@ -71,7 +79,14 @@ ChannelConfig fromJson(const QJsonObject& o) {
 }  // namespace
 
 FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileges, QString machineKey, QObject* parent)
-    : QObject(parent), privileges_(privileges), machineKey_(std::move(machineKey)), chips_(chips) {
+    : QObject(parent),
+      privileges_(privileges),
+      machineKey_(std::move(machineKey)),
+      chips_(chips),
+      silence_(new QTimer(this)),
+      stopgap_(lhw::fan::presetConfig(lhw::fan::Preset::Balanced)) {
+  connect(silence_, &QTimer::timeout, this, &FanManager::checkSilence);
+  setSilenceLimit(kSilenceMs);
   cpuTempIndex_ = cpuTemperatureIndex(chips).value_or(-1);
   int flat = 0;
   for (const auto& chip : chips) {
@@ -92,6 +107,13 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       }
     }
     const QString hwmon = q(chip.hwmonPath.substr(chip.hwmonPath.rfind('/') + 1));
+    // Some Dell laptops: pwm1_enable turns the BIOS's control off for every
+    // fan, and the others have no switch of their own.
+    const auto lacksSwitch = [](const lhw::Sensor& s) { return s.kind == lhw::SensorKind::Pwm && !s.hasEnable; };
+    const auto hasSwitch = [](const lhw::Sensor& s) { return s.kind == lhw::SensorKind::Pwm && s.hasEnable; };
+    const bool sharedSwitch = chip.name == "dell_smm" &&
+                              std::any_of(chip.sensors.begin(), chip.sensors.end(), lacksSwitch) &&
+                              std::any_of(chip.sensors.begin(), chip.sensors.end(), hasSwitch);
     for (size_t i = 0; i < chip.sensors.size(); i++) {
       const auto& s = chip.sensors[i];
       if (s.kind != lhw::SensorKind::Pwm) continue;
@@ -103,6 +125,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
       ch.hwmon = hwmon;
       ch.number = QString::fromStdString(s.attr).mid(3).toInt();
       ch.motherboard = chip.chipClass == lhw::ChipClass::Motherboard;
+      ch.sharedSwitch = sharedSwitch;
       ch.pwmIndex = chipStart + static_cast<int>(i);
       ch.candidateFans = fans;
       ch.candidateFanIds = fanIds;
@@ -123,18 +146,20 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
   // Losing the helper means the helper already put the fans back.
   connect(privileges_, &Privileges::stateChanged, this, [this] {
     for (auto& ch : channels_) {
-      ch.controlled = false;
+      ch.controlled = ch.retake = false;
+      ch.holdOff = 0;
+      ch.problem.clear();
       ch.state = {};
     }
+    if (canControl())
+      silence_->start();
+    else
+      silence_->stop();
     // Nor is there anyone left to run a calibration to its end.
-    const int interrupted = canControl() ? -1 : calibrating_;
-    if (interrupted >= 0) {
-      calibrating_ = -1;
-      calibrator_.reset();
-    }
+    if (!canControl() && calibrating_ >= 0) endCalibration(false, tr("Cancelled"));
     emit changed();
-    if (interrupted >= 0) emit calibrationFinished(interrupted, false, tr("Cancelled"));
   });
+  if (canControl()) silence_->start();
 }
 
 FanManager::~FanManager() = default;
@@ -153,6 +178,32 @@ bool FanManager::followsGraphicsCard() const {
   return std::any_of(channels_.begin(), channels_.end(), [&onGpu](const FanChannel& ch) {
     return ch.controlled && (onGpu(ch.pwmIndex) || (ch.config.mode == Mode::Curve && onGpu(ch.sourceIndex)));
   });
+}
+
+void FanManager::setSilenceLimit(int ms) {
+  silenceLimitMs_ = ms;
+  silence_->setInterval(std::clamp(ms / 5, 20, 2000));
+}
+
+void FanManager::checkSilence() {
+  if (!sinceSample_.isValid() || sinceSample_.elapsed() < silenceLimitMs_) return;
+  bool any = false;
+  for (auto& ch : channels_) {
+    if (!ch.controlled) continue;
+    any = true;
+    if (release(ch)) ch.problem = tr("No new readings: the firmware controls this fan until they are back");
+  }
+  if (calibrating_ >= 0) endCalibration(false, tr("Stopped: no new readings"));
+  if (any) emit changed();
+}
+
+const ChannelConfig& FanManager::effective(const FanChannel& ch) const {
+  if (!ch.sharedSwitch || ch.config.mode != Mode::Firmware) return ch.config;
+  for (int i = 0; i < channels_.size(); i++) {
+    if (channels_[i].hwmon == ch.hwmon && (channels_[i].config.mode != Mode::Firmware || i == calibrating_))
+      return stopgap_;
+  }
+  return ch.config;
 }
 
 int FanManager::sourceIndexFor(const FanChannel& ch) const {
@@ -192,6 +243,7 @@ void FanManager::applyProfile(Profile profile) {
       if (ch.calibration && ch.calibration->ok && ch.calibration->startDuty > 0)
         ch.config.spinUpDuty = std::max(ch.config.spinUpDuty, ch.calibration->startDuty + 10);
       ch.state = {};
+      ch.holdOff = 0;
     }
   }
   save();
@@ -204,6 +256,7 @@ void FanManager::setConfig(int channel, const ChannelConfig& config) {
   const bool sourceChanged = ch.config.sourceId != config.sourceId;
   ch.config = config;
   if (sourceChanged) ch.state = {};
+  ch.holdOff = 0;
   ch.sourceIndex = sourceIndexFor(ch);
   profile_ = Profile::Custom;
   save();
@@ -217,15 +270,30 @@ bool FanManager::send(FanChannel& ch, const QString& request) {
   return false;
 }
 
-void FanManager::release(FanChannel& ch) {
-  if (ch.controlled) send(ch, QStringLiteral("restore %1 %2").arg(ch.hwmon).arg(ch.number));
-  ch.controlled = false;
+bool FanManager::take(FanChannel& ch) {
+  if (ch.controlled && !ch.retake) return true;
+  if (!send(ch, QStringLiteral("pwm-mode %1 %2 1").arg(ch.hwmon).arg(ch.number))) return false;
+  ch.controlled = true;
+  ch.retake = false;
+  return true;
+}
+
+bool FanManager::release(FanChannel& ch) {
+  // Without a helper there is nobody to ask, nor a need: it gave the fans
+  // back before it went.
+  if (ch.controlled && !send(ch, QStringLiteral("restore %1 %2").arg(ch.hwmon).arg(ch.number)) &&
+      privileges_->client()->running())
+    return false;
+  ch.controlled = ch.retake = false;
   ch.state = {};
+  return true;
 }
 
 void FanManager::onSnapshot(const Snapshot& s) {
-  const double dt = lastSample_ > 0 ? qBound(0.05, (s.monotonicMs - lastSample_) / 1000.0, 10.0) : 1.0;
+  const qint64 gap = lastSample_ > 0 ? s.monotonicMs - lastSample_ : 0;
+  const double dt = lastSample_ > 0 ? qBound(0.05, gap / 1000.0, 10.0) : 1.0;
   lastSample_ = s.monotonicMs;
+  sinceSample_.start();
   const auto at = [&s](int i) { return i >= 0 && i < s.rawSensors.size() ? s.rawSensors[i] : qQNaN(); };
   for (int i = 0; i < channels_.size(); i++) {
     FanChannel& ch = channels_[i];
@@ -233,6 +301,7 @@ void FanManager::onSnapshot(const Snapshot& s) {
     ch.rpm = at(ch.fanIndex);
     ch.temp = at(ch.sourceIndex);
     if (!canControl()) continue;
+    if (gap > kGapMs) ch.retake = ch.controlled;
     if (i == calibrating_)
       runCalibration(ch, dt, s);
     else
@@ -242,30 +311,46 @@ void FanManager::onSnapshot(const Snapshot& s) {
 }
 
 void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
-  if (ch.config.mode == Mode::Firmware) {
-    if (ch.controlled) release(ch);
-    ch.problem.clear();
+  const ChannelConfig& config = effective(ch);
+  if (config.mode == Mode::Firmware) {
+    if (release(ch)) ch.problem.clear();
     return;
   }
   // The processor is watched too: past the emergency limit every
   // controlled fan runs flat out, whatever its own source reads.
   const double cpuTemp =
       cpuTempIndex_ >= 0 && cpuTempIndex_ < s.rawSensors.size() ? s.rawSensors[cpuTempIndex_] : qQNaN();
-  const std::optional<double> duty = lhw::fan::step(ch.config, ch.state, ch.temp, dt, cpuTemp);
+  std::optional<double> duty = lhw::fan::step(config, ch.state, ch.temp, dt, cpuTemp);
+  QString note;
   if (!duty) {
     // Temperature lost: fail safe, back to the firmware until it returns.
-    if (ch.controlled) release(ch);
-    ch.problem = tr("Temperature unavailable: the firmware controls this fan");
+    if (!ch.sharedSwitch) {
+      if (release(ch)) ch.problem = tr("Temperature unavailable: the firmware controls this fan");
+      return;
+    }
+    duty = 100;
+    note = tr("Temperature unavailable: full speed. The firmware drives every fan of this computer or none.");
+  } else if (&config != &ch.config) {
+    note =
+        tr("The firmware drives every fan of this computer or none: while lhwmon drives another one, this one "
+           "follows the Balanced profile.");
+  }
+  if (ch.holdOff > 0) {
+    ch.holdOff -= dt;
     return;
   }
-  if (!ch.controlled) {
-    if (!send(ch, QStringLiteral("pwm-mode %1 %2 1").arg(ch.hwmon).arg(ch.number))) return;
-    ch.controlled = true;
-  }
-  const int raw = lhw::fan::toRaw(*duty);
-  // Re-send every time: some firmware takes a manual channel back, and a
+  // Sent again every time: some firmware takes a manual channel back, and a
   // repeated write keeps the helper's watchdog fed.
-  if (send(ch, QStringLiteral("pwm %1 %2 %3").arg(ch.hwmon).arg(ch.number).arg(raw))) ch.problem.clear();
+  if (take(ch) && send(ch, QStringLiteral("pwm %1 %2 %3").arg(ch.hwmon).arg(ch.number).arg(lhw::fan::toRaw(*duty)))) {
+    ch.problem = note;
+    return;
+  }
+  // Refused: better the firmware's speed than the last one that went
+  // through. The reason stays on the card until the next try.
+  const QString reason = ch.problem;
+  release(ch);
+  ch.problem = reason;
+  ch.holdOff = kHoldOffSeconds;
 }
 
 void FanManager::startCalibration(int channel) {
@@ -283,29 +368,22 @@ void FanManager::cancelCalibration() {
 double FanManager::calibrationProgress() const { return calibrator_ ? calibrator_->progress() : 0; }
 
 void FanManager::runCalibration(FanChannel& ch, double dt, const Snapshot& s) {
+  const auto at = [&s](int i) { return i >= 0 && i < s.rawSensors.size() ? s.rawSensors[i] : qQNaN(); };
   std::vector<double> rpms;
-  for (int idx : ch.candidateFans) rpms.push_back(idx >= 0 && idx < s.rawSensors.size() ? s.rawSensors[idx] : qQNaN());
-  const double cpuTemp =
-      cpuTempIndex_ >= 0 && cpuTempIndex_ < s.rawSensors.size() ? s.rawSensors[cpuTempIndex_] : qQNaN();
-  const auto stepResult = calibrator_->tick(rpms, cpuTemp, dt);
-  if (!stepResult.done) {
-    if (!ch.controlled) {
-      if (!send(ch, QStringLiteral("pwm-mode %1 %2 1").arg(ch.hwmon).arg(ch.number))) {
-        calibrator_->cancel();
-        return;
-      }
-      ch.controlled = true;
-    }
-    send(ch, QStringLiteral("pwm %1 %2 %3").arg(ch.hwmon).arg(ch.number).arg(lhw::fan::toRaw(stepResult.duty)));
+  for (int idx : ch.candidateFans) rpms.push_back(at(idx));
+  // What this fan cools may not be the processor: a graphics card's fan is
+  // stopped here too.
+  const double cpuTemp = at(cpuTempIndex_);
+  const double hottest = std::isfinite(cpuTemp) && !(ch.temp > cpuTemp) ? cpuTemp : ch.temp;
+  const auto step = calibrator_->tick(rpms, hottest, dt);
+  if (!step.done) {
+    if (!take(ch) ||
+        !send(ch, QStringLiteral("pwm %1 %2 %3").arg(ch.hwmon).arg(ch.number).arg(lhw::fan::toRaw(step.duty))))
+      endCalibration(false, ch.problem);
     return;
   }
 
   const auto result = calibrator_->result();
-  const int index = calibrating_;
-  calibrating_ = -1;
-  calibrator_.reset();
-  // Hand the channel back to its configuration (or the firmware).
-  release(ch);
   QString message;
   if (result.ok) {
     ch.calibration = result;
@@ -313,13 +391,24 @@ void FanManager::runCalibration(FanChannel& ch, double dt, const Snapshot& s) {
     save();
     message = tr("Calibrated");
   } else if (result.error == "too hot") {
-    message = tr("Stopped: the CPU reached %1").arg(fmt::temperature(lhw::fan::kCalibrationAbortTemp, 0));
+    message = tr("Stopped: a temperature reached %1").arg(fmt::temperature(lhw::fan::kCalibrationAbortTemp, 0));
+  } else if (result.error == "no temperature") {
+    message = tr("Stopped: no temperature can be read, neither the processor's nor the fan's own");
   } else if (result.error == "no fan responded") {
     message = tr("No fan speed changed: nothing seems connected to this output, or it controls a pump");
   } else {
     message = tr("Cancelled");
   }
-  emit calibrationFinished(index, result.ok, message);
+  endCalibration(result.ok, message);
+}
+
+void FanManager::endCalibration(bool ok, const QString& message) {
+  const int index = calibrating_;
+  calibrating_ = -1;
+  calibrator_.reset();
+  // Hand the channel back to its configuration (or the firmware).
+  release(channels_[index]);
+  emit calibrationFinished(index, ok, message);
 }
 
 void FanManager::setNames(const lhw::SensorSettings& settings) {

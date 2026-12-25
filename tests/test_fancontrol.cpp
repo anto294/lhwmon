@@ -198,6 +198,15 @@ TEST(fan_calibration_failures) {
   CHECK(c.tick({1000}, 40, 1).done);
   CHECK_EQ(c.result().error, std::string("cancelled"));
 
+  // Nothing says how hot it gets: a moment is fine, more is not.
+  Calibrator blind(1, 100);
+  for (int i = 0; i < 9; i++) CHECK(!blind.tick({1000}, NAN, 1).done);
+  CHECK(!blind.tick({1000}, 50, 1).done);  // back in time
+  int seconds = 0;
+  while (!blind.tick({1000}, NAN, 1).done && seconds < 100) seconds++;
+  CHECK_EQ(seconds, 10);
+  CHECK_EQ(blind.result().error, std::string("no temperature"));
+
   // A fan that never stops: no start duty needed.
   Calibrator steady(1, 1);
   for (int i = 0; i < 100; i++)

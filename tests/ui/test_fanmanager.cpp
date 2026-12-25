@@ -1,3 +1,4 @@
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -21,8 +22,9 @@ const std::string kBoard = Machine::kBoard;
 // tree: those builds skip what needs it.
 bool root() { return ::geteuid() == 0; }
 
-struct Fans {
-  Machine m;
+template <class Computer>
+struct FansOn {
+  Computer m;
   Privileges privileges;
   FanManager fans{m.chips, &privileges, QStringLiteral("test")};
 
@@ -41,8 +43,32 @@ struct Fans {
     throw test::Failure{"no graphics card fan"};
   }
   int64_t board(const char* name) const { return m.file(kBoard + name); }
+  void mode(const char* name, mode_t permissions) const {
+    CHECK_EQ(::chmod((m.root.root() + kBoard + name).c_str(), permissions), 0);
+  }
   void run(int seconds) {
     for (int i = 0; i < seconds; i++) fans.onSnapshot(m.snapshot());
+  }
+};
+using Fans = FansOn<Machine>;
+
+// A Dell laptop whose BIOS keeps every fan or none: pwm1_enable, which only
+// root can write and nobody can read, is the switch of both.
+struct Dell : Machine {
+  Dell() {
+    const std::string board = kBoard;
+    root.put(board + "name", "dell_smm");
+    root.put(board + "pwm1_enable", "2");
+    std::filesystem::remove(root.root() + board + "pwm2_enable");
+    CHECK_EQ(::chmod((root.root() + board + "pwm1_enable").c_str(), 0200), 0);
+    chips = lhw::discoverHwmon(fs);
+  }
+  int64_t biosSwitch() const {
+    const std::string path = root.root() + kBoard + "pwm1_enable";
+    ::chmod(path.c_str(), 0600);
+    const int64_t v = file(std::string(kBoard) + "pwm1_enable");
+    ::chmod(path.c_str(), 0200);
+    return v;
   }
 };
 
@@ -147,6 +173,116 @@ TEST(fans_lost_temperature_goes_back_to_the_firmware) {
   CHECK(f.fans.channels()[i].controlled);
   CHECK(f.fans.channels()[i].problem.isEmpty());
   CHECK_EQ(f.board("pwm1_enable"), int64_t(1));
+}
+
+// A drive or a sensor hangs the sampler: no more snapshots, while the
+// helper is kept happy by the pings.
+TEST(fans_without_readings_go_back_to_the_firmware) {
+  if (root()) return;
+  Fans f;
+  f.unlock();
+  f.fans.setSilenceLimit(300);
+  f.fans.applyProfile(Profile::Silent);
+  f.run(3);
+  const int i = f.channel("/pwm1");
+  CHECK(f.fans.channels()[i].controlled);
+  CHECK_EQ(f.board("pwm1_enable"), int64_t(1));
+  CHECK(test::waitFor([&] { return f.board("pwm1_enable") == 5; }));
+  CHECK(!f.fans.channels()[i].controlled);
+  CHECK(!f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.board("pwm2"), int64_t(120));
+  // They are back: so is the profile.
+  f.run(1);
+  CHECK(f.fans.channels()[i].controlled);
+  CHECK(f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.board("pwm1_enable"), int64_t(1));
+}
+
+TEST(fans_refused_release_is_tried_again) {
+  if (root()) return;
+  Fans f;
+  f.unlock();
+  f.fans.applyProfile(Profile::Silent);
+  f.run(3);
+  const int i = f.channel("/pwm1");
+  f.mode("pwm1_enable", 0444);
+  f.fans.applyProfile(Profile::Firmware);
+  f.run(2);
+  // Not the firmware's yet, and the card says so; full speed meanwhile.
+  CHECK(f.fans.channels()[i].controlled);
+  CHECK(!f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.board("pwm1"), int64_t(255));
+  f.mode("pwm1_enable", 0644);
+  f.run(1);
+  CHECK(!f.fans.channels()[i].controlled);
+  CHECK(f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.board("pwm1_enable"), int64_t(5));
+}
+
+TEST(fans_refused_speed_goes_back_to_the_firmware) {
+  if (root()) return;
+  Fans f;
+  f.unlock();
+  f.fans.applyProfile(Profile::Silent);
+  f.run(3);
+  const int i = f.channel("/pwm1");
+  f.mode("pwm1", 0444);
+  f.run(1);
+  CHECK(!f.fans.channels()[i].controlled);
+  CHECK(!f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.board("pwm1_enable"), int64_t(5));
+  // Left alone for a while, not taken and given back every second.
+  f.mode("pwm1", 0644);
+  f.run(5);
+  CHECK_EQ(f.board("pwm1_enable"), int64_t(5));
+  CHECK(!f.fans.channels()[i].problem.isEmpty());
+  f.run(10);
+  CHECK(f.fans.channels()[i].controlled);
+  CHECK(f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.board("pwm1_enable"), int64_t(1));
+}
+
+TEST(fans_that_the_firmware_has_all_or_none) {
+  if (root()) return;
+  FansOn<Dell> f;
+  f.unlock();
+  const int one = f.channel("/pwm1"), two = f.channel("/pwm2");
+  CHECK(f.fans.channels()[one].sharedSwitch && f.fans.channels()[two].sharedSwitch);
+  // Nothing asked for: the BIOS keeps them.
+  f.run(2);
+  CHECK_EQ(f.m.biosSwitch(), int64_t(2));
+  CHECK(!f.fans.channels()[one].controlled && !f.fans.channels()[two].controlled);
+  // The second fan alone: the BIOS lets go of both, so both are driven.
+  ChannelConfig c = f.fans.channels()[two].config;
+  c.mode = Mode::Fixed;
+  c.fixedDuty = 60;
+  c.spinUpSeconds = 0;
+  f.fans.setConfig(two, c);
+  f.run(30);
+  CHECK_EQ(f.m.biosSwitch(), int64_t(1));
+  CHECK_EQ(f.board("pwm2"), int64_t(lhw::fan::toRaw(60)));
+  CHECK(f.fans.channels()[one].controlled);
+  CHECK(!f.fans.channels()[one].problem.isEmpty());
+  const int64_t cool = f.board("pwm1");
+  f.m.cpuTemp(78);
+  f.run(30);
+  CHECK(f.board("pwm1") > cool + 40);
+  // The BIOS cannot take back just the one without a temperature.
+  f.m.removeCpuTemp();
+  f.run(1);
+  CHECK_EQ(f.board("pwm1"), int64_t(255));
+  CHECK_EQ(f.m.biosSwitch(), int64_t(1));
+  f.m.cpuTemp(50);
+  // After a sleep the BIOS may have them again, and does not say.
+  f.m.root.put(kBoard + "pwm1_enable", "2");
+  f.fans.onSnapshot(f.m.snapshot(3600));
+  CHECK_EQ(f.m.biosSwitch(), int64_t(1));
+  // Both back to the firmware.
+  c.mode = Mode::Firmware;
+  f.fans.setConfig(two, c);
+  f.run(1);
+  CHECK_EQ(f.m.biosSwitch(), int64_t(2));
+  CHECK(!f.fans.channels()[one].controlled && f.fans.channels()[one].problem.isEmpty());
 }
 
 TEST(fans_emergency_covers_a_fixed_speed) {
@@ -267,6 +403,29 @@ TEST(fans_calibration_ends_with_the_access) {
   CHECK(!ok);
   CHECK_EQ(f.fans.calibratingChannel(), -1);
   CHECK_EQ(f.board("pwm1_enable"), int64_t(5));
+}
+
+// It stops the card's fan: the card's temperature counts, not only the
+// processor's.
+TEST(fans_calibration_watches_what_the_fan_cools) {
+  if (root()) return;
+  Fans f;
+  f.unlock();
+  int finished = 0;
+  bool ok = true;
+  QObject::connect(&f.fans, &FanManager::calibrationFinished, [&](int, bool good, const QString&) {
+    finished++;
+    ok = good;
+  });
+  f.fans.startCalibration(f.gpuChannel());
+  f.run(3);
+  CHECK_EQ(finished, 0);
+  CHECK_EQ(f.m.file("/sys/class/hwmon/hwmon3/pwm1_enable"), int64_t(1));
+  f.m.root.put("/sys/class/hwmon/hwmon3/temp1_input", "88000");
+  f.run(1);
+  CHECK_EQ(finished, 1);
+  CHECK(!ok);
+  CHECK_EQ(f.m.file("/sys/class/hwmon/hwmon3/pwm1_enable"), int64_t(2));
 }
 
 TEST(fans_tell_when_they_follow_the_graphics_card) {

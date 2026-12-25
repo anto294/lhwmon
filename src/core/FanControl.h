@@ -44,8 +44,10 @@ struct ChannelConfig {
 // fixed duty says, until the temperature is kEmergencyRelease below it.
 constexpr double kEmergencyTemp = 90;
 constexpr double kEmergencyRelease = 5;
-// CPU temperature at which calibration gives up (°C).
+// Temperature at which calibration gives up (°C), and for how long it goes
+// on without one.
 constexpr double kCalibrationAbortTemp = 85;
+constexpr double kCalibrationBlindSeconds = 10;
 
 struct ChannelState {
   double applied = -1;  // duty last returned, -1 = not controlling yet
@@ -74,11 +76,11 @@ ChannelConfig presetConfig(Preset preset, double stopDuty = 0);
 // What a calibration found.
 struct CalibrationResult {
   bool ok = false;
-  std::string error;                             // why not ok: "no fan responded", "too hot", "cancelled"
-  int pairedFan = -1;                            // index into the fan list given to the Calibrator
-  double maxRpm = 0;                             // at 100 %
-  double stopDuty = 0;                           // lowest duty at which the fan still turns (0: never stops)
-  double startDuty = 0;                          // duty needed to start it from standstill (0 if it never stops)
+  std::string error;     // why not ok: "no fan responded", "too hot", "no temperature", "cancelled"
+  int pairedFan = -1;    // index into the fan list given to the Calibrator
+  double maxRpm = 0;     // at 100 %
+  double stopDuty = 0;   // lowest duty at which the fan still turns (0: never stops)
+  double startDuty = 0;  // duty needed to start it from standstill (0 if it never stops)
   std::vector<std::pair<double, double>> table;  // (duty %, RPM) from the sweep
 };
 
@@ -94,7 +96,8 @@ class Calibrator {
     double duty = 100;
     bool done = false;
   };
-  // `rpms`: current reading of each candidate fan (NaN if unreadable).
+  // `rpms`: current reading of each candidate fan (NaN if unreadable);
+  // `temp`: the hottest thing the fan may be cooling (NaN if unreadable).
   Step tick(const std::vector<double>& rpms, double temp, double dt);
   void cancel();
   double progress() const;  // 0..1
@@ -110,6 +113,7 @@ class Calibrator {
   Phase phase_ = Phase::Sweep;
   size_t stepIndex_ = 0;
   double elapsed_ = 0;
+  double blind_ = 0;                        // seconds in a row without a temperature
   std::vector<std::vector<double>> sweep_;  // per step, per fan
   double startProbe_ = 0;
   CalibrationResult result_;
