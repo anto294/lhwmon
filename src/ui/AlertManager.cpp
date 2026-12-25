@@ -2,8 +2,9 @@
 
 #include <QApplication>
 #include <QDBusConnection>
-#include <QDBusInterface>
-#include <QDBusReply>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDateTime>
 #include <QFile>
 #include <QJsonArray>
@@ -12,6 +13,7 @@
 #include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
+#include <algorithm>
 #include <cmath>
 
 #include "Channels.h"
@@ -32,6 +34,7 @@ AlertManager::AlertManager(ChannelCatalog* catalog, SensorLogger* logger, QStrin
   alerts_ = fromJson(QSettings().value(QStringLiteral("alerts/") + machineKey_).toByteArray());
   trackers_.resize(static_cast<size_t>(alerts_.size()));
   notificationIds_.resize(static_cast<size_t>(alerts_.size()), 0);
+  for (int i = 0; i < alerts_.size(); i++) keys_.push_back(nextKey_++);
 }
 
 QByteArray AlertManager::toJson(const QList<Alert>& alerts) {
@@ -94,6 +97,7 @@ void AlertManager::add(const Alert& alert) {
   alerts_ << alert;
   trackers_.emplace_back();
   notificationIds_.push_back(0);
+  keys_.push_back(nextKey_++);
   save();
   emit alertsChanged();
 }
@@ -111,6 +115,7 @@ void AlertManager::remove(int i) {
   alerts_.removeAt(i);
   trackers_.erase(trackers_.begin() + i);
   notificationIds_.erase(notificationIds_.begin() + i);
+  keys_.erase(keys_.begin() + i);
   save();
   emit alertsChanged();
 }
@@ -193,17 +198,27 @@ void AlertManager::act(const Alert& alert, int index, bool raised, double v, boo
 void AlertManager::notify(const Alert& alert, int index, bool raised, const QString& body) {
   // One notification per alert, replaced when it fires again.
   const uint replaces = index >= 0 ? notificationIds_[static_cast<size_t>(index)] : 0;
-  QDBusInterface bus(QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
-                     QStringLiteral("org.freedesktop.Notifications"), QDBusConnection::sessionBus());
-  if (!bus.isValid()) return;
   const QString summary =
       raised ? tr("Alert: %1").arg(describe(alert, false)) : tr("Cleared: %1").arg(describe(alert, false));
   const QVariantMap hints{{QStringLiteral("urgency"), QVariant::fromValue(uchar(raised ? 2 : 1))},
-                          {QStringLiteral("desktop-entry"), QStringLiteral("lhwmon")}};
-  const QDBusReply<uint> reply =
-      bus.call(QStringLiteral("Notify"), QStringLiteral("lhwmon"), replaces, QStringLiteral("lhwmon"), summary, body,
-               QStringList(), hints, raised ? 0 : 8000);
-  if (reply.isValid() && index >= 0) notificationIds_[static_cast<size_t>(index)] = reply.value();
+                          {QStringLiteral("desktop-entry"), QStringLiteral("io.github.anto294.lhwmon")}};
+  QDBusMessage call = QDBusMessage::createMethodCall(
+      QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
+      QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));
+  call << QStringLiteral("lhwmon") << replaces << QStringLiteral("io.github.anto294.lhwmon") << summary << body
+       << QStringList() << hints << (raised ? 0 : 8000);
+  // Never waited for: this runs on the thread that drives the fans, and a
+  // desktop that hangs just when something overheats must not stop them.
+  auto* answer = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
+  const quint64 key = index >= 0 ? keys_[static_cast<size_t>(index)] : 0;
+  connect(answer, &QDBusPendingCallWatcher::finished, this, [this, key](QDBusPendingCallWatcher* w) {
+    w->deleteLater();
+    const QDBusPendingReply<uint> reply = *w;
+    if (reply.isError()) return;
+    // The list may have changed meanwhile.
+    const auto it = std::find(keys_.begin(), keys_.end(), key);
+    if (key != 0 && it != keys_.end()) notificationIds_[static_cast<size_t>(it - keys_.begin())] = reply.value();
+  });
 }
 
 void AlertManager::playSound() {

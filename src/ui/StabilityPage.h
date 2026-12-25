@@ -52,6 +52,8 @@ class StabilityPage : public TabbedPage {
   // there is no such test.
   bool setPreset(const QString& id);
   static QStringList presetIds();
+  // How long the readings may be silent (the tests are in a hurry).
+  void setSilenceLimit(int ms) { silenceLimitMs_ = ms; }
 
  signals:
   // A test ended: 0 no errors, 1 errors, 2 it could not run, or not all of
@@ -120,7 +122,10 @@ class StabilityPage : public TabbedPage {
   QStringList missing_;  // parts asked for that did not run, or not to the end
   double peakCpuTemp_ = qQNaN(), peakGpuTemp_ = qQNaN();
   int cpuTempLost_ = 0, gpuTempLost_ = 0;  // samples in a row without the temperature
-  QElapsedTimer sinceSample_;              // the last snapshot: the safety stop is blind without them
+  // The last snapshot: they come at most 5 s apart, and the safety stop is
+  // blind without them.
+  QElapsedTimer sinceSample_;
+  int silenceLimitMs_ = 20000;
 
   // Charts (always live) and peaks (only while a test runs).
   lhw::Series cpuTemp_{600}, gpuTemp_{600}, cpuClock_{600}, gpuClock_{600};

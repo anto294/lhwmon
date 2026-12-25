@@ -83,7 +83,6 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   tg->addWidget(startInTray_, row++, 0, 1, 2);
   trayCard->body()->addLayout(tg);
   noTray_ = faintLabel(tr("This desktop shows no tray. On GNOME the AppIndicator extension adds one."));
-  noTray_->setVisible(!DesktopManager::trayAvailable());
   trayCard->body()->addWidget(noTray_);
   right->addWidget(trayCard);
 
@@ -148,6 +147,7 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   connect(panelButton_, &QPushButton::clicked, this, [this] { desktop_->showPanel(!desktop_->panelShown()); });
   connect(desktop_, &DesktopManager::panelShownChanged, this, &DesktopPage::updatePanelButton);
   connect(desktop_, &DesktopManager::settingsChanged, this, &DesktopPage::load);
+  connect(desktop_, &DesktopManager::trayChanged, this, &DesktopPage::load);
   connect(catalog_, &ChannelCatalog::appeared, this, &DesktopPage::fillTrayChannels);
   connect(catalog_, &ChannelCatalog::namesChanged, this, &DesktopPage::fillTrayChannels);
 
@@ -186,11 +186,13 @@ void DesktopPage::load() {
   scale_->setCurrentIndex(s.panelScale);
   opacity_->setValue(s.panelOpacity);
   panelAtStart_->setChecked(s.panelAtStart);
-  const bool trayOn = s.tray && DesktopManager::trayAvailable();
+  const bool hasTray = desktop_->trayAvailable() || desktop_->trayExpected();
+  noTray_->setVisible(!hasTray);
+  const bool trayOn = s.tray && hasTray;
   trayChannel_->setEnabled(trayOn);
   closeToTray_->setEnabled(trayOn);
   startInTray_->setEnabled(trayOn);
-  tray_->setEnabled(DesktopManager::trayAvailable());
+  tray_->setEnabled(hasTray);
   loading_ = false;
   onSnapshot();
 }

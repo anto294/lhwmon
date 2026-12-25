@@ -16,6 +16,10 @@ namespace test {
 // Runs the event loop until `done` is true; false after `timeoutMs`.
 bool waitFor(const std::function<bool()>& done, int timeoutMs = 5000);
 
+// The tests have a session bus of their own, where dbus-daemon is installed
+// (not in every package builder): false without one.
+bool haveSessionBus();
+
 // Every test starts without any saved setting.
 inline void clearSettings() { QSettings().clear(); }
 

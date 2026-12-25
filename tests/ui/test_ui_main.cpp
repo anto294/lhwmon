@@ -1,5 +1,11 @@
+#include <signal.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
 #include <QApplication>
 #include <QEventLoop>
+#include <QFile>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <cmath>
@@ -8,7 +14,49 @@
 
 #include "UiTestSupport.h"
 
+extern char** environ;
+
+namespace {
+
+// Never the desktop's: the tests put services of their own on it.
+class SessionBus {
+ public:
+  explicit SessionBus(const QString& folder) {
+    const std::string path = (folder + QStringLiteral("/bus")).toStdString();
+    const std::string address = "unix:path=" + path;
+    qputenv("DBUS_SESSION_BUS_ADDRESS", QByteArray::fromStdString(address));
+    std::string program = "dbus-daemon", kind = "--session", stay = "--nofork", quiet = "--nopidfile",
+                where = "--address=" + address;
+    char* argv[] = {program.data(), kind.data(), stay.data(), quiet.data(), where.data(), nullptr};
+    if (::posix_spawnp(&pid_, program.c_str(), nullptr, nullptr, argv, environ) != 0) {
+      pid_ = -1;
+      return;
+    }
+    for (int i = 0; i < 300 && !running; i++) {
+      ::usleep(10 * 1000);
+      running = ::access(path.c_str(), F_OK) == 0;
+    }
+  }
+  ~SessionBus() {
+    if (pid_ <= 0) return;
+    ::kill(pid_, SIGTERM);
+    ::waitpid(pid_, nullptr, 0);
+  }
+  SessionBus(const SessionBus&) = delete;
+  SessionBus& operator=(const SessionBus&) = delete;
+
+  static bool running;
+
+ private:
+  pid_t pid_ = -1;
+};
+bool SessionBus::running = false;
+
+}  // namespace
+
 namespace test {
+
+bool haveSessionBus() { return SessionBus::running; }
 
 bool waitFor(const std::function<bool()>& done, int timeoutMs) {
   const qint64 end = lhw::bootClockMs() + timeoutMs;
@@ -87,6 +135,7 @@ int main(int argc, char** argv) {
   for (const char* var : {"XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"})
     qputenv(var, home.path().toLocal8Bit());
   qputenv("QT_QPA_PLATFORM", "offscreen");
+  const SessionBus bus(home.path());
   QApplication app(argc, argv);
   QCoreApplication::setApplicationName(QStringLiteral("lhwmon-tests"));
   QCoreApplication::setOrganizationName(QStringLiteral("lhwmon-tests"));

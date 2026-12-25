@@ -81,5 +81,7 @@ class AlertManager : public QObject {
   QList<Alert> alerts_;
   std::vector<lhw::AlertTracker> trackers_;
   std::vector<uint> notificationIds_;
+  std::vector<quint64> keys_;  // one for each alert, never used twice: their places in the list change
+  quint64 nextKey_ = 1;
   QList<AlertRecord> history_;
 };
