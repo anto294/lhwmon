@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <utility>
 
 namespace lhw {
 
@@ -28,6 +29,16 @@ void History::push(double time, const std::vector<double>& values) {
 void History::clear() {
   start_ = 0;
   count_ = 0;
+}
+
+void History::grow(size_t channels) {
+  if (channels <= channels_) return;
+  std::vector<double> values(capacity_ * channels, nan());
+  for (size_t row = 0; row < capacity_; row++)
+    std::copy_n(values_.begin() + static_cast<std::ptrdiff_t>(row * channels_), channels_,
+                values.begin() + static_cast<std::ptrdiff_t>(row * channels));
+  values_ = std::move(values);
+  channels_ = channels;
 }
 
 double History::time(size_t i) const { return i < count_ ? times_[physical(i)] : nan(); }

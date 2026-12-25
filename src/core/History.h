@@ -18,6 +18,9 @@ class History {
   // `values` has one entry per channel; missing ones count as NaN.
   void push(double time, const std::vector<double>& values);
   void clear();
+  // Makes room for channels that came later, after the others; so far they
+  // have no values.
+  void grow(size_t channels);
 
   size_t channels() const { return channels_; }
   size_t capacity() const { return capacity_; }

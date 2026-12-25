@@ -20,6 +20,7 @@ add_executable(lhwcore_tests
     test_network.cpp
     test_debugfile.cpp
     test_devicetree.cpp
+    test_devicewatch.cpp
     test_power.cpp
     test_osinfo.cpp
     test_sensorsettings.cpp

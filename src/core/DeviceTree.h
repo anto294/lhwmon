@@ -55,6 +55,8 @@ uint64_t resizableBarMax(uint64_t bitmap);
 // Every PCI function, in tree order: each bridge is followed by what sits
 // behind it. Names come from `pciIds` (may be empty).
 std::vector<PciDevice> readPciDevices(const SysFs& fs, const IdDatabase& pciIds);
+// Whether two readings show the same devices, with the same drivers.
+bool samePciDevices(const std::vector<PciDevice>& a, const std::vector<PciDevice>& b);
 
 // The parts that change while running: power state and current link (not
 // read while the device sleeps, which would wake it).

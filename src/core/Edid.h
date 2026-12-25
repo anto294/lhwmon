@@ -50,6 +50,8 @@ struct Monitor {
 // Connected displays with a readable EDID; the vendor name is looked up
 // in hwdata's pnp.ids when installed.
 std::vector<Monitor> readMonitors(const SysFs& fs);
+// Whether two readings show the same monitors, on the same connectors.
+bool sameMonitors(const std::vector<Monitor>& a, const std::vector<Monitor>& b);
 
 // "LG Electronics" for "GSM" from pnp.ids text, "" if not listed.
 std::string pnpVendor(const std::string& pnpIdsText, const std::string& id);

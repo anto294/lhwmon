@@ -83,6 +83,11 @@ TEST(edid_monitors_and_pnp) {
   CHECK_EQ(monitors[0].connector, std::string("HDMI-A-1"));
   CHECK(monitors[0].enabled);
   CHECK_EQ(monitors[0].edid.vendor, std::string("LG Electronics"));
+
+  CHECK(sameMonitors(monitors, readMonitors(SysFs(r.root()))));
+  CHECK(!sameMonitors(monitors, {}));
+  r.put("/sys/class/drm/card1-HDMI-A-1/enabled", "disabled");
+  CHECK(!sameMonitors(monitors, readMonitors(SysFs(r.root()))));
 }
 
 TEST(gpu_parsers) {

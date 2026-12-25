@@ -296,6 +296,49 @@ TEST(storage_nvme_with_several_paths) {
   CHECK_EQ(readDisks(fs).size(), size_t(1));
 }
 
+// The lists are read again when something is plugged in: the same must read as
+// the same, or the pages would be built again for nothing.
+TEST(storage_same_drives) {
+  test::FakeRoot r;
+  r.put("/sys/block/sda/size", "1000215216");
+  r.put("/sys/block/sda/device/model", "Samsung SSD 860");
+  r.put("/sys/block/sdb/size", "60063744");
+  r.put("/sys/block/sdb/dev", "8:16");
+  r.put("/sys/block/sdb/device/model", "Ultra");
+  r.put("/sys/block/sdb/sdb1/partition", "1");
+  r.put("/sys/block/sdb/sdb1/dev", "8:17");
+  r.put("/sys/block/sdb/sdb1/size", "60061696");
+  const SysFs fs(r.root());
+  const auto before = readDrives(fs);
+  CHECK_EQ(before.size(), size_t(2));
+  CHECK(sameDrives(before, readDrives(fs)));
+  CHECK(!sameDrives(before, {before[0]}));
+  CHECK(!sameDrives(before, {before[1], before[0]}));
+
+  auto after = before;
+  after[0].linkNow.gts = 2.5;  // it slows down at rest
+  CHECK(sameDrives(before, after));
+  after[1].volumes[0].mountpoints = {"/run/media/me/STICK"};
+  CHECK(!sameDrives(before, after));
+
+  // udev had not finished: the label comes a moment later.
+  r.put("/run/udev/data/b8:17", "E:ID_FS_TYPE=vfat\nE:ID_FS_LABEL=STICK");
+  CHECK(!sameDrives(before, readDrives(fs)));
+  CHECK_EQ(driveIdentity(before[1]), driveIdentity(readDrives(fs)[1]));
+  // Another stick in its place, with its name.
+  r.put("/sys/block/sdb/device/model", "Cruzer");
+  CHECK(driveIdentity(before[1]) != driveIdentity(readDrives(fs)[1]));
+  CHECK(driveIdentity(before[0]) != driveIdentity(before[1]));
+
+  // What is inside an unlocked volume counts too.
+  auto deep = before;
+  deep[1].volumes[0].children.push_back(Volume());
+  auto deeper = deep;
+  CHECK(sameDrives(deep, deeper));
+  deeper[1].volumes[0].children[0].fsLabel = "home";
+  CHECK(!sameDrives(deep, deeper));
+}
+
 TEST(storage_mount_points_now) {
   test::FakeRoot r;
   r.put("/proc/self/mounts", "/dev/sda1 / ext4 rw 0 0\n/dev/sdb1 /run/media/disk\\040one vfat rw 0 0\n");

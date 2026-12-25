@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <sstream>
+#include <tuple>
 
 namespace lhw {
 
@@ -283,6 +284,15 @@ std::vector<NetInterface> readNetInterfaces(const SysFs& fs, bool includeVirtual
   }
   physical.insert(physical.end(), std::make_move_iterator(virt.begin()), std::make_move_iterator(virt.end()));
   return physical;
+}
+
+bool sameInterfaces(const std::vector<NetInterface>& a, const std::vector<NetInterface>& b) {
+  const auto facts = [](const NetInterface& i) {
+    return std::tie(i.name, i.mac, i.kind, i.physical, i.wireless, i.driver, i.ifindex, i.bus, i.pci.slot, i.usbVendor,
+                    i.usbProduct, i.usbManufacturer, i.usbProductName, i.usbSpeedMbps, i.phy);
+  };
+  return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                    [&facts](const NetInterface& x, const NetInterface& y) { return facts(x) == facts(y); });
 }
 
 NetLinkState readLinkState(const SysFs& fs, const std::string& name) {
