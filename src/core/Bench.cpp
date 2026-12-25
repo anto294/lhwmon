@@ -848,8 +848,8 @@ bool runOn(int cpu) {
 
 // Half of a thread's share of the cache, so that everybody's data fit with
 // room to spare; more where its share of the level below would hold that
-// much, or the test would measure that one (Intel, since the 12th
-// generation, has less L3 than L2 for each thread). Caches that keep no copy
+// much, or the test would measure that one (recent Intel processors: half a
+// share of the L3 is less than a share of the L2). Caches that keep no copy
 // of the level below, as those, hold both shares together.
 uint64_t threadBytes(uint64_t share, uint64_t below) {
   const uint64_t bytes = std::max(share / 2, std::min(below + below / 2, share + below));

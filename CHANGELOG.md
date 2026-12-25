@@ -10,6 +10,7 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Fans: the profiles also drive the fans of the laptops whose controller
   Linux can drive (ThinkPad, Dell, HP, Acer, Framework, GPD, OneXPlayer and
   others). They were on the Fans page, but no profile changed them.
+- Sensors: the power of AMD graphics cards that only give it as an average.
 
 ### Changed
 
@@ -31,6 +32,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Fans: one whose speed is refused goes back to the firmware for a while,
   instead of keeping the last speed that went through.
 - Fans: the administrator helper gives them back even when it crashes itself.
+- Fans and sensors: a device unplugged and plugged in again is followed under
+  its new number; lhwmon went on using the old one, which the system may have
+  given to another chip.
 - Fans, on Dell laptops: the firmware takes its fans back when lhwmon closes.
   Where it drives all of them or none, lhwmon drives them all too, instead of
   leaving the others at the speed of that moment.
@@ -42,9 +46,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Processor: ARM boards with two kinds of cores show them all (an RK3588 has
   8, lhwmon said 4); hybrid processors show the caches of each kind of core;
   the highest clock is the fastest core's.
-- Benchmarks: on Intel processors since the 12th generation the L3 speed was
-  that of the L2. Where cores differ, each now gets the amount of data that
-  suits it. Compare the L3 results with new ones on those processors.
+- Benchmarks: on recent Intel processors, whose cores have a large L2 and a
+  small share of the L3, the L3 speed was that of the L2. Where cores differ,
+  each now gets the amount of data that suits it. On those processors only
+  compare L3 results made from this version on.
 - Drives: an NVMe drive that can have several controllers was listed twice, and
   without temperature, serial number and health.
 - Drives: a volume unmounted while lhwmon runs no longer shows the space of
@@ -58,6 +63,7 @@ Notable changes to lhwmon, release by release. Format loosely follows
   "Mains".
 - Alerts: a notification service that hangs no longer freezes lhwmon, fans
   included; notifications show lhwmon's icon.
+- Closing lhwmon no longer waits for a drive or a sensor that does not answer.
 - Tray: started at login, lhwmon waits for the desktop's tray instead of going
   without it for the whole session.
 - Private reports: serial numbers, UUIDs and MAC addresses are left out also

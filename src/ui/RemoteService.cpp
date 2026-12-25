@@ -440,5 +440,6 @@ int runRemoteServer(const SystemProfile& profile, std::unique_ptr<Sampler> sampl
   sampler->start(intervalMs);
   const int rc = QCoreApplication::exec();
   service.stop();
+  leaveSampler(std::move(sampler));
   return rc;
 }

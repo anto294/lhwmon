@@ -198,6 +198,41 @@ TEST(fans_without_readings_go_back_to_the_firmware) {
   CHECK_EQ(f.board("pwm1_enable"), int64_t(1));
 }
 
+// Unplugged and plugged in again, a controller has another number: nothing
+// may be written to whatever has its old one.
+TEST(fans_of_a_chip_that_changes_number) {
+  if (root()) return;
+  Fans f;
+  f.unlock();
+  f.fans.applyProfile(Profile::FullSpeed);
+  const int i = f.channel("/pwm1");
+  const auto sample = [&f](const char* now) {
+    Snapshot s = f.m.snapshot();
+    for (const auto& chip : f.m.chips) s.hwmon.push_back(chip.name == "nct6798" ? now : chip.hwmonPath.substr(17));
+    f.fans.onSnapshot(s);
+  };
+  sample("hwmon2");
+  CHECK_EQ(f.board("pwm1"), int64_t(255));
+  const std::string hwmon = f.m.root.root() + "/sys/class/hwmon/";
+  std::filesystem::rename(hwmon + "hwmon2", hwmon + "hwmon9");
+  f.m.root.put(kBoard + "pwm1", "50");  // another chip
+  f.m.root.put(kBoard + "pwm1_enable", "2");
+  sample("");
+  CHECK(!f.fans.channels()[i].controlled);
+  CHECK(!f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.board("pwm1"), int64_t(50));
+  // The chip starts again as its driver finds it.
+  f.m.root.put("/sys/class/hwmon/hwmon9/pwm1", "77");
+  f.m.root.put("/sys/class/hwmon/hwmon9/pwm1_enable", "5");
+  sample("hwmon9");
+  CHECK(f.fans.channels()[i].controlled);
+  CHECK(f.fans.channels()[i].problem.isEmpty());
+  CHECK_EQ(f.m.file("/sys/class/hwmon/hwmon9/pwm1"), int64_t(255));
+  CHECK_EQ(f.m.file("/sys/class/hwmon/hwmon9/pwm1_enable"), int64_t(1));
+  CHECK_EQ(f.board("pwm1"), int64_t(50));
+  CHECK_EQ(f.board("pwm1_enable"), int64_t(2));
+}
+
 TEST(fans_refused_release_is_tried_again) {
   if (root()) return;
   Fans f;

@@ -1,3 +1,7 @@
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
 #include <QObject>
 #include <cmath>
 
@@ -82,4 +86,61 @@ TEST(sampler_leaves_a_sleeping_graphics_card_alone) {
   const Snapshot again = r.next();
   CHECK(!again.gpus[0].asleep);
   CHECK_NEAR(r.sensor(again, "amdgpu"), 45, 0.01);
+}
+
+// A USB controller unplugged and plugged in again gets another number, and
+// its old one may go to another chip, which must not pass for it.
+TEST(sampler_follows_chips_that_change_number) {
+  Running r;
+  // As the kernel has it: a link for each number, to the device it is now.
+  const std::string root = r.m.root.root(), chip = "/sys/devices/usb1/hwmon/";
+  std::filesystem::create_directories(root + chip);
+  std::filesystem::rename(root + "/sys/class/hwmon/hwmon2", root + chip + "hwmon2");
+  r.m.root.link("/sys/class/hwmon/hwmon2", chip + "hwmon2");
+  r.sampler.start(100);
+  const Snapshot before = r.next();
+  const auto place = [&r](const Snapshot& s, const std::string& name) {
+    for (size_t i = 0; i < r.sampler.chips().size(); i++)
+      if (r.sampler.chips()[i].name == name) return s.hwmon.at(i);
+    throw test::Failure{"no chip " + name};
+  };
+  CHECK_EQ(place(before, "nct6798"), std::string("hwmon2"));
+  CHECK_NEAR(r.sensor(before, "nct6798"), 900, 0.1);  // fan1
+
+  // Another one has the number already at the next reading.
+  r.m.root.put("/sys/devices/usb2/hwmon/hwmon2/name", "corsaircpro");
+  r.m.root.put("/sys/devices/usb2/hwmon/hwmon2/fan1_input", "1234");
+  std::filesystem::remove(root + "/sys/class/hwmon/hwmon2");
+  r.m.root.link("/sys/class/hwmon/hwmon2", "/sys/devices/usb2/hwmon/hwmon2");
+  const Snapshot gone = r.next();
+  CHECK_EQ(place(gone, "nct6798"), std::string());
+  CHECK(std::isnan(r.sensor(gone, "nct6798")));
+  CHECK_NEAR(r.sensor(gone, "k10temp"), 40, 0.01);
+
+  std::filesystem::rename(root + chip + "hwmon2", root + chip + "hwmon9");
+  r.m.root.link("/sys/class/hwmon/hwmon9", chip + "hwmon9");
+  const Snapshot back = r.next();
+  CHECK_EQ(place(back, "nct6798"), std::string("hwmon9"));
+  CHECK_NEAR(r.sensor(back, "nct6798"), 900, 0.1);
+}
+
+// A drive that fails, a sensor that never answers: closing lhwmon must not
+// wait for them.
+TEST(sampler_that_hangs_is_left_behind) {
+  Running r;
+  r.sampler.start(100);
+  r.next();
+  // A pipe with nobody writing holds whoever opens it to read.
+  const std::string path = r.m.root.root() + Machine::kCpu + "temp1_input";
+  std::filesystem::remove(path);
+  CHECK_EQ(::mkfifo(path.c_str(), 0600), 0);
+  test::waitFor([] { return false; }, 300);
+  CHECK(!r.sampler.stop(200));
+  // It answers at last.
+  int fd = -1;
+  CHECK(test::waitFor([&] { return (fd = ::open(path.c_str(), O_WRONLY | O_NONBLOCK)) >= 0; }));
+  CHECK(::write(fd, "41000\n", 6) == 6);
+  ::close(fd);
+  std::filesystem::remove(path);
+  CHECK(r.sampler.stop(5000));
 }

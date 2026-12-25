@@ -138,6 +138,12 @@ std::string SysFs::linkTarget(const std::string& path) const {
   return s;
 }
 
+std::string SysFs::readLink(const std::string& path) const {
+  char target[4096];
+  const ssize_t n = ::readlink(resolve(path).c_str(), target, sizeof target);
+  return n > 0 && static_cast<size_t>(n) < sizeof target ? std::string(target, static_cast<size_t>(n)) : std::string();
+}
+
 std::string SysFs::linkName(const std::string& path) const {
   const std::string t = linkTarget(path);
   if (t.empty()) return {};

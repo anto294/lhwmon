@@ -166,6 +166,8 @@ std::string Executor::pwmPath(const std::string& hwmon, int channel, bool enable
   return "/sys/class/hwmon/" + hwmon + "/pwm" + std::to_string(channel) + (enable ? "_enable" : "");
 }
 
+std::string Executor::deviceOf(const std::string& hwmon) const { return fs_.readLink("/sys/class/hwmon/" + hwmon); }
+
 namespace {
 
 // pwmN_enable: 0 is full speed, 1 manual, 2 (and more, on some chips) automatic.
@@ -183,11 +185,17 @@ bool copyText(const std::string& text, std::array<char, N>& out) {
 }  // namespace
 
 Executor::Saved* Executor::save(const std::string& hwmon, int channel, std::string* error) {
-  for (auto& s : saved_)
-    if (s.hwmon == hwmon && s.channel == channel) return &s;
+  const std::string device = deviceOf(hwmon);
+  for (size_t i = 0; i < saved_.size(); i++) {
+    if (saved_[i].hwmon != hwmon || saved_[i].channel != channel) continue;
+    if (saved_[i].device == device) return &saved_[i];
+    forget(saved_.begin() + static_cast<std::ptrdiff_t>(i));  // another chip has the number now
+    break;
+  }
   const std::string enable = pwmPath(hwmon, channel, true), duty = pwmPath(hwmon, channel, false);
   Saved s;
   s.hwmon = hwmon;
+  s.device = device;
   s.channel = channel;
   s.enable = fs_.readInt(enable);
   s.duty = fs_.readInt(duty);
@@ -225,8 +233,9 @@ void Executor::forget(std::vector<Saved>::iterator it) {
 
 bool Executor::restore(const Saved& s) const {
   const std::string enable = pwmPath(s.hwmon, s.channel, true), duty = pwmPath(s.hwmon, s.channel, false);
-  // The chip is gone (a USB controller unplugged, its driver unloaded).
-  if (!fs_.exists(enable) && !fs_.exists(duty)) return true;
+  // The chip is gone (a USB controller unplugged, its driver unloaded), and
+  // its number may already be another's.
+  if (deviceOf(s.hwmon) != s.device || (!fs_.exists(enable) && !fs_.exists(duty))) return true;
   bool ok = true;
   // Manual mode before: put the duty back first, so the fan never sits at
   // a stale duty once the mode is manual again. Automatic: the mode alone.
