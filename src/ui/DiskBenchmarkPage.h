@@ -57,6 +57,7 @@ class DiskBenchmarkPage : public TabbedPage {
   void loadRuns();
   bool saveRuns(QString* error = nullptr) const;
   const lhw::Drive* drive() const;
+  bool onDrive(const QString& folder, const lhw::Drive& d) const;
   QString driveKey(const lhw::Drive& d) const;  // model and serial: the same drive under another name
   QString writeFolderFor(const lhw::Drive& d) const;
   uint64_t writeBytes() const;

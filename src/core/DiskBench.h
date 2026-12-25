@@ -81,18 +81,40 @@ DiskTarget openDiskForReading(const std::string& path, std::string* error);
 DiskTarget openDiskScratch(const std::string& directory, uint64_t size, std::string* error);
 void closeDiskTarget(DiskTarget& target);
 
+// The pages of a scratch file that the write tests have written: these, and
+// no others, must read back the same. Any thread may mark.
+class DiskPages {
+ public:
+  explicit DiskPages(uint64_t bytes) : count_(static_cast<size_t>(bytes / kDiskPage)), written_(count_) {}
+  void mark(uint64_t offset, uint64_t size);
+  bool has(size_t page) const { return page < count_ && written_[page].load(std::memory_order_relaxed); }
+  size_t size() const { return count_; }
+  bool empty() const;
+
+ private:
+  size_t count_;
+  std::vector<std::atomic<bool>> written_;
+};
+
 // Runs one test against `target` for `seconds` (or until `cancel`).
 // Sequential tests start at `start` and wrap around the span; random ones
-// seed their offsets with it. Writes take their bytes from diskPattern().
+// seed their offsets with it. Writes take their bytes from diskPattern()
+// and are marked in `written` as they succeed.
 DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, double seconds, uint64_t start,
-                       const std::atomic<bool>* cancel = nullptr);
-// Reads [0, bytes) back and checks it against diskPattern(); ok false with
-// the offset in `error` at the first block that differs.
-DiskSample verifyDiskScratch(const DiskTarget& target, uint64_t bytes, const std::atomic<bool>* cancel = nullptr);
+                       const std::atomic<bool>* cancel = nullptr, DiskPages* written = nullptr);
+// Reads the written pages back and checks them against diskPattern(); ok
+// false with the offset in `error` at the first one that differs.
+DiskSample verifyDiskScratch(const DiskTarget& target, const DiskPages& written,
+                             const std::atomic<bool>* cancel = nullptr);
 
 // The mounted file system (index into `filesystems`) holding `path`: the
 // one with the longest mount point that is a prefix of it; -1 if none.
 int filesystemOf(const std::vector<MountedFs>& filesystems, const std::string& path);
+// The same for the folder `path` really is, now: links are followed ("/home"
+// can lead to another drive) and every mount counts, so that a folder on a
+// network share, in memory or on a pool of drives is on none of them. -1
+// too when there is no such folder.
+int filesystemHolding(const SysFs& fs, const std::vector<MountedFs>& filesystems, const std::string& path);
 // Space the scratch file may take: what the user may still write, less a
 // margin (1 GiB or 5 % of the file system, the larger), never more than
 // `wanted`. 0 when it does not fit.
