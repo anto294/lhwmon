@@ -243,6 +243,15 @@ jobs:
               printf '[::1]:9100' > corpus/addr ;;
             fuzz_helper)
               printf 'hello 4\npwm hwmon0 1 200\npwm-mode hwmon0 1 1\npwm-mode hwmon0 2 1\npwm hwmon0 2 50\nrestore hwmon0 1\nrapl\nmsr 0 0x611\nnvme-health nvme0\nata-smart sda\ndisk-read sda seq-read 100 0\nrestore-all\nping\nquit\n' > corpus/session ;;
+            fuzz_binary)
+              zeros() { head -c "$1" /dev/zero; }
+              { printf '\x00\xff\xff\xff\xff\xff\xff\x00'; zeros 118; printf '\x01'; zeros 1; printf '\x02\x03\x20'; zeros 125; } > corpus/edid
+              { printf '\x23\x11\x0c\x02'; zeros 508; } > corpus/ddr4
+              { printf '\x30\x10\x12\x02'; zeros 1020; } > corpus/ddr5
+              { zeros 1; printf '\x38\x01\x64\x0a\x07'; zeros 506; } > corpus/nvme
+              { printf '\x10\x00\x01\x03\x00\x64\x64\x00'; zeros 1016; } > corpus/smart
+              printf '\x05\x0f\x16\x00\x02\x07\x10\x02\x1e\xf4\x00\x00\x0a\x10\x03\x00\x0e\x00\x01\x0a\xff\x03' > corpus/usb
+              printf '\x08\x00\x26\x00\x7c\x15\x00\x00\x14\x00\x38\x81\x10\x00\x01\x80\x08\x00\x26\x00\x3c\x14\x00\x00\x05\x00\x0d\x00\x0b\x00\x00\x00' > corpus/netlink ;;
             fuzz_text)
               printf '\x000-3,8,10-11' > corpus/cpulist
               printf '\x03NAME="Arch Linux"\nID=arch\n' > corpus/osrelease
