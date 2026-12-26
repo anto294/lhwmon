@@ -95,7 +95,8 @@ class FansPage : public TabbedPage {
   void addFans();
   void refresh();
   void loadEditor();
-  void editorChanged();
+  // `source`: it is the temperature to follow that was chosen.
+  void editorChanged(bool source = false);
 
   FanManager* fans_;
   Privileges* privileges_;

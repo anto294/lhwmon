@@ -8,6 +8,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QScrollBar>
+#include <QSpinBox>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTreeWidget>
@@ -16,6 +17,8 @@
 #include "AlertManager.h"
 #include "AlertsPage.h"
 #include "Channels.h"
+#include "Desktop.h"
+#include "DesktopPage.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "SystemProfile.h"
@@ -355,3 +358,22 @@ TEST(alerts_on_a_temperature_in_fahrenheit) {
 }
 
 #include "test_alertmanager.moc"
+
+// The tray shows a sensor of a device that is not plugged in: another choice
+// on that page does not lose it.
+TEST(tray_keeps_a_sensor_that_is_not_there) {
+  Alerts a;
+  a.run(1);
+  QWidget window;
+  DesktopManager desktop(&a.catalog, &a.alerts, &a.logger, QStringLiteral("test"), &window);
+  DesktopSettings s = desktop.settings();
+  s.trayChannel = QStringLiteral("some-chip/temp9");
+  desktop.setSettings(s);
+  DesktopPage page(&a.catalog, &desktop);
+  page.findChild<QSpinBox*>()->setValue(50);
+  CHECK_EQ(desktop.settings().panelOpacity, 50);
+  CHECK(desktop.settings().trayChannel == QStringLiteral("some-chip/temp9"));
+  for (auto* box : page.findChildren<QComboBox*>())
+    if (const int i = box->findData(QStringLiteral("cpu:load")); i > 0) box->setCurrentIndex(i);
+  CHECK(desktop.settings().trayChannel == QStringLiteral("cpu:load"));
+}

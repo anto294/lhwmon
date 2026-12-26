@@ -90,7 +90,17 @@ std::optional<std::vector<std::string>> moved(const std::vector<std::string>& id
   const long to = pos + (step < 0 ? -1 : 1);
   if (to < 0 || to >= static_cast<long>(arranged.size())) return std::nullopt;
   std::swap(arranged[static_cast<size_t>(pos)], arranged[static_cast<size_t>(to)]);
-  return arranged;
+  // What is not plugged in now keeps its place among the others.
+  std::vector<std::string> all;
+  size_t next = 0;
+  for (const auto& known : order) {
+    if (std::find(ids.begin(), ids.end(), known) == ids.end())
+      all.push_back(known);
+    else if (next < arranged.size())
+      all.push_back(arranged[next++]);
+  }
+  all.insert(all.end(), arranged.begin() + static_cast<long>(next), arranged.end());
+  return all;
 }
 
 }  // namespace

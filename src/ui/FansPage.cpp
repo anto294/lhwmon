@@ -606,7 +606,7 @@ QWidget* FansPage::buildTuning() {
   connect(mode_, &QButtonGroup::idClicked, this, [this] { editorChanged(); });
   connect(fixed_, &QSlider::valueChanged, this, [this] { editorChanged(); });
   connect(curve_, &CurveEditor::pointsChanged, this, [this] { editorChanged(); });
-  connect(source_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { editorChanged(); });
+  connect(source_, qOverload<int>(&QComboBox::currentIndexChanged), this, [this] { editorChanged(true); });
   for (auto* s : {hysteresis_, minDuty_, spinUpDuty_, spinUpSeconds_, stepUp_, stepDown_})
     connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), this, [this] { editorChanged(); });
   connect(allowStop_, &QCheckBox::toggled, this, [this] { editorChanged(); });
@@ -694,7 +694,7 @@ void FansPage::showMode(int mode) {
   for (int i = 0; i < modePages_.size(); i++) modePages_[i]->setVisible(i == mode);
 }
 
-void FansPage::editorChanged() {
+void FansPage::editorChanged(bool source) {
   if (loading_) return;
   const int i = channel_->currentIndex();
   if (i < 0 || i >= fans_->channels().size()) return;
@@ -704,7 +704,9 @@ void FansPage::editorChanged() {
   cfg.fixedDuty = fixed_->value();
   fixedLabel_->setText(QStringLiteral("%1 %").arg(fixed_->value()));
   cfg.points = curve_->points();
-  cfg.sourceId = source_->currentData().toString().toStdString();
+  // The device it follows may not be plugged in, and the processor is shown
+  // in its place: it is still followed, once back, unless another is chosen.
+  if (source) cfg.sourceId = source_->currentData().toString().toStdString();
   cfg.hysteresis = lhw::deltaToCelsius(hysteresis_->value(), fmt::temperatureUnit());
   cfg.minDuty = minDuty_->value();
   curve_->setMinDuty(cfg.minDuty);

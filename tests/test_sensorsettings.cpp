@@ -90,6 +90,24 @@ TEST(sensor_settings_move) {
   CHECK((s.sensorIndexes(grown) == std::vector<size_t>{1, 2, 0, 3}));
 }
 
+// A device that is not plugged in while others are moved is back where it was.
+TEST(sensor_order_keeps_the_place_of_what_is_unplugged) {
+  const auto chip = [](const char* id) {
+    Chip c;
+    c.id = id;
+    return c;
+  };
+  SensorSettings s;
+  s.chipOrder = {"usb", "a", "b", "other"};
+  std::vector<Chip> chips{chip("a"), chip("b"), chip("new")};
+  CHECK(s.moveChip(chips, "b", -1));
+  CHECK((s.chipOrder == std::vector<std::string>{"usb", "b", "a", "other", "new"}));
+  CHECK(s.moveChip(chips, "new", -1));
+  CHECK((s.chipOrder == std::vector<std::string>{"usb", "b", "new", "other", "a"}));
+  chips.push_back(chip("usb"));
+  CHECK_EQ(s.chipIndexes(chips).front(), size_t(3));
+}
+
 TEST(sensor_settings_temperature_units) {
   using lhw::TemperatureUnit;
   CHECK_NEAR(lhw::toFahrenheit(0), 32.0, 1e-12);

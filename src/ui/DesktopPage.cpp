@@ -205,7 +205,10 @@ void DesktopPage::save() {
   DesktopSettings s = desktop_->settings();
   s.panelChannels = picker_->chosen();
   s.tray = tray_->isChecked();
-  s.trayChannel = trayChannel_->currentData().toString();
+  // Of a device that is not plugged in: the logo stands there in its place,
+  // and the choice is kept for when it is back.
+  if (s.trayChannel.isEmpty() || trayChannel_->currentIndex() > 0 || trayChannel_->findData(s.trayChannel) >= 0)
+    s.trayChannel = trayChannel_->currentData().toString();
   s.closeToTray = closeToTray_->isChecked();
   s.startInTray = startInTray_->isChecked();
   s.panelOnTop = onTop_->isChecked();
