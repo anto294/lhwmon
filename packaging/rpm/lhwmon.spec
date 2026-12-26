@@ -9,7 +9,7 @@
 %{!?_metainfodir:%global _metainfodir %{_datadir}/metainfo}
 
 Name:           lhwmon
-Version:        0.8.1
+Version:        0.9.0
 Release:        1%{?snapshot:.%{snapshot}}%{?dist}
 Summary:        Hardware monitor: sensors, fans and system information
 
@@ -104,6 +104,9 @@ appstreamcli validate --no-net %{buildroot}%{_metainfodir}/%{app_id}.metainfo.xm
 %{_datadir}/polkit-1/actions/%{app_id}.policy
 
 %changelog
+* Sat Dec 26 2026 anto294 <10341813+anto294@users.noreply.github.com> - 0.9.0-1
+- New upstream release
+
 * Thu Dec 17 2026 anto294 <10341813+anto294@users.noreply.github.com> - 0.8.1-1
 - New upstream release
 
