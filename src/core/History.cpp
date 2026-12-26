@@ -72,6 +72,7 @@ std::vector<Bucket> bucketize(const History& h, size_t channel, double t0, doubl
   std::vector<Bucket> out(n);
   if (n == 0 || !(t1 > t0)) return out;
   const double width = (t1 - t0) / static_cast<double>(n);
+  std::vector<unsigned> count(n, 0);
   for (size_t i = h.lowerBound(t0); i < h.size(); i++) {
     const double t = h.time(i);
     if (t >= t1) break;
@@ -79,11 +80,12 @@ std::vector<Bucket> bucketize(const History& h, size_t channel, double t0, doubl
     if (!std::isfinite(v)) continue;
     const auto col = std::min(n - 1, static_cast<size_t>((t - t0) / width));
     Bucket& b = out[col];
-    if (std::isnan(b.min)) {
-      b.min = b.max = v;
+    if (count[col]++ == 0) {
+      b = {v, v, v};
     } else {
       b.min = std::min(b.min, v);
       b.max = std::max(b.max, v);
+      b.mean += (v - b.mean) / count[col];
     }
   }
   return out;

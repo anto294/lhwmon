@@ -22,6 +22,7 @@
 #include "Remote.h"
 #include "Report.h"
 #include "SingleInstance.h"
+#include "LongHistory.h"
 #include "Storage.h"
 #include "SysFs.h"
 #include "SystemInfo.h"
@@ -29,7 +30,7 @@
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   if (size == 0) return 0;
   const std::string text(reinterpret_cast<const char*>(data) + 1, size - 1);
-  switch (data[0] % 32) {
+  switch (data[0] % 40) {
     case 0:
       (void)lhw::parseCpuList(text);
       break;
@@ -134,6 +135,15 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     case 30:
       (void)lhw::redactIdentifiers(text, "xx:xx:xx:xx:xx:xx");
       break;
+    case 32: {
+      lhw::DigestHistory minutes(2, 100);
+      lhw::parseMinutes(text, {"cpu:load", "mem:used"}, minutes);
+      for (size_t i = 0; i < minutes.size(); i++) {
+        if (i > 0 && !(minutes.time(i - 1) < minutes.time(i))) std::abort();
+        if (const lhw::Digest d = minutes.at(0, i); d.valid() && !(d.min <= d.mean && d.mean <= d.max)) std::abort();
+      }
+      break;
+    }
     default: {
       lhw::ListenAddress address;
       (void)lhw::parseListenAddress(text, address);

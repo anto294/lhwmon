@@ -58,6 +58,15 @@ ChannelCatalog::ChannelCatalog(const SystemProfile& profile, const std::vector<l
   connect(prefs_, &SensorPrefs::changed, this, &ChannelCatalog::refreshNames);
 }
 
+namespace {
+const std::vector<lhw::Chip> kNoChips;
+}
+
+ChannelCatalog::ChannelCatalog(std::vector<Channel> channels, QObject* parent)
+    : QObject(parent), chips_(kNoChips), channels_(std::move(channels)) {
+  values_.assign(channels_.size(), qQNaN());
+}
+
 int ChannelCatalog::indexOf(const QString& id) const {
   for (size_t i = 0; i < channels_.size(); i++) {
     if (channels_[i].id == id) return static_cast<int>(i);

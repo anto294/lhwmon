@@ -1,3 +1,4 @@
+#include <fcntl.h>
 #include <unistd.h>
 
 #include <QApplication>
@@ -15,6 +16,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QTranslator>
+#include <cerrno>
 #include <cmath>
 #include <csignal>
 #include <cstdio>
@@ -56,6 +58,30 @@ bool hasDisplay(int argc, char* argv[]) {
   for (int i = 1; i < argc; i++)
     if (std::strcmp(argv[i], "-platform") == 0 || std::strcmp(argv[i], "--platform") == 0) return true;
   return false;
+}
+
+// Logging out, Ctrl+C: lhwmon closes as from its menu. A second one ends it
+// there and then, in case closing does not come to an end.
+void quitOnSignals() {
+  static int ends[2] = {-1, -1};
+  if (::pipe2(ends, O_CLOEXEC | O_NONBLOCK) != 0) return;
+  auto* notifier = new QSocketNotifier(ends[0], QSocketNotifier::Read, QCoreApplication::instance());
+  QObject::connect(notifier, &QSocketNotifier::activated, notifier, [notifier] {
+    notifier->setEnabled(false);
+    QCoreApplication::exit(0);
+  });
+  struct sigaction action{};
+  action.sa_handler = [](int) {
+    const int before = errno;
+    [[maybe_unused]] const ssize_t n = ::write(ends[1], "", 1);
+    errno = before;
+  };
+  action.sa_flags = SA_RESETHAND | SA_RESTART;
+  for (const int s : {SIGTERM, SIGHUP, SIGINT}) {
+    struct sigaction before{};
+    // Ignored since before the start (nohup): so it stays.
+    if (::sigaction(s, nullptr, &before) == 0 && before.sa_handler != SIG_IGN) ::sigaction(s, &action, nullptr);
+  }
 }
 
 }  // namespace
@@ -394,7 +420,10 @@ int main(int argc, char* argv[]) {
     return runRemoteServer(profile, std::move(sampler), okInterval ? interval : 1000, cli.value(serveOpt),
                            cli.isSet(newTokenOpt));
 
-  auto window = std::make_unique<MainWindow>(std::move(profile), std::move(sampler));
+  const auto history = instance             ? HistoryKeeper::Files::Keep
+                       : cli.isSet(rootOpt) ? HistoryKeeper::Files::None
+                                            : HistoryKeeper::Files::Read;
+  auto window = std::make_unique<MainWindow>(std::move(profile), std::move(sampler), history);
   MainWindow& w = *window;
   if (cli.isSet(modeOpt)) {
     const QString m = cli.value(modeOpt);
@@ -531,6 +560,9 @@ int main(int argc, char* argv[]) {
   } else if (!cli.isSet(rootOpt)) {
     w.startUpdateChecks();
   }
+  // The session is ending: what is still in memory gets written, as when
+  // lhwmon is closed from its menu.
+  if (instance) quitOnSignals();
   const int code = QApplication::exec();
   // Settings' restart and reset: with the window gone, nothing writes its
   // settings back, and the fans are already handed back to the firmware.

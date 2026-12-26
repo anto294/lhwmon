@@ -1,11 +1,13 @@
 #pragma once
 
+#include <QDir>
 #include <QSettings>
 #include <QString>
 #include <QVector>
 #include <functional>
 #include <vector>
 
+#include "AppControl.h"
 #include "Hwmon.h"
 #include "Sampler.h"
 #include "SysFs.h"
@@ -20,8 +22,11 @@ bool waitFor(const std::function<bool()>& done, int timeoutMs = 5000);
 // (not in every package builder): false without one.
 bool haveSessionBus();
 
-// Every test starts without any saved setting.
-inline void clearSettings() { QSettings().clear(); }
+// Every test starts without any saved setting, nor readings of another.
+inline void clearSettings() {
+  QSettings().clear();
+  QDir(app::historyFolder()).removeRecursively();
+}
 
 // A desktop computer: processor temperature, a Super I/O chip with two fan
 // outputs (pwm1 automatic, pwm2 manual) and a second graphics card.

@@ -187,8 +187,21 @@ QString resultsFolder() { return QStandardPaths::writableLocation(QStandardPaths
 
 QString cacheFolder() { return QStandardPaths::writableLocation(QStandardPaths::CacheLocation); }
 
+QString historyFolder() {
+  // Qt has a name for this place only from 6.7 on. An older Flatpak does not
+  // give the sandbox one of its own: there, with the results.
+  QString state = qEnvironmentVariable("XDG_STATE_HOME");
+  if (!QDir::isAbsolutePath(state))
+    state = qEnvironmentVariableIsEmpty("FLATPAK_ID")
+                ? QDir::home().filePath(QStringLiteral(".local/state"))
+                : QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+  return QDir(state).filePath(
+      QStringLiteral("%1/%2/history").arg(QCoreApplication::organizationName(), QCoreApplication::applicationName()));
+}
+
 QStringList resetPaths(const ResetOptions& options) {
   QStringList paths{settingsFile(), cacheFolder()};
+  if (QFileInfo::exists(historyFolder())) paths << historyFolder();
   if (QFileInfo::exists(autostartFile())) paths << autostartFile();
   if (menuEntryEnabled()) paths << menuEntryFile() << menuIconFile();
   if (options.results) paths << resultsFolder();

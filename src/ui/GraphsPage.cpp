@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QDragEnterEvent>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QJsonArray>
@@ -17,9 +18,11 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPointer>
+#include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
+#include <QStackedWidget>
 #include <QStandardPaths>
 #include <QTimer>
 #include <QToolButton>
@@ -29,6 +32,7 @@
 #include <utility>
 
 #include "Format.h"
+#include "HistoryKeeper.h"
 #include "Icons.h"
 #include "Sampler.h"
 #include "SensorPrefs.h"
@@ -37,34 +41,22 @@
 
 namespace {
 
-const char* const kMime = "application/x-lhwmon-channels";
 // One hour of samples at the default interval of one second.
 constexpr size_t kCapacity = 3600;
 constexpr double kMinSpan = 10;
-constexpr int kPlotHeight = 230;
-
-QList<QColor> palette() {
-  const auto& c = theme::colors();
-  return {
-      c.accent, c.blue, c.pink, c.warn, c.violet, c.ok, c.danger, QColor(0x38, 0xbd, 0xf8), QColor(0xfb, 0x92, 0x3c)};
-}
-
-QColor colorAt(size_t i) {
-  const auto p = palette();
-  return p[static_cast<int>(i % static_cast<size_t>(p.size()))];
-}
+constexpr double kWeek = 7 * 24 * 3600;
 
 QString chartTitle(const QString& unit) {
-  if (unit == QLatin1String("temp")) return GraphsPage::tr("Temperatures");
-  if (unit == QLatin1String("%")) return GraphsPage::tr("Load and duty");
-  if (unit == QLatin1String("RPM")) return GraphsPage::tr("Fan speeds");
-  if (unit == QLatin1String("V")) return GraphsPage::tr("Voltages");
-  if (unit == QLatin1String("A")) return GraphsPage::tr("Currents");
-  if (unit == QLatin1String("W")) return GraphsPage::tr("Power");
-  if (unit == QLatin1String("J")) return GraphsPage::tr("Energy");
-  if (unit == QLatin1String("MHz")) return GraphsPage::tr("Clocks");
-  if (unit == QLatin1String("B/s")) return GraphsPage::tr("Network traffic");
-  if (unit == QLatin1String("%RH")) return GraphsPage::tr("Humidity");
+  if (unit == QLatin1String("temp")) return GraphWorkspace::tr("Temperatures");
+  if (unit == QLatin1String("%")) return GraphWorkspace::tr("Load and duty");
+  if (unit == QLatin1String("RPM")) return GraphWorkspace::tr("Fan speeds");
+  if (unit == QLatin1String("V")) return GraphWorkspace::tr("Voltages");
+  if (unit == QLatin1String("A")) return GraphWorkspace::tr("Currents");
+  if (unit == QLatin1String("W")) return GraphWorkspace::tr("Power");
+  if (unit == QLatin1String("J")) return GraphWorkspace::tr("Energy");
+  if (unit == QLatin1String("MHz")) return GraphWorkspace::tr("Clocks");
+  if (unit == QLatin1String("B/s")) return GraphWorkspace::tr("Network traffic");
+  if (unit == QLatin1String("%RH")) return GraphWorkspace::tr("Humidity");
   return unit;
 }
 
@@ -75,7 +67,7 @@ class DropZone : public QFrame {
     setAcceptDrops(true);
     setMinimumHeight(64);
     auto* l = new QVBoxLayout(this);
-    auto* label = new QLabel(GraphsPage::tr("Drop sensors here for a new chart"));
+    auto* label = new QLabel(GraphWorkspace::tr("Drop sensors here for a new chart"));
     label->setAlignment(Qt::AlignCenter);
     label->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().faint.name()));
     l->addWidget(label);
@@ -92,7 +84,7 @@ class DropZone : public QFrame {
     p.drawRoundedRect(QRectF(rect()).adjusted(1, 1, -1, -1), 12, 12);
   }
   void dragEnterEvent(QDragEnterEvent* e) override {
-    if (!e->mimeData()->hasFormat(QString::fromLatin1(kMime))) return;
+    if (!e->mimeData()->hasFormat(QString::fromLatin1(kChannelsMime))) return;
     hover_ = true;
     update();
     e->acceptProposedAction();
@@ -104,7 +96,7 @@ class DropZone : public QFrame {
   void dropEvent(QDropEvent* e) override {
     hover_ = false;
     update();
-    onDrop_(QString::fromUtf8(e->mimeData()->data(QString::fromLatin1(kMime))).split('\n', Qt::SkipEmptyParts));
+    onDrop_(QString::fromUtf8(e->mimeData()->data(QString::fromLatin1(kChannelsMime))).split('\n', Qt::SkipEmptyParts));
     e->acceptProposedAction();
   }
 
@@ -112,6 +104,59 @@ class DropZone : public QFrame {
   std::function<void(const QStringList&)> onDrop_;
   bool hover_ = false;
 };
+
+// The readings on screen: samples as they are; what is shown as minutes, one
+// row for each with the mean, the lowest and the highest.
+std::string chartCsv(const GraphChart& chart, const GraphData& data, const std::vector<Channel>& all) {
+  const double from = data.samplesFrom(), t0 = chart.t0(), t1 = chart.t1();
+  const auto timeText = [](double t) {
+    return QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(std::llround(t * 1000)))
+        .toString(Qt::ISODateWithMs)
+        .toStdString();
+  };
+  const bool digests = data.digests && t0 < from && data.digests->lowerBound(t0) < data.digests->lowerBound(from);
+  // One table for both: three columns for each channel where there are digests.
+  const size_t each = digests ? 3 : 1;
+  std::vector<lhw::CsvColumn> columns;
+  const bool fahrenheit = fmt::temperatureUnit() == lhw::TemperatureUnit::Fahrenheit;
+  for (size_t ch : chart.channels()) {
+    const Channel& g = all[ch];
+    lhw::CsvColumn col;
+    const bool temp = g.unit == QLatin1String("temp");
+    if (temp && fahrenheit) {
+      col.scale = 1.8;
+      col.offset = 32;
+    }
+    col.decimals = std::max(g.decimals, 1);
+    const QString name = QStringLiteral("%1 · %2").arg(g.group, g.name),
+                  unit = temp ? fmt::temperatureSymbol() : g.unit;
+    const QString names[] = {name, GraphWorkspace::tr("%1, lowest").arg(name),
+                             GraphWorkspace::tr("%1, highest").arg(name)};
+    for (size_t k = 0; k < each; k++) {
+      col.channel = columns.size();
+      col.header = QStringLiteral("%1 [%2]").arg(names[k], unit).toStdString();
+      columns.push_back(col);
+    }
+  }
+  const size_t a = data.digests ? data.digests->lowerBound(t0) : 0, b = digests ? data.digests->lowerBound(from) : a;
+  const size_t c = data.samples ? data.samples->lowerBound(t0) : 0, d = data.samples ? data.samples->size() : c;
+  lhw::History rows(columns.size(), (b - a) + (d - c));
+  std::vector<double> values;
+  for (size_t i = a; i < b && data.digests->time(i) <= t1; i++) {
+    values.clear();
+    for (size_t ch : chart.channels()) {
+      const lhw::Digest x = data.digests->at(ch, i);
+      values.insert(values.end(), {x.mean, x.min, x.max});
+    }
+    rows.push(data.digests->time(i), values);
+  }
+  for (size_t i = c; i < d && data.samples->time(i) <= t1; i++) {
+    values.clear();
+    for (size_t ch : chart.channels()) values.insert(values.end(), each, data.samples->value(ch, i));
+    rows.push(data.samples->time(i), values);
+  }
+  return lhw::historyCsv(rows, columns, t0, t1, timeText);
+}
 
 QToolButton* flatButton(const QString& text, const QString& tip) {
   auto* b = new QToolButton;
@@ -124,334 +169,9 @@ QToolButton* flatButton(const QString& text, const QString& tip) {
 
 }  // namespace
 
-// ---- GraphChart -------------------------------------------------------------
-
-GraphChart::GraphChart(const lhw::History* history, const std::vector<Channel>* channels, const TimeView* view,
-                       QWidget* parent)
-    : QWidget(parent), history_(history), all_(channels), view_(view) {
-  setAcceptDrops(true);
-  setMouseTracking(true);
-  setMinimumHeight(kPlotHeight);
-  setCursor(Qt::CrossCursor);
-}
-
-void GraphChart::setChannels(const std::vector<size_t>& channels) {
-  channels_ = channels;
-  layoutLegend();
-  update();
-}
-
-QString GraphChart::unit() const { return channels_.empty() ? QString() : (*all_)[channels_.front()].unit; }
-
-double GraphChart::t1() const {
-  if (!view_->live) return view_->end;
-  return history_->empty() ? 0 : history_->time(history_->size() - 1);
-}
-
-double GraphChart::toDisplay(double v) const { return unit() == QLatin1String("temp") ? fmt::temperatureValue(v) : v; }
-
-QRectF GraphChart::plotRect() const {
-  return QRectF(56, legendHeight_ + 8, width() - 56 - 12, height() - legendHeight_ - 8 - 24);
-}
-
-void GraphChart::layoutLegend() {
-  legend_.clear();
-  const QFontMetrics fm(font());
-  const double maxW = width() - 16;
-  double x = 8, y = 4;
-  const double h = fm.height() + 8;
-  for (size_t ch : channels_) {
-    const Channel& g = (*all_)[ch];
-    // Room for "● group · name  000.0 unit  ×".
-    const QString text = QStringLiteral("%1 · %2").arg(g.group, g.name);
-    const double w = std::min(
-        maxW, 14.0 + fm.horizontalAdvance(text) + 10 + fm.horizontalAdvance(QStringLiteral("0000.00 MiB/s")) + 22);
-    if (x + w > maxW + 8 && x > 8) {
-      x = 8;
-      y += h + 4;
-    }
-    LegendItem item;
-    item.rect = QRectF(x, y, w, h);
-    item.close = QRectF(x + w - 20, y + (h - 14) / 2, 14, 14);
-    legend_.push_back(item);
-    x += w + 6;
-  }
-  legendHeight_ = channels_.empty() ? 0 : static_cast<int>(y + h + 4);
-  setFixedHeight(legendHeight_ + kPlotHeight);
-}
-
-void GraphChart::resizeEvent(QResizeEvent*) { layoutLegend(); }
-
-QString GraphChart::axisText(double v, double step) const {
-  const QString u = unit();
-  if (u == QLatin1String("B/s")) return fmt::bytes(static_cast<quint64>(std::max(0.0, v)), 0) + QStringLiteral("/s");
-  int decimals = 0;
-  for (double s = step; s < 1 - 1e-9 && decimals < 4; s *= 10) decimals++;
-  return fmt::number(v, decimals);
-}
-
-void GraphChart::paintEvent(QPaintEvent*) {
-  const auto& c = theme::colors();
-  QPainter p(this);
-  p.setRenderHint(QPainter::Antialiasing);
-  const QRectF plot = plotRect();
-  const double t1 = this->t1(), t0 = t1 - view_->span;
-  const bool hovering = hoverX_ >= plot.left() && hoverX_ <= plot.right();
-  const double hoverT = t0 + (hoverX_ - plot.left()) / plot.width() * view_->span;
-  const size_t hoverIndex = hovering ? history_->nearest(hoverT) : history_->size();
-  const bool hoverValid = hoverIndex < history_->size() &&
-                          std::abs(history_->time(hoverIndex) - hoverT) < std::max(2.0, view_->span / plot.width() * 8);
-
-  // Legend: colour, name, value at the cursor (or the latest one).
-  const QFontMetrics fm(font());
-  for (int i = 0; i < legend_.size() && i < static_cast<int>(channels_.size()); i++) {
-    const Channel& g = (*all_)[channels_[static_cast<size_t>(i)]];
-    const LegendItem& item = legend_[i];
-    p.setPen(Qt::NoPen);
-    p.setBrush(i == hoverLegend_ ? c.cardHover : c.surface);
-    p.drawRoundedRect(item.rect, 8, 8);
-    const QColor color = colorAt(static_cast<size_t>(i));
-    p.setBrush(color);
-    p.drawEllipse(QPointF(item.rect.left() + 10, item.rect.center().y()), 4, 4);
-    const size_t at = hoverValid ? hoverIndex : (history_->empty() ? 0 : history_->size() - 1);
-    const QString value = channelValueText(g, history_->value(channels_[static_cast<size_t>(i)], at));
-    const double valueW = fm.horizontalAdvance(value);
-    const QRectF textRect = item.rect.adjusted(20, 0, -(valueW + 30), 0);
-    p.setPen(c.text);
-    p.drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft,
-               fm.elidedText(QStringLiteral("%1 · %2").arg(g.group, g.name), Qt::ElideMiddle,
-                             static_cast<int>(textRect.width())));
-    p.setPen(color);
-    p.drawText(QRectF(item.rect.right() - valueW - 26, item.rect.top(), valueW, item.rect.height()),
-               Qt::AlignVCenter | Qt::AlignRight, value);
-    if (i == hoverLegend_) {
-      p.setPen(QPen(c.muted, 1.5));
-      const QRectF x = item.close.adjusted(3.5, 3.5, -3.5, -3.5);
-      p.drawLine(x.topLeft(), x.bottomRight());
-      p.drawLine(x.topRight(), x.bottomLeft());
-    }
-  }
-
-  // Value scale over what is visible.
-  double lo = 0, hi = 0;
-  bool any = false;
-  for (size_t ch : channels_) {
-    double a = 0, b = 0;
-    if (!lhw::rangeOf(*history_, ch, t0, t1, a, b)) continue;
-    a = toDisplay(a);
-    b = toDisplay(b);
-    lo = any ? std::min(lo, a) : a;
-    hi = any ? std::max(hi, b) : b;
-    any = true;
-  }
-  const QString u = unit();
-  const bool zeroBased = !channels_.empty() && (*all_)[channels_.front()].zeroBased;
-  if (u == QLatin1String("%")) {
-    lo = 0;
-    hi = std::max(100.0, any ? hi : 100.0);
-  } else if (any) {
-    if (zeroBased) lo = std::min(0.0, lo);
-    double minSpan = u == QLatin1String("temp") ? 4 : std::max(1e-3, std::abs(hi) * 0.05);
-    if (u == QLatin1String("RPM")) minSpan = 200;
-    if (hi - lo < minSpan) {
-      const double mid = (hi + lo) / 2;
-      lo = zeroBased ? std::max(0.0, mid - minSpan / 2) : mid - minSpan / 2;
-      hi = lo + minSpan;
-    }
-    const double pad = (hi - lo) * 0.08;
-    hi += pad;
-    if (!(zeroBased && lo == 0)) lo -= pad;
-  } else {
-    lo = 0;
-    hi = 1;
-  }
-  const auto ticks = lhw::niceTicks(lo, hi, 5);
-  const double step = ticks.size() >= 2 ? ticks[1] - ticks[0] : hi - lo;
-  auto yOf = [&](double v) { return plot.bottom() - (v - lo) / (hi - lo) * plot.height(); };
-  auto xOf = [&](double t) { return plot.left() + (t - t0) / view_->span * plot.width(); };
-
-  p.setPen(Qt::NoPen);
-  p.setBrush(dropping_ ? QColor(c.accent.red(), c.accent.green(), c.accent.blue(), 18) : QColor(Qt::transparent));
-  p.drawRoundedRect(plot.adjusted(-4, -4, 4, 4), 8, 8);
-  QFont small = font();
-  small.setPointSizeF(small.pointSizeF() * 0.85);
-  p.setFont(small);
-  for (double t : ticks) {
-    const double y = yOf(t);
-    p.setPen(QPen(c.grid, 1));
-    p.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y));
-    p.setPen(c.faint);
-    p.drawText(QRectF(0, y - 8, plot.left() - 8, 16), Qt::AlignRight | Qt::AlignVCenter, axisText(t, step));
-  }
-  // Time marks at round clock times.
-  static const double kSteps[] = {5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600};
-  double tstep = 3600;
-  for (double s : kSteps) {
-    if (view_->span / s <= 6) {
-      tstep = s;
-      break;
-    }
-  }
-  const QString timeFormat = tstep < 60 ? QStringLiteral("HH:mm:ss") : QStringLiteral("HH:mm");
-  for (double t = std::ceil(t0 / tstep) * tstep; t <= t1; t += tstep) {
-    const double x = xOf(t);
-    p.setPen(QPen(c.grid, 1));
-    p.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()));
-    p.setPen(c.faint);
-    p.drawText(QRectF(x - 40, plot.bottom() + 4, 80, 16), Qt::AlignCenter,
-               QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(t * 1000)).toString(timeFormat));
-  }
-
-  if (channels_.empty()) {
-    p.setFont(font());
-    p.setPen(c.faint);
-    p.drawText(plot, Qt::AlignCenter, tr("Drag sensors from the list onto this chart"));
-    return;
-  }
-
-  // Lines: per pixel column the min and max of its samples, so spikes
-  // survive however long the span; gaps longer than a few samples break it.
-  const auto columns = static_cast<size_t>(std::max(1.0, plot.width()));
-  const double secondsPerColumn = view_->span / static_cast<double>(columns);
-  const size_t n = history_->size();
-  const double interval = n >= 2 ? (history_->time(n - 1) - history_->time(0)) / static_cast<double>(n - 1) : 1.0;
-  const auto maxGap = static_cast<size_t>(std::ceil(std::max(interval, 0.001) * 3.5 / secondsPerColumn)) + 1;
-  p.save();
-  p.setClipRect(plot.adjusted(-2, -2, 2, 2));
-  for (size_t i = 0; i < channels_.size(); i++) {
-    const auto buckets = lhw::bucketize(*history_, channels_[i], t0, t1, columns);
-    QPainterPath path;
-    size_t lastCol = 0;
-    bool open = false;
-    for (size_t col = 0; col < buckets.size(); col++) {
-      const auto& b = buckets[col];
-      if (std::isnan(b.min)) continue;
-      const double x = plot.left() + (static_cast<double>(col) + 0.5) * plot.width() / static_cast<double>(columns);
-      const double yMin = yOf(toDisplay(b.min)), yMax = yOf(toDisplay(b.max));
-      if (!open || col - lastCol > maxGap) {
-        path.moveTo(x, yMin);
-      } else {
-        path.lineTo(x, yMin);
-      }
-      if (std::abs(yMax - yMin) > 0.5) path.lineTo(x, yMax);
-      lastCol = col;
-      open = true;
-    }
-    p.setPen(QPen(colorAt(i), 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.setBrush(Qt::NoBrush);
-    p.drawPath(path);
-  }
-  p.restore();
-
-  // Cursor: a line and the value of each channel at that time.
-  if (hovering && hoverValid && !dragging_) {
-    const double t = history_->time(hoverIndex);
-    const double x = xOf(t);
-    p.setPen(QPen(c.muted, 1, Qt::DashLine));
-    p.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()));
-    for (size_t i = 0; i < channels_.size(); i++) {
-      const double v = history_->value(channels_[i], hoverIndex);
-      if (!std::isfinite(v)) continue;
-      p.setPen(QPen(c.window, 1.5));
-      p.setBrush(colorAt(i));
-      p.drawEllipse(QPointF(x, yOf(toDisplay(v))), 3.5, 3.5);
-    }
-    const QString when =
-        QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(t * 1000)).toString(QStringLiteral("HH:mm:ss"));
-    p.setFont(small);
-    const double w = QFontMetrics(small).horizontalAdvance(when) + 14;
-    const QRectF box(std::clamp(x - w / 2, plot.left(), plot.right() - w), plot.bottom() + 2, w, 20);
-    p.setPen(Qt::NoPen);
-    p.setBrush(c.cardHover);
-    p.drawRoundedRect(box, 6, 6);
-    p.setPen(c.text);
-    p.drawText(box, Qt::AlignCenter, when);
-  }
-}
-
-void GraphChart::mousePressEvent(QMouseEvent* e) {
-  for (int i = 0; i < legend_.size(); i++) {
-    if (legend_[i].close.contains(e->position()) && i < static_cast<int>(channels_.size())) {
-      emit removeRequested(channels_[static_cast<size_t>(i)]);
-      return;
-    }
-  }
-  if (e->button() == Qt::LeftButton && plotRect().contains(e->position())) {
-    dragging_ = true;
-    dragX_ = e->position().x();
-    setCursor(Qt::ClosedHandCursor);
-  }
-}
-
-void GraphChart::mouseMoveEvent(QMouseEvent* e) {
-  const QPointF pos = e->position();
-  if (dragging_) {
-    const double dx = pos.x() - dragX_;
-    dragX_ = pos.x();
-    if (dx != 0) emit panRequested(-dx / plotRect().width() * view_->span);
-  }
-  hoverX_ = pos.x();
-  int over = -1;
-  for (int i = 0; i < legend_.size(); i++) {
-    if (legend_[i].rect.contains(pos)) over = i;
-  }
-  if (over != hoverLegend_) {
-    hoverLegend_ = over;
-    setToolTip(over >= 0 ? tr("Click × to take it off the chart") : QString());
-  }
-  if (!dragging_) setCursor(over >= 0 ? Qt::PointingHandCursor : Qt::CrossCursor);
-  update();
-}
-
-void GraphChart::mouseReleaseEvent(QMouseEvent*) {
-  dragging_ = false;
-  setCursor(Qt::CrossCursor);
-}
-
-void GraphChart::mouseDoubleClickEvent(QMouseEvent* e) {
-  if (plotRect().contains(e->position())) emit liveRequested();
-}
-
-void GraphChart::leaveEvent(QEvent*) {
-  hoverX_ = -1;
-  hoverLegend_ = -1;
-  update();
-}
-
-void GraphChart::wheelEvent(QWheelEvent* e) {
-  const QRectF plot = plotRect();
-  if (!plot.contains(e->position()) || e->angleDelta().y() == 0) {
-    e->ignore();  // let the page scroll
-    return;
-  }
-  const double anchor = t0() + (e->position().x() - plot.left()) / plot.width() * view_->span;
-  emit zoomRequested(e->angleDelta().y() > 0 ? 0.8 : 1.25, anchor);
-  e->accept();
-}
-
-void GraphChart::dragEnterEvent(QDragEnterEvent* e) {
-  if (!e->mimeData()->hasFormat(QString::fromLatin1(kMime))) return;
-  dropping_ = true;
-  update();
-  e->acceptProposedAction();
-}
-
-void GraphChart::dragLeaveEvent(QDragLeaveEvent*) {
-  dropping_ = false;
-  update();
-}
-
-void GraphChart::dropEvent(QDropEvent* e) {
-  dropping_ = false;
-  update();
-  emit channelsDropped(
-      QString::fromUtf8(e->mimeData()->data(QString::fromLatin1(kMime))).split('\n', Qt::SkipEmptyParts));
-  e->acceptProposedAction();
-}
-
 // ---- ChannelList ------------------------------------------------------------
 
-QStringList ChannelList::mimeTypes() const { return {QString::fromLatin1(kMime)}; }
+QStringList ChannelList::mimeTypes() const { return {QString::fromLatin1(kChannelsMime)}; }
 
 QMimeData* ChannelList::mimeData(const QList<QTreeWidgetItem*>& items) const {
   QStringList ids;
@@ -461,21 +181,48 @@ QMimeData* ChannelList::mimeData(const QList<QTreeWidgetItem*>& items) const {
   }
   if (ids.isEmpty()) return nullptr;
   auto* data = new QMimeData;
-  data->setData(QString::fromLatin1(kMime), ids.join('\n').toUtf8());
+  data->setData(QString::fromLatin1(kChannelsMime), ids.join('\n').toUtf8());
   return data;
 }
 
-// ---- GraphsPage -------------------------------------------------------------
+// ---- GraphWorkspace ---------------------------------------------------------
 
-GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString machineKey, QWidget* parent)
+GraphWorkspace::GraphWorkspace(ChannelCatalog* catalog, SensorPrefs* prefs, QString machineKey, HistoryKeeper* keeper,
+                               QWidget* parent)
     : QWidget(parent),
       catalog_(catalog),
       channels_(catalog->channels()),
       prefs_(prefs),
-      machineKey_(std::move(machineKey)) {
-  const auto& c = theme::colors();
+      machineKey_(std::move(machineKey)),
+      keeper_(keeper) {
   history_ = std::make_unique<lhw::History>(channels_.size(), kCapacity);
+  data_.samples = history_.get();
+  if (keeper_) {
+    data_.digests = &keeper_->digests();
+    connect(keeper_, &HistoryKeeper::loaded, this, &GraphWorkspace::refreshCharts);
+  }
+  build();
+}
 
+GraphWorkspace::GraphWorkspace(std::unique_ptr<Recording> recording, SensorPrefs* prefs, QWidget* parent)
+    : QWidget(parent),
+      recording_(std::move(recording)),
+      recorded_(std::make_unique<ChannelCatalog>(std::move(recording_->channels))),
+      catalog_(recorded_.get()),
+      channels_(catalog_->channels()),
+      prefs_(prefs) {
+  data_.digests = &recording_->rows;
+  data_.marks = recording_->marks;
+  view_.live = false;
+  view_.span = std::max(kMinSpan, recording_->end - recording_->start);
+  view_.end = recording_->start + view_.span;
+  build();
+}
+
+GraphWorkspace::~GraphWorkspace() = default;
+
+void GraphWorkspace::build() {
+  const auto& c = theme::colors();
   auto* h = new QHBoxLayout(this);
   h->setContentsMargins(0, 0, 0, 0);
   h->setSpacing(16);
@@ -506,6 +253,13 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
   hint->setWordWrap(true);
   hint->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
   sv->addWidget(hint);
+  if (!recording_) {
+    auto* open = new QPushButton(tr("Open a recording…"));
+    open->setToolTip(tr("Show what was recorded on the Logging page, or a chart saved as CSV"));
+    open->setCursor(Qt::PointingHandCursor);
+    connect(open, &QPushButton::clicked, this, &GraphWorkspace::recordingWanted);
+    sv->addWidget(open);
+  }
   h->addWidget(side);
 
   // Charts.
@@ -514,21 +268,28 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
   auto* bar = new FlowLayout;
   spans_ = new QButtonGroup(this);
   spans_->setExclusive(false);
-  const std::pair<int, QString> spans[] = {
-      {60, tr("1 min")}, {300, tr("5 min")}, {900, tr("15 min")}, {1800, tr("30 min")}, {3600, tr("1 hour")}};
+  std::vector<std::pair<int, QString>> spans;
+  if (!recording_) spans = {{60, tr("1 min")}, {300, tr("5 min")}, {900, tr("15 min")}, {3600, tr("1 hour")}};
+  if (keeper_) {
+    spans.insert(spans.end(), {{6 * 3600, tr("6 hours")}, {24 * 3600, tr("1 day")}, {7 * 24 * 3600, tr("1 week")}});
+  }
   for (const auto& [seconds, text] : spans) {
     auto* b = flatButton(text, tr("Show the last %1").arg(text));
     b->setCheckable(true);
     spans_->addButton(b, seconds);
     bar->addWidget(b);
   }
-  live_ = flatButton(tr("Live"), tr("Follow the newest readings (double-click a chart)"));
+  live_ = recording_ ? flatButton(tr("All of it"), tr("Show the whole recording (double-click a chart)"))
+                     : flatButton(tr("Live"), tr("Follow the newest readings (double-click a chart)"));
   live_->setCheckable(true);
   bar->addWidget(live_);
   bar->addSpring();
   range_ = new QLabel;
   range_->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
-  range_->setToolTip(tr("Wheel over a chart to zoom, drag to move back in time, double-click to follow live again"));
+  range_->setToolTip(recording_
+                         ? tr("Wheel over a chart to zoom, drag to move in time, double-click to see all of it again")
+                         : tr("Wheel over a chart to zoom, drag to move back in time, double-click to follow live "
+                              "again"));
   bar->addWidget(range_);
   right->addLayout(bar);
 
@@ -558,11 +319,11 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
     fillList();
     for (auto& box : charts_) box.chart->setChannels(box.chart->channels());
   });
-  connect(catalog_, &ChannelCatalog::appeared, this, &GraphsPage::fillList);
-  connect(catalog_, &ChannelCatalog::grew, this, &GraphsPage::channelsAdded);
+  connect(catalog_, &ChannelCatalog::appeared, this, &GraphWorkspace::fillList);
+  connect(catalog_, &ChannelCatalog::grew, this, &GraphWorkspace::channelsAdded);
   connect(prefs_, &SensorPrefs::temperatureUnitChanged, this, [this] {
     updateTitles();
-    for (auto& box : charts_) box.chart->update();
+    refreshCharts();
   });
 
   load();
@@ -570,7 +331,12 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
   viewChanged();
 }
 
-void GraphsPage::fillList() {
+void GraphWorkspace::showEvent(QShowEvent* e) {
+  QWidget::showEvent(e);
+  viewChanged();  // from now on there is somebody who wants to see older readings
+}
+
+void GraphWorkspace::fillList() {
   const auto& c = theme::colors();
   const QString text = filter_->text().trimmed();
   list_->clear();
@@ -605,7 +371,7 @@ void GraphsPage::fillList() {
   list_->expandAll();
 }
 
-void GraphsPage::addChart(const std::vector<size_t>& channels) {
+void GraphWorkspace::addChart(const std::vector<size_t>& channels) {
   const auto& c = theme::colors();
   auto* card = new Card;
   auto* v = new QVBoxLayout(card);
@@ -628,16 +394,16 @@ void GraphsPage::addChart(const std::vector<size_t>& channels) {
   head->addWidget(csv);
   head->addWidget(close);
   v->addLayout(head);
-  auto* chart = new GraphChart(history_.get(), &channels_, &view_);
+  auto* chart = new GraphChart(&data_, &channels_, &view_);
   v->addWidget(chart);
   chart->setChannels(channels);
   title->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
   chartColumn_->insertWidget(chartColumn_->indexOf(dropZone_), card);
   charts_.push_back({card, chart, title, {}});
 
-  connect(chart, &GraphChart::zoomRequested, this, &GraphsPage::zoom);
-  connect(chart, &GraphChart::panRequested, this, &GraphsPage::pan);
-  connect(chart, &GraphChart::liveRequested, this, &GraphsPage::goLive);
+  connect(chart, &GraphChart::zoomRequested, this, &GraphWorkspace::zoom);
+  connect(chart, &GraphChart::panRequested, this, &GraphWorkspace::pan);
+  connect(chart, &GraphChart::liveRequested, this, &GraphWorkspace::goLive);
   connect(chart, &GraphChart::channelsDropped, this,
           [this, chart](const QStringList& ids) { place(ids, chart, false); });
   connect(chart, &GraphChart::removeRequested, this, [this, chart](size_t channel) {
@@ -660,7 +426,7 @@ void GraphsPage::addChart(const std::vector<size_t>& channels) {
   updateTitles();
 }
 
-void GraphsPage::removeChart(GraphChart* chart) {
+void GraphWorkspace::removeChart(GraphChart* chart) {
   for (auto it = charts_.begin(); it != charts_.end(); ++it) {
     if (it->chart != chart) continue;
     it->card->deleteLater();
@@ -671,7 +437,7 @@ void GraphsPage::removeChart(GraphChart* chart) {
   save();
 }
 
-void GraphsPage::place(const QStringList& ids, GraphChart* target, bool newChart) {
+void GraphWorkspace::place(const QStringList& ids, GraphChart* target, bool newChart) {
   GraphChart* last = nullptr;
   if (newChart) {
     // One new chart per unit, in the order the channels came.
@@ -724,7 +490,7 @@ void GraphsPage::place(const QStringList& ids, GraphChart* target, bool newChart
   }
 }
 
-void GraphsPage::updateTitles() {
+void GraphWorkspace::updateTitles() {
   for (const auto& box : charts_) {
     const QString unit = box.chart->unit();
     const QString symbol = unit == QLatin1String("temp") ? fmt::temperatureSymbol() : unit;
@@ -735,74 +501,89 @@ void GraphsPage::updateTitles() {
   dropZone_->setMinimumHeight(charts_.empty() ? 160 : 64);
 }
 
-void GraphsPage::setSpan(double seconds) {
+void GraphWorkspace::setSpan(double seconds) {
   view_.span = seconds;
   view_.live = true;
   viewChanged();
   save();
 }
 
-void GraphsPage::zoom(double factor, double anchor) {
+double GraphWorkspace::oldest() const {
+  if (recording_) return recording_->start;
+  double from = data_.oldest();
+  if (keeper_) from = std::fmin(from, keeper_->oldestFile());
+  return std::isfinite(from) ? from : latest_;
+}
+
+double GraphWorkspace::newest() const { return recording_ ? recording_->end : latest_; }
+
+void GraphWorkspace::zoom(double factor, double anchor) {
   const double t1 = view_.live ? latest_ : view_.end;
   const double t0 = t1 - view_.span;
-  const double maxSpan = std::max(3600.0, kMinSpan);
-  const double span = std::clamp(view_.span * factor, kMinSpan, maxSpan);
+  const double longest = recording_ ? std::max(kMinSpan, recording_->end - recording_->start) : keeper_ ? kWeek : 3600;
+  const double span = std::clamp(view_.span * factor, kMinSpan, longest);
   const double ratio = view_.span > 0 ? (anchor - t0) / view_.span : 1;
-  const double oldest = history_->empty() ? latest_ : history_->time(0);
-  // Never a view that ends before the oldest sample.
-  const double end = std::max(anchor + (1 - ratio) * span, oldest + std::min(span, kMinSpan));
+  // Never a view that ends before the oldest reading.
+  const double end = std::max(anchor + (1 - ratio) * span, oldest() + std::min(span, kMinSpan));
   view_.span = span;
-  if (end >= latest_ - 0.5) {
-    view_.live = true;
-  } else {
-    view_.live = false;
-    view_.end = end;
-  }
+  view_.live = !recording_ && end >= latest_ - 0.5;
+  view_.end = std::min(end, newest());
+  if (recording_) view_.end = std::max(view_.end, recording_->start + span);
   viewChanged();
 }
 
-void GraphsPage::pan(double seconds) {
+void GraphWorkspace::pan(double seconds) {
   const double end = (view_.live ? latest_ : view_.end) + seconds;
-  const double oldest = history_->empty() ? latest_ : history_->time(0);
-  if (end >= latest_) {
-    view_.live = true;
+  view_.live = !recording_ && end >= latest_;
+  // A recording fills the charts; of the live readings, the oldest may be at
+  // their right end.
+  const double first = recording_ ? recording_->start + view_.span : oldest() + std::min(view_.span, kMinSpan);
+  view_.end = std::min(std::max(end, first), std::max(newest(), first));
+  viewChanged();
+}
+
+void GraphWorkspace::goLive() {
+  if (recording_) {
+    view_.span = std::max(kMinSpan, recording_->end - recording_->start);
+    view_.end = recording_->start + view_.span;
   } else {
-    view_.live = false;
-    view_.end = std::max(end, oldest + std::min(view_.span, 10.0));
+    view_.live = true;
   }
   viewChanged();
 }
 
-void GraphsPage::goLive() {
-  view_.live = true;
-  viewChanged();
-}
-
-void GraphsPage::viewChanged() {
+void GraphWorkspace::viewChanged() {
   for (auto* b : spans_->buttons()) b->setChecked(view_.live && std::abs(spans_->id(b) - view_.span) < 0.5);
-  live_->setChecked(view_.live);
+  const bool all = recording_ && view_.span >= recording_->end - recording_->start;
+  live_->setChecked(recording_ ? all : view_.live);
   const auto span = static_cast<qint64>(std::llround(view_.span));
-  QString text = span < 60        ? tr("%1 s").arg(span)
-                 : span % 60 == 0 ? tr("%1 min").arg(span / 60)
-                                  : fmt::duration(view_.span);
-  if (!view_.live) {
-    text = tr("%1 ending at %2")
-               .arg(text, QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(view_.end * 1000))
-                              .toString(QStringLiteral("HH:mm:ss")));
+  const QString text = span < 60                       ? tr("%1 s").arg(span)
+                       : span % 60 == 0 && span < 7200 ? tr("%1 min").arg(span / 60)
+                                                       : fmt::duration(view_.span);
+  range_->setText(view_.live ? QString() : tr("%1 ending at %2").arg(text, momentText(view_.end, view_.span <= 3600)));
+  if (keeper_ && isVisible()) {
+    const double from = (view_.live ? latest_ : view_.end) - view_.span;
+    if (latest_ > 0 && from < data_.samplesFrom()) keeper_->need(from);
   }
-  range_->setText(view_.live ? QString() : text);
-  for (const auto& box : charts_) box.chart->update();
+  refreshCharts();
 }
 
-void GraphsPage::onSnapshot() {
+void GraphWorkspace::refreshCharts() {
+  for (const auto& box : charts_) box.chart->refresh();
+}
+
+void GraphWorkspace::onSnapshot() {
+  const bool first = latest_ == 0;
   latest_ = catalog_->time();
   history_->push(latest_, catalog_->values());
-  if (isVisible()) {
-    for (const auto& box : charts_) box.chart->update();
-  }
+  if (!isVisible()) return;
+  if (first)
+    viewChanged();
+  else
+    refreshCharts();
 }
 
-QList<QStringList> GraphsPage::layout() const {
+QList<QStringList> GraphWorkspace::layout() const {
   QList<QStringList> out;
   for (const auto& box : charts_) {
     QStringList ids;
@@ -813,7 +594,7 @@ QList<QStringList> GraphsPage::layout() const {
   return out;
 }
 
-void GraphsPage::restore(const QStringList& ids) {
+void GraphWorkspace::restore(const QStringList& ids) {
   std::vector<size_t> list;
   QStringList missing;
   for (const QString& id : ids) {
@@ -830,7 +611,7 @@ void GraphsPage::restore(const QStringList& ids) {
   }
 }
 
-void GraphsPage::channelsAdded() {
+void GraphWorkspace::channelsAdded() {
   history_->grow(channels_.size());
   for (ChartBox& box : charts_) {
     auto list = box.chart->channels();
@@ -846,9 +627,10 @@ void GraphsPage::channelsAdded() {
     box.chart->setChannels(list);
   }
   for (const QStringList& ids : std::exchange(waiting_, {})) restore(ids);
+  viewChanged();
 }
 
-void GraphsPage::exportPng(const ChartBox& box) {
+void GraphWorkspace::exportPng(const ChartBox& box) {
   const QString dir = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
   const QString name =
       QStringLiteral("lhwmon-%1-%2.png")
@@ -861,44 +643,39 @@ void GraphsPage::exportPng(const ChartBox& box) {
     QMessageBox::warning(this, tr("Save chart as image"), tr("Could not save %1.").arg(file));
 }
 
-void GraphsPage::exportCsv(const ChartBox& box) {
+void GraphWorkspace::exportCsv(const ChartBox& box) {
   const QString dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
   const QString name =
       QStringLiteral("lhwmon-%1.csv").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
   const QString file =
       QFileDialog::getSaveFileName(this, tr("Save samples as CSV"), QDir(dir).filePath(name), tr("CSV file (*.csv)"));
   if (file.isEmpty()) return;
-  std::vector<lhw::CsvColumn> columns;
-  const bool fahrenheit = fmt::temperatureUnit() == lhw::TemperatureUnit::Fahrenheit;
-  for (size_t ch : box.chart->channels()) {
-    const Channel& g = channels_[ch];
-    lhw::CsvColumn col;
-    col.channel = ch;
-    const bool temp = g.unit == QLatin1String("temp");
-    const QString unit = temp ? fmt::temperatureSymbol() : g.unit;
-    col.header = QStringLiteral("%1 · %2 [%3]").arg(g.group, g.name, unit).toStdString();
-    if (temp && fahrenheit) {
-      col.scale = 1.8;
-      col.offset = 32;
-    }
-    col.decimals = std::max(g.decimals, 1);
-    columns.push_back(col);
-  }
-  const std::string csv = lhw::historyCsv(*history_, columns, box.chart->t0(), box.chart->t1(), [](double t) {
-    return QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(std::llround(t * 1000)))
-        .toString(Qt::ISODateWithMs)
-        .toStdString();
-  });
+  const std::string csv = chartCsv(*box.chart, data_, channels_);
   QSaveFile out(file);
   const auto size = static_cast<qint64>(csv.size());
   if (!out.open(QIODevice::WriteOnly) || out.write(csv.data(), size) != size || !out.commit())
     QMessageBox::warning(this, tr("Save samples as CSV"), tr("Could not save %1: %2").arg(file, out.errorString()));
 }
 
-void GraphsPage::load() {
+void GraphWorkspace::load() {
+  if (recording_) {
+    // A chart per unit, with no more lines than can be told apart.
+    std::vector<std::vector<size_t>> groups;
+    for (size_t ch = 0; ch < channels_.size(); ch++) {
+      if (!channels_[ch].seen) continue;
+      auto it = std::find_if(groups.begin(), groups.end(),
+                             [&](const auto& g) { return channels_[g.front()].unit == channels_[ch].unit; });
+      if (it == groups.end())
+        groups.push_back({ch});
+      else if (it->size() < 6)
+        it->push_back(ch);
+    }
+    for (const auto& g : groups) addChart(g);
+    return;
+  }
   const QJsonObject root =
       QJsonDocument::fromJson(QSettings().value(QStringLiteral("graphs/") + machineKey_).toByteArray()).object();
-  view_.span = std::clamp(root.value(QStringLiteral("span")).toDouble(300), kMinSpan, 3600.0);
+  view_.span = std::clamp(root.value(QStringLiteral("span")).toDouble(300), kMinSpan, keeper_ ? kWeek : 3600.0);
   const QJsonArray charts = root.value(QStringLiteral("charts")).toArray();
   if (root.isEmpty()) {
     // First visit: the processor and graphics temperatures, and their load.
@@ -925,9 +702,98 @@ void GraphsPage::load() {
   }
 }
 
-void GraphsPage::save() const {
+void GraphWorkspace::save() const {
+  if (recording_) return;
   QJsonArray charts;
   for (const QStringList& ids : layout()) charts.append(QJsonArray::fromStringList(ids));
   const QJsonObject root{{QStringLiteral("span"), view_.span}, {QStringLiteral("charts"), charts}};
   QSettings().setValue(QStringLiteral("graphs/") + machineKey_, QJsonDocument(root).toJson(QJsonDocument::Compact));
+}
+
+// ---- GraphsPage --------------------------------------------------------------
+
+GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, const QString& machineKey, HistoryKeeper* keeper,
+                       QWidget* parent)
+    : QWidget(parent), prefs_(prefs) {
+  auto* v = new QVBoxLayout(this);
+  v->setContentsMargins(0, 0, 0, 0);
+  v->setSpacing(12);
+
+  banner_ = new Card;
+  auto* h = new QHBoxLayout(banner_);
+  h->setContentsMargins(16, 10, 12, 10);
+  auto* icon = new QLabel;
+  icons::setLabelIcon(icon, QStringLiteral("record"), theme::colors().accent, 18);
+  h->addWidget(icon);
+  about_ = new QLabel;
+  about_->setTextFormat(Qt::PlainText);
+  about_->setWordWrap(true);
+  h->addWidget(about_, 1);
+  close_ = new QPushButton;
+  close_->setCursor(Qt::PointingHandCursor);
+  connect(close_, &QPushButton::clicked, this, &GraphsPage::closeRecording);
+  h->addWidget(close_);
+  banner_->setVisible(false);
+  v->addWidget(banner_);
+
+  stack_ = new QStackedWidget;
+  live_ = new GraphWorkspace(catalog, prefs, machineKey, keeper);
+  connect(live_, &GraphWorkspace::recordingWanted, this, &GraphsPage::recordingWanted);
+  stack_->addWidget(live_);
+  v->addWidget(stack_, 1);
+}
+
+GraphsPage::~GraphsPage() { stopReading(); }
+
+void GraphsPage::stopReading() {
+  cancel_ = true;
+  if (reader_.joinable()) reader_.join();
+  cancel_ = false;
+}
+
+void GraphsPage::openRecording(const QStringList& files) {
+  if (files.isEmpty()) return;
+  stopReading();
+  QString name = QFileInfo(*std::min_element(files.begin(), files.end())).fileName();
+  if (files.size() > 1) name = tr("%1 and %n more", nullptr, static_cast<int>(files.size()) - 1).arg(name);
+  about_->setText(tr("Reading %1…").arg(name));
+  close_->setText(tr("Cancel"));
+  banner_->setVisible(true);
+  const int turn = ++turn_;
+  reader_ = std::thread([this, files, name, turn] {
+    QString error;
+    auto read = std::make_shared<std::optional<Recording>>(readRecording(files, &error, &cancel_));
+    if (cancel_) return;
+    QMetaObject::invokeMethod(
+        this,
+        [this, read, name, error, turn] {
+          if (turn != turn_) return;  // cancelled just as it was done
+          if (*read) {
+            showRecording(std::make_unique<Recording>(std::move(**read)), name);
+          } else {
+            closeRecording();
+            QMessageBox::warning(this, tr("Open a recording"), error);
+          }
+        },
+        Qt::QueuedConnection);
+  });
+}
+
+void GraphsPage::showRecording(std::unique_ptr<Recording> recording, const QString& name) {
+  const double start = recording->start, end = recording->end;
+  auto* shown = new GraphWorkspace(std::move(recording), prefs_);
+  stack_->addWidget(shown);
+  stack_->setCurrentWidget(shown);
+  delete std::exchange(recording_, shown);
+  about_->setText(tr("%1 · from %2 to %3").arg(name, momentText(start, false), momentText(end, false)));
+  close_->setText(tr("Back to live"));
+  banner_->setVisible(true);
+}
+
+void GraphsPage::closeRecording() {
+  turn_++;
+  stopReading();
+  banner_->setVisible(false);
+  stack_->setCurrentWidget(live_);
+  delete std::exchange(recording_, nullptr);
 }

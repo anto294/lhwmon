@@ -3,9 +3,10 @@
 
 #include "TestSupport.h"
 
-int main() {
-  int failed = 0;
-  for (const test::Case& c : test::registry()) {
+int main(int argc, char** argv) {
+  size_t failed = 0;
+  const auto cases = test::chosen(argc, argv);
+  for (const test::Case& c : cases) {
     try {
       c.fn();
       std::cout << "PASS " << c.name << "\n";
@@ -17,6 +18,6 @@ int main() {
       std::cout << "FAIL " << c.name << "\n  unexpected exception: " << e.what() << "\n";
     }
   }
-  std::cout << (test::registry().size() - failed) << "/" << test::registry().size() << " passed\n";
+  std::cout << (cases.size() - failed) << "/" << cases.size() << " passed\n";
   return failed == 0 ? 0 : 1;
 }

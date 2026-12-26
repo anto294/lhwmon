@@ -143,7 +143,8 @@ int main(int argc, char** argv) {
   QCoreApplication::setOrganizationName(QStringLiteral("lhwmon-tests"));
 
   int failed = 0;
-  for (const test::Case& c : test::registry()) {
+  const auto cases = test::chosen(argc, argv);
+  for (const test::Case& c : cases) {
     test::clearSettings();
     try {
       c.fn();
@@ -156,6 +157,6 @@ int main(int argc, char** argv) {
       std::cout << "FAIL " << c.name << "\n  unexpected exception: " << e.what() << std::endl;
     }
   }
-  std::cout << (test::registry().size() - static_cast<size_t>(failed)) << "/" << test::registry().size() << " passed\n";
+  std::cout << (cases.size() - static_cast<size_t>(failed)) << "/" << cases.size() << " passed\n";
   return failed == 0 ? 0 : 1;
 }

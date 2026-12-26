@@ -45,10 +45,10 @@ class History {
   size_t start_ = 0, count_ = 0;
 };
 
-// One column of a chart: the range of the samples that fall in it. NaN
-// when the column has no valid sample.
+// One column of a chart: the range and the mean of the samples that fall in
+// it. NaN when the column has no valid sample.
 struct Bucket {
-  double min = History::nan(), max = History::nan();
+  double min = History::nan(), max = History::nan(), mean = History::nan();
 };
 
 // Splits [t0, t1) into n columns and gives each the min/max of one channel,

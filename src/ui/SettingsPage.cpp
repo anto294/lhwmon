@@ -19,6 +19,7 @@
 
 #include "AppControl.h"
 #include "Format.h"
+#include "HistoryKeeper.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "Theme.h"
@@ -64,8 +65,9 @@ void openFolder(const QString& path) {
 
 }  // namespace
 
-SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateChecker* updates, QWidget* parent)
-    : QWidget(parent), prefs_(prefs), logger_(logger) {
+SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeeper* history, UpdateChecker* updates,
+                           QWidget* parent)
+    : QWidget(parent), prefs_(prefs), logger_(logger), history_(history) {
   const auto& c = theme::colors();
   auto* all = new QVBoxLayout(this);
   all->setContentsMargins(0, 0, 0, 0);
@@ -127,8 +129,15 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
   readCard->body()->addLayout(rg);
   readCard->body()->addWidget(
       faintLabel(tr("Values, graphs, alerts and the tray follow this beat. More often costs a little more "
-                    "processor time; the graphs keep the same number of points, so a shorter beat covers a "
-                    "shorter span. --interval on the command line overrides it for one run.")));
+                    "processor time, and the graphs, which show every reading of the last hour, go back less with "
+                    "them. --interval on the command line overrides it for one run.")));
+  keep_ = new WrapCheckBox(tr("Keep the readings of the last seven days for the graphs"));
+  keep_->setChecked(HistoryKeeper::keeping());
+  connect(keep_, &QCheckBox::toggled, this, &SettingsPage::keepHistory);
+  readCard->body()->addWidget(keep_);
+  readCard->body()->addWidget(
+      faintLabel(tr("On this computer alone: the lowest, the mean and the highest of every minute, about 10 MB in "
+                    "all. Without them the graphs begin again each time lhwmon is started.")));
   left->addWidget(readCard);
 
   // Start.
@@ -174,6 +183,7 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
   pathRow(tr("Settings"), settingsPath_, [] { return app::settingsFile(); });
   pathRow(tr("Saved results"), resultsPath_, [] { return app::resultsFolder(); });
   pathRow(tr("Recordings"), logsPath_, [this] { return logger_->settings().directory; });
+  pathRow(tr("History of the graphs"), historyPath_, [] { return app::historyFolder(); });
   dataCard->body()->addLayout(dg);
   dataCard->body()->addWidget(faintLabel(
       tr("Settings hold everything chosen in lhwmon, per machine where it matters: sensor names and corrections, "
@@ -185,8 +195,8 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
   auto* resetCard = new SectionCard(QStringLiteral("reset"), tr("Reset app"));
   resetCard->body()->addWidget(faintLabel(
       tr("Puts lhwmon back as it was on its first start: theme, mode, language, sensor names and corrections, "
-         "graphs, alerts, recording, tray and panel, fan profiles and the choices of every test. Fans go back to "
-         "how the firmware runs them. Recorded files are never touched.")));
+         "graphs and their history, alerts, recording, tray and panel, fan profiles and the choices of every test. "
+         "Fans go back to how the firmware runs them. Recorded files are never touched.")));
   resetResults_ = new WrapCheckBox(tr("Also delete the saved benchmark and disk benchmark results"));
   resetToken_ = new WrapCheckBox(tr("Also delete the remote monitoring token"));
   resetToken_->setToolTip(tr("Prometheus and anything else reading lhwmon --serve will need the new one"));
@@ -307,6 +317,27 @@ void SettingsPage::updateData() {
   resultsPath_->setText(results > 0 ? QStringLiteral("%1  ·  %2").arg(home(app::resultsFolder()), fmt::bytes(results))
                                     : home(app::resultsFolder()));
   logsPath_->setText(home(logger_->settings().directory));
+  const quint64 history = lhw::diskUsage(app::historyFolder().toStdString());
+  historyPath_->setText(history > 0 ? QStringLiteral("%1  ·  %2").arg(home(app::historyFolder()), fmt::bytes(history))
+                                    : home(app::historyFolder()));
+}
+
+void SettingsPage::keepHistory(bool on) {
+  if (!on && lhw::diskUsage(app::historyFolder().toStdString()) > 0) {
+    QMessageBox box(QMessageBox::Question, tr("History of the graphs"), tr("Delete the readings kept so far?"),
+                    QMessageBox::Cancel, this);
+    box.setInformativeText(tr("The graphs will go back to when lhwmon was started, no further."));
+    auto* ok = box.addButton(tr("Delete"), QMessageBox::DestructiveRole);
+    box.setDefaultButton(QMessageBox::Cancel);
+    box.exec();
+    if (box.clickedButton() != ok) {
+      const QSignalBlocker block(keep_);
+      keep_->setChecked(true);
+      return;
+    }
+  }
+  history_->setKeeping(on);
+  updateData();
 }
 
 void SettingsPage::confirmReset() {
