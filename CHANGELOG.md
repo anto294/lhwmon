@@ -57,6 +57,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Drive health: USB sticks and cards are no longer asked for data they do not
   have; some get stuck on the question. A drive that has died no longer keeps
   the health of the others from being read.
+- Disk benchmark: on a very busy computer a test could run out of time before
+  reading anything, and still count as done.
 - Fans, on Dell laptops: a fan given back to the firmware because lhwmon did
   not answer for a while is taken again as soon as it does.
 - An update of the AppImage does not restart lhwmon while a dialog is open.
