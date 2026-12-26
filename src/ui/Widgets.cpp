@@ -249,7 +249,7 @@ StatCard::StatCard(const QString& icon, const QColor& accent, const QString& cap
 
   auto* valueRow = new QHBoxLayout;
   valueRow->setSpacing(4);
-  value_ = new QLabel(QStringLiteral("—"));
+  value_ = new ElidedLabel(QStringLiteral("—"));  // not always a number
   value_->setTextFormat(Qt::PlainText);
   QFont vf = value_->font();
   vf.setPointSizeF(vf.pointSizeF() * 2.0);

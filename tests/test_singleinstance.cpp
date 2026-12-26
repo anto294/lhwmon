@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <thread>
 
 #include "SingleInstance.h"
 #include "TestSupport.h"
@@ -32,12 +33,21 @@ TEST(single_instance_first_and_other) {
 
   SingleInstance other(dir.root(), "app");
   CHECK(other.start() == SingleInstance::Role::Other);
-  CHECK(other.send("show\npage=gpu\n", 1000));
-  pollfd p{first.listenFd(), POLLIN, 0};
-  CHECK_EQ(::poll(&p, 1, 1000), 1);
-  const auto got = first.receive();
+  std::optional<std::string> got;
+  std::thread reads([&first, &got] {
+    pollfd p{first.listenFd(), POLLIN, 0};
+    if (::poll(&p, 1, 5000) == 1) got = first.receive();
+  });
+  const bool sent = other.send("show\npage=gpu\n", 5000);
+  reads.join();
+  CHECK(sent);
   CHECK(got.has_value());
   CHECK_EQ(decodeInstanceRequest(got.value_or("")).page, std::string("gpu"));
+
+  // It listens, but nobody reads: frozen. Should it wake up, the message is there.
+  CHECK(!other.send("show\npage=fans\n", 50));
+  got = first.receive();
+  CHECK_EQ(decodeInstanceRequest(got.value_or("")).page, std::string("fans"));
 
   // Once the first lets go, the next copy is the first.
   first.release();
@@ -56,7 +66,8 @@ TEST(single_instance_stale_socket) {
   CHECK(first.listenFd() >= 0);
   SingleInstance other(dir.root(), "app");
   CHECK(other.start() == SingleInstance::Role::Other);
-  CHECK(other.send("show\n", 1000));
+  CHECK(!other.send("show\n", 10));  // nobody reads it here
+  CHECK(first.receive().has_value());
 }
 
 TEST(single_instance_unavailable) {

@@ -204,6 +204,11 @@ int faultsOfEveryPage(const char* language) {
 
 TEST(layout_of_every_page_at_the_smallest_size) {
   if (qEnvironmentVariableIsEmpty("LHWMON_LAYOUT_TEST")) return;
+  // Its value: the size of the text, in points.
+  QFont font = QApplication::font();
+  const QFont before = font;
+  font.setPointSizeF(std::max(6.0, qgetenv("LHWMON_LAYOUT_TEST").toDouble()));
+  QApplication::setFont(font);
   theme::apply(*qApp, lhw::ThemeChoice::Dark);
   CHECK_EQ(faultsOfEveryPage("English"), 0);
   QTranslator italian;
@@ -211,5 +216,6 @@ TEST(layout_of_every_page_at_the_smallest_size) {
   QCoreApplication::installTranslator(&italian);
   const int found = faultsOfEveryPage("Italian");
   QCoreApplication::removeTranslator(&italian);
+  QApplication::setFont(before);
   CHECK_EQ(found, 0);
 }
