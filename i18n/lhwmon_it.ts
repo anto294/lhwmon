@@ -129,157 +129,162 @@
 <context>
     <name>AlertDialog</name>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="72"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="77"/>
         <source>Alert</source>
         <translation>Avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="102"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="111"/>
         <source>Sensor</source>
         <translation>Sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="110"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="119"/>
         <source>goes above</source>
         <translation>supera</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="111"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="120"/>
         <source>goes below</source>
         <translation>scende sotto</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="116"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="125"/>
         <source>When it</source>
         <translation>Quando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="120"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="129"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="121"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="130"/>
         <source>at once</source>
         <translation>subito</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="123"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="132"/>
         <source>How long the reading must stay past the threshold: short spikes are ignored</source>
         <translation>Per quanto tempo la lettura deve restare oltre la soglia: i picchi brevi vengono ignorati</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="124"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="133"/>
         <source>For at least</source>
         <translation>Per almeno</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="128"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="137"/>
         <source>The alert ends only once the reading is this far back from the threshold, so a value hovering around it does not raise the alert again and again</source>
         <translation>L&apos;avviso termina solo quando la lettura torna indietro di tanto rispetto alla soglia, così un valore che oscilla intorno non fa scattare l&apos;avviso di continuo</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="130"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="139"/>
         <source>Ends when back by</source>
         <translation>Termina quando rientra di</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="133"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="142"/>
         <source> min</source>
         <translation> min</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="134"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="143"/>
         <source>none</source>
         <translation>nessuna</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="136"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="145"/>
         <source>After the actions ran, wait this long before running them again for this alert</source>
         <translation>Dopo le azioni, attendi questo tempo prima di ripeterle per questo avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="137"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="146"/>
         <source>Quiet time</source>
         <translation>Pausa</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="140"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="149"/>
         <source>Then</source>
         <translation>Poi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="145"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="154"/>
         <source>Show a desktop notification</source>
         <translation>Mostra una notifica sul desktop</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="147"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="156"/>
         <source>Play the warning sound</source>
         <translation>Riproduci il suono di avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="149"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="158"/>
         <source>Run a command</source>
         <translation>Esegui un comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="154"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="163"/>
         <source>Run through /bin/sh as your user. It gets LHWMON_EVENT (raised or cleared), LHWMON_ALERT, LHWMON_SENSOR, LHWMON_SENSOR_ID, LHWMON_VALUE, LHWMON_THRESHOLD and LHWMON_UNIT in its environment.</source>
         <translation>Eseguito con /bin/sh come tuo utente. Riceve nell&apos;ambiente LHWMON_EVENT (raised o cleared), LHWMON_ALERT, LHWMON_SENSOR, LHWMON_SENSOR_ID, LHWMON_VALUE, LHWMON_THRESHOLD e LHWMON_UNIT.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="157"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="166"/>
         <source>Also when the alert ends</source>
         <translation>Anche quando l&apos;avviso termina</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="159"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="168"/>
         <source>Notify, and run the command, when the reading is back to normal too</source>
         <translation>Notifica, ed esegui il comando, anche quando la lettura torna normale</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="171"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="180"/>
         <source>Try it</source>
         <translation>Prova</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="172"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="181"/>
         <source>Run the actions now, as if the alert went off</source>
         <translation>Esegui subito le azioni, come se l&apos;avviso fosse scattato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="230"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="245"/>
+        <source>This sensor is not on this machine at the moment: its threshold stays as it is.</source>
+        <translation>Questo sensore al momento non è su questo computer: la sua soglia resta com&apos;è.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertsPage.cpp" line="246"/>
         <source>Now: %1</source>
         <translation>Ora: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="255"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="272"/>
         <source>No sensor has a reading yet.</source>
         <translation>Nessun sensore ha ancora una lettura.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="260"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="277"/>
         <source>a notification</source>
         <translation>una notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="261"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="278"/>
         <source>a sound</source>
         <translation>un suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="262"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
         <source>the command</source>
         <translation>il comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="263"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="280"/>
         <source>%1: recorded in the list below, nothing else.</source>
         <translation>%1: annotato nell&apos;elenco qui sotto, nient&apos;altro.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="264"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="281"/>
         <source>%1: %2.</source>
         <translation>%1: %2.</translation>
     </message>
@@ -335,153 +340,153 @@
 <context>
     <name>AlertsPage</name>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="275"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="292"/>
         <source>Alerts</source>
         <translation>Avvisi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="276"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="293"/>
         <source>tick to switch on or off · double-click to edit</source>
         <translation>spunta per attivare o disattivare · doppio clic per modificare</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
-        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="320"/>
         <source>Alert</source>
         <translation>Avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
         <source>Now</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
         <source>Then</source>
         <translation>Poi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="286"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
         <source>Add alert…</source>
         <translation>Aggiungi avviso…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="288"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="305"/>
         <source>Edit…</source>
         <translation>Modifica…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="289"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="306"/>
         <source>Remove</source>
         <translation>Rimuovi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="294"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="311"/>
         <source>Alerts work while lhwmon is open.</source>
         <translation>Gli avvisi funzionano mentre lhwmon è aperto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="300"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="317"/>
         <source>Recently</source>
         <translation>Di recente</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="320"/>
         <source>Time</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="320"/>
         <source>Reading</source>
         <translation>Lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="313"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="330"/>
         <source>Clear</source>
         <translation>Svuota</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="324"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="341"/>
         <source>Remove alert</source>
         <translation>Rimuovi avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="325"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="342"/>
         <source>Remove the alert &quot;%1&quot;?</source>
         <translation>Rimuovere l&apos;avviso &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="394"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="411"/>
         <source>This sensor is not on this machine at the moment.</source>
         <translation>Questo sensore al momento non è presente su questa macchina.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="397"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="414"/>
         <source>notification</source>
         <translation>notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="398"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="415"/>
         <source>sound</source>
         <translation>suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="399"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="416"/>
         <source>command</source>
         <translation>comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="400"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="417"/>
         <source>list only</source>
         <translation>solo elenco</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="405"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="422"/>
         <source>No alerts yet. Add one, for example the processor above 90 °C.</source>
         <translation>Ancora nessun avviso. Aggiungine uno, per esempio il processore sopra 90 °C.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="431"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="448"/>
         <source>Off</source>
         <translation>Spento</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="434"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="451"/>
         <source>No reading</source>
         <translation>Nessuna lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="437"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="454"/>
         <source>ALERT since %1</source>
         <translation>AVVISO dalle %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="442"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="459"/>
         <source>Past the threshold for %1 s</source>
         <translation>Oltre la soglia da %1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="445"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="462"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="462"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="479"/>
         <source>%1 (again within the quiet time: no actions)</source>
         <translation>%1 (di nuovo durante la pausa: nessuna azione)</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="463"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="480"/>
         <source>Back to normal: %1</source>
         <translation>Tornato normale: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="470"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="487"/>
         <source>Nothing yet.</source>
         <translation>Ancora niente.</translation>
     </message>

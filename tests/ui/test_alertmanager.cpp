@@ -1,14 +1,20 @@
+#include <QApplication>
+#include <QComboBox>
 #include <QDBusConnection>
 #include <QDBusContext>
 #include <QDBusMessage>
 #include <QDir>
+#include <QDoubleSpinBox>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QScrollBar>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QTreeWidget>
 #include <atomic>
 
 #include "AlertManager.h"
+#include "AlertsPage.h"
 #include "Channels.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
@@ -179,6 +185,59 @@ TEST(alerts_turned_off_or_for_a_missing_sensor_stay_quiet) {
   a.alerts.setEnabled(0, true);
   a.run(1);
   CHECK_EQ(a.alerts.history().size(), 1);
+}
+
+// Ticking an alert fills the list again: people stay where they were in it.
+TEST(alerts_ticked_in_a_long_list) {
+  Alerts a;
+  a.run(1);
+  for (int i = 0; i < 40; i++) a.alerts.add(loadAlert());
+  AlertsPage page(&a.alerts, &a.catalog);
+  page.resize(700, 420);
+  page.show();
+  auto* list = page.findChild<QTreeWidget*>();
+  CHECK_EQ(list->topLevelItemCount(), 40);
+  QApplication::processEvents();
+  list->setCurrentItem(list->topLevelItem(30));
+  const int at = list->verticalScrollBar()->value();
+  CHECK(at > 0);
+  list->topLevelItem(30)->setCheckState(0, Qt::Unchecked);
+  CHECK(test::waitFor([&] { return !a.alerts.alerts()[30].rule.enabled; }, 1000));
+  QApplication::processEvents();
+  CHECK(list->topLevelItem(30)->checkState(0) == Qt::Unchecked);
+  CHECK(list->currentItem() == list->topLevelItem(30));
+  CHECK_EQ(list->verticalScrollBar()->value(), at);
+}
+
+// Editing the alert of a device that is not plugged in: it stays that
+// device's, unless another sensor is chosen.
+TEST(alerts_of_a_missing_sensor_can_be_edited) {
+  Alerts a;
+  a.run(1);
+  Alert gone = loadAlert();
+  gone.rule.channel = "some-chip/temp9";
+  gone.rule.threshold = 71.234;
+  gone.rule.hysteresis = 4.5;
+  AlertDialog dialog(&a.alerts, &a.catalog, gone, true);
+  auto* sensors = dialog.findChild<QComboBox*>();
+  const auto numbers = dialog.findChildren<QDoubleSpinBox*>();
+  CHECK_EQ(numbers.size(), 2);
+  const Alert same = dialog.alert();
+  CHECK_EQ(same.rule.channel, gone.rule.channel);
+  CHECK_NEAR(same.rule.threshold, 71.234, 1e-9);
+  CHECK_NEAR(same.rule.hysteresis, 4.5, 1e-9);
+  for (const auto* n : numbers) CHECK(!n->isEnabled());
+
+  sensors->setCurrentIndex(sensors->findText(QStringLiteral("Processor · Load")));
+  for (const auto* n : numbers) CHECK(n->isEnabled());
+  const Alert moved = dialog.alert();
+  CHECK_EQ(moved.rule.channel, std::string("cpu:load"));
+  CHECK_NEAR(moved.rule.threshold, a.load, 1e-9);
+  CHECK_NEAR(moved.rule.hysteresis, 0, 1e-9);
+
+  sensors->setCurrentIndex(0);
+  CHECK_EQ(dialog.alert().rule.channel, gone.rule.channel);
+  CHECK_NEAR(dialog.alert().rule.threshold, 71.234, 1e-9);
 }
 
 TEST(alerts_are_kept) {

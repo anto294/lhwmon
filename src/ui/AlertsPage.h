@@ -2,6 +2,7 @@
 
 #include <QDialog>
 #include <QWidget>
+#include <optional>
 
 #include "AlertManager.h"
 
@@ -24,6 +25,8 @@ class AlertDialog : public QDialog {
   Alert alert() const;
 
  private:
+  // The channel at a place of the catalog; an empty one below 0.
+  const Channel& shown(int index) const;
   void channelChanged();
   void updateSummary();
 
@@ -43,7 +46,7 @@ class AlertDialog : public QDialog {
   QLineEdit* command_;
   QLabel* now_;
   QLabel* summary_;
-  int shownUnit_ = -1;  // channel the spin boxes are set up for
+  std::optional<int> shownUnit_;  // channel the spin boxes are set up for
 };
 
 // The alerts with their live state, and what they did recently.
