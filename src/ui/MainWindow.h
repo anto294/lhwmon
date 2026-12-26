@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "HistoryKeeper.h"
 #include "Hwmon.h"
 #include "SystemProfile.h"
 
@@ -50,7 +51,10 @@ class UpdateChecker;
 class MainWindow : public QMainWindow {
   Q_OBJECT
  public:
-  MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, QWidget* parent = nullptr);
+  // `history`: what it does with the files that keep the readings for the
+  // graphs of another day.
+  MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler,
+             HistoryKeeper::Files history = HistoryKeeper::Files::None, QWidget* parent = nullptr);
   ~MainWindow() override;
 
   // Page ids, also accepted by --page / --screenshot on the command line.
@@ -124,6 +128,7 @@ class MainWindow : public QMainWindow {
   SensorsPage* sensors_ = nullptr;
   SensorPrefs* sensorPrefs_ = nullptr;
   ChannelCatalog* catalog_ = nullptr;
+  HistoryKeeper* history_ = nullptr;
   GraphsPage* graphs_ = nullptr;
   ProcessorPage* processor_ = nullptr;
   MemoryPage* memory_ = nullptr;

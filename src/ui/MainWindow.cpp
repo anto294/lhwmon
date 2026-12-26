@@ -5,6 +5,7 @@
 #include <QCloseEvent>
 #include <QDateTime>
 #include <QDesktopServices>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -45,6 +46,7 @@
 #include "FansPage.h"
 #include "GraphicsPage.h"
 #include "GraphsPage.h"
+#include "HistoryKeeper.h"
 #include "Icons.h"
 #include "LoggingPage.h"
 #include "MemoryPage.h"
@@ -92,7 +94,8 @@ QWidget* padded(QWidget* page) {
 
 }  // namespace
 
-MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, QWidget* parent)
+MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, HistoryKeeper::Files history,
+                       QWidget* parent)
     : QMainWindow(parent), profile_(std::move(profile)), sampler_(std::move(sampler)), chips_(sampler_->chips()) {
   const auto& c = theme::colors();
   setWindowTitle(QStringLiteral("lhwmon"));
@@ -161,11 +164,20 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   addPage({QStringLiteral("sensors"), tr("Sensors"), tr("Every hardware monitoring channel, live"),
            QStringLiteral("sensors"), tr("Overview"), padded(sensors_)});
   catalog_ = new ChannelCatalog(profile_, chips_, sensorPrefs_, this);
-  graphs_ = new GraphsPage(catalog_, sensorPrefs_, machine);
-  addPage({QStringLiteral("graphs"), tr("Graphs"), tr("Any sensors on charts, up to the last hour"),
+  history_ = new HistoryKeeper(catalog_, HistoryKeeper::folderFor(machine), history, this);
+  graphs_ = new GraphsPage(catalog_, sensorPrefs_, machine, history_);
+  addPage({QStringLiteral("graphs"), tr("Graphs"), tr("Any sensors on charts, up to the last week"),
            QStringLiteral("chart"), tr("Overview"), padded(graphs_)});
   logger_ = new SensorLogger(catalog_, machine, this);
   logging_ = new LoggingPage(catalog_, logger_);
+  connect(logging_, &LoggingPage::showRequested, this, [this](const QString& file) {
+    showPage(QStringLiteral("graphs"));
+    graphs_->openRecording({file});
+  });
+  connect(graphs_, &GraphsPage::recordingWanted, this, [this] {
+    graphs_->openRecording(QFileDialog::getOpenFileNames(this, tr("Open a recording"), logger_->settings().directory,
+                                                         tr("Recordings (*.csv *.jsonl);;All files (*)")));
+  });
   addPage({QStringLiteral("logging"), tr("Logging"), tr("Record sensors to CSV or JSON files"),
            QStringLiteral("record"), tr("Overview"), padded(logging_)});
   alerts_ = new AlertManager(catalog_, logger_, machine, this);
@@ -247,7 +259,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
       [fs = sampler_->fs()] { return lhw::formatDebugFile(lhw::collectDebugFile(fs), LHWMON_VERSION); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
            QStringLiteral("report"), tr("Tools"), scrolled(report_)});
-  settings_ = new SettingsPage(sensorPrefs_, logger_, updates_);
+  settings_ = new SettingsPage(sensorPrefs_, logger_, history_, updates_);
   auto* settingsTabs = new TabbedPage;
   settingsTabs->addTab(QStringLiteral("general"), tr("General"), settings_);
   settingsTabs->addTab(QStringLiteral("tray"), tr("Tray and panel"), desktopPage_, true);
@@ -811,6 +823,7 @@ void MainWindow::onSnapshot(const Snapshot& s) {
   catalog_->update(s);
   summary_->onSnapshot(s);
   sensors_->onSnapshot(s);
+  history_->onSnapshot();
   graphs_->onSnapshot();
   logger_->onSnapshot();
   alerts_->onSnapshot();

@@ -26,6 +26,7 @@ add_executable(lhwcore_tests
     test_osinfo.cpp
     test_sensorsettings.cpp
     test_history.cpp
+    test_longhistory.cpp
     test_sensorlog.cpp
     test_alerts.cpp
     test_diagnostics.cpp

@@ -46,6 +46,8 @@ class ChannelCatalog : public QObject {
  public:
   ChannelCatalog(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, SensorPrefs* prefs,
                  QObject* parent = nullptr);
+  // Those of a recording: they stay as they are.
+  explicit ChannelCatalog(std::vector<Channel> channels, QObject* parent = nullptr);
 
   const std::vector<Channel>& channels() const { return channels_; }
   int indexOf(const QString& id) const;
@@ -78,7 +80,7 @@ class ChannelCatalog : public QObject {
 
   const std::vector<lhw::Chip>& chips_;
   size_t chipsDone_ = 0;  // the ones that have their channels
-  SensorPrefs* prefs_;
+  SensorPrefs* prefs_ = nullptr;
   std::vector<Channel> channels_;
   std::vector<double> values_;
   double time_ = 0;

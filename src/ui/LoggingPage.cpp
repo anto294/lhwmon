@@ -76,10 +76,12 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   sl->addLayout(texts, 1);
   marker_ = new QPushButton(tr("Add marker…"));
   marker_->setToolTip(tr("Write a note in the log at this moment, e.g. \"game started\""));
+  show_ = new QPushButton(tr("Show in graphs"));
+  show_->setToolTip(tr("Open what was recorded last on the Graphs page"));
   openFolder_ = new QPushButton(tr("Open folder"));
   startStop_ = new QPushButton;
   startStop_->setMinimumWidth(150);
-  for (auto* b : {marker_, openFolder_, startStop_}) {
+  for (auto* b : {marker_, show_, openFolder_, startStop_}) {
     b->setCursor(Qt::PointingHandCursor);
     sl->addWidget(b, 0, Qt::AlignVCenter);
   }
@@ -170,6 +172,7 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
       logger_->start();
   });
   connect(marker_, &QPushButton::clicked, this, &LoggingPage::addMarker);
+  connect(show_, &QPushButton::clicked, this, [this] { emit showRequested(logger_->path()); });
   connect(openFolder_, &QPushButton::clicked, this, [this] {
     const QString dir = logger_->settings().directory;
     QDir().mkpath(dir);
@@ -248,6 +251,7 @@ void LoggingPage::updateState() {
   startStop_->style()->unpolish(startStop_);
   startStop_->style()->polish(startStop_);
   marker_->setVisible(on);
+  show_->setVisible(!on && !logger_->path().isEmpty());
   settingsBox_->setEnabled(!on);
   picker_->setEnabled(!on);
   lockedNote_->setVisible(on);

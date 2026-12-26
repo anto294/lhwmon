@@ -2,6 +2,7 @@
 
 #include <QWidget>
 
+class HistoryKeeper;
 class SensorLogger;
 class SensorPrefs;
 class QCheckBox;
@@ -11,12 +12,14 @@ class QPushButton;
 class UpdateChecker;
 
 // The app's own settings in one place: theme, mode, language and units;
-// how often readings refresh; starting at login, being in the menu; checking for updates; where lhwmon keeps its
-// data; and resetting it to how it was on its first start.
+// how often readings refresh and whether the graphs keep them; starting at
+// login, being in the menu; checking for updates; where lhwmon keeps its data;
+// and resetting it to how it was on its first start.
 class SettingsPage : public QWidget {
   Q_OBJECT
  public:
-  SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateChecker* updates, QWidget* parent = nullptr);
+  SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeeper* history, UpdateChecker* updates,
+               QWidget* parent = nullptr);
   void setExpert(bool expert);
 
  signals:
@@ -31,10 +34,12 @@ class SettingsPage : public QWidget {
  private:
   void updateLanguageNote();
   void updateData();
+  void keepHistory(bool on);
   void confirmReset();
 
   SensorPrefs* prefs_;
   SensorLogger* logger_;
+  HistoryKeeper* history_;
   bool expert_ = false;
 
   QComboBox* theme_;
@@ -44,6 +49,7 @@ class SettingsPage : public QWidget {
   QPushButton* restart_;
   QComboBox* unit_;
   QComboBox* interval_;
+  QCheckBox* keep_;
   QCheckBox* autostart_;
   QCheckBox* inMenu_;
   QLabel* autostartNote_;
@@ -51,6 +57,7 @@ class SettingsPage : public QWidget {
   QLabel* settingsPath_;
   QLabel* resultsPath_;
   QLabel* logsPath_;
+  QLabel* historyPath_;
   QCheckBox* resetResults_;
   QCheckBox* resetToken_;
 };

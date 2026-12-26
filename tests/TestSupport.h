@@ -29,6 +29,24 @@ inline std::vector<Case>& registry() {
   return cases;
 }
 
+// The tests to run: all of them, those with argv[1] in their name, or one
+// part of them ("2/4") to run beside the others.
+inline std::vector<Case> chosen(int argc, char** argv) {
+  if (argc < 2) return registry();
+  const std::string what = argv[1];
+  size_t part = 0, parts = 0;
+  if (const size_t slash = what.find('/'); slash != std::string::npos) {
+    part = std::stoul(what);
+    parts = std::stoul(what.substr(slash + 1));
+  }
+  std::vector<Case> out;
+  for (size_t i = 0; i < registry().size(); i++) {
+    const Case& c = registry()[i];
+    if (parts > 0 ? i % parts == part % parts : std::string(c.name).find(what) != std::string::npos) out.push_back(c);
+  }
+  return out;
+}
+
 struct Registrar {
   Registrar(const char* name, std::function<void()> fn) { registry().push_back({name, std::move(fn)}); }
 };

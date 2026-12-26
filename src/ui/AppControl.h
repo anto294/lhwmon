@@ -53,6 +53,9 @@ void followAppImage();
 QString settingsFile();   // every setting, per machine where it matters
 QString resultsFolder();  // benchmark and disk benchmark runs
 QString cacheFolder();    // rebuilt as needed
+// The readings of the last days, for the graphs, a folder per computer:
+// ~/.local/state/lhwmon/lhwmon/history.
+QString historyFolder();
 
 struct ResetOptions {
   bool results = false;  // the saved benchmark and disk benchmark runs

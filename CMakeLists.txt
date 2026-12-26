@@ -48,6 +48,7 @@ add_library(lhwcore STATIC
     src/core/SensorSettings.cpp
     src/core/Clock.cpp
     src/core/History.cpp
+    src/core/LongHistory.cpp
     src/core/SensorLog.cpp
     src/core/Alerts.cpp
     src/core/Smart.cpp
@@ -113,6 +114,9 @@ add_library(lhwui STATIC
     src/ui/Desktop.cpp
     src/ui/DesktopPage.cpp
     src/ui/GraphsPage.cpp
+    src/ui/GraphChart.cpp
+    src/ui/HistoryKeeper.cpp
+    src/ui/Recording.cpp
     src/ui/SensorLogger.cpp
     src/ui/LoggingPage.cpp
     src/ui/AlertManager.cpp

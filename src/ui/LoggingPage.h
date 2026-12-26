@@ -20,6 +20,10 @@ class LoggingPage : public QWidget {
   LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget* parent = nullptr);
   void setExpert(bool expert);
 
+ signals:
+  // The last recording, in the graphs.
+  void showRequested(const QString& file);
+
  private:
   void loadSettings();
   void saveSettings();
@@ -38,6 +42,7 @@ class LoggingPage : public QWidget {
   QLabel* error_;
   QPushButton* startStop_;
   QPushButton* marker_;
+  QPushButton* show_;
   QPushButton* openFolder_;
 
   ChannelPicker* picker_;
