@@ -213,3 +213,94 @@ TEST(fan_calibration_failures) {
     if (steady.tick({1500}, 40, 1).done) break;
   CHECK(!steady.result().ok);  // constant RPM = not paired
 }
+
+namespace {
+
+const char* const kRadeon =
+    "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n2: 0C 0%\n3: 0C 0%\n4: 0C 0%\nOD_RANGE:\n"
+    "FAN_CURVE(hotspot temp): 25C 100C\nFAN_CURVE(fan speed): 15% 100%\n";
+
+// What the card gives at `temp` with these points.
+double at(const std::vector<CurvePoint>& points, double temp) { return evaluateCurve(points, temp); }
+
+// What every curve must be for the card to take it, and for it to stay cool.
+void checkCurve(const std::vector<CurvePoint>& p, size_t n = 5, double low = 25, double top = 100) {
+  CHECK_EQ(p.size(), n);
+  for (size_t i = 0; i < p.size(); i++) {
+    CHECK(p[i].temp >= low && p[i].temp <= top && p[i].duty >= 15 && p[i].duty <= 100);
+    CHECK(p[i].temp == std::round(p[i].temp) && p[i].duty == std::round(p[i].duty));
+    if (i > 0) CHECK(p[i].temp > p[i - 1].temp && p[i].duty >= p[i - 1].duty);
+  }
+  CHECK(p.back().temp == top && p.back().duty == 100);
+}
+
+}  // namespace
+
+TEST(card_curve_read) {
+  auto c = parseCardCurve(kRadeon);
+  CHECK(c.has_value());
+  CHECK_EQ(c->points.size(), size_t(5));
+  CHECK(!c->set());
+  CHECK(c->tempMin == 25 && c->tempMax == 100 && c->dutyMin == 15 && c->dutyMax == 100);
+  std::string text = kRadeon;
+  text.replace(text.find("1: 0C 0%"), 8, "1: 50C 30%");
+  c = parseCardCurve(text);
+  CHECK(c->set());
+  CHECK(c->points[1].temp == 50 && c->points[1].duty == 30);
+  for (const char* bad : {"", "c", "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n", "0: 0C 0%\n2: 0C 0%\n",
+                          "FAN_CURVE(hotspot temp): 25C 100C\nFAN_CURVE(fan speed): 15% 100%\n"})
+    CHECK(!parseCardCurve(bad).has_value());
+}
+
+TEST(card_curve_fitted) {
+  const CardCurve card = *parseCardCurve(kRadeon);
+  // As many points as it has or fewer: just those, and full speed at the top.
+  std::vector<CurvePoint> wanted{{40, 20}, {60, 40}, {80, 70}};
+  auto fit = fitCardCurve(card, wanted);
+  checkCurve(fit);
+  for (double t = 25; t <= 80; t++) CHECK_NEAR(at(fit, t), at(wanted, t), 1.01);
+  // More of them: the bends that matter stay.
+  wanted = {{30, 20}, {40, 20}, {50, 21}, {60, 50}, {70, 51}, {75, 80}, {85, 82}, {95, 95}};
+  fit = fitCardCurve(card, wanted);
+  checkCurve(fit);
+  CHECK(at(fit, 50) < 30 && at(fit, 60) >= 48 && at(fit, 75) >= 78);
+  // Out of its ranges, falling, or with nothing in it: still one it takes.
+  checkCurve(fitCardCurve(card, {{0, 0}, {10, 5}, {150, 10}}));
+  fit = fitCardCurve(card, {{30, 80}, {60, 40}, {90, 60}});
+  checkCurve(fit);
+  CHECK(at(fit, 60) >= 80);  // rather loud than hot
+  fit = fitCardCurve(card, {});
+  checkCurve(fit);
+  CHECK(at(fit, 30) == 100);
+  checkCurve(fitCardCurve(card, {{25, 30}}));
+  checkCurve(fitCardCurve(card, {{26, 30}, {27, 31}, {28, 32}}));
+  checkCurve(fitCardCurve(card, {{96, 30}, {97, 31}, {98, 32}, {99, 33}}));
+  checkCurve(fitCardCurve(card, {{40.4, 30}, {40.6, 35}, {40.9, 50}}));
+  // A range hardly wide enough, and one that is not.
+  CardCurve narrow = card;
+  narrow.tempMin = 96;
+  checkCurve(fitCardCurve(narrow, wanted), 5, 96);
+  narrow.tempMin = 97;
+  CHECK(fitCardCurve(narrow, wanted).empty());
+  CHECK(fitCardCurve({}, wanted).empty());
+
+  // A fixed duty: to where the others go to full speed too.
+  ChannelConfig config;
+  config.mode = Mode::Fixed;
+  config.fixedDuty = 40;
+  fit = fitCardCurve(card, cardPoints(config));
+  checkCurve(fit);
+  CHECK(at(fit, 25) == 40 && at(fit, 90) == 40 && at(fit, 95) > 60);
+  config.fixedDuty = 0;  // no lower than it can
+  CHECK(at(fitCardCurve(card, cardPoints(config)), 30) == 15);
+  config.mode = Mode::Curve;
+  config.points = {{50, 10}, {60, 20}};
+  CHECK_EQ(cardPoints(config).size(), size_t(2));
+
+  const auto lines = cardCurveLines({{40, 20}, {100, 100}});
+  CHECK_EQ(lines.size(), size_t(3));
+  CHECK_EQ(lines[0], std::string("0 40 20"));
+  CHECK_EQ(lines[1], std::string("1 100 100"));
+  CHECK_EQ(lines[2], std::string("c"));
+  CHECK(cardCurveLines({}) == std::vector<std::string>{"r"});
+}

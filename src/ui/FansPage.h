@@ -134,4 +134,11 @@ class FansPage : public TabbedPage {
   QLabel* calibrationNote_;
   QLabel* emergency_;
   QLabel* tuningStatus_;
+  // What there is to choose depends on how the fan can be set.
+  void showDrive(const FanChannel& ch);
+  QWidget* behaviour_;
+  QWidget* calibration_;
+  QWidget* follows_;
+  QLabel* cardFixed_;
+  QLabel* cardCurve_;
 };

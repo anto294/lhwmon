@@ -1,6 +1,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <QComboBox>
+#include <QLabel>
 #include <algorithm>
 #include <cmath>
 
@@ -70,6 +72,41 @@ struct Dell : Machine {
     const int64_t v = file(std::string(kBoard) + "pwm1_enable");
     ::chmod(path.c_str(), 0200);
     return v;
+  }
+};
+
+// A second graphics card whose fan takes no duty, only a curve that the card
+// then follows by itself (Radeon RX 9000).
+struct Radeon : Machine {
+  static constexpr const char* kFan = "/sys/class/hwmon/hwmon3/";
+  std::string curve = std::string(kGpu) + "/gpu_od/fan_ctrl/fan_curve";
+  explicit Radeon(bool overdrive = true) {
+    const std::string fan = kFan;
+    root.put(fan + "temp2_label", "junction");
+    root.put(fan + "temp2_input", "55000");
+    std::filesystem::remove(root.root() + fan + "pwm1_enable");
+    CHECK_EQ(::chmod((root.root() + fan + "pwm1").c_str(), 0444), 0);
+    if (overdrive) untouched();
+    chips = lhw::discoverHwmon(fs);
+  }
+  void untouched() const {
+    root.put(curve,
+             "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n2: 0C 0%\n3: 0C 0%\n4: 0C 0%\nOD_RANGE:\n"
+             "FAN_CURVE(hotspot temp): 25C 100C\nFAN_CURVE(fan speed): 15% 100%");
+  }
+  std::string written() const { return lhw::trim(fs.readText(curve).value_or("")); }
+};
+struct PlainRadeon : Radeon {
+  PlainRadeon() : Radeon(false) {}
+};
+// One that has both, and whose firmware refuses the first (RX 7000).
+struct StubbornRadeon : Radeon {
+  StubbornRadeon() {
+    const std::string fan = kFan;
+    CHECK_EQ(::chmod((root.root() + fan + "pwm1").c_str(), 0644), 0);
+    root.put(fan + "pwm1_enable", "2");
+    CHECK_EQ(::chmod((root.root() + fan + "pwm1_enable").c_str(), 0444), 0);
+    chips = lhw::discoverHwmon(fs);
   }
 };
 
@@ -607,4 +644,124 @@ TEST(privileges_helper_that_cannot_start) {
   CHECK(p.state() == Privileges::State::Starting);
   CHECK(test::waitFor([&p] { return p.state() == Privileges::State::Standard; }));
   CHECK(!message.isEmpty());
+}
+
+TEST(fans_card_that_follows_a_curve_by_itself) {
+  if (root()) return;
+  FansOn<Radeon> f;
+  const int gpu = f.gpuChannel();
+  CHECK(f.fans.channels()[gpu].drive == FanChannel::Drive::CardCurve);
+  f.unlock();
+  f.run(2);
+  CHECK(!f.fans.channels()[gpu].controlled);
+  ChannelConfig c = f.fans.channels()[gpu].config;
+  c.mode = Mode::Curve;
+  c.points = {{40, 20}, {70, 50.4}};
+  c.sourceId = "somewhere else";
+  f.fans.setConfig(gpu, c);
+  f.run(1);
+  const FanChannel& ch = f.fans.channels()[gpu];
+  CHECK(ch.controlled);
+  CHECK(ch.problem.isEmpty());
+  CHECK_EQ(ch.sentCurve.toStdString(), std::string("fan-curve hwmon3 40:20 70:50"));
+  CHECK_EQ(f.m.written(), std::string("c"));
+  // Its own hottest spot is what it goes by.
+  CHECK_NEAR(ch.temp, 55, 0.1);
+  // The card has it: nothing more to say, and it may be left alone to sleep.
+  f.m.root.put(f.m.curve, "as it was left");
+  f.run(20);
+  CHECK_EQ(f.m.written(), std::string("as it was left"));
+  CHECK(!f.fans.followsGraphicsCard());
+  // Changed, or possibly lost in a sleep: handed over again.
+  c.mode = Mode::Fixed;
+  c.fixedDuty = 45;
+  f.fans.setConfig(gpu, c);
+  f.run(1);
+  CHECK_EQ(ch.sentCurve.toStdString(), std::string("fan-curve hwmon3 0:45 90:45"));
+  CHECK_EQ(f.m.written(), std::string("c"));
+  f.m.root.put(f.m.curve, "asleep");
+  f.fans.onSnapshot(f.m.snapshot(60));
+  CHECK_EQ(f.m.written(), std::string("c"));
+  // There is no speed to try one by one.
+  f.fans.startCalibration(gpu);
+  CHECK_EQ(f.fans.calibratingChannel(), -1);
+  // Back to the firmware.
+  c.mode = Mode::Firmware;
+  f.fans.setConfig(gpu, c);
+  f.run(1);
+  CHECK(!ch.controlled);
+  CHECK_EQ(f.m.written(), std::string("r"));
+  // And when lhwmon goes.
+  f.m.untouched();
+  c.mode = Mode::Fixed;
+  f.fans.setConfig(gpu, c);
+  f.run(1);
+  CHECK_EQ(f.m.written(), std::string("c"));
+  f.privileges.lock();
+  CHECK_EQ(f.m.written(), std::string("r"));
+}
+
+TEST(fans_card_without_overdrive) {
+  if (root()) return;
+  FansOn<PlainRadeon> f;
+  const int gpu = f.gpuChannel();
+  const FanChannel& ch = f.fans.channels()[gpu];
+  CHECK(ch.drive == FanChannel::Drive::Nothing);
+  CHECK(!FanManager::whyNot(ch).isEmpty());
+  f.unlock();
+  ChannelConfig c = ch.config;
+  c.mode = Mode::Fixed;
+  f.fans.setConfig(gpu, c);
+  f.run(3);
+  CHECK(!ch.controlled);
+  CHECK(ch.problem.contains(QStringLiteral("Diagnostics")));
+  CHECK_EQ(f.m.file(std::string(Radeon::kFan) + "pwm1"), int64_t(0));
+}
+
+TEST(fans_card_that_refuses_a_duty_has_its_curve) {
+  if (root()) return;
+  FansOn<StubbornRadeon> f;
+  const int gpu = f.gpuChannel();
+  const FanChannel& ch = f.fans.channels()[gpu];
+  CHECK(ch.drive == FanChannel::Drive::Duty);
+  f.unlock();
+  ChannelConfig c = ch.config;
+  c.mode = Mode::Fixed;
+  c.fixedDuty = 30;
+  f.fans.setConfig(gpu, c);
+  f.run(1);
+  CHECK(ch.drive == FanChannel::Drive::CardCurve);
+  CHECK(ch.controlled);
+  CHECK(ch.problem.isEmpty());
+  CHECK_EQ(f.m.written(), std::string("c"));
+  CHECK_NEAR(ch.temp, 45, 10.1);
+  c.mode = Mode::Firmware;
+  f.fans.setConfig(gpu, c);
+  f.run(1);
+  CHECK_EQ(f.m.written(), std::string("r"));
+}
+
+TEST(fans_page_offers_what_the_fan_takes) {
+  const auto visible = [](const FansPage& page, const QString& text) {
+    for (const QLabel* l : page.findChildren<QLabel*>())
+      if (l->text() == text) return l->isVisible();
+    throw test::Failure{"no " + text.toStdString()};
+  };
+  FansOn<Radeon> f;
+  FansPage page(&f.fans, &f.privileges);
+  page.setExpert(true);
+  CHECK(page.showTab(QStringLiteral("tuning")));
+  page.resize(900, 900);
+  page.show();
+  auto* channel = page.findChildren<QComboBox*>().front();
+  channel->setCurrentIndex(f.channel("/pwm1"));
+  CHECK(visible(page, QStringLiteral("Calibration")));
+  ChannelConfig c = f.fans.channels()[f.gpuChannel()].config;
+  c.mode = Mode::Curve;
+  f.fans.setConfig(f.gpuChannel(), c);
+  channel->setCurrentIndex(f.gpuChannel());
+  CHECK(!visible(page, QStringLiteral("Calibration")));
+  CHECK(!visible(page, QStringLiteral("Behaviour")));
+  CHECK(!visible(page, QStringLiteral("Follows")));
+  CHECK(!page.grab().isNull());
 }

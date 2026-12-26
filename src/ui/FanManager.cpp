@@ -94,6 +94,7 @@ FanManager::FanManager(const std::vector<lhw::Chip>& chips, Privileges* privileg
   connect(privileges_, &Privileges::stateChanged, this, [this] {
     for (auto& ch : channels_) {
       ch.controlled = ch.retake = false;
+      ch.sentCurve.clear();
       ch.holdOff = 0;
       ch.problem.clear();
       ch.state = {};
@@ -128,7 +129,7 @@ void FanManager::findChannels(size_t from) {
     if (c < from) continue;
     QVector<int> fans;
     QStringList fanIds;
-    int firstTemp = -1;
+    int firstTemp = -1, hottest = -1;
     for (size_t i = 0; i < chip.sensors.size(); i++) {
       const auto& s = chip.sensors[i];
       const int idx = chipStart + static_cast<int>(i);
@@ -138,6 +139,7 @@ void FanManager::findChannels(size_t from) {
       }
       if (s.kind == lhw::SensorKind::Temperature) {
         if (firstTemp < 0) firstTemp = idx;
+        if (s.label == "junction") hottest = idx;
         sources_.push_back({q(s.id), QStringLiteral("%1 · %2").arg(q(chip.displayName), q(s.label)), idx, q(chip.id)});
       }
     }
@@ -162,6 +164,10 @@ void FanManager::findChannels(size_t from) {
       ch.number = QString::fromStdString(s.attr).mid(3).toInt();
       ch.motherboard = chip.chipClass == lhw::ChipClass::Motherboard;
       ch.sharedSwitch = sharedSwitch;
+      ch.amdgpu = chip.name == "amdgpu";
+      ch.hasCardCurve = s.cardCurve;
+      if (s.readOnly) ch.drive = s.cardCurve ? FanChannel::Drive::CardCurve : FanChannel::Drive::Nothing;
+      ch.ownTempIndex = hottest >= 0 ? hottest : firstTemp;
       ch.pwmIndex = chipStart + static_cast<int>(i);
       ch.candidateFans = fans;
       ch.candidateFanIds = fanIds;
@@ -198,7 +204,9 @@ bool FanManager::followsGraphicsCard() const {
     return false;
   };
   return std::any_of(channels_.begin(), channels_.end(), [&onGpu](const FanChannel& ch) {
-    return ch.controlled && (onGpu(ch.pwmIndex) || (ch.config.mode == Mode::Curve && onGpu(ch.sourceIndex)));
+    // One that has its curve does without anyone who reads.
+    return ch.controlled && ch.drive == FanChannel::Drive::Duty &&
+           (onGpu(ch.pwmIndex) || (ch.config.mode == Mode::Curve && onGpu(ch.sourceIndex)));
   });
 }
 
@@ -211,7 +219,7 @@ void FanManager::checkSilence() {
   if (!sinceSample_.isValid() || sinceSample_.elapsed() < silenceLimitMs_) return;
   bool any = false;
   for (auto& ch : channels_) {
-    if (!ch.controlled) continue;
+    if (!ch.controlled || ch.drive == FanChannel::Drive::CardCurve) continue;
     any = true;
     if (release(ch)) ch.problem = tr("No new readings: the firmware controls this fan until they are back");
   }
@@ -229,6 +237,7 @@ const ChannelConfig& FanManager::effective(const FanChannel& ch) const {
 }
 
 int FanManager::sourceIndexFor(const FanChannel& ch) const {
+  if (ch.drive == FanChannel::Drive::CardCurve) return ch.ownTempIndex;
   if (ch.config.sourceId.empty()) return cpuTempIndex_;
   for (const auto& s : sources_)
     if (s.id == q(ch.config.sourceId)) return s.index;
@@ -294,7 +303,13 @@ bool FanManager::send(FanChannel& ch, const QString& request) {
 
 bool FanManager::take(FanChannel& ch) {
   if (ch.controlled && !ch.retake) return true;
-  if (!send(ch, QStringLiteral("pwm-mode %1 %2 1").arg(ch.hwmon).arg(ch.number))) return false;
+  if (!send(ch, QStringLiteral("pwm-mode %1 %2 1").arg(ch.hwmon).arg(ch.number))) {
+    if (ch.hasCardCurve) {
+      ch.drive = FanChannel::Drive::CardCurve;
+      ch.sourceIndex = sourceIndexFor(ch);
+    }
+    return false;
+  }
   ch.controlled = true;
   ch.retake = false;
   return true;
@@ -307,8 +322,29 @@ bool FanManager::release(FanChannel& ch) {
       privileges_->client()->running())
     return false;
   ch.controlled = ch.retake = false;
+  ch.sentCurve.clear();
   ch.state = {};
   return true;
+}
+
+// The card has its curve until something else is wanted, or it may have lost
+// it (a sleep, a helper that gave it back).
+void FanManager::controlCard(FanChannel& ch) {
+  QString request = QStringLiteral("fan-curve %1").arg(ch.hwmon);
+  for (const auto& p : lhw::fan::cardPoints(ch.config))
+    request += QStringLiteral(" %1:%2").arg(qBound(0L, std::lround(p.temp), 150L)).arg(std::lround(p.duty));
+  if (ch.controlled && !ch.retake && request == ch.sentCurve) return;
+  if (send(ch, request)) {
+    ch.controlled = true;
+    ch.retake = false;
+    ch.sentCurve = request;
+    ch.problem.clear();
+    return;
+  }
+  const QString reason = ch.problem;
+  release(ch);
+  ch.problem = reason;
+  ch.holdOff = kHoldOffSeconds;
 }
 
 void FanManager::onSnapshot(const Snapshot& s) {
@@ -333,6 +369,7 @@ void FanManager::onSnapshot(const Snapshot& s) {
         // start for its driver, so nothing of before is left to give back.
         ch.hwmon = now;
         ch.controlled = ch.retake = false;
+        ch.sentCurve.clear();
         ch.holdOff = 0;
         ch.state = {};
       }
@@ -352,6 +389,13 @@ void FanManager::onSnapshot(const Snapshot& s) {
   emit changed();
 }
 
+QString FanManager::whyNot(const FanChannel& ch) {
+  if (ch.drive != FanChannel::Drive::Nothing) return {};
+  return ch.amdgpu
+             ? tr("This card takes a fan curve only with an option of its driver switched on: Diagnostics says how.")
+             : tr("The driver of this fan only shows it, and cannot set it.");
+}
+
 void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
   const ChannelConfig& config = effective(ch);
   if (config.mode == Mode::Firmware) {
@@ -365,6 +409,14 @@ void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
     release(ch);
     ch.problem = reason;
     ch.holdOff -= dt;
+    return;
+  }
+  if (ch.drive == FanChannel::Drive::CardCurve) {
+    controlCard(ch);
+    return;
+  }
+  if (ch.drive == FanChannel::Drive::Nothing) {
+    ch.problem = whyNot(ch);
     return;
   }
   // The processor is watched too: past the emergency limit every
@@ -392,6 +444,10 @@ void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
     ch.problem = note;
     return;
   }
+  if (ch.drive == FanChannel::Drive::CardCurve) {  // as it turns out
+    controlCard(ch);
+    return;
+  }
   // Refused: better the firmware's speed than the last one that went through.
   const QString reason = ch.problem;
   release(ch);
@@ -401,6 +457,7 @@ void FanManager::control(FanChannel& ch, double dt, const Snapshot& s) {
 
 void FanManager::startCalibration(int channel) {
   if (channel < 0 || channel >= channels_.size() || calibrating_ >= 0 || !canControl()) return;
+  if (channels_[channel].drive != FanChannel::Drive::Duty) return;
   calibrating_ = channel;
   calibrator_ = std::make_unique<lhw::fan::Calibrator>(static_cast<int>(channels_[channel].candidateFans.size()));
   channels_[channel].problem.clear();

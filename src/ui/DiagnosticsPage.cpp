@@ -37,6 +37,8 @@ QString iconOf(lhw::DiagArea area) {
       return QStringLiteral("disk");
     case lhw::DiagArea::CpuPower:
       return QStringLiteral("bolt");
+    case lhw::DiagArea::AmdFan:
+      return QStringLiteral("fan");
     case lhw::DiagArea::Nvidia:
       break;
   }
@@ -216,6 +218,8 @@ QString DiagnosticsPage::areaTitle(lhw::DiagArea area) {
       return tr("Drive temperatures");
     case lhw::DiagArea::CpuPower:
       return tr("Processor power");
+    case lhw::DiagArea::AmdFan:
+      return tr("Fan of the AMD graphics card");
     case lhw::DiagArea::Nvidia:
       break;
   }
@@ -237,6 +241,8 @@ QString DiagnosticsPage::explanation(const lhw::Diagnosis& d) {
         return tr("No SATA drives. NVMe drives report their temperature without an extra driver.");
       case lhw::DiagArea::CpuPower:
         return tr("This processor has no energy counters the kernel exposes.");
+      case lhw::DiagArea::AmdFan:
+        return tr("No AMD graphics card with a fan.");
       case lhw::DiagArea::Nvidia:
         break;
     }
@@ -308,6 +314,17 @@ QString DiagnosticsPage::explanation(const lhw::Diagnosis& d) {
             "The processor's energy counters can be read only by the administrator, but the graphics built into it "
             "measure the whole chip: that is the power shown.");
       return tr("The processor's energy counters are readable, so its power draw is shown.");
+
+    case lhw::DiagArea::AmdFan:
+      if (code == "amd-overdrive-off")
+        return tr("The fan of this card can only be set along a curve, which its driver takes with overdrive switched "
+                  "on: add %1 to the kernel command line in your boot loader, and restart. The kernel then notes that "
+                  "the card may run out of its specifications, and who looks into a problem of the driver may ask you "
+                  "to take the option off first. The readings do not need it.")
+            .arg(q(d.option));
+      if (code == "amd-no-curve")
+        return tr("Overdrive is on, but the driver offers no fan curve for this card: its fan cannot be set.");
+      return tr("The fan of the card can be set on the Fans page.");
 
     case lhw::DiagArea::Nvidia:
       break;

@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <set>
 
+#include "FanControl.h"
 #include "Hwmon.h"
 #include "Rapl.h"
 #include "SystemInfo.h"
@@ -277,6 +279,36 @@ Diagnosis nvidia(const SysFs& fs, const DiagnosticsInput& input) {
   return d;
 }
 
+// Radeon RX 9000: pwm1 is there to be read only, and the curve that takes its
+// place comes with overdrive, which the driver leaves off by default.
+Diagnosis amdFan(const SysFs& fs) {
+  constexpr int64_t kOverdrive = 0x4000;
+  Diagnosis d;
+  d.area = DiagArea::AmdFan;
+  for (const auto& h : fs.list("/sys/class/hwmon")) {
+    const std::string dir = "/sys/class/hwmon/" + h;
+    if (fs.readText(dir + "/name").value_or("") != "amdgpu" || !fs.exists(dir + "/pwm1")) continue;
+    const bool curve = fs.exists(dir + fan::kCardCurveFile);
+    if (fs.writable(dir + "/pwm1") || curve) {
+      // Its way or the other, this one can be set; one that cannot counts more.
+      if (d.state == DiagState::NotApplicable) d.state = DiagState::Ok;
+      continue;
+    }
+    const auto mask = fs.readInt("/sys/module/amdgpu/parameters/ppfeaturemask");
+    d.state = DiagState::Info;
+    if (mask && (*mask & kOverdrive) != 0) {
+      if (d.code == "ok") d.code = "amd-no-curve";
+      continue;
+    }
+    d.code = "amd-overdrive-off";
+    char option[64];
+    std::snprintf(option, sizeof option, "amdgpu.ppfeaturemask=0x%llx",
+                  static_cast<unsigned long long>(static_cast<uint32_t>(mask.value_or(0xfff7bfff)) | kOverdrive));
+    d.option = option;
+  }
+  return d;
+}
+
 }  // namespace
 
 bool moduleLoaded(const SysFs& fs, const std::string& module) { return fs.isDir("/sys/module/" + underscored(module)); }
@@ -332,7 +364,8 @@ std::string nvmlInstallCommand(const std::string& osId, const std::string& osIdL
 
 std::vector<Diagnosis> diagnose(const SysFs& fs, const DiagnosticsInput& input) {
   const auto chips = hwmonNames(fs);
-  return {cpuTemperature(fs, chips), motherboard(fs, chips), drives(fs, chips), cpuPower(fs, input), nvidia(fs, input)};
+  return {cpuTemperature(fs, chips), motherboard(fs, chips), drives(fs, chips),
+          cpuPower(fs, input),       nvidia(fs, input),      amdFan(fs)};
 }
 
 }  // namespace lhw

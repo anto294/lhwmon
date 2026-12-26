@@ -159,6 +159,7 @@ void systemFiles(Collector& c) {
   c.files("/sys/kernel/security", {"lockdown", "lsm"});
   for (const std::string& m : c.fs().list("/sys/module")) c.folder("/sys/module/" + m);
   c.file("/sys/module/nvidia/version");
+  c.file("/sys/module/amdgpu/parameters/ppfeaturemask");
   c.file("/sys/module/pcie_aspm/parameters/policy");
   c.file("/sys/module/usbcore/parameters/autosuspend");
   c.file("/sys/module/snd_hda_intel/parameters/power_save");
@@ -308,6 +309,7 @@ void graphics(Collector& c) {
     c.files(card, {"gt_*_mhz"});
     c.files(device, {"gpu_busy_percent", "mem_busy_percent", "mem_info_*", "pp_dpm_*", "pp_od_clk_voltage",
                      "pp_power_profile_mode", "power_dpm_*", "vbios_version", "gpu_metrics"});
+    c.files(device + "/gpu_od/fan_ctrl", {"fan_*", "acoustic_*"});
     c.files(device + "/tile0/gt0/freq0", {"*_freq"});
   }
   for (const std::string& slot : c.fs().list("/proc/driver/nvidia/gpus")) {

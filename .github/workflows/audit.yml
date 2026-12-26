@@ -261,7 +261,7 @@ jobs:
               printf 'HEAD /api/v1/sensors?x=1 HTTP/1.0\r\nAuthorization: Basic dTowMTIzNDU2Nzg5YWJjZGVm\r\n\r\n' > corpus/head
               printf '[::1]:9100' > corpus/addr ;;
             fuzz_helper)
-              printf 'hello 4\npwm hwmon0 1 200\npwm-mode hwmon0 1 1\npwm-mode hwmon0 2 1\npwm hwmon0 2 50\nrestore hwmon0 1\nrapl\nmsr 0 0x611\nnvme-health nvme0\nata-smart sda\ndisk-read sda seq-read 100 0\ngpu-clients 0000:00:02.0\ncharge BAT0 Custom 75 80\nrestore-all\nping\nquit\n' > corpus/session ;;
+              printf 'hello 4\npwm hwmon0 1 200\npwm-mode hwmon0 1 1\npwm-mode hwmon0 2 1\npwm hwmon0 2 50\nrestore hwmon0 1\nfan-curve hwmon1 40:20 80:70\nrestore hwmon1 1\nfan-curve hwmon1 50:50\nrapl\nmsr 0 0x611\nnvme-health nvme0\nata-smart sda\ndisk-read sda seq-read 100 0\ngpu-clients 0000:00:02.0\ncharge BAT0 Custom 75 80\nrestore-all\nping\nquit\n' > corpus/session ;;
             fuzz_binary)
               zeros() { head -c "$1" /dev/zero; }
               { printf '\x00\xff\xff\xff\xff\xff\xff\x00'; zeros 118; printf '\x01'; zeros 1; printf '\x02\x03\x20'; zeros 125; } > corpus/edid

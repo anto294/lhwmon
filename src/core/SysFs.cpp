@@ -1,6 +1,7 @@
 #include "SysFs.h"
 
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -97,6 +98,11 @@ std::optional<std::vector<uint8_t>> SysFs::readBytesAt(const std::string& path, 
   ::close(fd);
   data.resize(got);
   return data;
+}
+
+bool SysFs::writable(const std::string& path) const {
+  struct stat st{};
+  return ::stat(resolve(path).c_str(), &st) == 0 && (st.st_mode & (S_IWUSR | S_IWGRP | S_IWOTH)) != 0;
 }
 
 bool SysFs::exists(const std::string& path) const {

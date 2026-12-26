@@ -1,9 +1,10 @@
 // The root helper's request lines, as a compromised app could send them.
 // The executor runs against a synthetic tree in a temp dir (two hwmon fan
-// channels, one without an automatic mode, one RAPL zone, a battery), so
-// nothing on the machine is touched; every line must come back as exactly one
-// answer line starting with "ok" or "err", and at the end both fans must be as
-// they were, whatever was asked, and the battery's limits must make sense.
+// channels, one without an automatic mode, a graphics card with a fan curve,
+// one RAPL zone, a battery), so nothing on the machine is touched; every line
+// must come back as exactly one answer line starting with "ok" or "err", and at
+// the end the fans must be as they were, whatever was asked, and the battery's
+// limits must make sense.
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -18,6 +19,11 @@
 namespace {
 
 std::string g_root;
+
+const std::string kCurve = "/sys/class/hwmon/hwmon1/device/gpu_od/fan_ctrl/fan_curve";
+const std::string kUntouched =
+    "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n2: 0C 0%\n3: 0C 0%\n4: 0C 0%\nOD_RANGE:\n"
+    "FAN_CURVE(hotspot temp): 25C 100C\nFAN_CURVE(fan speed): 15% 100%\n";
 
 void put(const std::string& path, const std::string& text) {
   for (size_t i = 1; i < path.size(); ++i)
@@ -44,6 +50,7 @@ extern "C" int LLVMFuzzerInitialize(int*, char***) {
 }
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
+  put(kCurve, kUntouched);
   lhw::priv::Executor executor{lhw::SysFs(g_root)};
   std::string text(reinterpret_cast<const char*>(data), size);
   size_t start = 0;
@@ -58,6 +65,8 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   }
   const lhw::SysFs fs(g_root);
   const auto asFound = [&fs] {
+    const std::string curve = fs.readText(kCurve).value_or("");
+    if (curve != lhw::trim(kUntouched) && curve != "r") return false;
     return fs.readInt("/sys/class/hwmon/hwmon0/pwm1_enable") == 5 && fs.readInt("/sys/class/hwmon/hwmon0/pwm2") == 100;
   };
   executor.rescue();  // as if it had crashed here
