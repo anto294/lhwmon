@@ -425,7 +425,9 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
     g.tiles->setItemVisible(g.loadCard, has(x.load));
     if (has(x.load)) {
       g.loadCard->setValue(fmt::number(x.load, 0), QStringLiteral("%"));
-      g.loadCard->setDetail(has(x.memLoad) ? tr("Memory controller %1 %").arg(fmt::number(x.memLoad, 0)) : QString());
+      g.loadCard->setDetail(has(x.memLoad)  ? tr("Memory controller %1 %").arg(fmt::number(x.memLoad, 0))
+                            : x.ownPrograms ? tr("Of your programs; of all with administrator access")
+                                            : QString());
     }
 
     g.tiles->setItemVisible(g.tempCard, has(x.temp));
@@ -510,6 +512,8 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
       g.live->setRow(QStringLiteral("enc"), tr("Video encoder"), tr("%1 %").arg(fmt::number(x.encoder, 0)));
     if (has(x.decoder))
       g.live->setRow(QStringLiteral("dec"), tr("Video decoder"), tr("%1 %").arg(fmt::number(x.decoder, 0)));
+    if (has(x.video))
+      g.live->setRow(QStringLiteral("vid"), tr("Video engine"), tr("%1 %").arg(fmt::number(x.video, 0)));
     if (has(x.memLoad))
       g.live->setRow(QStringLiteral("memload"), tr("Memory controller"), tr("%1 %").arg(fmt::number(x.memLoad, 0)));
     g.live->hideUnmarked();

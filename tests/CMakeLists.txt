@@ -15,6 +15,7 @@ add_executable(lhwcore_tests
     test_memory.cpp
     test_firmware.cpp
     test_gpu.cpp
+    test_drmusage.cpp
     test_gpusleep.cpp
     test_storage.cpp
     test_network.cpp

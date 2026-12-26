@@ -35,6 +35,7 @@ add_library(lhwcore STATIC
     src/core/Memory.cpp
     src/core/Firmware.cpp
     src/core/Gpu.cpp
+    src/core/DrmUsage.cpp
     src/core/GpuSleep.cpp
     src/core/Edid.cpp
     src/core/Storage.cpp
