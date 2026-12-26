@@ -71,6 +71,9 @@ ssize_t transfer(int fd, bool write, uint8_t* buf, size_t size, uint64_t offset)
   }
 }
 
+// Why transfer() did not move the whole block. Only a failed call sets errno.
+std::string transferError(ssize_t moved) { return moved < 0 ? lhw::errnoText(errno) : "short transfer"; }
+
 double since(Clock::time_point t) { return std::chrono::duration<double>(Clock::now() - t).count(); }
 
 void fillTarget(DiskTarget& t, int fd, bool direct, std::string* error) {
@@ -292,9 +295,10 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
   // Wake the drive (a disk may be spun down) before the clock starts.
   if (!spec.write) {
     Buffer warm = aligned(block);
-    if (!warm || transfer(target.fd, false, warm.get(), block, first * block) != static_cast<ssize_t>(block)) {
+    const ssize_t n = warm ? transfer(target.fd, false, warm.get(), block, first * block) : 0;
+    if (n != static_cast<ssize_t>(block)) {
       out.ok = false;
-      out.error = warm ? lhw::errnoText(errno) : "out of memory";
+      out.error = !warm ? "out of memory" : transferError(n);
       return out;
     }
   }
@@ -330,8 +334,9 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
       const uint64_t offset = index * block;
       if (spec.write) diskPattern(offset, buf.get(), block);
       const Clock::time_point t1 = spec.write ? Clock::now() : t0;
-      if (transfer(target.fd, spec.write, buf.get(), block, offset) != static_cast<ssize_t>(block)) {
-        me.error = errno != 0 ? lhw::errnoText(errno) : "short transfer";
+      const ssize_t n = transfer(target.fd, spec.write, buf.get(), block, offset);
+      if (n != static_cast<ssize_t>(block)) {
+        me.error = transferError(n);
         failed = true;
         return;
       }
@@ -395,7 +400,7 @@ DiskSample verifyDiskScratch(const DiskTarget& target, const DiskPages& written,
     const ssize_t got = transfer(target.fd, false, buf.get(), n, at);
     if (got != static_cast<ssize_t>(n)) {
       out.ok = false;
-      out.error = got < 0 ? lhw::errnoText(errno) : "short transfer";
+      out.error = transferError(got);
       break;
     }
     for (size_t i = 0; i < pages && out.ok; i++) {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QList>
+#include <optional>
 #include <vector>
 
 #include "Bench.h"
@@ -67,7 +68,9 @@ class BenchmarkPage : public TabbedPage {
   void showComparison();
   void updateControls();
   void loadRuns();
-  bool saveRuns(QString* error = nullptr) const;
+  bool saveRuns(QString* error) const;
+  // After a change made by hand: says when it could not be saved.
+  void keepRuns();
   QString runsFile() const;
   QString runTitle(const lhw::BenchRun& run) const;
   void fillCompareBoxes();

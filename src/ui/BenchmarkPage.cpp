@@ -676,12 +676,16 @@ bool BenchmarkPage::saveRuns(QString* error) const {
     if (error) *error = f.errorString();
     return false;
   }
-  f.write(QByteArray::fromStdString(lhw::serializeBenchRuns(runs_)));
-  if (!f.commit()) {
+  if (f.write(QByteArray::fromStdString(lhw::serializeBenchRuns(runs_))) < 0 || !f.commit()) {
     if (error) *error = f.errorString();
     return false;
   }
   return true;
+}
+
+void BenchmarkPage::keepRuns() {
+  QString error;
+  if (!saveRuns(&error)) QMessageBox::warning(this, tr("Saved runs"), tr("Could not save the results: %1").arg(error));
 }
 
 void BenchmarkPage::renameSelected() {
@@ -695,7 +699,7 @@ void BenchmarkPage::renameSelected() {
                             QString::fromStdString(runs_[static_cast<size_t>(i)].label), &ok);
   if (!ok) return;
   runs_[static_cast<size_t>(i)].label = name.simplified().toStdString();
-  saveRuns();
+  keepRuns();
   refreshSaved();
   fillCompareBoxes();
   showResults();
@@ -715,7 +719,7 @@ void BenchmarkPage::deleteSelected() {
     current_ = -1;
   else if (current_ > i)
     current_--;
-  saveRuns();
+  keepRuns();
   refreshSaved();
   fillCompareBoxes();
   showResults();
@@ -733,20 +737,27 @@ void BenchmarkPage::importRuns() {
     return;
   }
   int added = 0;
+  const auto same = [](const lhw::BenchRun& a, const lhw::BenchRun& b) {
+    return a.time == b.time && a.cpu == b.cpu && a.values == b.values;
+  };
+  const std::optional<lhw::BenchRun> onShow =
+      current_ >= 0 ? std::optional(runs_[static_cast<size_t>(current_)]) : std::nullopt;
   for (auto& run : more) {
-    const bool known = std::any_of(runs_.begin(), runs_.end(), [&run](const lhw::BenchRun& r) {
-      return r.time == run.time && r.cpu == run.cpu && r.values == run.values;
-    });
+    const bool known = std::any_of(runs_.begin(), runs_.end(), [&](const lhw::BenchRun& r) { return same(r, run); });
     if (known) continue;
     runs_.push_back(std::move(run));
     added++;
   }
   std::stable_sort(runs_.begin(), runs_.end(),
                    [](const lhw::BenchRun& a, const lhw::BenchRun& b) { return a.time < b.time; });
+  // The one on show has another place now; it is not compared with itself.
   current_ = -1;
-  saveRuns();
+  for (size_t i = 0; i < runs_.size() && onShow; i++)
+    if (same(runs_[i], *onShow)) current_ = static_cast<int>(i);
+  keepRuns();
   refreshSaved();
   fillCompareBoxes();
+  showResults();
   QMessageBox::information(this, tr("Import benchmark runs"), tr("%n run(s) added.", nullptr, added));
 }
 

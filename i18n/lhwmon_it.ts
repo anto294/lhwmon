@@ -129,162 +129,162 @@
 <context>
     <name>AlertDialog</name>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="77"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="78"/>
         <source>Alert</source>
         <translation>Avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="111"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="112"/>
         <source>Sensor</source>
         <translation>Sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="119"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="120"/>
         <source>goes above</source>
         <translation>supera</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="120"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="121"/>
         <source>goes below</source>
         <translation>scende sotto</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="125"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="126"/>
         <source>When it</source>
         <translation>Quando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="129"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="130"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="130"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="131"/>
         <source>at once</source>
         <translation>subito</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="132"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="133"/>
         <source>How long the reading must stay past the threshold: short spikes are ignored</source>
         <translation>Per quanto tempo la lettura deve restare oltre la soglia: i picchi brevi vengono ignorati</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="133"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="134"/>
         <source>For at least</source>
         <translation>Per almeno</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="137"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="138"/>
         <source>The alert ends only once the reading is this far back from the threshold, so a value hovering around it does not raise the alert again and again</source>
         <translation>L&apos;avviso termina solo quando la lettura torna indietro di tanto rispetto alla soglia, così un valore che oscilla intorno non fa scattare l&apos;avviso di continuo</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="139"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="140"/>
         <source>Ends when back by</source>
         <translation>Termina quando rientra di</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="142"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="143"/>
         <source> min</source>
         <translation> min</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="143"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="144"/>
         <source>none</source>
         <translation>nessuna</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="145"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="146"/>
         <source>After the actions ran, wait this long before running them again for this alert</source>
         <translation>Dopo le azioni, attendi questo tempo prima di ripeterle per questo avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="146"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="147"/>
         <source>Quiet time</source>
         <translation>Pausa</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="149"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="150"/>
         <source>Then</source>
         <translation>Poi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="154"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="155"/>
         <source>Show a desktop notification</source>
         <translation>Mostra una notifica sul desktop</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="156"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="157"/>
         <source>Play the warning sound</source>
         <translation>Riproduci il suono di avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="158"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="159"/>
         <source>Run a command</source>
         <translation>Esegui un comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="163"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="164"/>
         <source>Run through /bin/sh as your user. It gets LHWMON_EVENT (raised or cleared), LHWMON_ALERT, LHWMON_SENSOR, LHWMON_SENSOR_ID, LHWMON_VALUE, LHWMON_THRESHOLD and LHWMON_UNIT in its environment.</source>
         <translation>Eseguito con /bin/sh come tuo utente. Riceve nell&apos;ambiente LHWMON_EVENT (raised o cleared), LHWMON_ALERT, LHWMON_SENSOR, LHWMON_SENSOR_ID, LHWMON_VALUE, LHWMON_THRESHOLD e LHWMON_UNIT.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="166"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="167"/>
         <source>Also when the alert ends</source>
         <translation>Anche quando l&apos;avviso termina</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="168"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="169"/>
         <source>Notify, and run the command, when the reading is back to normal too</source>
         <translation>Notifica, ed esegui il comando, anche quando la lettura torna normale</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="180"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="181"/>
         <source>Try it</source>
         <translation>Prova</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="181"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="182"/>
         <source>Run the actions now, as if the alert went off</source>
         <translation>Esegui subito le azioni, come se l&apos;avviso fosse scattato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="245"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="247"/>
         <source>This sensor is not on this machine at the moment: its threshold stays as it is.</source>
         <translation>Questo sensore al momento non è su questo computer: la sua soglia resta com&apos;è.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="246"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="248"/>
         <source>Now: %1</source>
         <translation>Ora: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="272"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="274"/>
         <source>No sensor has a reading yet.</source>
         <translation>Nessun sensore ha ancora una lettura.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="277"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
         <source>a notification</source>
         <translation>una notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="278"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="280"/>
         <source>a sound</source>
         <translation>un suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="281"/>
         <source>the command</source>
         <translation>il comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="280"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="282"/>
         <source>%1: recorded in the list below, nothing else.</source>
         <translation>%1: annotato nell&apos;elenco qui sotto, nient&apos;altro.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="281"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="283"/>
         <source>%1: %2.</source>
         <translation>%1: %2.</translation>
     </message>
@@ -340,153 +340,153 @@
 <context>
     <name>AlertsPage</name>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="292"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="294"/>
         <source>Alerts</source>
         <translation>Avvisi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="293"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="295"/>
         <source>tick to switch on or off · double-click to edit</source>
         <translation>spunta per attivare o disattivare · doppio clic per modificare</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
-        <location filename="../src/ui/AlertsPage.cpp" line="320"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="322"/>
         <source>Alert</source>
         <translation>Avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
         <source>Now</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="296"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
         <source>Then</source>
         <translation>Poi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="305"/>
         <source>Add alert…</source>
         <translation>Aggiungi avviso…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="305"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="307"/>
         <source>Edit…</source>
         <translation>Modifica…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="306"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="308"/>
         <source>Remove</source>
         <translation>Rimuovi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="311"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="313"/>
         <source>Alerts work while lhwmon is open.</source>
         <translation>Gli avvisi funzionano mentre lhwmon è aperto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="317"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="319"/>
         <source>Recently</source>
         <translation>Di recente</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="320"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="322"/>
         <source>Time</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="320"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="322"/>
         <source>Reading</source>
         <translation>Lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="330"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="332"/>
         <source>Clear</source>
         <translation>Svuota</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="341"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="343"/>
         <source>Remove alert</source>
         <translation>Rimuovi avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="342"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="344"/>
         <source>Remove the alert &quot;%1&quot;?</source>
         <translation>Rimuovere l&apos;avviso &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="411"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="416"/>
         <source>This sensor is not on this machine at the moment.</source>
         <translation>Questo sensore al momento non è presente su questa macchina.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="414"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="419"/>
         <source>notification</source>
         <translation>notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="415"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="420"/>
         <source>sound</source>
         <translation>suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="416"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="421"/>
         <source>command</source>
         <translation>comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="417"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="422"/>
         <source>list only</source>
         <translation>solo elenco</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="422"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="427"/>
         <source>No alerts yet. Add one, for example the processor above 90 °C.</source>
         <translation>Ancora nessun avviso. Aggiungine uno, per esempio il processore sopra 90 °C.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="448"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="453"/>
         <source>Off</source>
         <translation>Spento</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="451"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="456"/>
         <source>No reading</source>
         <translation>Nessuna lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="454"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="459"/>
         <source>ALERT since %1</source>
         <translation>AVVISO dalle %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="459"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="464"/>
         <source>Past the threshold for %1 s</source>
         <translation>Oltre la soglia da %1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="462"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="467"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="479"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="485"/>
         <source>%1 (again within the quiet time: no actions)</source>
         <translation>%1 (di nuovo durante la pausa: nessuna azione)</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="480"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="486"/>
         <source>Back to normal: %1</source>
         <translation>Tornato normale: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="487"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="493"/>
         <source>Nothing yet.</source>
         <translation>Ancora niente.</translation>
     </message>
@@ -790,6 +790,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="309"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="689"/>
         <source>Saved runs</source>
         <translation>Esecuzioni salvate</translation>
     </message>
@@ -875,6 +876,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="479"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="689"/>
         <source>Could not save the results: %1</source>
         <translation>Impossibile salvare i risultati: %1</translation>
     </message>
@@ -921,7 +923,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="543"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="772"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="784"/>
         <source>Wrong result</source>
         <translation>Risultato sbagliato</translation>
     </message>
@@ -936,44 +938,44 @@
         <translation>Niente</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="694"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="699"/>
         <source>Rename run</source>
         <translation>Rinomina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="694"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="699"/>
         <source>Name, e.g. what was changed before it:</source>
         <translation>Nome, per esempio cosa è stato cambiato prima:</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="709"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="714"/>
         <source>Delete run</source>
         <translation>Elimina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="710"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="715"/>
         <source>Delete the run of %1?</source>
         <translation>Eliminare l&apos;esecuzione del %1?</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="725"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="732"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="750"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="730"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="737"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="762"/>
         <source>Import benchmark runs</source>
         <translation>Importa esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="726"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="731"/>
         <source>Benchmark runs (*.txt);;All files (*)</source>
         <translation>Esecuzioni dei benchmark (*.txt);;Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="732"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="737"/>
         <source>%1 holds no benchmark runs.</source>
         <translation>%1 non contiene esecuzioni dei benchmark.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="750"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="762"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n esecuzione aggiunta.</numerusform>
@@ -981,13 +983,13 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="755"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="762"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="767"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="774"/>
         <source>Export benchmark runs</source>
         <translation>Esporta esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="757"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="769"/>
         <source>Benchmark runs (*.txt)</source>
         <translation>Esecuzioni dei benchmark (*.txt)</translation>
     </message>
@@ -2027,17 +2029,17 @@ Nessuna lettura al momento</translation>
         <translation>Nessun risultato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="132"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="131"/>
         <source>Nothing chosen yet</source>
         <translation>Ancora nessuna scelta</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="132"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="131"/>
         <source>1 sensor chosen</source>
         <translation>1 sensore scelto</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="132"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="131"/>
         <source>%1 sensors chosen</source>
         <translation>%1 sensori scelti</translation>
     </message>
@@ -4630,91 +4632,91 @@ Nessuna lettura al momento</translation>
         <translation>Rotella su un grafico per lo zoom, trascina per tornare indietro nel tempo, doppio clic per tornare in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="364"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="365"/>
         <source>%1 · %2
 Drag onto a chart, or double-click to add it</source>
         <translation>%1 · %2
 Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="367"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="368"/>
         <source>No readings yet</source>
         <translation>Ancora nessuna lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="367"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="368"/>
         <source>Nothing matches</source>
         <translation>Nessun risultato</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="389"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="390"/>
         <source>PNG</source>
         <translation>PNG</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="389"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="390"/>
         <source>Save this chart as an image</source>
         <translation>Salva questo grafico come immagine</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="390"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="391"/>
         <source>CSV</source>
         <translation>CSV</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="390"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="391"/>
         <source>Save the samples on screen as a CSV file</source>
         <translation>Salva in un file CSV i campioni visibili</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="391"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="392"/>
         <source>Remove this chart</source>
         <translation>Rimuovi questo grafico</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="560"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="561"/>
         <source>%1 s</source>
         <translation>%1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="561"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="562"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="563"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="564"/>
         <source>%1 ending at %2</source>
         <translation>%1, fino a %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="643"/>
-        <location filename="../src/ui/GraphsPage.cpp" line="646"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="644"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="647"/>
         <source>Save chart as image</source>
         <translation>Salva grafico come immagine</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="643"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="644"/>
         <source>PNG image (*.png)</source>
         <translation>Immagine PNG (*.png)</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="646"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="647"/>
         <source>Could not save %1.</source>
         <translation>Impossibile salvare %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="654"/>
-        <location filename="../src/ui/GraphsPage.cpp" line="660"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="655"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="661"/>
         <source>Save samples as CSV</source>
         <translation>Salva campioni come CSV</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="654"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="655"/>
         <source>CSV file (*.csv)</source>
         <translation>File CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="660"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="661"/>
         <source>Could not save %1: %2</source>
         <translation>Impossibile salvare %1: %2</translation>
     </message>
@@ -5293,7 +5295,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
 <context>
     <name>GraphsPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/GraphsPage.cpp" line="761"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="762"/>
         <source>%1 and %n more</source>
         <translation>
             <numerusform>%1 e un altro</numerusform>
@@ -5301,27 +5303,27 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="762"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="763"/>
         <source>Reading %1…</source>
         <translation>Lettura di %1…</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="763"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="764"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="778"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="779"/>
         <source>Open a recording</source>
         <translation>Apri una registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="791"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="792"/>
         <source>%1 · from %2 to %3</source>
         <translation>%1 · da %2 a %3</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="792"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="793"/>
         <source>Back to live</source>
         <translation>Torna al live</translation>
     </message>
@@ -7525,7 +7527,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     <message>
         <location filename="../src/ui/OsPage.cpp" line="83"/>
         <location filename="../src/ui/OsPage.cpp" line="316"/>
-        <location filename="../src/ui/OsPage.cpp" line="545"/>
+        <location filename="../src/ui/OsPage.cpp" line="546"/>
         <source>Kernel</source>
         <translation>Kernel</translation>
     </message>
@@ -8065,7 +8067,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/OsPage.cpp" line="343"/>
-        <location filename="../src/ui/OsPage.cpp" line="545"/>
+        <location filename="../src/ui/OsPage.cpp" line="546"/>
         <source>Started</source>
         <translation>Avviato</translation>
     </message>
@@ -8235,152 +8237,152 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Flag: P proprietario, O esterno ai sorgenti del kernel, E non firmato, C driver staging.</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="514"/>
+        <location filename="../src/ui/OsPage.cpp" line="515"/>
         <source>%1 modules loaded, %2 in memory</source>
         <translation>%1 moduli caricati, %2 in memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="515"/>
+        <location filename="../src/ui/OsPage.cpp" line="516"/>
         <source>%1 of %2 modules</source>
         <translation>%1 di %2 moduli</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="527"/>
+        <location filename="../src/ui/OsPage.cpp" line="528"/>
         <source>No boot history: this system does not keep /var/log/wtmp, or it cannot be read.</source>
         <translation>Nessuno storico degli avvii: questo sistema non tiene /var/log/wtmp, oppure non è leggibile.</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="533"/>
+        <location filename="../src/ui/OsPage.cpp" line="534"/>
         <source>The last %1 boots.</source>
         <translation>Gli ultimi %1 avvii.</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="535"/>
+        <location filename="../src/ui/OsPage.cpp" line="536"/>
         <source>%1 ended without a clean shutdown (power loss, a freeze or a forced power-off).</source>
         <translation>%1 terminati senza uno spegnimento regolare (mancanza di corrente, blocco o spegnimento forzato).</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="540"/>
+        <location filename="../src/ui/OsPage.cpp" line="541"/>
         <source>All ended with a clean shutdown.</source>
         <translation>Tutti terminati con uno spegnimento regolare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="545"/>
+        <location filename="../src/ui/OsPage.cpp" line="546"/>
         <source>Ended</source>
         <translation>Terminato</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="545"/>
+        <location filename="../src/ui/OsPage.cpp" line="546"/>
         <source>Lasted</source>
         <translation>Durata</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="545"/>
+        <location filename="../src/ui/OsPage.cpp" line="546"/>
         <source>How it ended</source>
         <translation>Come è terminato</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="553"/>
+        <location filename="../src/ui/OsPage.cpp" line="554"/>
         <source>Running now</source>
         <translation>In corso</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="554"/>
+        <location filename="../src/ui/OsPage.cpp" line="555"/>
         <source>—</source>
         <translation>—</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="560"/>
+        <location filename="../src/ui/OsPage.cpp" line="561"/>
         <source>Shut down</source>
         <translation>Spento</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="564"/>
+        <location filename="../src/ui/OsPage.cpp" line="565"/>
         <source>after %1</source>
         <translation>dopo %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="565"/>
+        <location filename="../src/ui/OsPage.cpp" line="566"/>
         <source>Not shut down cleanly</source>
         <translation>Non spento regolarmente</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="575"/>
+        <location filename="../src/ui/OsPage.cpp" line="576"/>
         <source>The last sign of life recorded before the next boot</source>
         <translation>L&apos;ultimo segno di vita registrato prima dell&apos;avvio successivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="587"/>
+        <location filename="../src/ui/OsPage.cpp" line="588"/>
         <source>Modules loaded</source>
         <translation>Moduli caricati</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="589"/>
+        <location filename="../src/ui/OsPage.cpp" line="590"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="592"/>
+        <location filename="../src/ui/OsPage.cpp" line="593"/>
         <source>A tainted kernel works normally; kernel developers just won&apos;t look into crash reports from it</source>
         <translation>Un kernel contaminato funziona normalmente; solo che gli sviluppatori del kernel non esamineranno le sue segnalazioni di crash</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="596"/>
+        <location filename="../src/ui/OsPage.cpp" line="597"/>
         <source>Up for</source>
         <translation>Acceso da</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="599"/>
+        <location filename="../src/ui/OsPage.cpp" line="600"/>
         <source>Load</source>
         <translation>Carico</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="602"/>
+        <location filename="../src/ui/OsPage.cpp" line="603"/>
         <source>Tasks running or waiting, averaged over 1, 5 and 15 minutes</source>
         <translation>Attività in esecuzione o in attesa, in media su 1, 5 e 15 minuti</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="604"/>
+        <location filename="../src/ui/OsPage.cpp" line="605"/>
         <source>Threads</source>
         <translation>Thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="606"/>
+        <location filename="../src/ui/OsPage.cpp" line="607"/>
         <source>Not yet since it started</source>
         <translation>Non ancora dall&apos;avvio</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="607"/>
+        <location filename="../src/ui/OsPage.cpp" line="608"/>
         <source>%1 times since it started</source>
         <translation>%1 volte dall&apos;avvio</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="608"/>
+        <location filename="../src/ui/OsPage.cpp" line="609"/>
         <source>%1 failed</source>
         <translation>%1 non riuscite</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="609"/>
+        <location filename="../src/ui/OsPage.cpp" line="610"/>
         <source>Suspended</source>
         <translation>Sospensioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="612"/>
+        <location filename="../src/ui/OsPage.cpp" line="613"/>
         <source>Last failure caused by %1</source>
         <translation>Ultimo errore causato da %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="616"/>
+        <location filename="../src/ui/OsPage.cpp" line="617"/>
         <source>Clock</source>
         <translation>Orologio</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="617"/>
+        <location filename="../src/ui/OsPage.cpp" line="618"/>
         <source>Synchronised with a time server</source>
         <translation>Sincronizzato con un server orario</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="617"/>
+        <location filename="../src/ui/OsPage.cpp" line="618"/>
         <source>Not synchronised</source>
         <translation>Non sincronizzato</translation>
     </message>
@@ -11774,159 +11776,159 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
 <context>
     <name>StabilityPage</name>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="158"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="369"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="162"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="374"/>
         <source>Test</source>
         <translation>Test</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="159"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="163"/>
         <source>Results</source>
         <translation>Risultati</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="163"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="167"/>
         <source>Graphics card test stopped: %1</source>
         <translation>Test della scheda video interrotto: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="360"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="365"/>
         <source>Stability test</source>
         <translation>Test di stabilità</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="361"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="366"/>
         <source>Runs the chosen parts at full load and checks every result: a machine that is unstable (overclock, undervolt, faulty memory, overheating) makes errors. Fans speed up and temperatures rise; save your work first.</source>
         <translation>Porta le parti scelte al massimo carico e verifica ogni risultato: un sistema instabile (overclock, undervolt, memoria difettosa, surriscaldamento) commette errori. Le ventole accelerano e le temperature salgono: salva prima il tuo lavoro.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="389"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="668"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="394"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="673"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="389"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="670"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="394"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="675"/>
         <source>Floating point</source>
         <translation>Virgola mobile</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="389"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="672"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="394"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="677"/>
         <source>Cache</source>
         <translation>Cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="390"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="674"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="395"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="679"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="206"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="390"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="210"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="395"/>
         <source>Graphics card</source>
         <translation>Scheda video</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="190"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="194"/>
         <source>Custom: the parts you choose</source>
         <translation>Personalizzato: le parti che scegli</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="192"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="196"/>
         <source>Processor: most heat</source>
         <translation>Processore: massimo calore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="194"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="198"/>
         <source>Processor and memory: large data</source>
         <translation>Processore e memoria: dati grandi</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="196"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="200"/>
         <source>Processor and memory: mixed</source>
         <translation>Processore e memoria: misto</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="198"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="202"/>
         <source>Processor: most power (linear algebra)</source>
         <translation>Processore: massima potenza (algebra lineare)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="200"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="639"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="204"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="644"/>
         <source>Core by core</source>
         <translation>Core per core</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="202"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="206"/>
         <source>Variable load</source>
         <translation>Carico variabile</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="204"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="208"/>
         <source>Memory and caches</source>
         <translation>Memoria e cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="210"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="214"/>
         <source>Whole system: processor and graphics card</source>
         <translation>Sistema intero: processore e scheda video</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="222"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="226"/>
         <source>Small Fourier transforms that stay inside each core&apos;s caches, in turn with fused multiply-add: the most heat per core. Finds a core voltage or clock that does not hold.</source>
         <translation>Piccole trasformate di Fourier che restano nelle cache di ogni core, alternate a moltiplicazioni-addizioni fuse: il massimo calore per core. Trova una tensione o una frequenza dei core che non regge.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="226"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="230"/>
         <source>Large Fourier transforms that do not fit in the caches: the cores, the memory controller and the memory work together. Finds unstable memory, memory-controller or fabric settings.</source>
         <translation>Grandi trasformate di Fourier che non entrano nelle cache: core, controller della memoria e memoria lavorano insieme. Trova impostazioni instabili di memoria, controller della memoria o fabric.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="230"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="234"/>
         <source>Small and large transforms, integer work and memory checks in turn: a bit of everything, for a long run after the targeted tests.</source>
         <translation>Trasformate piccole e grandi, calcoli sugli interi e controlli della memoria a turno: un po&apos; di tutto, per una prova lunga dopo quelle mirate.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="234"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="238"/>
         <source>Dense matrix multiplication close to the processor&apos;s peak speed: the highest power draw and heat. Tests the power delivery, the power limits and the cooling.</source>
         <translation>Moltiplicazione di matrici dense vicina alla velocità massima del processore: il consumo e il calore più alti. Mette alla prova l&apos;alimentazione della CPU, i limiti di potenza e il raffreddamento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="238"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="242"/>
         <source>A single thread on one core at a time, then the next: a core alone runs at its highest boost clock, where per-core settings (curve offsets, undervolt) fail. The Results tab shows each core.</source>
         <translation>Un solo thread su un core alla volta, poi il successivo: un core da solo gira alla sua frequenza boost più alta, dove le impostazioni per core (offset della curva, undervolt) cedono. La scheda Risultati mostra ogni core.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="242"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="246"/>
         <source>Full linear-algebra load switched on and off in steps from 0.1 to 2 seconds: sudden changes of current that test the power delivery and the voltage regulation.</source>
         <translation>Pieno carico di algebra lineare acceso e spento a passi da 0,1 a 2 secondi: bruschi cambi di corrente che mettono alla prova l&apos;alimentazione e la regolazione della tensione.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="246"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="250"/>
         <source>Writes and checks most of the free memory and every core&apos;s caches with changing patterns. Finds faulty memory and unstable timings.</source>
         <translation>Scrive e verifica gran parte della memoria libera e le cache di ogni core con schemi sempre diversi. Trova memoria difettosa e timing instabili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="250"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="254"/>
         <source>A heavy shader drawn off-screen with OpenGL, every frame checked: the graphics card&apos;s clock, memory and cooling.</source>
         <translation>Uno shader pesante disegnato fuori schermo con OpenGL, con ogni fotogramma verificato: frequenza, memoria e raffreddamento della scheda video.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="258"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="262"/>
         <source>Linear algebra on the processor and the graphics card at full load at once: the highest total power draw. Tests the power supply and the case cooling.</source>
         <translation>Algebra lineare sul processore e scheda video a pieno carico insieme: il consumo totale più alto. Mette alla prova l&apos;alimentatore e il raffreddamento del case.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="290"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="294"/>
         <source>CPU %1</source>
         <translation>CPU %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="300"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="304"/>
         <source>%n core(s), %1 each: one round takes %2.</source>
         <translation>
             <numerusform>%n core, %1 ciascuno: un giro dura %2.</numerusform>
@@ -11934,52 +11936,52 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="335"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="340"/>
         <source>not yet</source>
         <translation>non ancora</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="338"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="343"/>
         <source>none</source>
         <translation>nessuno</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="392"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="397"/>
         <source>Integer arithmetic on every thread</source>
         <translation>Calcoli sugli interi su ogni thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="393"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="398"/>
         <source>Floating-point arithmetic (with AVX2 and FMA where the processor has them): the load that heats a core the most</source>
         <translation>Calcoli in virgola mobile (con AVX2 e FMA se il processore li ha): il carico che scalda di più un core</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="395"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="400"/>
         <source>A working set the size of each core&apos;s L2 cache, written and read back</source>
         <translation>Un blocco di dati grande quanto la cache L2 di ogni core, scritto e riletto</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="396"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="401"/>
         <source>Writes and reads back a large share of the free memory</source>
         <translation>Scrive e rilegge gran parte della memoria libera</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="397"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="402"/>
         <source>Draws a heavy shader off-screen with OpenGL, and checks the picture</source>
         <translation>Disegna fuori schermo uno shader pesante con OpenGL e verifica l&apos;immagine</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="416"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="421"/>
         <source>Duration</source>
         <translation>Durata</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="418"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="423"/>
         <source>Until stopped</source>
         <translation>Fino all&apos;arresto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="420"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="425"/>
         <source>%n minute(s)</source>
         <translation>
             <numerusform>%n minuto</numerusform>
@@ -11987,7 +11989,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="420"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="425"/>
         <source>%n hour(s)</source>
         <translation>
             <numerusform>%n ora</numerusform>
@@ -11995,7 +11997,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="454"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="459"/>
         <source>Threads for the processor, cache and memory loads (this machine has %n).</source>
         <translation>
             <numerusform>Thread per i carichi su processore, cache e memoria (questo computer ne ha %n).</numerusform>
@@ -12003,281 +12005,281 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="484"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="489"/>
         <source>Stop at the first error</source>
         <translation>Fermati al primo errore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="498"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="503"/>
         <source>Threads</source>
         <translation>Thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="500"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="505"/>
         <source>Memory to test</source>
         <translation>Memoria da testare</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="508"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="513"/>
         <source>Automatic</source>
         <translation>Automatico</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="508"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="513"/>
         <source>Automatic (%1)</source>
         <translation>Automatico (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="516"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="521"/>
         <source>Vector instructions for the transforms and the linear algebra. Wider ones draw more power: a setting that holds with one may fail with another, so overclockers test each.</source>
         <translation>Istruzioni vettoriali per le trasformate e l&apos;algebra lineare. Quelle più larghe consumano di più: un&apos;impostazione che regge con una può cedere con un&apos;altra, perciò chi fa overclock le prova tutte.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="524"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="529"/>
         <source>How long each core is tested before the next one.</source>
         <translation>Per quanto tempo viene provato ogni core prima del successivo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="529"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="534"/>
         <source>Time per core</source>
         <translation>Tempo per core</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="530"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="535"/>
         <source>Instructions</source>
         <translation>Istruzioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="568"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="573"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="569"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="574"/>
         <source>Clock</source>
         <translation>Frequenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="570"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="575"/>
         <source>Power</source>
         <translation>Potenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="502"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="571"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="607"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="507"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="576"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="612"/>
         <source>Load</source>
         <translation>Carico</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="162"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="166"/>
         <source>the graphics card test stopped (%1)</source>
         <translation>il test della scheda video si è interrotto (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="208"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="390"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="212"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="395"/>
         <source>Graphics memory</source>
         <translation>Memoria video</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="220"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="224"/>
         <source>Integer and floating-point work, caches, memory and graphics card, as chosen below.</source>
         <translation>Calcoli sugli interi e in virgola mobile, cache, memoria e scheda video, come scelto qui sotto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="254"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="258"/>
         <source>Fills most of the graphics card&apos;s free memory with changing patterns, reads it back and compares every word. Finds faulty graphics memory and a memory overclock that does not hold.</source>
         <translation>Riempie gran parte della memoria libera della scheda video con dati sempre diversi, la rilegge e confronta ogni parola. Trova memoria video difettosa e overclock della memoria che non reggono.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="398"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="403"/>
         <source>Fills a large share of the card&apos;s free memory with patterns, and checks every word read back</source>
         <translation>Riempie gran parte della memoria libera della scheda e controlla ogni parola riletta</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="460"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="465"/>
         <source>Share of the memory free when the test starts, of the system and of the graphics card. More finds more faults; too much makes the system swap.</source>
         <translation>Quota della memoria libera all&apos;avvio del test, del sistema e della scheda video. Una quota maggiore trova più difetti; una eccessiva costringe il sistema a usare lo swap.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="472"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="477"/>
         <source>The test stops by itself when the processor gets this hot.</source>
         <translation>Il test si ferma da solo quando il processore raggiunge questa temperatura.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="483"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="488"/>
         <source>The test stops by itself when the graphics card gets this hot.</source>
         <translation>Il test si ferma da solo quando la scheda video raggiunge questa temperatura.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="486"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="491"/>
         <source>Keep the desktop responsive</source>
         <translation>Mantieni reattivo il desktop</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="488"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="493"/>
         <source>The test gives way to other programs. Turn it off for a full, even load: the desktop may stutter.</source>
         <translation>Il test lascia la precedenza agli altri programmi. Disattivalo per un carico pieno e uniforme: il desktop potrebbe andare a scatti.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="491"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="496"/>
         <source>Steady</source>
         <translation>Costante</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="492"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="497"/>
         <source>Variable</source>
         <translation>Variabile</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="495"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="500"/>
         <source>Steady: full load all the time, for heat. Variable: the processor&apos;s load goes on and off in steps from 0.1 to 2 seconds, for the sudden changes of current that a weak voltage setting does not survive.</source>
         <translation>Costante: pieno carico per tutto il tempo, per il calore. Variabile: il carico del processore si accende e si spegne a intervalli da 0,1 a 2 secondi, per gli sbalzi di corrente che una tensione troppo bassa non regge.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="534"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="539"/>
         <source>Stop the processor above</source>
         <translation>Ferma se il processore supera</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="536"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="541"/>
         <source>Graphics card above</source>
         <translation>Se la scheda video supera</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="574"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="579"/>
         <source>processor</source>
         <translation>processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="574"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="579"/>
         <source>graphics card</source>
         <translation>scheda video</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="606"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="611"/>
         <source>Checks</source>
         <translation>Verifiche</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="607"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="612"/>
         <source>Checked rounds</source>
         <translation>Cicli verificati</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="607"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="640"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="612"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="645"/>
         <source>Errors</source>
         <translation>Errori</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="621"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="626"/>
         <source>Verdict</source>
         <translation>Esito</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="631"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="636"/>
         <source>Events</source>
         <translation>Eventi</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="632"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="637"/>
         <source>Time</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="632"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="637"/>
         <source>Event</source>
         <translation>Evento</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="640"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="645"/>
         <source>Core</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="640"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="645"/>
         <source>Logical CPU</source>
         <translation>CPU logica</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="640"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="645"/>
         <source>Tested for</source>
         <translation>Provato per</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="647"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="652"/>
         <source>Peaks during the test</source>
         <translation>Picchi durante il test</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="648"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="653"/>
         <source>Sensor</source>
         <translation>Sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="648"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="653"/>
         <source>Minimum</source>
         <translation>Minimo</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="648"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="653"/>
         <source>Average</source>
         <translation>Media</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="648"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="653"/>
         <source>Maximum</source>
         <translation>Massimo</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="676"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="681"/>
         <source>Small transforms</source>
         <translation>Trasformate piccole</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="678"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="683"/>
         <source>Large transforms</source>
         <translation>Trasformate grandi</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="680"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="685"/>
         <source>Linear algebra</source>
         <translation>Algebra lineare</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="686"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="691"/>
         <source>%1, %2</source>
         <translation>%1, %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="687"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="692"/>
         <source>%1, thread %2</source>
         <translation>%1, thread %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="691"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="696"/>
         <source>%1: a matrix product missed its checksum (off by %2)</source>
         <translation>%1: un prodotto di matrici non torna con il suo checksum (scarto %2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="692"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="697"/>
         <source>%1: a transform run back did not give its input again (off by %2)</source>
         <translation>%1: una trasformata ripercorsa all&apos;indietro non ha ridato il suo ingresso (scarto %2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="696"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="701"/>
         <source>%1: the same calculation, run twice, gave two different results</source>
         <translation>%1: lo stesso calcolo, eseguito due volte, ha dato due risultati diversi</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="698"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="703"/>
         <source>%1: a calculation gave a different result than at the start (expected %2, got %3)</source>
         <translation>%1: un calcolo ha dato un risultato diverso da quello iniziale (atteso %2, ottenuto %3)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="701"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="706"/>
         <source>%1: %n word(s) read back wrong; the first at byte %2 (expected %3, read %4)</source>
         <translation>
             <numerusform>%1: %n parola riletta sbagliata, al byte %2 (attesa %3, letta %4)</numerusform>
@@ -12285,37 +12287,37 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="767"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="771"/>
         <source>The test could not start: %1</source>
         <translation>Il test non è potuto partire: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="768"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="772"/>
         <source>not enough free memory</source>
         <translation>memoria libera insufficiente</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="770"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="774"/>
         <source>the processor and memory test did not start</source>
         <translation>il test di processore e memoria non è partito</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="779"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="783"/>
         <source>the memory test did not start</source>
         <translation>il test della memoria non è partito</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="788"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="792"/>
         <source>the graphics card test did not start (%1)</source>
         <translation>il test della scheda video non è partito (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="789"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="793"/>
         <source>Graphics card test unavailable: %1</source>
         <translation>Test della scheda video non disponibile: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="813"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="817"/>
         <source>%n thread(s)</source>
         <translation>
             <numerusform>%n thread</numerusform>
@@ -12323,78 +12325,78 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="820"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="824"/>
         <source>%1 of memory</source>
         <translation>%1 di memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="821"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="825"/>
         <source>variable load</source>
         <translation>carico variabile</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="822"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="826"/>
         <source>Started: %1</source>
         <translation>Avviato: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="824"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="828"/>
         <source>No processor temperature here: the test cannot stop by itself when the processor gets hot. Keep an eye on it.</source>
         <translation>Qui la temperatura del processore non si legge: il test non può fermarsi da solo se il processore si scalda troppo. Tienilo d&apos;occhio.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="831"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="835"/>
         <source>Graphics card under test: %1</source>
         <translation>Scheda video sotto test: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="837"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="841"/>
         <source>Graphics memory under test: %1</source>
         <translation>Memoria video in prova: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="858"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="862"/>
         <source>OpenGL runs on the processor here, not on a graphics card (%1)</source>
         <translation>qui OpenGL gira sul processore, non su una scheda video (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1232"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1237"/>
         <source>Why incomplete: %1</source>
         <translation>Perché è incompleto: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="860"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="864"/>
         <source>no graphics memory was checked</source>
         <translation>nessuna parte della memoria video è stata controllata</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="475"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="480"/>
         <source>This one is made to work at %1 °C under full load: it speeds up until it is there.</source>
         <translation>Questo è fatto per lavorare a %1 °C a pieno carico: accelera finché non ci arriva.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="868"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="872"/>
         <source>Finished after %1</source>
         <translation>Concluso dopo %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="871"/>
-        <location filename="../src/ui/StabilityPage.cpp" line="1193"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="875"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1198"/>
         <source>Stopped for safety: %1</source>
         <translation>Fermato per sicurezza: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="874"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="878"/>
         <source>Stopped after an error</source>
         <translation>Fermato dopo un errore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="877"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="881"/>
         <source>Stopped after %1</source>
         <translation>Fermato dopo %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="911"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="915"/>
         <source>Graphics card: the picture came out different from the first frame (%n time(s))</source>
         <translation>
             <numerusform>Scheda video: l&apos;immagine è risultata diversa dal primo fotogramma (%n volta)</numerusform>
@@ -12402,7 +12404,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="917"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="921"/>
         <source>Graphics memory: %n word(s) read back wrong</source>
         <translation>
             <numerusform>Memoria video: %n parola riletta in modo errato</numerusform>
@@ -12410,27 +12412,27 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="935"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="940"/>
         <source>Graphics card (frames)</source>
         <translation>Scheda video (fotogrammi)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="942"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="947"/>
         <source>Graphics memory (blocks of 16 MiB)</source>
         <translation>Memoria video (blocchi da 16 MiB)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="948"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="953"/>
         <source>Reported by the hardware</source>
         <translation>Segnalati dall&apos;hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="949"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="954"/>
         <source>Machine checks, ECC memory and PCI Express errors counted by the kernel during the test; those corrected on the fly are in the events, and do not fail it.</source>
         <translation>Errori di processore (machine check), memoria ECC e PCI Express contati dal kernel durante il test; quelli corretti al volo sono negli eventi e non lo fanno fallire.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="970"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="975"/>
         <source>The processor reported %n hardware error(s) (machine check)</source>
         <translation>
             <numerusform>Il processore ha segnalato %n errore hardware (machine check)</numerusform>
@@ -12438,7 +12440,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="973"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="978"/>
         <source>ECC memory corrected %n error(s)</source>
         <translation>
             <numerusform>La memoria ECC ha corretto %n errore</numerusform>
@@ -12446,7 +12448,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="976"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="981"/>
         <source>ECC memory found %n error(s) it could not correct</source>
         <translation>
             <numerusform>La memoria ECC ha trovato %n errore che non ha potuto correggere</numerusform>
@@ -12454,7 +12456,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="979"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="984"/>
         <source>PCI Express, device %1: %n error(s) corrected</source>
         <translation>
             <numerusform>PCI Express, dispositivo %1: %n errore corretto</numerusform>
@@ -12462,7 +12464,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="982"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="987"/>
         <source>PCI Express, device %1: %n error(s) not corrected</source>
         <translation>
             <numerusform>PCI Express, dispositivo %1: %n errore non corretto</numerusform>
@@ -12470,32 +12472,32 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="996"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1001"/>
         <source>the temperatures are no longer being read</source>
         <translation>le temperature non vengono più lette</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1006"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1011"/>
         <source>Running · %1 of %2</source>
         <translation>In corso · %1 di %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1007"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1012"/>
         <source>Running · %1</source>
         <translation>In corso · %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1012"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1017"/>
         <source>Now testing %1 (logical CPU %2)</source>
         <translation>Ora provo il %1 (CPU logica %2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1018"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1023"/>
         <source>no errors so far</source>
         <translation>nessun errore finora</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1018"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1023"/>
         <source>%n error(s)</source>
         <translation>
             <numerusform>%n errore</numerusform>
@@ -12503,17 +12505,17 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1019"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1024"/>
         <source>throttling</source>
         <translation>throttling</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1072"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1077"/>
         <source> at %1</source>
         <translation> a %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1076"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1080"/>
         <source>The processor throttled itself to cool down (%n time(s))</source>
         <translation>
             <numerusform>Il processore ha rallentato per raffreddarsi (%n volta)</numerusform>
@@ -12521,77 +12523,77 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1080"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1084"/>
         <source>Processor clock fell from %1 to %2 (−%3 %)</source>
         <translation>La frequenza del processore è scesa da %1 a %2 (−%3 %)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1087"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1091"/>
         <source>Processor clock back to %1</source>
         <translation>Frequenza del processore tornata a %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1095"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1099"/>
         <source>power limit</source>
         <translation>limite di potenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1096"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1100"/>
         <source>hardware slowdown</source>
         <translation>rallentamento hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1097"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1101"/>
         <source>temperature</source>
         <translation>temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1098"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1102"/>
         <source>hardware temperature limit</source>
         <translation>limite di temperatura hardware</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1099"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1103"/>
         <source>power brake</source>
         <translation>freno di potenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1100"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1104"/>
         <source>Graphics card clock limited: %1</source>
         <translation>Frequenza della scheda video limitata: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1111"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1115"/>
         <source>the processor temperature could no longer be read</source>
         <translation>la temperatura del processore non si legge più</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1118"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1122"/>
         <source>the graphics card&apos;s temperature could no longer be read</source>
         <translation>la temperatura della scheda grafica non si legge più</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1129"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1133"/>
         <source>the processor reached %1</source>
         <translation>il processore ha raggiunto %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1133"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1137"/>
         <source>the graphics card reached %1</source>
         <translation>la scheda video ha raggiunto %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1185"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1190"/>
         <source>No test run yet</source>
         <translation>Nessun test eseguito</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1189"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1194"/>
         <source>The test could not run</source>
         <translation>Il test non è potuto partire</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1198"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1203"/>
         <source>Unstable: %n error(s) in %1</source>
         <translation>
             <numerusform>Instabile: %n errore in %1</numerusform>
@@ -12599,47 +12601,47 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1202"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1207"/>
         <source>Incomplete: no errors in %1, but part of the test did not run</source>
         <translation>Incompleto: nessun errore in %1, ma una parte del test non è stata eseguita</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1205"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1210"/>
         <source>Passed: no errors in %1</source>
         <translation>Superato: nessun errore in %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1208"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1213"/>
         <source>No errors in %1 (stopped before the end)</source>
         <translation>Nessun errore in %1 (fermato prima della fine)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1217"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1222"/>
         <source>Start a test on the Test tab: the verdict, what happened and the highest temperatures, clocks and power appear here.</source>
         <translation>Avvia un test dalla scheda Test: qui compaiono l&apos;esito, cosa è successo e le temperature, frequenze e potenze più alte.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1219"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1224"/>
         <source>Ready</source>
         <translation>Pronto</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1225"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1230"/>
         <source>See the events below.</source>
         <translation>Vedi gli eventi qui sotto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1233"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1238"/>
         <source>Hottest processor: %1</source>
         <translation>Temperatura massima del processore: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1234"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1239"/>
         <source>Hottest graphics card: %1</source>
         <translation>Temperatura massima della scheda video: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1236"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1241"/>
         <source>Throttling: the processor clock fell from %1 to %2 (%n time(s))</source>
         <translation>
             <numerusform>Throttling: la frequenza del processore è scesa da %1 a %2 (%n volta)</numerusform>
@@ -12647,7 +12649,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1239"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1244"/>
         <source>The processor throttled itself to cool down %n time(s)</source>
         <translation>
             <numerusform>Il processore ha rallentato %n volta per raffreddarsi</numerusform>
@@ -12655,22 +12657,22 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1242"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1246"/>
         <source>The graphics card slowed down because of its temperature</source>
         <translation>La scheda video ha rallentato a causa della temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1244"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1248"/>
         <source>The graphics card held its power limit (normal under full load)</source>
         <translation>La scheda video si è mantenuta al suo limite di potenza (normale a pieno carico)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1246"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1250"/>
         <source>No throttling</source>
         <translation>Nessun throttling</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1254"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1258"/>
         <source>%n core(s) tested, none with errors</source>
         <translation>
             <numerusform>%n core provato, nessuno con errori</numerusform>
@@ -12678,12 +12680,12 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1255"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1259"/>
         <source>Cores with errors: %1</source>
         <translation>Core con errori: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1258"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1262"/>
         <source>The hardware itself reported %n error(s): see the events</source>
         <translation>
             <numerusform>L&apos;hardware stesso ha segnalato %n errore: vedi gli eventi</numerusform>
@@ -12691,7 +12693,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="1261"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1264"/>
         <source>The hardware corrected %n error(s) on the fly: worth watching, see the events</source>
         <translation>
             <numerusform>L&apos;hardware ha corretto al volo %n errore: da tenere d&apos;occhio, vedi gli eventi</numerusform>
@@ -12699,22 +12701,22 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1264"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1267"/>
         <source>Errors under load mean the machine is not stable: check overclock and undervolt settings, memory timings and cooling.</source>
         <translation>Errori sotto carico significano che il sistema non è stabile: controlla overclock e undervolt, i timing della memoria e il raffreddamento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1270"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1273"/>
         <source>Details on the Results tab.</source>
         <translation>Dettagli nella scheda Risultati.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1276"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1279"/>
         <source>Stop</source>
         <translation>Ferma</translation>
     </message>
     <message>
-        <location filename="../src/ui/StabilityPage.cpp" line="1276"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="1279"/>
         <source>Start</source>
         <translation>Avvia</translation>
     </message>
