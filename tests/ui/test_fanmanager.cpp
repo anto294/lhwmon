@@ -3,6 +3,7 @@
 
 #include <QComboBox>
 #include <QLabel>
+#include <QSlider>
 #include <algorithm>
 #include <cmath>
 
@@ -253,6 +254,30 @@ TEST(fans_page_grows) {
   CHECK(page.showTab(QStringLiteral("tuning")));
   fans.addChips({});
   CHECK_EQ(page.findChildren<FanCard*>().size(), 1);
+}
+
+// The fan follows a sensor of a device that is not plugged in: a change to
+// something else does not make it follow the processor from then on.
+TEST(fans_page_keeps_a_source_that_is_not_there) {
+  Fans f;
+  const int i = f.channel("/pwm2");
+  ChannelConfig c = f.fans.channels()[i].config;
+  c.mode = Mode::Fixed;
+  c.sourceId = "corsaircpro-usb/temp1";
+  f.fans.setConfig(i, c);
+  FansPage page(&f.fans, &f.privileges);
+  page.setExpert(true);
+  QComboBox* channels = nullptr;
+  QComboBox* sources = nullptr;
+  for (auto* box : page.findChildren<QComboBox*>()) (box->itemData(0).isValid() ? sources : channels) = box;
+  CHECK(channels != nullptr && sources != nullptr);
+  if (!channels || !sources) return;
+  channels->setCurrentIndex(i);
+  page.findChild<QSlider*>()->setValue(37);
+  CHECK_NEAR(f.fans.channels()[i].config.fixedDuty, 37, 1e-9);
+  CHECK_EQ(f.fans.channels()[i].config.sourceId, c.sourceId);
+  sources->setCurrentIndex(1);
+  CHECK_EQ(f.fans.channels()[i].config.sourceId, sources->itemData(1).toString().toStdString());
 }
 
 TEST(fans_damaged_settings_are_harmless) {
