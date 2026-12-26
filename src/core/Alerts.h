@@ -27,7 +27,8 @@ struct AlertRule {
 enum class AlertEvent { None, Raised, Cleared };
 
 // Follows one rule over time. Feed every reading; NaN (no reading) changes
-// nothing.
+// nothing. Time without readings (a computer asleep) does not count towards
+// the duration.
 class AlertTracker {
  public:
   enum class Phase { Normal, Pending, Raised };
@@ -37,7 +38,8 @@ class AlertTracker {
 
   Phase phase() const { return phase_; }
   // A raise that came within the cooldown of the previous one: the alert
-  // is on, but its actions are not run again.
+  // is on, but its actions are not run again. Should it still be on once the
+  // cooldown is over, it is raised again, and no longer quiet.
   bool quiet() const { return quiet_; }
   // When the reading first went past the threshold (Pending and Raised).
   double since() const { return since_; }
@@ -48,6 +50,7 @@ class AlertTracker {
   Phase phase_ = Phase::Normal;
   double since_ = 0, peak_ = 0;
   double lastActed_ = -1e300;
+  double last_ = 0;  // the reading before
   bool quiet_ = false;
 };
 

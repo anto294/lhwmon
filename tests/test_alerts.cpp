@@ -64,3 +64,41 @@ TEST(alerts_cooldown_and_disable) {
   CHECK(a.update(r, 63, 50) == AlertEvent::None);
   CHECK(a.phase() == Phase::Normal);
 }
+
+TEST(alerts_that_stay_after_the_quiet_time) {
+  AlertRule r;
+  r.threshold = 90;
+  r.cooldown = 600;
+  AlertTracker a;
+  double t = 0;
+  CHECK(a.update(r, t, 95) == AlertEvent::Raised);
+  CHECK(a.update(r, t += 5, 80) == AlertEvent::Cleared);
+  // Back at once, and for good: told when the quiet time is over, once.
+  CHECK(a.update(r, t += 5, 95) == AlertEvent::Raised);
+  CHECK(a.quiet());
+  int told = 0;
+  while (t < 5000) {
+    if (a.update(r, t += 5, 96) != AlertEvent::Raised) continue;
+    told++;
+    CHECK(!a.quiet());
+    CHECK_NEAR(t, 600, 5);
+  }
+  CHECK_EQ(told, 1);
+  CHECK(a.phase() == Phase::Raised);
+}
+
+TEST(alerts_do_not_count_the_time_asleep) {
+  AlertRule r;
+  r.threshold = 90;
+  r.duration = 60;
+  AlertTracker a;
+  CHECK(a.update(r, 1000, 95) == AlertEvent::None);
+  // Eight hours later it is busy again, for a moment.
+  CHECK(a.update(r, 30000, 95) == AlertEvent::None);
+  CHECK(a.phase() == Phase::Pending);
+  CHECK(a.update(r, 30001, 50) == AlertEvent::None);
+  CHECK(a.phase() == Phase::Normal);
+  double t = 31000;
+  for (; t < 31060; t += 5) CHECK(a.update(r, t, 95) == AlertEvent::None);
+  CHECK(a.update(r, t, 95) == AlertEvent::Raised);
+}

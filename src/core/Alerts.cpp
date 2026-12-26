@@ -5,6 +5,12 @@
 
 namespace lhw {
 
+namespace {
+// Readings further apart than this, some of the slowest beat: nobody knows
+// what was in between.
+constexpr double kGapSeconds = 15;
+}  // namespace
+
 bool AlertRule::exceeded(double value) const {
   return condition == AlertCondition::Above ? value > threshold : value < threshold;
 }
@@ -27,6 +33,8 @@ AlertEvent AlertTracker::update(const AlertRule& rule, double time, double value
     return wasRaised ? AlertEvent::Cleared : AlertEvent::None;
   }
   if (!std::isfinite(value)) return AlertEvent::None;
+  const bool gap = time - last_ > kGapSeconds;
+  last_ = time;
   const auto worse = [&](double a, double b) {
     return rule.condition == AlertCondition::Above ? std::max(a, b) : std::min(a, b);
   };
@@ -44,6 +52,7 @@ AlertEvent AlertTracker::update(const AlertRule& rule, double time, double value
         return AlertEvent::None;
       }
       peak_ = worse(peak_, value);
+      if (gap) since_ = time;
       if (time - since_ < rule.duration) return AlertEvent::None;
       phase_ = Phase::Raised;
       quiet_ = time - lastActed_ < rule.cooldown;
@@ -55,6 +64,11 @@ AlertEvent AlertTracker::update(const AlertRule& rule, double time, double value
         return AlertEvent::Cleared;
       }
       peak_ = worse(peak_, value);
+      if (quiet_ && time - lastActed_ >= rule.cooldown) {
+        quiet_ = false;
+        lastActed_ = time;
+        return AlertEvent::Raised;
+      }
       return AlertEvent::None;
   }
   return AlertEvent::None;
