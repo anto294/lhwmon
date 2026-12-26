@@ -136,6 +136,9 @@ int main(int argc, char* argv[]) {
   if ((!chosen || !chosen->empty()) && qtTranslator.load(uiLocale, QStringLiteral("qtbase"), QStringLiteral("_"),
                                                          QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
     QCoreApplication::installTranslator(&qtTranslator);
+  // Of the languages lhwmon speaks, none goes from right to left: with Qt's
+  // own texts in one that does, the window would be a mirror of itself.
+  if (!headless) QGuiApplication::setLayoutDirection(Qt::LeftToRight);
 
   QCommandLineParser cli;
   cli.setApplicationDescription(QApplication::translate("main", "Linux hardware monitor"));

@@ -20,7 +20,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="479"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="481"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finished: %n test.</numerusform>
@@ -28,7 +28,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="503"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="505"/>
         <source>A run takes about %n second(s).</source>
         <translation>
             <numerusform>A run takes about %n second.</numerusform>
@@ -36,7 +36,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="748"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="750"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n run added.</numerusform>
@@ -77,8 +77,8 @@
 <context>
     <name>LoggingPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="264"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="273"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="265"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="274"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n row</numerusform>
@@ -89,7 +89,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="838"/>
+        <location filename="../src/ui/MainWindow.cpp" line="839"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -97,7 +97,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="838"/>
+        <location filename="../src/ui/MainWindow.cpp" line="839"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>

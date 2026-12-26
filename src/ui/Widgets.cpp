@@ -1,6 +1,8 @@
 #include "Widgets.h"
 
+#include <QAbstractSpinBox>
 #include <QApplication>
+#include <QComboBox>
 #include <QFocusEvent>
 #include <QGraphicsOpacityEffect>
 #include <QGridLayout>
@@ -897,6 +899,28 @@ void fadeIn(QWidget* w) {
   // Drop the effect afterwards: it would render the page offscreen forever.
   QObject::connect(anim, &QPropertyAnimation::finished, w, [w] { w->setGraphicsEffect(nullptr); });
   anim->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void nameFields(QWidget* w) {
+  const auto fieldIn = [](const QLayoutItem* item) -> QWidget* {
+    QWidget* f = item ? item->widget() : nullptr;
+    return qobject_cast<QComboBox*>(f) || qobject_cast<QAbstractSpinBox*>(f) || qobject_cast<QLineEdit*>(f) ? f
+                                                                                                            : nullptr;
+  };
+  for (const QLayout* layout : w->findChildren<QLayout*>()) {
+    const auto* grid = qobject_cast<const QGridLayout*>(layout);
+    for (int i = 0; i < layout->count(); i++) {
+      auto* label = qobject_cast<QLabel*>(layout->itemAt(i)->widget());
+      if (!label || label->buddy() || label->text().isEmpty()) continue;
+      const QLayoutItem* next = layout->itemAt(i + 1);
+      if (grid) {
+        int row = 0, column = 0, rows = 0, columns = 0;
+        grid->getItemPosition(i, &row, &column, &rows, &columns);
+        next = grid->itemAtPosition(row, column + columns);
+      }
+      if (QWidget* field = fieldIn(next)) label->setBuddy(field);
+    }
+  }
 }
 
 namespace {

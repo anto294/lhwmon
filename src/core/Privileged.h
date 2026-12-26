@@ -41,7 +41,8 @@
 //                                    -> ok <sample>       (one chunk of a read test of DiskBench.h on
 //                                                          /dev/<disk>, opened read-only; ms 10..2000)
 //   bg <request>                     -> ok <id>           (one of the three drive requests above, run in
-//                                                          the background; "err busy" past kMaxJobs)
+//                                                          the background; "err busy" past kMaxJobs, or
+//                                                          while the same one is still waiting)
 //   result <id>                      -> ok wait, or ok done <answer>
 //   quit                             -> ok, then exit
 //
@@ -132,6 +133,7 @@ class Executor {
   // A request running in a thread of its own, which shares the ownership:
   // one stuck in the kernel is left behind, not waited for.
   struct Job {
+    std::vector<std::string> request;
     std::mutex mutex;
     bool done = false;
     std::string answer;

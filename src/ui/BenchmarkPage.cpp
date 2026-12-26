@@ -349,7 +349,9 @@ QWidget* BenchmarkPage::buildSaved() {
   auto* row = new QHBoxLayout;
   row->setSpacing(10);
   leftBox_ = new QComboBox;
+  leftBox_->setAccessibleName(tr("Run to compare"));
   rightBox_ = new QComboBox;
+  rightBox_->setAccessibleName(tr("Compare with"));
   for (QComboBox* b : {leftBox_, rightBox_}) {
     b->setMinimumWidth(240);
     connect(b, &QComboBox::currentIndexChanged, this, [this] { showComparison(); });
