@@ -8,6 +8,7 @@
 #include <QAbstractButton>
 #include <QAbstractScrollArea>
 #include <QApplication>
+#include <QDateTime>
 #include <QLabel>
 #include <QLayout>
 #include <QScrollBar>
@@ -16,8 +17,14 @@
 #include <QTranslator>
 #include <functional>
 
+#include "Channels.h"
+#include "ChargeDialog.h"
+#include "GraphsPage.h"
+#include "LoggingPage.h"
 #include "MainWindow.h"
 #include "Sampler.h"
+#include "SensorLogger.h"
+#include "SensorPrefs.h"
 #include "SystemProfile.h"
 #include "Theme.h"
 #include "UiTestSupport.h"
@@ -104,6 +111,9 @@ struct Wordy {
                                                                     {"energy_full_design", "57000000"},
                                                                     {"power_now", "12340000"},
                                                                     {"cycle_count", "312"},
+                                                                    {"charge_types", "Fast Standard [Custom]"},
+                                                                    {"charge_control_start_threshold", "75"},
+                                                                    {"charge_control_end_threshold", "80"},
                                                                     {"technology", "Li-poly"}})
       put(battery + file, text);
 
@@ -160,16 +170,87 @@ QStringList faults(const QWidget& window) {
   return out;
 }
 
+// How wide a page is in the smallest window.
+constexpr int kPageWidth = 674;
+
+int tell(const char* language, const std::string& where, const QStringList& wrong) {
+  for (const QString& fault : wrong)
+    std::cout << "  " << language << ", " << where << ": " << fault.toStdString() << "\n";
+  return static_cast<int>(wrong.size());
+}
+
+// A page or dialog by itself, as wide as it can be there.
+int faultsOf(const char* language, const std::string& where, QWidget& w, int width = kPageWidth) {
+  w.resize(width, 700);
+  w.show();
+  test::waitFor([] { return false; }, 60);
+  QStringList wrong = faults(w);
+  if (w.width() > width) wrong << QStringLiteral("needs %1 instead of %2").arg(w.width()).arg(width);
+  return tell(language, where, wrong);
+}
+
+// What a window that has just been opened does not show.
+int faultsOfOtherStates(const char* language) {
+  int found = 0;
+  test::Machine m;
+  SystemProfile profile;
+  SensorPrefs prefs(QStringLiteral("test"));
+  ChannelCatalog catalog(profile, m.chips, &prefs);
+  Snapshot s = m.snapshot();
+  s.cpuTotal = 50;
+  catalog.update(s);
+
+  SensorLogger logger(&catalog, QStringLiteral("test"));
+  LogSettings settings = logger.settings();
+  settings.directory = QString::fromStdString(m.root.root()) + QStringLiteral("/a folder/for the recordings of lhwmon");
+  logger.setSettings(settings);
+  {
+    LoggingPage page(&catalog, &logger);
+    page.setExpert(true);
+    CHECK(logger.start());
+    found += faultsOf(language, "logging, recording", page);
+    s = m.snapshot(5);
+    s.msecsSinceEpoch = QDateTime::currentMSecsSinceEpoch() + 1000;
+    s.cpuTotal = 60;
+    catalog.update(s);
+    logger.onSnapshot();
+    logger.stop();
+    found += faultsOf(language, "logging, recorded", page);
+  }
+  {
+    GraphsPage page(&catalog, &prefs, QStringLiteral("test"));
+    page.openRecording({logger.path()});
+    CHECK(test::waitFor([&page] { return page.showsRecording(); }));
+    found += faultsOf(language, "graphs, a recording", page);
+  }
+  const std::pair<const char*, std::pair<int, int>> batteries[] = {
+      {"", {75, 80}}, {"Trickle Fast Standard Adaptive [Custom]", {50, 90}}, {"Standard [Long_Life]", {-1, -1}}};
+  for (const auto& [types, limits] : batteries) {
+    lhw::PowerSupply p;
+    p.type = "Battery";
+    p.chargeTypes = lhw::parseChoices(types);
+    p.chargeStart = limits.first;
+    p.chargeEnd = limits.second;
+    ChargeDialog dialog(p, false);
+    found += faultsOf(language, std::string("charge dialog ") + types, dialog, dialog.minimumWidth());
+  }
+  return found;
+}
+
 int faultsOfEveryPage(const char* language) {
   Wordy f;
+  // From an AppImage there is more to set.
+  f.m.root.put("/lhwmon.AppImage", "");
+  qputenv("APPIMAGE", QByteArray::fromStdString(f.m.root.root() + "/lhwmon.AppImage"));
   Sampler* sampler = f.sampler.get();
   MainWindow w(f.profile, std::move(f.sampler));
   w.resize(w.minimumSize());
   w.show();
   sampler->start(100);
   test::waitFor([] { return false; }, 600);
+  qunsetenv("APPIMAGE");
   const auto* stack = w.findChild<QStackedWidget*>();
-  int found = 0;
+  int found = faultsOfOtherStates(language);
   for (const bool expert : {false, true}) {
     w.setExpert(expert);
     for (const QString& id : MainWindow::pageIds()) {
@@ -188,12 +269,10 @@ int faultsOfEveryPage(const char* language) {
           test::waitFor([] { return false; }, 300);
           wrong = faults(w);
         }
-        for (const QString& fault : wrong) {
-          found++;
-          std::cout << "  " << language << (expert ? ", expert, " : ", basic, ") << id.toStdString()
-                    << (tabs.isEmpty() ? std::string() : "/" + tabs[t]->text().toStdString()) << ": "
-                    << fault.toStdString() << "\n";
-        }
+        found += tell(language,
+                      (expert ? "expert, " : "basic, ") + id.toStdString() +
+                          (tabs.isEmpty() ? std::string() : "/" + tabs[t]->text().toStdString()),
+                      wrong);
       }
     }
   }
