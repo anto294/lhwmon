@@ -202,7 +202,7 @@ lhw::ReportSection ReportBuilder::summary() const {
   if (!p_.session.isEmpty()) desktop += QStringLiteral(" (%1)").arg(p_.session);
   s.add("desktop", tr("Desktop"), desktop);
   QString cpu = q(p_.cpu.model);
-  if (p_.cpu.cores > 0) cpu += QStringLiteral(" · ") + tr("%1 cores, %2 threads").arg(p_.cpu.cores).arg(p_.cpu.threads);
+  if (p_.cpu.cores > 0) cpu += QStringLiteral(" · ") + fmt::coresAndThreads(p_.cpu.cores, p_.cpu.threads);
   s.add("processor", tr("Processor"), cpu);
   if (p_.memTotal > 0) s.add("memory", tr("Memory"), fmt::bytes(p_.memTotal));
   QStringList gpus;
@@ -275,7 +275,9 @@ lhw::ReportSection ReportBuilder::motherboard() const {
   if (f.secureBoot) s.add("secure_boot", tr("Secure Boot"), *f.secureBoot ? tr("On") : tr("Off"));
   s.add("boot_loader", tr("Boot loader"), f.loader);
   if (p_.tpm) {
-    QString tpm = p_.tpm->version == 2 ? QStringLiteral("TPM 2.0") : QStringLiteral("TPM 1.2");
+    QString tpm = p_.tpm->version == 2   ? QStringLiteral("TPM 2.0")
+                  : p_.tpm->version == 1 ? QStringLiteral("TPM 1.2")
+                                         : QStringLiteral("TPM");
     if (!p_.tpm->interface.empty()) tpm += QStringLiteral(" (%1)").arg(q(p_.tpm->interface));
     s.add("tpm", tr("Security chip"), tpm);
   }
@@ -631,7 +633,7 @@ lhw::ReportSection ReportBuilder::network() const {
       .num("speed", tr("Speed"));
   Tab addrs("addresses", tr("Addresses"));
   addrs.col("interface", tr("Interface")).col("address", tr("Address"), true).col("scope", tr("Scope"));
-  Sec wifi("wifi", tr("Wi-Fi"));
+  std::vector<lhw::ReportSection> connections;  // one for each Wi-Fi adapter
   for (size_t i = 0; i < p_.networks.size(); i++) {
     const auto& n = p_.networks[i];
     const NetSample* live = s_ != nullptr && i < s_->nets.size() ? &s_->nets[i] : nullptr;
@@ -646,6 +648,7 @@ lhw::ReportSection ReportBuilder::network() const {
       addrs.row({q(n.name), QStringLiteral("%1/%2").arg(q(a.address)).arg(a.prefix), q(a.scope)});
     if (live->wifi && live->wifi->connected) {
       const auto& w = *live->wifi;
+      Sec wifi("wifi", QStringLiteral("%1 · %2").arg(tr("Wi-Fi"), q(n.name)));
       wifi.add("network", tr("Network name"), w.ssid, true);
       wifi.add("access_point", tr("Access point"), w.bssid, true);
       QStringList bands;
@@ -656,11 +659,12 @@ lhw::ReportSection ReportBuilder::network() const {
         wifi.add("signal", tr("Signal"), QStringLiteral("%1 dBm").arg(fmt::number(w.signalDbm, 0)));
       if (known(w.tx.mbps)) wifi.add("tx_rate", tr("Send rate"), tr("%1 Mbit/s").arg(fmt::number(w.tx.mbps, 0)));
       if (known(w.rx.mbps)) wifi.add("rx_rate", tr("Receive rate"), tr("%1 Mbit/s").arg(fmt::number(w.rx.mbps, 0)));
+      connections.push_back(wifi.done());
     }
   }
   s.table(nics.done());
   s.table(addrs.done());
-  s.sub(wifi.done());
+  for (auto& wifi : connections) s.sub(std::move(wifi));
   return s.done();
 }
 

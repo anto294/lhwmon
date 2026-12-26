@@ -377,7 +377,7 @@ QWidget* BoardPage::buildBoot() {
   if (fw.bootEntries.empty()) {
     entries->body()->addWidget(noteLabel(tr("The firmware lists no boot entries."), c.muted));
   } else {
-    entries->setNote(tr("%1 entries").arg(fw.bootEntries.size()));
+    entries->setNote(tr("%n entry(ies)", nullptr, static_cast<int>(fw.bootEntries.size())));
     auto* g = new QGridLayout;
     g->setHorizontalSpacing(16);
     g->setVerticalSpacing(10);

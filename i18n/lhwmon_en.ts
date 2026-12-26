@@ -36,11 +36,22 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="762"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="761"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n run added.</numerusform>
             <numerusform>%n runs added.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>BoardPage</name>
+    <message numerus="yes">
+        <location filename="../src/ui/BoardPage.cpp" line="380"/>
+        <source>%n entry(ies)</source>
+        <translation>
+            <numerusform>%n entry</numerusform>
+            <numerusform>%n entries</numerusform>
         </translation>
     </message>
 </context>
@@ -128,7 +139,42 @@
     </message>
 </context>
 <context>
+    <name>OsPage</name>
+    <message numerus="yes">
+        <location filename="../src/ui/OsPage.cpp" line="537"/>
+        <source>The last %n boot(s).</source>
+        <translation>
+            <numerusform>The last boot.</numerusform>
+            <numerusform>The last %n boots.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/OsPage.cpp" line="611"/>
+        <source>%n time(s) since it started</source>
+        <translation>
+            <numerusform>Once since it started</numerusform>
+            <numerusform>%n times since it started</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ProcessorPage</name>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="395"/>
+        <source>core(s)</source>
+        <translation>
+            <numerusform>core</numerusform>
+            <numerusform>cores</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="397"/>
+        <source>%n thread(s)</source>
+        <translation>
+            <numerusform>%n thread</numerusform>
+            <numerusform>%n threads</numerusform>
+        </translation>
+    </message>
     <message numerus="yes">
         <location filename="../src/ui/ProcessorPage.cpp" line="534"/>
         <source>%n vulnerable</source>
@@ -330,6 +376,55 @@
         <translation>
             <numerusform>The hardware corrected %n error on the fly: worth watching, see the events</numerusform>
             <numerusform>The hardware corrected %n errors on the fly: worth watching, see the events</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>StoragePage</name>
+    <message numerus="yes">
+        <location filename="../src/ui/StoragePage.cpp" line="60"/>
+        <source>%Ln hour(s)</source>
+        <translation>
+            <numerusform>%Ln hour</numerusform>
+            <numerusform>%Ln hours</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/StoragePage.cpp" line="634"/>
+        <source>%Ln hour(s) in use</source>
+        <translation>
+            <numerusform>%Ln hour in use</numerusform>
+            <numerusform>%Ln hours in use</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>SummaryPage</name>
+    <message numerus="yes">
+        <location filename="../src/ui/SummaryPage.cpp" line="69"/>
+        <source>%n module(s)</source>
+        <translation>
+            <numerusform>%n module</numerusform>
+            <numerusform>%n modules</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>fmt</name>
+    <message numerus="yes">
+        <location filename="../src/ui/Format.cpp" line="103"/>
+        <source>%n core(s)</source>
+        <translation>
+            <numerusform>%n core</numerusform>
+            <numerusform>%n cores</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/Format.cpp" line="104"/>
+        <source>%n thread(s)</source>
+        <translation>
+            <numerusform>%n thread</numerusform>
+            <numerusform>%n threads</numerusform>
         </translation>
     </message>
 </context>

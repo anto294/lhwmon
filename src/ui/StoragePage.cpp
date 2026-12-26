@@ -57,7 +57,7 @@ QString hours(double h) {
   const QString years =
       h >= 24 * 365 ? QStringLiteral(" (%1)").arg(StoragePage::tr("%1 years").arg(fmt::number(h / (24 * 365), 1)))
                     : QString();
-  return StoragePage::tr("%1 hours").arg(count(h)) + years;
+  return StoragePage::tr("%Ln hour(s)", nullptr, static_cast<int>(std::min(h, 1e9))) + years;
 }
 
 QColor levelColor(lhw::DriveHealth::Level level) {
@@ -630,7 +630,8 @@ void StoragePage::updateHealth(DriveView& g, const DriveHealthReading& r, bool n
                   .arg(levelColor(sum->level).name(), why.join(QStringLiteral(", ")).toHtmlEscaped());
     }
     if (has(sum->wearPercent)) bits << tr("%1 % of rated endurance used").arg(fmt::number(sum->wearPercent, 0));
-    if (has(sum->powerOnHours)) bits << tr("%1 hours in use").arg(count(sum->powerOnHours));
+    if (has(sum->powerOnHours))
+      bits << tr("%Ln hour(s) in use", nullptr, static_cast<int>(std::min(sum->powerOnHours, 1e9)));
     if (has(sum->bytesWritten))
       bits << tr("%1 written").arg(fmt::bytesDecimal(static_cast<quint64>(sum->bytesWritten), 1));
     g.healthLine->setText(bits.join(QStringLiteral(" &nbsp;·&nbsp; ")));

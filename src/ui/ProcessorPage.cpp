@@ -247,7 +247,7 @@ QList<InfoSection> ProcessorPage::sections(const SystemProfile& p) {
   }
   addRow(id, tr("Microcode"), q(cpu.microcode));
   if (cpu.threads > 0) {
-    QString topo = tr("%1 cores, %2 threads").arg(cpu.cores).arg(cpu.threads);
+    QString topo = fmt::coresAndThreads(cpu.cores, cpu.threads);
     if (cpu.packages > 1) topo = tr("%1 sockets, ").arg(cpu.packages) + topo;
     addRow(id, tr("Topology"), topo);
   }
@@ -392,9 +392,9 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   auto* topoCard = new StatCard(QStringLiteral("chip"), c.violet, tr("Topology"));
   const lhw::CpuInfo& cpu = profile_.cpu;
   topoCard->setValue(cpu.cores > 0 ? QString::number(cpu.cores) : QStringLiteral("—"),
-                     cpu.cores > 0 ? tr("cores") : QString());
+                     cpu.cores > 0 ? tr("core(s)", nullptr, cpu.cores) : QString());
   QStringList topo;
-  if (cpu.threads > 0) topo << tr("%1 threads").arg(cpu.threads);
+  if (cpu.threads > 0) topo << tr("%n thread(s)", nullptr, cpu.threads);
   if (cpu.packages > 1) topo << tr("%1 sockets").arg(cpu.packages);
   if (const int level = lhw::x86Level(cpu.flags); level > 0) topo << QStringLiteral("x86-64-v%1").arg(level);
   topoCard->setDetail(topo.join(QStringLiteral(" · ")));

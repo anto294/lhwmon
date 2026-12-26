@@ -529,15 +529,18 @@ QWidget* OsPage::buildBoots() {
     v->addStretch(1);
     return page;
   }
-  int unclean = 0;
-  for (const auto& b : boots) unclean += b.how == lhw::BootRecord::End::Unclean;
-  QString summary = tr("The last %1 boots.").arg(boots.size());
+  int unclean = 0, ended = 0;
+  for (const auto& b : boots) {
+    unclean += b.how == lhw::BootRecord::End::Unclean;
+    ended += b.how != lhw::BootRecord::End::Running;
+  }
+  QString summary = tr("The last %n boot(s).", nullptr, static_cast<int>(boots.size()));
   if (unclean > 0)
     summary += QLatin1Char(' ') + colored(tr("%1 ended without a clean shutdown (power loss, a freeze or a forced "
                                              "power-off).")
                                               .arg(unclean),
                                           c.warn);
-  else
+  else if (ended > 0)
     summary += QLatin1Char(' ') + tr("All ended with a clean shutdown.");
   auto* top = label(summary, c.muted);
   top->setTextFormat(Qt::RichText);
@@ -605,7 +608,7 @@ void OsPage::onSnapshot(const Snapshot& s) {
     runningCard_->setRow(QStringLiteral("tasks"), tr("Threads"), QLocale().toString(s.load->total));
   if (s.suspend.success >= 0) {
     QString sus = s.suspend.success == 0 ? tr("Not yet since it started")
-                                         : tr("%1 times since it started").arg(s.suspend.success);
+                                         : tr("%n time(s) since it started", nullptr, s.suspend.success);
     if (s.suspend.failed > 0) sus += QStringLiteral(" · ") + colored(tr("%1 failed").arg(s.suspend.failed), c.warn);
     runningCard_->setRichRow(QStringLiteral("suspend"), tr("Suspended"), sus,
                              s.suspend.lastFailedDevice.empty()
