@@ -129,8 +129,8 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeep
   readCard->body()->addLayout(rg);
   readCard->body()->addWidget(
       faintLabel(tr("Values, graphs, alerts and the tray follow this beat. More often costs a little more "
-                    "processor time, and the graphs, which show every reading of the last hour, go back less with "
-                    "them. --interval on the command line overrides it for one run.")));
+                    "processor time, and shortens the part of the graphs that shows every single reading, as a rule "
+                    "the last hour. --interval on the command line overrides it for one run.")));
   keep_ = new WrapCheckBox(tr("Keep the readings of the last seven days for the graphs"));
   keep_->setChecked(HistoryKeeper::keeping());
   connect(keep_, &QCheckBox::toggled, this, &SettingsPage::keepHistory);

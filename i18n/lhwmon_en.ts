@@ -75,10 +75,21 @@
     </message>
 </context>
 <context>
+    <name>GraphsPage</name>
+    <message numerus="yes">
+        <location filename="../src/ui/GraphsPage.cpp" line="758"/>
+        <source>%1 and %n more</source>
+        <translation>
+            <numerusform>%1 and %n more</numerusform>
+            <numerusform>%1 and %n more</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LoggingPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="265"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="274"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="281"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="290"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n row</numerusform>
@@ -89,7 +100,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="839"/>
+        <location filename="../src/ui/MainWindow.cpp" line="852"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -97,7 +108,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="839"/>
+        <location filename="../src/ui/MainWindow.cpp" line="852"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>

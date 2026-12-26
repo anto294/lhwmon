@@ -237,6 +237,13 @@ Guiding rules for every step:
     their pages, keep their settings and leave when they are unplugged;
     `--serve` tells of them too.
 
+39. **A week of graphs.** The readings of the last seven days, a minute at a
+    time, from one start of lhwmon to the next; recordings open in the graphs.
+
+40. **More to set, more to read.** The charge limit of a laptop's battery; the
+    fan curve of Radeon cards that take no speed; the load of Intel graphics
+    from what each program uses; the AppImage in the applications menu.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the

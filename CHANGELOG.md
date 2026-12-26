@@ -5,6 +5,37 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- Graphs go back a week instead of an hour, and to before lhwmon was started:
+  6 hours, 1 day and 1 week next to the shorter spans. Past the last hour there
+  is a point a minute, with the lowest, the mean and the highest of each: the
+  line is the mean, the band around it the rest. It is kept on this computer
+  alone, in about 10 MB, and can be turned off in Settings.
+- Recordings open in the graphs, from the Graphs page or from the Logging page
+  right after recording: CSV and JSON Lines, several files of a long one
+  together, with the markers.
+- Power: the charge limit of a laptop's battery can be set, for example at
+  80 %, and so can the way it is charged where the maker offers more than one
+  (Dell, IdeaPad). For laptops whose Linux driver allows it; asks for
+  administrator access.
+- Graphics: the load of Intel cards and of graphics built into Intel
+  processors, with that of the video engine. It comes from what each program
+  uses of them: of all programs with administrator access, of yours without.
+- Fans: Radeon RX 9000 cards, whose driver takes no fan speed, can be given a
+  fixed duty or a curve, which the card then follows by itself; so can RX 7000
+  cards that refuse a speed. Their driver needs its overdrive option for that,
+  which the Diagnostics page explains.
+- The AppImage can put itself in the applications menu, from Settings. Its
+  entries there and at login follow it when it is moved or renamed.
+
+### Changed
+
+- Logging out while lhwmon is open closes it as its menu does: a recording
+  gets its end, and the last minutes of the graphs are not lost.
+- A fan that its driver only shows says so, instead of offering settings that
+  are then refused.
+
 ## [v0.9.1] - 2026-12-26
 
 ### Added
