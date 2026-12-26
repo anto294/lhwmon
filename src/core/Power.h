@@ -30,7 +30,7 @@ struct PowerSupply {
   double energyNow = kNaN, energyFull = kNaN, energyDesign = kNaN;
   double powerW = kNaN;  // charge or discharge rate, always positive
   double voltage = kNaN, voltageDesign = kNaN;
-  int cycles = -1;
+  int cycles = -1;                               // charge cycles, -1 unknown
   double timeToEmpty = kNaN, timeToFull = kNaN;  // seconds, as the kernel reports them
   int chargeStart = -1, chargeEnd = -1;          // charge limits, %
   std::string chargeBehaviour;                   // "auto", "inhibit-charge", "force-discharge"

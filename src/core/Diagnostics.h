@@ -38,7 +38,7 @@ struct Diagnosis {
   //  ok, cpu-no-driver, cpu-unsupported,
   //  superio-no-driver, superio-not-found, superio-unknown,
   //  drivetemp-not-loaded, drivetemp-no-sensor, drivetemp-unavailable,
-  //  rapl-root-only, rapl-helper,
+  //  rapl-root-only, rapl-helper, rapl-graphics,
   //  nvidia-no-library, nvidia-reboot, nvidia-no-driver, nvidia-permission, nvidia-failed, nvidia-nouveau
   std::string code = "ok";
   std::string module;                 // the driver it is about: "k10temp", "nct6775", "it87", ...

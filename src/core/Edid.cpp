@@ -56,17 +56,11 @@ void scanCta(const uint8_t* b, EdidInfo& e) {
       const uint8_t* p = b + at + 1;
       if (tag == 3 && len >= 3) {  // vendor specific, OUI little-endian
         const unsigned oui = p[0] | (static_cast<unsigned>(p[1]) << 8U) | (static_cast<unsigned>(p[2]) << 16U);
-        if (oui == 0xC45DD8) e.hdmiForum = true;
         if (oui == 0x00001A) e.freesync = true;
       } else if (tag == 7 && len >= 1 && p[0] == 6) {
         e.hdr = true;  // HDR static metadata
       }
       at += 1 + len;
-    }
-    for (unsigned off = dtdStart; off + 18 <= 127; off += 18) {
-      Timing t;
-      if (!parseTiming(b + off, t)) break;
-      e.maxTimingRefresh = std::max(e.maxTimingRefresh, t.refresh);
     }
   }
 }
@@ -108,7 +102,6 @@ std::optional<EdidInfo> decodeEdid(const std::vector<uint8_t>& b) {
     const uint8_t* d = b.data() + off;
     Timing t;
     if (parseTiming(d, t)) {
-      e.maxTimingRefresh = std::max(e.maxTimingRefresh, t.refresh);
       if (!preferred) {
         preferred = true;
         e.width = t.width;

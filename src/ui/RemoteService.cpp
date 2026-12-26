@@ -181,7 +181,8 @@ MetricSet RemoteService::metrics(const SystemProfile& p, const std::vector<lhw::
           with("sensor", "edge"));
     m.add("lhwmon_gpu_temperature_celsius", "", g.hotspot, with("sensor", "hotspot"));
     m.add("lhwmon_gpu_temperature_celsius", "", g.memTemp, with("sensor", "memory"));
-    m.add("lhwmon_gpu_power_watts", "Graphics card power, watts.", g.power, l);
+    m.add("lhwmon_gpu_power_watts",
+          "Graphics card power, watts (graphics built into an AMD processor: the whole chip's).", g.power, l);
     m.add("lhwmon_gpu_power_limit_watts", "Graphics card power limit, watts.", g.powerLimit, l);
     m.add("lhwmon_gpu_fan_rpm", "Graphics card fan speed, revolutions per minute.", g.fanRpm, l);
     m.add("lhwmon_gpu_fan_percent", "Graphics card fan duty cycle, percent.", g.fanPercent, l);

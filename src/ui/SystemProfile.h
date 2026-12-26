@@ -65,7 +65,7 @@ struct SystemProfile {
   lhw::PlatformInfo platform;
   lhw::CpuInfo cpu;
   lhw::CpuPower cpuPower;
-  bool cpuEnergyMeter = false;        // RAPL package zones exist (readable or through the helper)
+  bool cpuEnergyMeter = false;  // RAPL package zones (readable or through the helper), or graphics that measure it
   std::vector<lhw::LogicalCpu> cpus;  // online at some time, same order as the sampler's per-CPU arrays
   std::vector<lhw::Vulnerability> vulnerabilities;
   std::vector<lhw::GpuInfo> gpus;

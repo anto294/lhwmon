@@ -25,7 +25,8 @@ struct LogicalCpu {
   // Firmware performance ranking (amd-pstate preferred-core ranking or
   // ACPI CPPC highest_perf); higher = faster core. -1 when not exposed.
   int perfRank = -1;
-  // Hybrid CPUs: "P" (performance) or "E" (efficiency); "" otherwise.
+  // Hybrid CPUs: "P" (performance), "E" (efficiency) or "LP" (the low-power
+  // efficiency cores of some laptops); "" otherwise.
   std::string coreType;
 };
 
@@ -39,7 +40,7 @@ struct PhysicalCore {
   int core = 0;
   int number = 0;               // its place in the package, from 0: the "Core N" people are shown
   std::vector<size_t> threads;  // positions in the readLogicalCpus() vector
-  bool preferred = false;       // among the highest-ranked cores (only when ranks differ)
+  bool preferred = false;       // among the highest-ranked cores (only when ranks differ in their kind)
   std::string coreType;
 };
 std::vector<PhysicalCore> groupCores(const std::vector<LogicalCpu>& cpus);

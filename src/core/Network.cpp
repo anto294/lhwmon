@@ -97,28 +97,29 @@ struct LinkModeSpeed {
   bool full;
 };
 constexpr LinkModeSpeed kLinkModes[] = {
-    {0, 10, false},      {1, 10, true},       {2, 100, false},      {3, 100, true},       {4, 1000, false},
-    {5, 1000, true},     {12, 10000, true},   {15, 2500, true},     {17, 1000, true},     {18, 10000, true},
-    {19, 10000, true},   {20, 10000, true},   {21, 20000, true},    {22, 20000, true},    {23, 40000, true},
-    {24, 40000, true},   {25, 40000, true},   {26, 40000, true},    {27, 56000, true},    {28, 56000, true},
-    {29, 56000, true},   {30, 56000, true},   {31, 25000, true},    {32, 25000, true},    {33, 25000, true},
-    {34, 50000, true},   {35, 50000, true},   {36, 100000, true},   {37, 100000, true},   {38, 100000, true},
-    {39, 100000, true},  {40, 50000, true},   {41, 1000, true},     {42, 10000, true},    {43, 10000, true},
-    {44, 10000, true},   {45, 10000, true},   {46, 10000, true},    {47, 2500, true},     {48, 5000, true},
-    {52, 50000, true},   {53, 50000, true},   {54, 50000, true},    {55, 50000, true},    {56, 50000, true},
-    {57, 100000, true},  {58, 100000, true},  {59, 100000, true},   {60, 100000, true},   {61, 100000, true},
-    {62, 200000, true},  {63, 200000, true},  {64, 200000, true},   {65, 200000, true},   {66, 200000, true},
-    {67, 100, true},     {68, 1000, true},    {69, 400000, true},   {70, 400000, true},   {71, 400000, true},
-    {72, 400000, true},  {73, 400000, true},  {75, 100000, true},   {76, 100000, true},   {77, 100000, true},
-    {78, 100000, true},  {79, 100000, true},  {80, 200000, true},   {81, 200000, true},   {82, 200000, true},
-    {83, 200000, true},  {84, 200000, true},  {85, 400000, true},   {86, 400000, true},   {87, 400000, true},
-    {88, 400000, true},  {89, 400000, true},  {90, 100, false},     {91, 100, true},      {92, 10, true},
-    {93, 800000, true},  {94, 800000, true},  {95, 800000, true},   {96, 800000, true},   {97, 800000, true},
-    {98, 800000, true},  {99, 10, true},      {100, 10, false},     {102, 10, true},      {103, 200000, true},
-    {104, 200000, true}, {105, 200000, true}, {106, 200000, true},  {107, 200000, true},  {108, 200000, true},
-    {109, 400000, true}, {110, 400000, true}, {111, 400000, true},  {112, 400000, true},  {113, 400000, true},
-    {114, 400000, true}, {115, 800000, true}, {116, 800000, true},  {117, 800000, true},  {118, 800000, true},
-    {119, 800000, true}, {120, 800000, true}, {121, 1600000, true}, {122, 1600000, true}, {123, 1600000, true},
+    {0, 10, false},       {1, 10, true},        {2, 100, false},     {3, 100, true},       {4, 1000, false},
+    {5, 1000, true},      {12, 10000, true},    {15, 2500, true},    {17, 1000, true},     {18, 10000, true},
+    {19, 10000, true},    {20, 10000, true},    {21, 20000, true},   {22, 20000, true},    {23, 40000, true},
+    {24, 40000, true},    {25, 40000, true},    {26, 40000, true},   {27, 56000, true},    {28, 56000, true},
+    {29, 56000, true},    {30, 56000, true},    {31, 25000, true},   {32, 25000, true},    {33, 25000, true},
+    {34, 50000, true},    {35, 50000, true},    {36, 100000, true},  {37, 100000, true},   {38, 100000, true},
+    {39, 100000, true},   {40, 50000, true},    {41, 1000, true},    {42, 10000, true},    {43, 10000, true},
+    {44, 10000, true},    {45, 10000, true},    {46, 10000, true},   {47, 2500, true},     {48, 5000, true},
+    {52, 50000, true},    {53, 50000, true},    {54, 50000, true},   {55, 50000, true},    {56, 50000, true},
+    {57, 100000, true},   {58, 100000, true},   {59, 100000, true},  {60, 100000, true},   {61, 100000, true},
+    {62, 200000, true},   {63, 200000, true},   {64, 200000, true},  {65, 200000, true},   {66, 200000, true},
+    {67, 100, true},      {68, 1000, true},     {69, 400000, true},  {70, 400000, true},   {71, 400000, true},
+    {72, 400000, true},   {73, 400000, true},   {75, 100000, true},  {76, 100000, true},   {77, 100000, true},
+    {78, 100000, true},   {79, 100000, true},   {80, 200000, true},  {81, 200000, true},   {82, 200000, true},
+    {83, 200000, true},   {84, 200000, true},   {85, 400000, true},  {86, 400000, true},   {87, 400000, true},
+    {88, 400000, true},   {89, 400000, true},   {90, 100, false},    {91, 100, true},      {92, 10, true},
+    {93, 800000, true},   {94, 800000, true},   {95, 800000, true},  {96, 800000, true},   {97, 800000, true},
+    {98, 800000, true},   {99, 10, true},       {100, 10, false},    {101, 10, false},     {102, 10, true},
+    {103, 200000, true},  {104, 200000, true},  {105, 200000, true}, {106, 200000, true},  {107, 200000, true},
+    {108, 200000, true},  {109, 400000, true},  {110, 400000, true}, {111, 400000, true},  {112, 400000, true},
+    {113, 400000, true},  {114, 400000, true},  {115, 800000, true}, {116, 800000, true},  {117, 800000, true},
+    {118, 800000, true},  {119, 800000, true},  {120, 800000, true}, {121, 1600000, true}, {122, 1600000, true},
+    {123, 1600000, true}, {124, 1600000, true},
 };
 
 // nl80211 numbers (include/uapi/linux/nl80211.h; stable ABI).
@@ -132,7 +133,7 @@ enum : uint16_t {
   kAttrSsid = 52,
   kAttrTxPowerLevel = 98,
   kAttrChannelWidth = 159,
-  kAttrCenterFreq1 = 160,
+  kAttrMloLinks = 312,
   kStaInactiveTime = 1,
   kStaSignal = 7,
   kStaTxBitrate = 8,
@@ -157,6 +158,7 @@ enum : uint16_t {
   kRate320 = 18,
   kRateEhtMcs = 19,
   kRateEhtNss = 20,
+  kRateUhrMcs = 30,
 };
 
 uint32_t u32(const NlAttributes& a, uint16_t type, uint32_t fallback = 0) {
@@ -619,7 +621,11 @@ WifiRate parseRateInfo(const NlAttributes& a) {
     std::memcpy(&b, it->second.data(), 2);
     if (b > 0) r.mbps = b / 10.0;
   }
-  if (u8(a, kRateEhtMcs) >= 0) {
+  if (u8(a, kRateUhrMcs) >= 0) {
+    r.generation = 8;
+    r.mcs = u8(a, kRateUhrMcs);
+    r.nss = u8(a, kRateEhtNss, 0);  // it has no number of its own
+  } else if (u8(a, kRateEhtMcs) >= 0) {
     r.generation = 7;
     r.mcs = u8(a, kRateEhtMcs);
     r.nss = u8(a, kRateEhtNss, 0);
@@ -653,10 +659,25 @@ void applyInterfaceAttributes(WifiLink& link, const NlAttributes& a) {
     link.ssid.assign(it->second.begin(), it->second.end());
     link.connected = true;
   }
-  link.freqMHz = static_cast<int>(u32(a, kAttrWiphyFreq));
-  link.centerFreqMHz = static_cast<int>(u32(a, kAttrCenterFreq1));
-  if (a.count(kAttrChannelWidth)) link.widthMHz = widthFromEnum(u32(a, kAttrChannelWidth));
-  if (a.count(kAttrTxPowerLevel)) link.txPowerDbm = static_cast<int32_t>(u32(a, kAttrTxPowerLevel)) / 100.0;  // mBm
+  const auto radio = [&link](const NlAttributes& r) {
+    WifiChannelUse c;
+    c.freqMHz = static_cast<int>(u32(r, kAttrWiphyFreq));
+    if (r.count(kAttrChannelWidth)) c.widthMHz = widthFromEnum(u32(r, kAttrChannelWidth));
+    if (c.freqMHz > 0) link.channels.push_back(c);
+    if (r.count(kAttrTxPowerLevel) == 0) return;
+    const double dbm = static_cast<int32_t>(u32(r, kAttrTxPowerLevel)) / 100.0;  // mBm
+    link.txPowerDbm = std::isfinite(link.txPowerDbm) ? std::max(link.txPowerDbm, dbm) : dbm;
+  };
+  // A connection over several links has its channels in there, and none of
+  // its own: also when only one is in use.
+  if (const auto it = a.find(kAttrMloLinks); it != a.end()) {
+    for (const auto& [number, l] : parseNlAttributes(it->second.data(), it->second.size()))
+      radio(parseNlAttributes(l.data(), l.size()));
+    std::sort(link.channels.begin(), link.channels.end(),
+              [](const WifiChannelUse& x, const WifiChannelUse& y) { return x.freqMHz < y.freqMHz; });
+  } else {
+    radio(a);
+  }
 }
 
 void applyStationInfo(WifiLink& link, const NlAttributes& s) {

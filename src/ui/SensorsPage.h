@@ -174,7 +174,7 @@ class SensorsPage : public QWidget {
   void expandAll();
   void updateCount();
   bool eventFilter(QObject* watched, QEvent* e) override;
-  // So that no column is beyond the edge at the start; the user can widen them.
+  // So that no column is beyond the edge, until the user sizes one.
   void fitColumns();
   void showMenu(const QPoint& pos);
   void customise(size_t chip, size_t sensor);
@@ -191,5 +191,6 @@ class SensorsPage : public QWidget {
   QCheckBox* showHidden_;
   QLabel* count_;
   QPushButton* missing_;
+  bool fitting_ = false, widthsChosen_ = false;
   QVector<double> raw_;  // last readings as reported, for the dialog's preview
 };

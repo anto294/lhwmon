@@ -216,6 +216,37 @@ TEST(net_link_modes) {
   CHECK_EQ(speeds.back(), 2500);
   CHECK(linkModeSpeeds({}).empty());
   CHECK_EQ(linkModeSpeeds({0, 0, 0, 0x02000000}).front(), 1600000);  // bit 121
+  CHECK_EQ(linkModeSpeeds({0, 0, 0, 0x10000000}).front(), 1600000);  // bit 124
+  CHECK_EQ(linkModeSpeeds({0, 0, 0, 0x00000020}).front(), 10);       // bit 101
+}
+
+// Wi-Fi 7 over several links: the kernel has the channels and the powers
+// inside NL80211_ATTR_MLO_LINKS, each link under its number plus one, and
+// none next to the name of the network.
+TEST(net_wifi_over_several_links) {
+  std::vector<uint8_t> links, iface;
+  const auto radio = [](uint8_t id, uint32_t mhz, uint32_t width, uint32_t mbm) {
+    std::vector<uint8_t> l;
+    attr(l, 313, {id});
+    attr(l, 6, {2, 0, 0, 0, 0, id});
+    attr(l, 38, le32(mhz));
+    attr(l, 159, le32(width));
+    attr(l, 98, le32(mbm));
+    return l;
+  };
+  attr(links, 0x8000 | 1, radio(0, 6115, 13, 1800));  // nested attributes carry a flag
+  attr(links, 0x8000 | 2, radio(1, 5180, 5, 2300));
+  attr(iface, 3, le32(12));
+  attr(iface, 52, {'H', 'o', 'm', 'e'});
+  attr(iface, 0x8000 | 312, links);
+  WifiLink link;
+  applyInterfaceAttributes(link, parseNlAttributes(iface.data(), iface.size()));
+  CHECK_EQ(link.channels.size(), size_t(2));
+  CHECK_EQ(link.channels[0].freqMHz, 5180);
+  CHECK_EQ(link.channels[0].widthMHz, 160);
+  CHECK_EQ(link.channels[1].freqMHz, 6115);
+  CHECK_EQ(link.channels[1].widthMHz, 320);
+  CHECK_NEAR(link.txPowerDbm, 23.0, 1e-9);
 }
 
 TEST(net_wifi) {
@@ -239,15 +270,14 @@ TEST(net_wifi) {
   attr(iface, 52, {'H', 'o', 'm', 'e'});
   attr(iface, 38, le32(5500));
   attr(iface, 159, le32(3));
-  attr(iface, 160, le32(5530));
   attr(iface, 98, le32(2000));
   WifiLink link;
   applyInterfaceAttributes(link, parseNlAttributes(iface.data(), iface.size()));
   CHECK(link.connected);
   CHECK_EQ(link.ssid, std::string("Home"));
-  CHECK_EQ(link.freqMHz, 5500);
-  CHECK_EQ(link.widthMHz, 80);
-  CHECK_EQ(link.centerFreqMHz, 5530);
+  CHECK_EQ(link.channels.size(), size_t(1));
+  CHECK_EQ(link.channels[0].freqMHz, 5500);
+  CHECK_EQ(link.channels[0].widthMHz, 80);
   CHECK_NEAR(link.txPowerDbm, 20.0, 1e-9);
 
   // Station info: signal -52 dBm, Wi-Fi 6 2x2 MCS 11 80 MHz at 1201 Mbit/s
@@ -293,6 +323,18 @@ TEST(net_wifi) {
   CHECK_EQ(h.mcs, 7);
   CHECK_EQ(h.nss, 2);
   CHECK_EQ(h.widthMHz, 40);
+
+  // Wi-Fi 8: its own MCS, the streams of Wi-Fi 7.
+  std::vector<uint8_t> uhr;
+  attr(uhr, 5, le32(28823));
+  attr(uhr, 30, {20});
+  attr(uhr, 20, {2});
+  attr(uhr, 18, {});
+  const WifiRate u = parseRateInfo(parseNlAttributes(uhr.data(), uhr.size()));
+  CHECK_EQ(u.generation, 8);
+  CHECK_EQ(u.mcs, 20);
+  CHECK_EQ(u.nss, 2);
+  CHECK_EQ(u.widthMHz, 320);
 
   // Truncated attribute: parsing stops instead of reading past the end.
   std::vector<uint8_t> bad = {8, 0, 7, 0, 1};

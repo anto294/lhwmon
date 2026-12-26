@@ -115,11 +115,14 @@ std::vector<GpuInfo> readGpus(const SysFs& fs, const IdDatabase& ids) {
   return out;
 }
 
-bool isVirtualBlockDevice(const std::string& name) {
+bool isVirtualBlockDevice(const SysFs& fs, const std::string& name) {
   for (const char* p : {"loop", "ram", "zram", "dm-", "md", "nbd"}) {
     if (startsWith(name, p)) return true;
   }
-  return false;
+  // No device below: "../devices/virtual/block/zd0". An NVMe drive that can
+  // have several controllers is in there too, under its subsystem.
+  const std::string target = fs.linkTarget("/sys/block/" + name);
+  return target.find("/devices/virtual/") != std::string::npos && target.find("/nvme-subsystem/") == std::string::npos;
 }
 
 bool isHiddenBlockDevice(const SysFs& fs, const std::string& name) {

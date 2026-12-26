@@ -145,7 +145,7 @@ std::vector<int> taintBits(uint64_t mask) {
 }
 
 char taintLetter(int bit) {
-  static const char kLetters[] = "PFSRMBUDAWCIOELKXTNJ";
+  static const char kLetters[] = "PFSRMBUDAWCIOELKXTNJZ";
   if (bit < 0 || bit >= static_cast<int>(sizeof(kLetters) - 1)) return '?';
   return kLetters[bit];
 }

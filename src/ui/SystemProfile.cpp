@@ -96,7 +96,10 @@ SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& p
   p.cpus = lhw::readLogicalCpus(fs);
   p.vulnerabilities = lhw::readVulnerabilities(fs);
   p.gpus = lhw::readGpus(fs, pciIds);
-  for (const auto& g : p.gpus) p.gpuDetails.push_back(lhw::readGpuDetails(fs, g));
+  for (const auto& g : p.gpus) {
+    p.gpuDetails.push_back(lhw::readGpuDetails(fs, g));
+    p.cpuEnergyMeter = p.cpuEnergyMeter || p.gpuDetails.back().chipPower;
+  }
   p.monitors = lhw::readMonitors(fs);
   const PciNames names = [&pciIds]() -> const lhw::IdDatabase& { return pciIds; };
   DeviceChanges devices;

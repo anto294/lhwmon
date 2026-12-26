@@ -138,17 +138,20 @@ std::optional<LinkModes> readLinkModes(const std::string& ifname);
 
 struct WifiRate {
   double mbps = kNaN;
-  int generation = 0;  // 4 (802.11n), 5 (ac), 6 (ax), 7 (be); 0 legacy / unknown
+  int generation = 0;  // 4 (802.11n), 5 (ac), 6 (ax), 7 (be), 8 (bn); 0 legacy / unknown
   int mcs = -1;
   int nss = 0;  // spatial streams
   int widthMHz = 20;
   bool shortGi = false;
 };
+struct WifiChannelUse {
+  int freqMHz = 0, widthMHz = 0;
+};
 struct WifiLink {
   bool connected = false;
   std::string ssid, bssid;
-  int freqMHz = 0, centerFreqMHz = 0, widthMHz = 0;
-  double txPowerDbm = kNaN;
+  std::vector<WifiChannelUse> channels;  // by frequency; Wi-Fi 7 can use several at once (multi-link)
+  double txPowerDbm = kNaN;              // the strongest one's
   double signalDbm = kNaN, signalAvgDbm = kNaN, beaconSignalDbm = kNaN;
   WifiRate tx, rx;
   uint32_t connectedSeconds = 0, inactiveMs = 0;

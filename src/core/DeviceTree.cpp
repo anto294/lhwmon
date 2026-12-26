@@ -218,8 +218,8 @@ uint8_t UsbDevice::mainClass() const {
 }
 
 bool UsbDevice::slowerThanCapable() const {
-  if (rootHub || speedMbps <= 0) return false;
-  return parseDouble(version) >= 3.0 && speedMbps <= 480;
+  if (rootHub || fastHalf || speedMbps <= 0 || speedMbps > 480) return false;
+  return superSpeed || parseDouble(version) >= 3.0;
 }
 
 std::vector<std::string> UsbDevice::drivers() const {
@@ -231,6 +231,14 @@ std::vector<std::string> UsbDevice::drivers() const {
 }
 
 int parseMilliamps(const std::string& text) { return toInt(trim(text)); }
+
+bool canSuperSpeed(const std::vector<uint8_t>& bos) {
+  constexpr uint8_t kCapability = 0x10, kSuperSpeed = 0x03, kFiveGbit = 0x08;
+  // A 5-byte header, then the capabilities, each with its length first.
+  for (size_t at = 5; at + 5 <= bos.size() && bos[at] >= 3; at += bos[at])
+    if (bos[at + 1] == kCapability && bos[at + 2] == kSuperSpeed) return (bos[at + 4] & kFiveGbit) != 0;
+  return false;
+}
 
 std::vector<UsbDevice> readUsbDevices(const SysFs& fs, const IdDatabase& usbIds) {
   const std::string base = "/sys/bus/usb/devices/";
@@ -273,6 +281,7 @@ std::vector<UsbDevice> readUsbDevices(const SysFs& fs, const IdDatabase& usbIds)
     d.version = trim(fs.readText(path + "/version").value_or(""));
     if (fs.exists(path + "/bcdDevice")) d.deviceVersion = bcdVersion(readHex(fs, path + "/bcdDevice"));
     d.lanes = std::max(1, std::max(readDecimal(fs, path + "/rx_lanes", 1), readDecimal(fs, path + "/tx_lanes", 1)));
+    d.superSpeed = canSuperSpeed(fs.readBytes(path + "/bos_descriptors").value_or(std::vector<uint8_t>{}));
     d.maxPowerMa = parseMilliamps(fs.readText(path + "/bMaxPower").value_or(""));
     const uint64_t attrs = readHex(fs, path + "/bmAttributes");
     d.selfPowered = (attrs & 0x40U) != 0;
@@ -304,6 +313,13 @@ std::vector<UsbDevice> readUsbDevices(const SysFs& fs, const IdDatabase& usbIds)
               [](const UsbInterface& a, const UsbInterface& b) { return a.number < b.number; });
     nodes.push_back({std::move(d)});
   }
+  // A USB 3 hub is two devices, one for each kind of speed: the slow one is
+  // as it should be when the other is there.
+  for (UsbNode& n : nodes)
+    n.d.fastHalf =
+        n.d.isHub() && n.d.speedMbps <= 480 && std::any_of(nodes.begin(), nodes.end(), [&n](const UsbNode& o) {
+          return !o.d.rootHub && o.d.isHub() && o.d.speedMbps > 480 && o.d.vendor == n.d.vendor;
+        });
   auto ordered = treeOrder<UsbNode>(std::move(nodes), [](const UsbNode& a, const UsbNode& b) {
     if (a.d.rootHub != b.d.rootHub) return a.d.rootHub;
     if (a.d.rootHub) return a.d.bus < b.d.bus;

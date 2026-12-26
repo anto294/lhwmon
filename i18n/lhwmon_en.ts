@@ -47,7 +47,7 @@
 <context>
     <name>DevicesPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/DevicesPage.cpp" line="697"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="695"/>
         <source>%n device(s)</source>
         <translation>
             <numerusform>%n device</numerusform>
@@ -119,7 +119,7 @@
 <context>
     <name>ProcessorPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="527"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="534"/>
         <source>%n vulnerable</source>
         <translation>
             <numerusform>%n vulnerable</numerusform>
@@ -127,7 +127,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="530"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="537"/>
         <source>%n unknown</source>
         <translation>
             <numerusform>%n unknown</numerusform>
@@ -135,7 +135,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="533"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="540"/>
         <source>%n mitigated</source>
         <translation>
             <numerusform>%n mitigated</numerusform>
@@ -143,7 +143,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="536"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="543"/>
         <source>%n not affected</source>
         <translation>
             <numerusform>%n not affected</numerusform>

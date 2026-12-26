@@ -8,8 +8,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 ### Added
 
 - The window can be used without a mouse: Ctrl+Tab and Ctrl+Shift+Tab change
-  page, the arrows do in the sidebar once Tab has reached it, and what has the
-  keyboard is outlined.
+  page, the arrows do in the sidebar once Tab has reached it and go through
+  the table of the sensors, and what has the keyboard is outlined.
 
 ### Fixed
 
@@ -25,6 +25,28 @@ Notable changes to lhwmon, release by release. Format loosely follows
   until it was closed.
 - Summary: of two drives unplugged together, one could stay in the list until
   something else was plugged in or out.
+- Laptops with an AMD processor: what its graphics measure is the power of the
+  whole chip, and was shown as that of the graphics alone. It is now the
+  processor's, also without administrator access: on the Power and Processor
+  pages, in the graphs, in the logs and in the stability test.
+- Devices: a USB 3 device on a USB 2 port, or behind a USB 2 cable or hub, is
+  pointed out (Linux 6.9 and later). lhwmon looked for it, but such a device
+  calls itself USB 2.1 there and was never recognised.
+- Network: Wi-Fi 7 connections that use several bands at once show the band,
+  the channel and the width of each. They showed none.
+- Power: a USB-C adapter that adjusts its voltage (PPS) is plugged in; it was
+  taken for unplugged. A battery that does not count its charge cycles no
+  longer says 0.
+- Sensors: a probe that its chip reports as broken shows no value, and fans
+  that follow one, or one that has come loose, go back to the firmware instead
+  of slowing down. Limits that nobody has set (65261 °C, on many NVMe drives)
+  are no longer shown, nor used for the colour of the temperature.
+- Processor: the low-power cores of recent Intel laptops have their name, and
+  the star marks the best cores of their kind, not every performance core.
+- Graphics: the power of Intel Arc cards that only measure their chip, and the
+  sustained limit instead of the short one.
+- Storage: ZFS volumes and other disks that exist only in software (bcache,
+  DRBD) are no longer listed as drives.
 - Narrow windows: whatever the language and the font, no page scrolls sideways
   any more, no button loses its text and nothing lies on something else. The
   settings, the stability test, the sensors, the devices and the fans did.

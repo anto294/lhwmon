@@ -32,6 +32,7 @@ struct Sensor {
   double factor = 1.0, shift = 0.0;
   bool ignoredByProfile = false;  // not wired on this board: shown like an unused channel
   bool hasEnable = false;         // Pwm: an automatic / manual switch of its own (pwmN_enable)
+  bool hasFault = false;          // Temperature, Humidity: the chip tells when the probe is broken (tempN_fault)
 };
 
 struct Chip {
@@ -51,7 +52,8 @@ struct Chip {
 std::vector<Chip> discoverHwmon(const SysFs& fs);
 
 // Current value of a channel, scaled (°C, V, W, ...). nullopt when the driver
-// fails the read (sleeping disk, unplugged probe, permission, ...).
+// fails the read (sleeping disk, unplugged probe, permission, ...) or says
+// that the probe is broken: what it reads then means nothing.
 std::optional<double> readSensor(const SysFs& fs, const Sensor& sensor);
 
 // Converts a raw sysfs integer to the channel's unit.

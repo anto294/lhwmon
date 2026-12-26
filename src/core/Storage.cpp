@@ -237,7 +237,7 @@ std::vector<Drive> readDrives(const SysFs& fs) {
   const MountIndex mounts = indexMounts(fs);
   std::vector<Drive> out;
   for (const std::string& name : fs.list("/sys/block")) {
-    if (isVirtualBlockDevice(name) || isHiddenBlockDevice(fs, name)) continue;
+    if (isVirtualBlockDevice(fs, name) || isHiddenBlockDevice(fs, name)) continue;
     const std::string b = "/sys/block/" + name;
     Drive d;
     d.name = name;

@@ -273,4 +273,13 @@ TEST(debugfile_scrubs_edid_and_spd) {
   for (size_t i = 517; i < 521; i++) CHECK_EQ(scrubSpd(ddr5)[i], uint8_t{0});
   CHECK_EQ(scrubSpd(ddr5)[521], uint8_t{0xAA});
   CHECK(scrubSpd(std::vector<uint8_t>(512, 7)).empty());  // a kind not known
+
+  // A USB device's capabilities: the number that is its own goes, the rest stays.
+  const std::vector<uint8_t> bos = {5, 15, 32, 0, 2, 7, 16, 2, 30, 244, 0,  0,  20, 16, 4,  0,
+                                    1, 2,  3,  4, 5, 6, 7,  8, 9,  10,  11, 12, 13, 14, 15, 16};
+  auto anonymous = bos;
+  std::fill(anonymous.begin() + 15, anonymous.end(), uint8_t{0});
+  CHECK(scrubBos(bos) == anonymous);
+  CHECK(scrubBos({}).empty());
+  CHECK_EQ(scrubBos(std::vector<uint8_t>(bos.begin(), bos.begin() + 20)).size(), size_t(20));  // cut short
 }

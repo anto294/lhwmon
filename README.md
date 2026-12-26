@@ -85,7 +85,9 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
 - **Processor**: per-core load and clock, preferred cores, frequency driver,
   governor, energy preference and boost, idle states, caches, instruction-set
   extensions and x86-64 level, CPU vulnerabilities and mitigations, package
-  power (RAPL).
+  power (its own counters, which most distributions keep for the
+  administrator, or the graphics built into an AMD processor, which measure
+  the whole chip).
 - **Memory**: usage, what fills the RAM (applications, cache, free) and its
   history, swap, and the installed modules with their temperature. Expert
   mode adds each module's SPD data (manufacturer, part number, organisation,
@@ -493,7 +495,8 @@ scrape_configs:
 ```
 
 Processor power, on machines where its counters are readable by root
-only, is served only when lhwmon runs as root.
+only, is served only when lhwmon runs as root (or when the processor is an
+AMD one with graphics built in, which tell it to everyone).
 
 ## How it works
 

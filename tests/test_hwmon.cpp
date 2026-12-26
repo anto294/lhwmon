@@ -189,6 +189,55 @@ TEST(hwmon_plausibility) {
   CHECK(looksConnected(SensorKind::Power, 0.0));
 }
 
+// "When this boolean has value 1, the measurement for that channel should
+// not be trusted" (sysfs-interface.rst). A fan's says that it has failed,
+// and the 0 it reads is true.
+TEST(hwmon_broken_probes) {
+  test::FakeRoot r;
+  const std::string h = "/sys/class/hwmon/hwmon0/";
+  r.put(h + "name", "lm90");
+  r.put(h + "temp1_input", "41000");
+  r.put(h + "temp1_fault", "0");
+  r.put(h + "temp2_input", "-128000");
+  r.put(h + "temp2_fault", "1");
+  r.put(h + "fan1_input", "0");
+  r.put(h + "fan1_fault", "1");
+  const SysFs fs(r.root());
+  const auto chips = discoverHwmon(fs);
+  const auto& s = chips[0].sensors;
+  CHECK_EQ(s.size(), size_t(3));
+  CHECK_NEAR(readSensor(fs, s[0]).value(), 41.0, 1e-9);
+  CHECK(!readSensor(fs, s[1]));
+  CHECK_NEAR(readSensor(fs, s[2]).value(), 0.0, 1e-9);
+  r.put(h + "temp2_fault", "0");
+  r.put(h + "temp2_input", "55000");
+  CHECK_NEAR(readSensor(fs, s[1]).value(), 55.0, 1e-9);
+}
+
+// What a chip holds when nobody has set a limit is not one.
+TEST(hwmon_limits_never_set) {
+  test::FakeRoot r;
+  const std::string h = "/sys/class/hwmon/hwmon0/";
+  r.put(h + "name", "nvme");
+  r.put(h + "temp1_input", "41000");
+  r.put(h + "temp1_min", "-150");
+  r.put(h + "temp1_max", "84850");
+  r.put(h + "temp1_crit", "94850");
+  r.put(h + "temp2_input", "60000");
+  r.put(h + "temp2_min", "-273150");
+  r.put(h + "temp2_max", "65261850");
+  r.put(h + "in0_input", "1000");
+  r.put(h + "in0_min", "0");
+  r.put(h + "in0_max", "0");
+  const auto chips = discoverHwmon(SysFs(r.root()));
+  const auto& s = chips[0].sensors;
+  CHECK_NEAR(s[0].min.value(), -0.15, 1e-9);
+  CHECK_NEAR(s[0].max.value(), 84.85, 1e-9);
+  CHECK_NEAR(s[0].crit.value(), 94.85, 1e-9);
+  CHECK(!s[1].min && !s[1].max && !s[1].crit);
+  CHECK(!s[2].min && !s[2].max);
+}
+
 TEST(hwmon_ignores_pathological_channel_names) {
   test::FakeRoot r;
   makeChip(r, "hwmon0", "weird", "");

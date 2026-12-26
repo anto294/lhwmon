@@ -475,12 +475,16 @@ QSize SensorDelegate::sizeHint(const QStyleOptionViewItem& opt, const QModelInde
 void SensorDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const QModelIndex& index) const {
   const auto& c = theme::colors();
   const bool chip = index.data(SensorModel::IsChipRole).toBool();
+  // The row the arrows are on, while the table has the keyboard: like the mouse's.
+  const auto* view = qobject_cast<const QAbstractItemView*>(opt.widget);
+  const bool here = view && view->hasFocus() && view->currentIndex().siblingAtColumn(0) == index.siblingAtColumn(0);
   // Background/hover only: the text and icon are painted below by hand.
   QStyleOptionViewItem o(opt);
   initStyleOption(&o, index);
   o.text.clear();
   o.icon = QIcon();
   o.features &= ~(QStyleOptionViewItem::HasDisplay | QStyleOptionViewItem::HasDecoration);
+  if (here) o.state |= QStyle::State_MouseOver;
   const QWidget* w = opt.widget;
   auto paintBackground = [&] {
     QStyle* style = w ? w->style() : QApplication::style();
@@ -490,7 +494,7 @@ void SensorDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const Q
   if (chip) {
     // Group header: tinted band across the whole row, icon + bold name.
     p->save();
-    p->fillRect(opt.rect, c.card);
+    p->fillRect(opt.rect, here ? c.cardHover : c.card);
     if (index.column() == SensorModel::Name) {
       const QString icon = index.data(Qt::DecorationRole).toString();
       const int sz = 18;
@@ -747,7 +751,9 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   view_->setRootIsDecorated(false);
   view_->setIndentation(14);
   view_->setSelectionMode(QAbstractItemView::NoSelection);
-  view_->setFocusPolicy(Qt::NoFocus);
+  view_->setFocusPolicy(Qt::TabFocus);
+  view_->setAccessibleName(tr("Sensors"));
+  setFocusProxy(view_);  // the arrows, once Ctrl+Tab has come here
   view_->setMouseTracking(true);
   view_->setItemsExpandable(true);
   view_->setExpandsOnDoubleClick(true);
@@ -758,6 +764,10 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   h->setSectionResizeMode(SensorModel::Name, QHeaderView::Interactive);
   h->setMinimumSectionSize(80);
   view_->viewport()->installEventFilter(this);  // see fitColumns()
+  connect(h, &QHeaderView::sectionResized, this, [this](int column, int before, int now) {
+    // Not the last, which follows the window, nor one that is hidden or shown again.
+    if (!fitting_ && column != SensorModel::History && before > 0 && now > 0) widthsChosen_ = true;
+  });
   v->addWidget(view_, 1);
 
   connect(search_, &QLineEdit::textChanged, this, [this](const QString& t) {
@@ -807,6 +817,8 @@ bool SensorsPage::eventFilter(QObject* watched, QEvent* e) {
 }
 
 void SensorsPage::fitColumns() {
+  if (widthsChosen_) return;
+  fitting_ = true;
   // The names get what the readings leave them, up to 300; the history the rest.
   const int width = view_->viewport()->width();
   const QList<int> readings = {SensorModel::Current, SensorModel::Min, SensorModel::Max, SensorModel::Average};
@@ -815,6 +827,7 @@ void SensorsPage::fitColumns() {
   const int each = width < 760 ? 92 : 110;
   for (const int column : readings) view_->header()->resizeSection(column, each);
   view_->header()->resizeSection(SensorModel::Name, std::clamp(width - static_cast<int>(shown) * each - 100, 160, 300));
+  fitting_ = false;
 }
 
 void SensorsPage::updateHiddenToggle() {

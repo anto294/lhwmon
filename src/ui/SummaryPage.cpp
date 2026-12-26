@@ -28,19 +28,6 @@ void addRow(InfoSection& s, const QString& field, const QString& value) {
   if (!value.trimmed().isEmpty()) s.rows.push_back({field, value});
 }
 
-// SMBIOS chassis names come from lhwcore in English; listed here so lupdate
-// extracts them and tr() can translate them at runtime.
-[[maybe_unused]] const char* const kChassisNames[] = {
-    QT_TRANSLATE_NOOP("SummaryPage", "Desktop"),      QT_TRANSLATE_NOOP("SummaryPage", "Low Profile Desktop"),
-    QT_TRANSLATE_NOOP("SummaryPage", "Mini Tower"),   QT_TRANSLATE_NOOP("SummaryPage", "Tower"),
-    QT_TRANSLATE_NOOP("SummaryPage", "Portable"),     QT_TRANSLATE_NOOP("SummaryPage", "Laptop"),
-    QT_TRANSLATE_NOOP("SummaryPage", "Notebook"),     QT_TRANSLATE_NOOP("SummaryPage", "All in One"),
-    QT_TRANSLATE_NOOP("SummaryPage", "Sub Notebook"), QT_TRANSLATE_NOOP("SummaryPage", "Rack Mount Chassis"),
-    QT_TRANSLATE_NOOP("SummaryPage", "Tablet"),       QT_TRANSLATE_NOOP("SummaryPage", "Convertible"),
-    QT_TRANSLATE_NOOP("SummaryPage", "Detachable"),   QT_TRANSLATE_NOOP("SummaryPage", "Mini PC"),
-    QT_TRANSLATE_NOOP("SummaryPage", "Embedded PC"),  QT_TRANSLATE_NOOP("SummaryPage", "Other"),
-};
-
 }  // namespace
 
 QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {

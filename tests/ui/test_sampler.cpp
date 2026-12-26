@@ -63,6 +63,23 @@ TEST(sampler_reads_and_corrects) {
   CHECK(r.got.back().monotonicMs > r.got.front().monotonicMs);
 }
 
+// The graphics of an AMD processor give the power of the whole chip: it is
+// the processor's, for as long as its own meter cannot be read.
+TEST(sampler_takes_the_power_of_the_whole_chip) {
+  Running r;
+  const std::string gpu = std::string(Machine::kGpu) + "/hwmon/hwmon3/";
+  r.m.root.put(gpu + "power1_average", "21500000");
+  CHECK(!r.profile.cpuEnergyMeter);
+  r.m.root.put(gpu + "in1_label", "vddnb");
+  r.profile = SystemProfile::read(r.m.fs, lhw::IdDatabase(), lhw::IdDatabase());
+  CHECK(r.profile.cpuEnergyMeter);
+  r.sampler.attachGpus(r.profile.gpuDetails);
+  r.sampler.start(100);
+  const Snapshot& s = r.next();
+  CHECK_NEAR(s.cpuPowerW, 21.5, 0.001);
+  CHECK_NEAR(s.gpus[0].power, 21.5, 0.001);
+}
+
 // A second graphics card that the kernel has powered off is left alone:
 // its temperature, its sensors, its place on the PCI bus.
 TEST(sampler_leaves_a_sleeping_graphics_card_alone) {

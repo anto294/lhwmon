@@ -32,10 +32,8 @@ struct EdidInfo {
   // Refresh range from the range limits descriptor (variable refresh
   // displays report their range here), 0 when absent.
   int minRefresh = 0, maxRefresh = 0;
-  double maxTimingRefresh = 0;  // fastest detailed timing in any block
-  bool hdr = false;             // CTA HDR static metadata block
-  bool hdmiForum = false;       // HDMI 2.x vendor block
-  bool freesync = false;        // AMD vendor block
+  bool hdr = false;       // CTA HDR static metadata block
+  bool freesync = false;  // AMD vendor block
   int extensions = 0;
 };
 // nullopt when the bytes are not an EDID (bad header or too short).

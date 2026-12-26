@@ -50,8 +50,8 @@ std::vector<GpuInfo> readGpus(const SysFs& fs, const IdDatabase& pciIds);
 std::string shortVendor(uint16_t pciVendor);
 
 // True for /sys/block entries that are not drives: loop, ram, zram,
-// device-mapper, md RAID and network block devices.
-bool isVirtualBlockDevice(const std::string& name);
+// device-mapper, md RAID, network block devices, ZFS volumes, bcache...
+bool isVirtualBlockDevice(const SysFs& fs, const std::string& name);
 // One path to an NVMe drive that has several controllers ("nvme0c0n1"): the
 // drive itself is there too, under its own name.
 bool isHiddenBlockDevice(const SysFs& fs, const std::string& name);

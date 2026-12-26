@@ -248,6 +248,7 @@ DriveHealth summarize(const NvmeHealth& h) {
   if ((h.criticalWarning & 0x04U) != 0) bad("reliability");
   if ((h.criticalWarning & 0x08U) != 0) bad("read only");
   if ((h.criticalWarning & 0x10U) != 0) bad("backup failed");
+  if ((h.criticalWarning & 0x20U) != 0) warn("persistent memory");
   if (h.mediaErrors > 0) warn("media errors");
   if (h.percentUsed >= 100) warn("endurance used");
   d.wearPercent = h.percentUsed;

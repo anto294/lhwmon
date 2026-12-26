@@ -184,6 +184,15 @@ TEST(power_idle_battery_and_usb_adapter) {
   CHECK_EQ(a.online, 1);
   CHECK_EQ(a.usbType, std::string("PD"));
   CHECK_NEAR(a.maxPowerW, 65, 1e-9);
+  // "Online Programmable": the voltage is being adjusted (PPS).
+  r.put(u + "online", "2");
+  CHECK_EQ(readPowerSupply(fs, "ucsi-source-psy-USBC000:001").online, 1);
+  // "Integer = 0: cycle_count info is not available".
+  CHECK_EQ(b.cycles, -1);
+  r.put(d + "cycle_count", "0");
+  CHECK_EQ(readPowerSupply(fs, "BAT0").cycles, -1);
+  r.put(d + "cycle_count", "7");
+  CHECK_EQ(readPowerSupply(fs, "BAT0").cycles, 7);
 }
 
 TEST(power_settings) {
