@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.9.0] - 2026-12-26
+
 ### Added
 
 - Fans: the profiles also drive the fans of the laptops whose controller
