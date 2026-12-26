@@ -66,7 +66,7 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
                     .arg(first.sizeBytes / kGB)
                     .arg(QString::fromStdString(first.type));
     else
-      memory += QStringLiteral(" · ") + tr("%1 modules").arg(p.modules.size());
+      memory += QStringLiteral(" · ") + SummaryPage::tr("%n module(s)", nullptr, static_cast<int>(p.modules.size()));
   }
   addRow(board, tr("Memory"), memory);
   out << board;
@@ -75,7 +75,7 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
   addRow(cpu, tr("Model"), q(p.cpu.model));
   addRow(cpu, tr("Vendor"), q(lhw::cpuVendorName(p.cpu.vendor)));
   if (p.cpu.threads > 0) {
-    QString topo = tr("%1 cores, %2 threads").arg(p.cpu.cores).arg(p.cpu.threads);
+    QString topo = fmt::coresAndThreads(p.cpu.cores, p.cpu.threads);
     if (p.cpu.packages > 1) topo = tr("%1 sockets, ").arg(p.cpu.packages) + topo;
     addRow(cpu, tr("Topology"), topo);
   }

@@ -279,11 +279,13 @@ void PowerPage::updateTiles(const Snapshot& s) {
                        has(pct) ? QStringLiteral("%") : QString());
     battery_->setValueColor(has(pct) && pct < 15 ? c.danger : c.text);
     batteryMeter_->setValue(has(pct) ? pct / 100.0 : 0, chargeColor(has(pct) ? pct : 100));
-    QString detail = statusText(battery->status);
-    if (has(battery->powerW)) detail += QStringLiteral(" · ") + watts(battery->powerW);
+    // Not every battery says how it is.
+    QStringList detail{statusText(battery->status)};
+    detail.removeAll(QString());
+    if (has(battery->powerW)) detail << watts(battery->powerW);
     if (battery->charging() && has(battery->remainingSeconds()))
-      detail += QStringLiteral(" · ") + tr("full in %1").arg(fmt::duration(battery->remainingSeconds()));
-    battery_->setDetail(detail);
+      detail << tr("full in %1").arg(fmt::duration(battery->remainingSeconds()));
+    battery_->setDetail(detail.join(QStringLiteral(" · ")));
   }
 
   // Processor package.
@@ -352,10 +354,10 @@ void PowerPage::fillSummary(LiveInfoCard* card, const lhw::PowerSupply& p) {
     card->hideUnmarked();
     return;
   }
-  QString charge = chargeText(p);
-  if (has(p.energyNow) && has(p.energyFull))
-    charge += QStringLiteral(" · ") + tr("%1 of %2").arg(wh(p.energyNow), wh(p.energyFull));
-  if (!charge.isEmpty()) card->setRow(QStringLiteral("charge"), tr("Charge"), charge);
+  QStringList charge{chargeText(p)};
+  charge.removeAll(QString());
+  if (has(p.energyNow) && has(p.energyFull)) charge << tr("%1 of %2").arg(wh(p.energyNow), wh(p.energyFull));
+  if (!charge.isEmpty()) card->setRow(QStringLiteral("charge"), tr("Charge"), charge.join(QStringLiteral(" · ")));
   QString status = statusText(p.status);
   if (has(p.powerW) && !status.isEmpty()) status += QStringLiteral(" · ") + watts(p.powerW);
   if (!status.isEmpty()) card->setRow(QStringLiteral("status"), tr("State"), status);

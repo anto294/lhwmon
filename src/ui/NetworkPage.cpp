@@ -355,7 +355,8 @@ QWidget* NetworkPage::buildAdapters() {
                  .arg(n.pci.vendor, 4, 16, QLatin1Char('0'))
                  .arg(n.pci.device, 4, 16, QLatin1Char('0')));
       QString link = fmt::pcieLink(n.linkNow);
-      if (n.linkMax.known() && (n.linkNow.gts < n.linkMax.gts || n.linkNow.width < n.linkMax.width))
+      if (n.linkNow.known() && n.linkMax.known() &&
+          (n.linkNow.gts < n.linkMax.gts || n.linkNow.width < n.linkMax.width))
         link += QStringLiteral("  ") + tr("(the adapter can do %1: the slot is slower)").arg(fmt::pcieLink(n.linkMax));
       addRow(id, tr("PCIe link"), link);
     } else if (n.bus == "USB") {

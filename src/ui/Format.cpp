@@ -99,6 +99,11 @@ QString duration(double seconds) {
   return QCoreApplication::translate("fmt", "%1m %2s").arg(m).arg(s, 2, 10, QLatin1Char('0'));
 }
 
+QString coresAndThreads(int cores, int threads) {
+  return QStringLiteral("%1, %2").arg(QCoreApplication::translate("fmt", "%n core(s)", nullptr, cores),
+                                      QCoreApplication::translate("fmt", "%n thread(s)", nullptr, threads));
+}
+
 QString pcieLink(const lhw::PcieLink& link) {
   static const char* const kVersions[] = {"", "1.0", "2.0", "3.0", "4.0", "5.0", "6.0", "7.0"};
   if (!link.known()) return {};

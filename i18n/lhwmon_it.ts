@@ -790,7 +790,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="309"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="689"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="688"/>
         <source>Saved runs</source>
         <translation>Esecuzioni salvate</translation>
     </message>
@@ -876,7 +876,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="479"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="689"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="688"/>
         <source>Could not save the results: %1</source>
         <translation>Impossibile salvare i risultati: %1</translation>
     </message>
@@ -923,7 +923,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="543"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="784"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="783"/>
         <source>Wrong result</source>
         <translation>Risultato sbagliato</translation>
     </message>
@@ -938,44 +938,44 @@
         <translation>Niente</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="699"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="698"/>
         <source>Rename run</source>
         <translation>Rinomina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="699"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="698"/>
         <source>Name, e.g. what was changed before it:</source>
         <translation>Nome, per esempio cosa è stato cambiato prima:</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="714"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="713"/>
         <source>Delete run</source>
         <translation>Elimina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="715"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="714"/>
         <source>Delete the run of %1?</source>
         <translation>Eliminare l&apos;esecuzione del %1?</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="730"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="737"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="762"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="729"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="736"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="761"/>
         <source>Import benchmark runs</source>
         <translation>Importa esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="731"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="730"/>
         <source>Benchmark runs (*.txt);;All files (*)</source>
         <translation>Esecuzioni dei benchmark (*.txt);;Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="737"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="736"/>
         <source>%1 holds no benchmark runs.</source>
         <translation>%1 non contiene esecuzioni dei benchmark.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="762"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="761"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n esecuzione aggiunta.</numerusform>
@@ -983,13 +983,13 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="767"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="774"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="766"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="773"/>
         <source>Export benchmark runs</source>
         <translation>Esporta esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="769"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="768"/>
         <source>Benchmark runs (*.txt)</source>
         <translation>Esecuzioni dei benchmark (*.txt)</translation>
     </message>
@@ -1617,10 +1617,13 @@
         <source>The firmware lists no boot entries.</source>
         <translation>Il firmware non elenca voci di avvio.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../src/ui/BoardPage.cpp" line="380"/>
-        <source>%1 entries</source>
-        <translation>%1 voci</translation>
+        <source>%n entry(ies)</source>
+        <translation>
+            <numerusform>%n voce</numerusform>
+            <numerusform>%n voci</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../src/ui/BoardPage.cpp" line="390"/>
@@ -2579,12 +2582,12 @@ Nessuna lettura al momento</translation>
         <translation>Il logo di lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/DesktopPage.cpp" line="221"/>
+        <location filename="../src/ui/DesktopPage.cpp" line="224"/>
         <source>Hide panel</source>
         <translation>Nascondi il pannello</translation>
     </message>
     <message>
-        <location filename="../src/ui/DesktopPage.cpp" line="221"/>
+        <location filename="../src/ui/DesktopPage.cpp" line="224"/>
         <source>Show panel</source>
         <translation>Mostra il pannello</translation>
     </message>
@@ -4363,7 +4366,7 @@ Nessuna lettura al momento</translation>
     </message>
     <message>
         <location filename="../src/ui/FansPage.cpp" line="576"/>
-        <location filename="../src/ui/FansPage.cpp" line="765"/>
+        <location filename="../src/ui/FansPage.cpp" line="767"/>
         <source>Calibrate</source>
         <translation>Calibra</translation>
     </message>
@@ -4403,27 +4406,27 @@ Nessuna lettura al momento</translation>
         <translation>parte al %1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="732"/>
+        <location filename="../src/ui/FansPage.cpp" line="734"/>
         <source>Saved: applies once administrator access is granted.</source>
         <translation>Salvato: si applica quando viene concesso l&apos;accesso da amministratore.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="734"/>
+        <location filename="../src/ui/FansPage.cpp" line="736"/>
         <source>Profiles drive the motherboard fan headers from the CPU temperature.</source>
         <translation>I profili comandano i connettori ventola della scheda madre in base alla temperatura della CPU.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="736"/>
+        <location filename="../src/ui/FansPage.cpp" line="738"/>
         <source>Active. Fans go back to firmware control when lhwmon closes.</source>
         <translation>Attivo. Alla chiusura di lhwmon le ventole tornano al controllo del firmware.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="757"/>
+        <location filename="../src/ui/FansPage.cpp" line="759"/>
         <source>Changes are saved and applied once administrator access is granted.</source>
         <translation>Le modifiche vengono salvate e applicate quando viene concesso l&apos;accesso da amministratore.</translation>
     </message>
     <message>
-        <location filename="../src/ui/FansPage.cpp" line="765"/>
+        <location filename="../src/ui/FansPage.cpp" line="767"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>
@@ -6908,7 +6911,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="118"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="480"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="481"/>
         <source>Addresses</source>
         <translation>Indirizzi</translation>
     </message>
@@ -7014,8 +7017,8 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="238"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="619"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="624"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="620"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="625"/>
         <source>Internet</source>
         <translation>Internet</translation>
     </message>
@@ -7036,7 +7039,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="270"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="518"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="519"/>
         <source>Signal</source>
         <translation>Segnale</translation>
     </message>
@@ -7047,7 +7050,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="271"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="376"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="377"/>
         <source>Link</source>
         <translation>Collegamento</translation>
     </message>
@@ -7063,13 +7066,13 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="299"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="497"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="498"/>
         <source>Network</source>
         <translation>Rete</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="300"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="382"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="383"/>
         <source>No network adapters found.</source>
         <translation>Nessuna scheda di rete trovata.</translation>
     </message>
@@ -7105,7 +7108,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="346"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="473"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="474"/>
         <source>MAC address</source>
         <translation>Indirizzo MAC</translation>
     </message>
@@ -7121,398 +7124,398 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/NetworkPage.cpp" line="352"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="362"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="371"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="363"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="372"/>
         <source>Bus</source>
         <translation>Bus</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="359"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="360"/>
         <source>(the adapter can do %1: the slot is slower)</source>
         <translation>(la scheda arriva a %1: è lo slot a essere più lento)</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="360"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="361"/>
         <source>PCIe link</source>
         <translation>Collegamento PCIe</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="368"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="369"/>
         <source>(a USB 2.0 port caps Wi-Fi at about 300 Mbit/s)</source>
         <translation>(una porta USB 2.0 limita il Wi-Fi a circa 300 Mbit/s)</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="369"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="370"/>
         <source>USB port</source>
         <translation>Porta USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="376"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="377"/>
         <source>Wi-Fi link</source>
         <translation>Collegamento Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="378"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="379"/>
         <source>Since the computer started</source>
         <translation>Dall&apos;avvio del computer</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="398"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="507"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="399"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="508"/>
         <source>%1, channel %2</source>
         <translation>%1, canale %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="403"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="404"/>
         <source>%1, half duplex</source>
         <translation>%1, half duplex</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="406"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="407"/>
         <source>not connected</source>
         <translation>non connessa</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="416"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="417"/>
         <source>Not connected to a wireless network.</source>
         <translation>Non connessa a una rete wireless.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="418"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="419"/>
         <source>No cable plugged in, or the other end is off.</source>
         <translation>Nessun cavo collegato, oppure l&apos;altro capo è spento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="420"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="421"/>
         <source>Not connected.</source>
         <translation>Non connessa.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="454"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="455"/>
         <source>%1 public IPv6 addresses</source>
         <translation>%1 indirizzi IPv6 pubblici</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="458"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="459"/>
         <source>internet goes through here</source>
         <translation>la connessione a internet passa da qui</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="458"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="459"/>
         <source>gateway %1</source>
         <translation>gateway %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="461"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="462"/>
         <source>No address yet</source>
         <translation>Ancora nessun indirizzo</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="470"/>
         <location filename="../src/ui/NetworkPage.cpp" line="471"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="472"/>
         <source>Up</source>
         <translation>Attiva</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="470"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="471"/>
         <source>Down</source>
         <translation>Inattiva</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="472"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="489"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="539"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="473"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="490"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="540"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="474"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="572"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="475"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="573"/>
         <source>MTU</source>
         <translation>MTU</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="474"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="572"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="475"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="573"/>
         <source>%1 bytes</source>
         <translation>%1 byte</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="480"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="481"/>
         <source>none</source>
         <translation>nessuno</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="489"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="540"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="490"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="541"/>
         <source>Not connected</source>
         <translation>Non connessa</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="491"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="528"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="492"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="529"/>
         <source>Transmit power</source>
         <translation>Potenza di trasmissione</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="498"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="499"/>
         <source>Access point</source>
         <translation>Access point</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="499"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="500"/>
         <source>The radio&apos;s own address: with several access points (mesh, repeaters) it tells which one you are on.</source>
         <translation>L&apos;indirizzo della radio: con più access point (mesh, ripetitori) indica a quale sei collegato.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="508"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="509"/>
         <source>Band</source>
         <translation>Banda</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="508"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="509"/>
         <source>Band %1</source>
         <translation>Banda %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="511"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="512"/>
         <source>Channel width</source>
         <translation>Larghezza del canale</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="511"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="512"/>
         <source>Channel width %1</source>
         <translation>Larghezza del canale %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="517"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="518"/>
         <source>(average %1 dBm)</source>
         <translation>(media %1 dBm)</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="519"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="520"/>
         <source>Closer to zero is better: above -55 dBm is excellent, below -75 dBm the connection slows down and drops.</source>
         <translation>Più è vicino a zero, meglio è: sopra -55 dBm è ottimo, sotto -75 dBm la connessione rallenta e cade.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="523"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="524"/>
         <source>Access point beacon</source>
         <translation>Beacon dell&apos;access point</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="525"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="526"/>
         <source>Send rate</source>
         <translation>Velocità di invio</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="526"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="527"/>
         <source>Receive rate</source>
         <translation>Velocità di ricezione</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="531"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="532"/>
         <source>Connected for</source>
         <translation>Connessa da</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="533"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="534"/>
         <source>Resent / lost frames</source>
         <translation>Frame ritrasmessi / persi</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="535"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="536"/>
         <source>Frames the radio had to send again, and those it gave up on. Many of them mean interference or a weak signal.</source>
         <translation>I frame che la radio ha dovuto ritrasmettere e quelli a cui ha rinunciato. Se sono tanti, ci sono interferenze o il segnale è debole.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="540"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="541"/>
         <source>Connected</source>
         <translation>Connessa</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="540"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="541"/>
         <source>No cable</source>
         <translation>Nessun cavo</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="544"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="545"/>
         <source>full duplex</source>
         <translation>full duplex</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="544"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="545"/>
         <source>half duplex</source>
         <translation>half duplex</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="545"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="546"/>
         <source>Speed</source>
         <translation>Velocità</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="550"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="551"/>
         <source>The adapter supports</source>
         <translation>La scheda supporta</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="552"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="553"/>
         <source>Offered to the other end</source>
         <translation>Offerto all&apos;altro capo</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="554"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="555"/>
         <source>The other end supports</source>
         <translation>L&apos;altro capo supporta</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="555"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="556"/>
         <source>What the router or switch said it can do when the link was set up.</source>
         <translation>Ciò che il router o lo switch ha dichiarato di supportare quando si è stabilito il collegamento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="559"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="560"/>
         <source>Note</source>
         <translation>Nota</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="561"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="562"/>
         <source>Linked below the adapter&apos;s %1: the router or switch is the limit.</source>
         <translation>Collegata sotto i %1 della scheda: il limite è il router o lo switch.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="562"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="563"/>
         <source>Linked below the adapter&apos;s %1: check the cable (Cat 5e or better) and the other end.</source>
         <translation>Collegata sotto i %1 della scheda: controlla il cavo (Cat 5e o superiore) e l&apos;altro capo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="565"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="566"/>
         <source>Auto-negotiation</source>
         <translation>Negoziazione automatica</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="565"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="566"/>
         <source>On</source>
         <translation>Attiva</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="565"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="566"/>
         <source>Off</source>
         <translation>Disattiva</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="566"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="567"/>
         <source>Connector</source>
         <translation>Connettore</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="568"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="569"/>
         <source>Link changes</source>
         <translation>Cambi di stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="569"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="570"/>
         <source>How many times the link went up or down since the computer started. A number that keeps growing points to a bad cable or port.</source>
         <translation>Quante volte il collegamento si è attivato o interrotto dall&apos;avvio del computer. Se il numero continua a crescere, il cavo o la porta sono difettosi.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="580"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="581"/>
         <source>Received</source>
         <translation>Ricevuti</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="581"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="582"/>
         <source>Sent</source>
         <translation>Inviati</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="582"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="583"/>
         <source>Packets</source>
         <translation>Pacchetti</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="583"/>
         <location filename="../src/ui/NetworkPage.cpp" line="584"/>
-        <location filename="../src/ui/NetworkPage.cpp" line="587"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="585"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="588"/>
         <source>%1 in · %2 out</source>
         <translation>%1 in entrata · %2 in uscita</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="584"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="585"/>
         <source>Errors</source>
         <translation>Errori</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="585"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="586"/>
         <source>Damaged frames. A few are normal over Wi-Fi; on a cable they point to a bad cable or port.</source>
         <translation>Frame danneggiati. Qualcuno è normale sul Wi-Fi; su cavo indica un cavo o una porta difettosi.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="586"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="587"/>
         <source>Dropped</source>
         <translation>Scartati</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="588"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="589"/>
         <source>Packets the system threw away, mostly ones no program was waiting for. Usually harmless.</source>
         <translation>Pacchetti scartati dal sistema, per lo più quelli che nessun programma aspettava. Di solito è innocuo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="590"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="591"/>
         <source>Now</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="591"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="592"/>
         <source>%1 down · %2 up</source>
         <translation>%1 in download · %2 in upload</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="593"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="594"/>
         <source>Traffic</source>
         <translation>Traffico</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="593"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="594"/>
         <source>Not available</source>
         <translation>Non disponibile</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="616"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="617"/>
         <source>through %1</source>
         <translation>tramite %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="616"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="617"/>
         <source>through %1, gateway %2</source>
         <translation>tramite %1, gateway %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="622"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="623"/>
         <source>not available on this network</source>
         <translation>non disponibile su questa rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="624"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="625"/>
         <source>No route out: this computer is offline.</source>
         <translation>Nessun percorso verso l&apos;esterno: questo computer non è in linea.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="629"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="630"/>
         <source>DNS servers</source>
         <translation>Server DNS</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="630"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="631"/>
         <source>They turn names like example.com into addresses.</source>
         <translation>Traducono nomi come example.com in indirizzi.</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="635"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="636"/>
         <source>VPN</source>
         <translation>VPN</translation>
     </message>
     <message>
-        <location filename="../src/ui/NetworkPage.cpp" line="635"/>
+        <location filename="../src/ui/NetworkPage.cpp" line="636"/>
         <source>active: %1</source>
         <translation>attiva: %1</translation>
     </message>
@@ -7527,7 +7530,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     <message>
         <location filename="../src/ui/OsPage.cpp" line="83"/>
         <location filename="../src/ui/OsPage.cpp" line="316"/>
-        <location filename="../src/ui/OsPage.cpp" line="546"/>
+        <location filename="../src/ui/OsPage.cpp" line="549"/>
         <source>Kernel</source>
         <translation>Kernel</translation>
     </message>
@@ -8067,7 +8070,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/OsPage.cpp" line="343"/>
-        <location filename="../src/ui/OsPage.cpp" line="546"/>
+        <location filename="../src/ui/OsPage.cpp" line="549"/>
         <source>Started</source>
         <translation>Avviato</translation>
     </message>
@@ -8251,138 +8254,144 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <source>No boot history: this system does not keep /var/log/wtmp, or it cannot be read.</source>
         <translation>Nessuno storico degli avvii: questo sistema non tiene /var/log/wtmp, oppure non è leggibile.</translation>
     </message>
-    <message>
-        <location filename="../src/ui/OsPage.cpp" line="534"/>
-        <source>The last %1 boots.</source>
-        <translation>Gli ultimi %1 avvii.</translation>
+    <message numerus="yes">
+        <location filename="../src/ui/OsPage.cpp" line="537"/>
+        <source>The last %n boot(s).</source>
+        <translation>
+            <numerusform>L&apos;ultimo avvio.</numerusform>
+            <numerusform>Gli ultimi %n avvii.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/OsPage.cpp" line="611"/>
+        <source>%n time(s) since it started</source>
+        <translation>
+            <numerusform>%n volta dall&apos;avvio</numerusform>
+            <numerusform>%n volte dall&apos;avvio</numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="536"/>
+        <location filename="../src/ui/OsPage.cpp" line="539"/>
         <source>%1 ended without a clean shutdown (power loss, a freeze or a forced power-off).</source>
         <translation>%1 terminati senza uno spegnimento regolare (mancanza di corrente, blocco o spegnimento forzato).</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="541"/>
+        <location filename="../src/ui/OsPage.cpp" line="544"/>
         <source>All ended with a clean shutdown.</source>
         <translation>Tutti terminati con uno spegnimento regolare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="546"/>
+        <location filename="../src/ui/OsPage.cpp" line="549"/>
         <source>Ended</source>
         <translation>Terminato</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="546"/>
+        <location filename="../src/ui/OsPage.cpp" line="549"/>
         <source>Lasted</source>
         <translation>Durata</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="546"/>
+        <location filename="../src/ui/OsPage.cpp" line="549"/>
         <source>How it ended</source>
         <translation>Come è terminato</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="554"/>
+        <location filename="../src/ui/OsPage.cpp" line="557"/>
         <source>Running now</source>
         <translation>In corso</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="555"/>
+        <location filename="../src/ui/OsPage.cpp" line="558"/>
         <source>—</source>
         <translation>—</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="561"/>
+        <location filename="../src/ui/OsPage.cpp" line="564"/>
         <source>Shut down</source>
         <translation>Spento</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="565"/>
+        <location filename="../src/ui/OsPage.cpp" line="568"/>
         <source>after %1</source>
         <translation>dopo %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="566"/>
+        <location filename="../src/ui/OsPage.cpp" line="569"/>
         <source>Not shut down cleanly</source>
         <translation>Non spento regolarmente</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="576"/>
+        <location filename="../src/ui/OsPage.cpp" line="579"/>
         <source>The last sign of life recorded before the next boot</source>
         <translation>L&apos;ultimo segno di vita registrato prima dell&apos;avvio successivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="588"/>
+        <location filename="../src/ui/OsPage.cpp" line="591"/>
         <source>Modules loaded</source>
         <translation>Moduli caricati</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="590"/>
+        <location filename="../src/ui/OsPage.cpp" line="593"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="593"/>
+        <location filename="../src/ui/OsPage.cpp" line="596"/>
         <source>A tainted kernel works normally; kernel developers just won&apos;t look into crash reports from it</source>
         <translation>Un kernel contaminato funziona normalmente; solo che gli sviluppatori del kernel non esamineranno le sue segnalazioni di crash</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="597"/>
+        <location filename="../src/ui/OsPage.cpp" line="600"/>
         <source>Up for</source>
         <translation>Acceso da</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="600"/>
+        <location filename="../src/ui/OsPage.cpp" line="603"/>
         <source>Load</source>
         <translation>Carico</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="603"/>
+        <location filename="../src/ui/OsPage.cpp" line="606"/>
         <source>Tasks running or waiting, averaged over 1, 5 and 15 minutes</source>
         <translation>Attività in esecuzione o in attesa, in media su 1, 5 e 15 minuti</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="605"/>
+        <location filename="../src/ui/OsPage.cpp" line="608"/>
         <source>Threads</source>
         <translation>Thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="607"/>
+        <location filename="../src/ui/OsPage.cpp" line="610"/>
         <source>Not yet since it started</source>
         <translation>Non ancora dall&apos;avvio</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="608"/>
-        <source>%1 times since it started</source>
-        <translation>%1 volte dall&apos;avvio</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/OsPage.cpp" line="609"/>
+        <location filename="../src/ui/OsPage.cpp" line="612"/>
         <source>%1 failed</source>
         <translation>%1 non riuscite</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="610"/>
+        <location filename="../src/ui/OsPage.cpp" line="613"/>
         <source>Suspended</source>
         <translation>Sospensioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="613"/>
+        <location filename="../src/ui/OsPage.cpp" line="616"/>
         <source>Last failure caused by %1</source>
         <translation>Ultimo errore causato da %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="617"/>
+        <location filename="../src/ui/OsPage.cpp" line="620"/>
         <source>Clock</source>
         <translation>Orologio</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="618"/>
+        <location filename="../src/ui/OsPage.cpp" line="621"/>
         <source>Synchronised with a time server</source>
         <translation>Sincronizzato con un server orario</translation>
     </message>
     <message>
-        <location filename="../src/ui/OsPage.cpp" line="618"/>
+        <location filename="../src/ui/OsPage.cpp" line="621"/>
         <source>Not synchronised</source>
         <translation>Non sincronizzato</translation>
     </message>
@@ -8409,8 +8418,8 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     <name>PowerPage</name>
     <message>
         <location filename="../src/ui/PowerPage.cpp" line="54"/>
-        <location filename="../src/ui/PowerPage.cpp" line="634"/>
-        <location filename="../src/ui/PowerPage.cpp" line="657"/>
+        <location filename="../src/ui/PowerPage.cpp" line="636"/>
+        <location filename="../src/ui/PowerPage.cpp" line="659"/>
         <source>Off</source>
         <translation>Disattivato</translation>
     </message>
@@ -8588,19 +8597,19 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     <message>
         <location filename="../src/ui/PowerPage.cpp" line="161"/>
         <location filename="../src/ui/PowerPage.cpp" line="248"/>
-        <location filename="../src/ui/PowerPage.cpp" line="538"/>
+        <location filename="../src/ui/PowerPage.cpp" line="540"/>
         <source>UPS</source>
         <translation>UPS</translation>
     </message>
     <message>
         <location filename="../src/ui/PowerPage.cpp" line="162"/>
-        <location filename="../src/ui/PowerPage.cpp" line="542"/>
+        <location filename="../src/ui/PowerPage.cpp" line="544"/>
         <source>USB power</source>
         <translation>Alimentazione USB</translation>
     </message>
     <message>
         <location filename="../src/ui/PowerPage.cpp" line="162"/>
-        <location filename="../src/ui/PowerPage.cpp" line="540"/>
+        <location filename="../src/ui/PowerPage.cpp" line="542"/>
         <source>Power adapter</source>
         <translation>Alimentatore</translation>
     </message>
@@ -8613,9 +8622,9 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <location filename="../src/ui/PowerPage.cpp" line="163"/>
         <location filename="../src/ui/PowerPage.cpp" line="186"/>
         <location filename="../src/ui/PowerPage.cpp" line="253"/>
-        <location filename="../src/ui/PowerPage.cpp" line="467"/>
-        <location filename="../src/ui/PowerPage.cpp" line="488"/>
-        <location filename="../src/ui/PowerPage.cpp" line="536"/>
+        <location filename="../src/ui/PowerPage.cpp" line="469"/>
+        <location filename="../src/ui/PowerPage.cpp" line="490"/>
+        <location filename="../src/ui/PowerPage.cpp" line="538"/>
         <source>Battery</source>
         <translation>Batteria</translation>
     </message>
@@ -8626,7 +8635,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/PowerPage.cpp" line="170"/>
-        <location filename="../src/ui/PowerPage.cpp" line="587"/>
+        <location filename="../src/ui/PowerPage.cpp" line="589"/>
         <source>Normal</source>
         <translation>Normale</translation>
     </message>
@@ -8647,9 +8656,9 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/PowerPage.cpp" line="190"/>
-        <location filename="../src/ui/PowerPage.cpp" line="604"/>
-        <location filename="../src/ui/PowerPage.cpp" line="630"/>
+        <location filename="../src/ui/PowerPage.cpp" line="606"/>
         <location filename="../src/ui/PowerPage.cpp" line="632"/>
+        <location filename="../src/ui/PowerPage.cpp" line="634"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
@@ -8719,498 +8728,498 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Alimentatore collegato</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="285"/>
+        <location filename="../src/ui/PowerPage.cpp" line="287"/>
         <source>full in %1</source>
         <translation>carica tra %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="293"/>
+        <location filename="../src/ui/PowerPage.cpp" line="295"/>
         <source>Package · max %1</source>
         <translation>Package · max %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="296"/>
+        <location filename="../src/ui/PowerPage.cpp" line="298"/>
         <source>Needs administrator access</source>
         <translation>Richiede l&apos;accesso da amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="311"/>
+        <location filename="../src/ui/PowerPage.cpp" line="313"/>
         <source>of %1 W limit</source>
         <translation>su un limite di %1 W</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="320"/>
+        <location filename="../src/ui/PowerPage.cpp" line="322"/>
         <source>%1 cards</source>
         <translation>%1 schede</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="331"/>
+        <location filename="../src/ui/PowerPage.cpp" line="333"/>
         <source>processor</source>
         <translation>processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="332"/>
+        <location filename="../src/ui/PowerPage.cpp" line="334"/>
         <source>graphics</source>
         <translation>grafica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="333"/>
+        <location filename="../src/ui/PowerPage.cpp" line="335"/>
         <source>battery</source>
         <translation>batteria</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="337"/>
+        <location filename="../src/ui/PowerPage.cpp" line="339"/>
         <source>The processor and graphics card measure themselves; the rest of the computer (board, memory, drives, fans) has no meter, so the total at the wall is higher.</source>
         <translation>Processore e scheda grafica misurano i propri consumi; il resto del computer (scheda madre, memoria, dischi, ventole) non ha un misuratore, quindi il consumo totale dalla presa è più alto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="340"/>
+        <location filename="../src/ui/PowerPage.cpp" line="342"/>
         <source>The battery line is what the whole computer draws from it.</source>
         <translation>La linea della batteria è quanto assorbe da essa l&apos;intero computer.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="348"/>
-        <location filename="../src/ui/PowerPage.cpp" line="361"/>
-        <location filename="../src/ui/PowerPage.cpp" line="554"/>
-        <location filename="../src/ui/PowerPage.cpp" line="563"/>
+        <location filename="../src/ui/PowerPage.cpp" line="350"/>
+        <location filename="../src/ui/PowerPage.cpp" line="363"/>
+        <location filename="../src/ui/PowerPage.cpp" line="556"/>
+        <location filename="../src/ui/PowerPage.cpp" line="565"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="349"/>
-        <location filename="../src/ui/PowerPage.cpp" line="554"/>
+        <location filename="../src/ui/PowerPage.cpp" line="351"/>
+        <location filename="../src/ui/PowerPage.cpp" line="556"/>
         <source>Plugged in</source>
         <translation>Collegato</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="349"/>
-        <location filename="../src/ui/PowerPage.cpp" line="554"/>
+        <location filename="../src/ui/PowerPage.cpp" line="351"/>
+        <location filename="../src/ui/PowerPage.cpp" line="556"/>
         <source>Not plugged in</source>
         <translation>Non collegato</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="349"/>
+        <location filename="../src/ui/PowerPage.cpp" line="351"/>
         <source>Unknown</source>
         <translation>Sconosciuto</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="350"/>
-        <location filename="../src/ui/PowerPage.cpp" line="547"/>
+        <location filename="../src/ui/PowerPage.cpp" line="352"/>
+        <location filename="../src/ui/PowerPage.cpp" line="549"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="351"/>
-        <location filename="../src/ui/PowerPage.cpp" line="556"/>
+        <location filename="../src/ui/PowerPage.cpp" line="353"/>
+        <location filename="../src/ui/PowerPage.cpp" line="558"/>
         <source>Can supply</source>
         <translation>Può erogare</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="351"/>
-        <location filename="../src/ui/PowerPage.cpp" line="556"/>
+        <location filename="../src/ui/PowerPage.cpp" line="353"/>
+        <location filename="../src/ui/PowerPage.cpp" line="558"/>
         <source>up to %1</source>
         <translation>fino a %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="357"/>
+        <location filename="../src/ui/PowerPage.cpp" line="359"/>
         <source>%1 of %2</source>
         <translation>%1 di %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="358"/>
-        <location filename="../src/ui/PowerPage.cpp" line="564"/>
+        <location filename="../src/ui/PowerPage.cpp" line="360"/>
+        <location filename="../src/ui/PowerPage.cpp" line="566"/>
         <source>Charge</source>
         <translation>Carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="364"/>
-        <location filename="../src/ui/PowerPage.cpp" line="573"/>
+        <location filename="../src/ui/PowerPage.cpp" line="366"/>
+        <location filename="../src/ui/PowerPage.cpp" line="575"/>
         <source>Full in</source>
         <translation>Carica tra</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="364"/>
-        <location filename="../src/ui/PowerPage.cpp" line="573"/>
+        <location filename="../src/ui/PowerPage.cpp" line="366"/>
+        <location filename="../src/ui/PowerPage.cpp" line="575"/>
         <source>Time left</source>
         <translation>Tempo rimanente</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="367"/>
+        <location filename="../src/ui/PowerPage.cpp" line="369"/>
         <source>Health</source>
         <translation>Salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="368"/>
+        <location filename="../src/ui/PowerPage.cpp" line="370"/>
         <source>%1 % of its original capacity</source>
         <translation>%1 % della capacità originale</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="369"/>
+        <location filename="../src/ui/PowerPage.cpp" line="371"/>
         <source>Holds %1 when full, %2 when new</source>
         <translation>Contiene %1 a piena carica, %2 da nuova</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="370"/>
-        <location filename="../src/ui/PowerPage.cpp" line="570"/>
+        <location filename="../src/ui/PowerPage.cpp" line="372"/>
+        <location filename="../src/ui/PowerPage.cpp" line="572"/>
         <source>Charge cycles</source>
         <translation>Cicli di carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="372"/>
-        <location filename="../src/ui/PowerPage.cpp" line="579"/>
+        <location filename="../src/ui/PowerPage.cpp" line="374"/>
+        <location filename="../src/ui/PowerPage.cpp" line="581"/>
         <source>Charging profile</source>
         <translation>Profilo di carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="374"/>
+        <location filename="../src/ui/PowerPage.cpp" line="376"/>
         <source>charges from %1 % to %2 %</source>
         <translation>carica dal %1 % al %2 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="375"/>
+        <location filename="../src/ui/PowerPage.cpp" line="377"/>
         <source>stops at %1 %</source>
         <translation>si ferma al %1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="376"/>
+        <location filename="../src/ui/PowerPage.cpp" line="378"/>
         <source>Charge limit</source>
         <translation>Limite di carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="377"/>
+        <location filename="../src/ui/PowerPage.cpp" line="379"/>
         <source>Keeps the battery below full to slow its wear</source>
         <translation>Tiene la batteria sotto la carica piena per rallentarne l&apos;usura</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="387"/>
+        <location filename="../src/ui/PowerPage.cpp" line="389"/>
         <source>Charge limit…</source>
         <translation>Limite di carica…</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="419"/>
+        <location filename="../src/ui/PowerPage.cpp" line="421"/>
         <source>The helper refused: %1</source>
         <translation>L&apos;helper ha rifiutato: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="430"/>
+        <location filename="../src/ui/PowerPage.cpp" line="432"/>
         <source>The laptop does not answer.</source>
         <translation>Il portatile non risponde.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="436"/>
+        <location filename="../src/ui/PowerPage.cpp" line="438"/>
         <source>The laptop did not take it (%1).</source>
         <translation>Il portatile non l&apos;ha accettato (%1).</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="437"/>
+        <location filename="../src/ui/PowerPage.cpp" line="439"/>
         <source>Some take only certain limits, such as 80 or 100&#xa0;%.</source>
         <translation>Alcuni accettano solo certi limiti, per esempio 80 o 100&#xa0;%.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="444"/>
+        <location filename="../src/ui/PowerPage.cpp" line="446"/>
         <source>The laptop has limits of its own: it now stops at %1 %.</source>
         <translation>Il portatile ha i suoi limiti: ora si ferma al&#xa0;%1&#xa0;%.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="476"/>
+        <location filename="../src/ui/PowerPage.cpp" line="478"/>
         <source>charging</source>
         <translation>in carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="476"/>
+        <location filename="../src/ui/PowerPage.cpp" line="478"/>
         <source>full</source>
         <translation>carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="483"/>
+        <location filename="../src/ui/PowerPage.cpp" line="485"/>
         <source>Connected</source>
         <translation>Collegato</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="520"/>
+        <location filename="../src/ui/PowerPage.cpp" line="522"/>
         <source>The kernel reports no batteries, power adapters or UPS units: this is normal on a desktop computer. A UPS connected over USB is usually run by its own service (such as NUT or apcupsd) and does not show here.</source>
         <translation>Il kernel non segnala batterie, alimentatori o UPS: è normale su un computer fisso. Un UPS collegato via USB di solito è gestito da un proprio servizio (come NUT o apcupsd) e non compare qui.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="536"/>
+        <location filename="../src/ui/PowerPage.cpp" line="538"/>
         <source>Battery of a wireless device</source>
         <translation>Batteria di un dispositivo wireless</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="544"/>
+        <location filename="../src/ui/PowerPage.cpp" line="546"/>
         <source>Wireless charger</source>
         <translation>Caricatore wireless</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="548"/>
+        <location filename="../src/ui/PowerPage.cpp" line="550"/>
         <source>Kernel name</source>
         <translation>Nome nel kernel</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="549"/>
+        <location filename="../src/ui/PowerPage.cpp" line="551"/>
         <source>Maker</source>
         <translation>Produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="550"/>
+        <location filename="../src/ui/PowerPage.cpp" line="552"/>
         <source>Model</source>
         <translation>Modello</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="551"/>
+        <location filename="../src/ui/PowerPage.cpp" line="553"/>
         <source>Serial number</source>
         <translation>Numero di serie</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="552"/>
+        <location filename="../src/ui/PowerPage.cpp" line="554"/>
         <source>Chemistry</source>
         <translation>Chimica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="555"/>
+        <location filename="../src/ui/PowerPage.cpp" line="557"/>
         <source>Connection</source>
         <translation>Collegamento</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="557"/>
-        <location filename="../src/ui/PowerPage.cpp" line="574"/>
+        <location filename="../src/ui/PowerPage.cpp" line="559"/>
+        <location filename="../src/ui/PowerPage.cpp" line="576"/>
         <source>Voltage</source>
         <translation>Tensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="565"/>
+        <location filename="../src/ui/PowerPage.cpp" line="567"/>
         <source>Energy now</source>
         <translation>Energia attuale</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="566"/>
+        <location filename="../src/ui/PowerPage.cpp" line="568"/>
         <source>Energy when full</source>
         <translation>Energia a piena carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="567"/>
+        <location filename="../src/ui/PowerPage.cpp" line="569"/>
         <source>Energy when new</source>
         <translation>Energia da nuova</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="569"/>
+        <location filename="../src/ui/PowerPage.cpp" line="571"/>
         <source>Wear</source>
         <translation>Usura</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="571"/>
+        <location filename="../src/ui/PowerPage.cpp" line="573"/>
         <source>Charging at</source>
         <translation>In carica a</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="571"/>
+        <location filename="../src/ui/PowerPage.cpp" line="573"/>
         <source>Drawing</source>
         <translation>Assorbimento</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="575"/>
+        <location filename="../src/ui/PowerPage.cpp" line="577"/>
         <source>Rated voltage</source>
         <translation>Tensione nominale</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="576"/>
+        <location filename="../src/ui/PowerPage.cpp" line="578"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="577"/>
+        <location filename="../src/ui/PowerPage.cpp" line="579"/>
         <source>Condition</source>
         <translation>Condizione</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="581"/>
+        <location filename="../src/ui/PowerPage.cpp" line="583"/>
         <source>Starts charging below</source>
         <translation>Inizia a caricare sotto il</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="582"/>
+        <location filename="../src/ui/PowerPage.cpp" line="584"/>
         <source>Stops charging at</source>
         <translation>Smette di caricare al</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="589"/>
+        <location filename="../src/ui/PowerPage.cpp" line="591"/>
         <source>Held: not charging</source>
         <translation>Bloccata: non carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="591"/>
+        <location filename="../src/ui/PowerPage.cpp" line="593"/>
         <source>Running from the battery even when plugged in</source>
         <translation>Usa la batteria anche con l&apos;alimentatore collegato</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="592"/>
+        <location filename="../src/ui/PowerPage.cpp" line="594"/>
         <source>Charging mode</source>
         <translation>Modalità di carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="605"/>
+        <location filename="../src/ui/PowerPage.cpp" line="607"/>
         <source>Firmware power mode</source>
         <translation>Modalità energetica del firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="606"/>
-        <location filename="../src/ui/PowerPage.cpp" line="637"/>
+        <location filename="../src/ui/PowerPage.cpp" line="608"/>
+        <location filename="../src/ui/PowerPage.cpp" line="639"/>
         <source>Sleep</source>
         <translation>Sospensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="607"/>
+        <location filename="../src/ui/PowerPage.cpp" line="609"/>
         <source>Device power saving</source>
         <translation>Risparmio energetico dei dispositivi</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="610"/>
+        <location filename="../src/ui/PowerPage.cpp" line="612"/>
         <source>These are set by the system (a power profile service, TLP, the kernel command line); lhwmon only shows them.</source>
         <translation>Queste impostazioni sono decise dal sistema (un servizio di profili energetici, TLP, la riga di comando del kernel); lhwmon si limita a mostrarle.</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="628"/>
-        <location filename="../src/ui/PowerPage.cpp" line="662"/>
-        <location filename="../src/ui/PowerPage.cpp" line="668"/>
+        <location filename="../src/ui/PowerPage.cpp" line="630"/>
+        <location filename="../src/ui/PowerPage.cpp" line="664"/>
+        <location filename="../src/ui/PowerPage.cpp" line="670"/>
         <source>Power mode</source>
         <translation>Modalità energetica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="632"/>
+        <location filename="../src/ui/PowerPage.cpp" line="634"/>
         <source>%1 governor</source>
         <translation>governor %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="634"/>
-        <location filename="../src/ui/PowerPage.cpp" line="657"/>
+        <location filename="../src/ui/PowerPage.cpp" line="636"/>
+        <location filename="../src/ui/PowerPage.cpp" line="659"/>
         <source>Boost</source>
         <translation>Boost</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="634"/>
-        <location filename="../src/ui/PowerPage.cpp" line="657"/>
+        <location filename="../src/ui/PowerPage.cpp" line="636"/>
+        <location filename="../src/ui/PowerPage.cpp" line="659"/>
         <source>On</source>
         <translation>Attivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="635"/>
+        <location filename="../src/ui/PowerPage.cpp" line="637"/>
         <source>Clocks above the base speed when there is headroom</source>
         <translation>Frequenze sopra quella base quando c&apos;è margine</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="643"/>
+        <location filename="../src/ui/PowerPage.cpp" line="645"/>
         <source>%1 mode</source>
         <translation>modalità %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="644"/>
+        <location filename="../src/ui/PowerPage.cpp" line="646"/>
         <source>Frequency driver</source>
         <translation>Driver della frequenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="648"/>
+        <location filename="../src/ui/PowerPage.cpp" line="650"/>
         <source>available: %1</source>
         <translation>disponibili: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="649"/>
+        <location filename="../src/ui/PowerPage.cpp" line="651"/>
         <source>Governor</source>
         <translation>Governor</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="652"/>
+        <location filename="../src/ui/PowerPage.cpp" line="654"/>
         <source>Energy preference</source>
         <translation>Preferenza energetica</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="654"/>
+        <location filename="../src/ui/PowerPage.cpp" line="656"/>
         <source>What the processor favours when it picks its own clocks</source>
         <translation>Cosa privilegia il processore quando sceglie da solo le frequenze</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="656"/>
-        <location filename="../src/ui/PowerPage.cpp" line="665"/>
-        <location filename="../src/ui/PowerPage.cpp" line="680"/>
+        <location filename="../src/ui/PowerPage.cpp" line="658"/>
+        <location filename="../src/ui/PowerPage.cpp" line="667"/>
+        <location filename="../src/ui/PowerPage.cpp" line="682"/>
         <source>Choices</source>
         <translation>Scelte</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="663"/>
+        <location filename="../src/ui/PowerPage.cpp" line="665"/>
         <source>The firmware&apos;s own fan and power limits for the whole machine</source>
         <translation>Limiti di ventole e consumi del firmware per l&apos;intera macchina</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="668"/>
+        <location filename="../src/ui/PowerPage.cpp" line="670"/>
         <source>Not offered by this computer</source>
         <translation>Non offerta da questo computer</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="669"/>
+        <location filename="../src/ui/PowerPage.cpp" line="671"/>
         <source>Common on laptops; most desktop boards set their limits in the firmware setup</source>
         <translation>Comune sui portatili; la maggior parte delle schede madri fisse imposta i limiti nel setup del firmware</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="675"/>
+        <location filename="../src/ui/PowerPage.cpp" line="677"/>
         <source>Sleep mode</source>
         <translation>Modalità di sospensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="677"/>
+        <location filename="../src/ui/PowerPage.cpp" line="679"/>
         <source>The processor idles with the screen off; wakes fast, draws more than S3</source>
         <translation>Il processore resta inattivo a schermo spento; si risveglia in fretta, consuma più di S3</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="678"/>
+        <location filename="../src/ui/PowerPage.cpp" line="680"/>
         <source>Everything but the memory is switched off; draws the least</source>
         <translation>Tutto tranne la memoria viene spento; consuma il minimo</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="683"/>
+        <location filename="../src/ui/PowerPage.cpp" line="685"/>
         <source>Supported</source>
         <translation>Supportate</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="686"/>
+        <location filename="../src/ui/PowerPage.cpp" line="688"/>
         <source>Not available</source>
         <translation>Non disponibile</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="688"/>
+        <location filename="../src/ui/PowerPage.cpp" line="690"/>
         <source>No resume device set: the system could not come back from it</source>
         <translation>Nessun dispositivo di ripristino impostato: il sistema non potrebbe riprendere</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="690"/>
+        <location filename="../src/ui/PowerPage.cpp" line="692"/>
         <source>Ready (%1)</source>
         <translation>Pronta (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="691"/>
+        <location filename="../src/ui/PowerPage.cpp" line="693"/>
         <source>Hibernation</source>
         <translation>Ibernazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="693"/>
+        <location filename="../src/ui/PowerPage.cpp" line="695"/>
         <source>Turned off by the kernel, often because Secure Boot locks it down</source>
         <translation>Disattivata dal kernel, spesso perché Secure Boot la blocca</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="699"/>
+        <location filename="../src/ui/PowerPage.cpp" line="701"/>
         <source>PCIe links</source>
         <translation>Collegamenti PCIe</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="700"/>
+        <location filename="../src/ui/PowerPage.cpp" line="702"/>
         <source>Lets idle PCIe links drop into low-power states</source>
         <translation>Permette ai collegamenti PCIe inattivi di passare a stati a basso consumo</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="701"/>
+        <location filename="../src/ui/PowerPage.cpp" line="703"/>
         <source>USB devices</source>
         <translation>Dispositivi USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/PowerPage.cpp" line="703"/>
+        <location filename="../src/ui/PowerPage.cpp" line="705"/>
         <source>Sound card</source>
         <translation>Scheda audio</translation>
     </message>
@@ -9289,11 +9298,6 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <location filename="../src/ui/ProcessorPage.cpp" line="248"/>
         <source>Microcode</source>
         <translation>Microcodice</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="250"/>
-        <source>%1 cores, %2 threads</source>
-        <translation>%1 core, %2 thread</translation>
     </message>
     <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="251"/>
@@ -9499,16 +9503,6 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Non fornita da questo processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="395"/>
-        <source>cores</source>
-        <translation>core</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ProcessorPage.cpp" line="397"/>
-        <source>%1 threads</source>
-        <translation>%1 thread</translation>
-    </message>
-    <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="398"/>
         <source>%1 sockets</source>
         <translation>%1 socket</translation>
@@ -9568,6 +9562,22 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <location filename="../src/ui/ProcessorPage.cpp" line="488"/>
         <source>Security</source>
         <translation>Sicurezza</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="395"/>
+        <source>core(s)</source>
+        <translation>
+            <numerusform>core</numerusform>
+            <numerusform>core</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ProcessorPage.cpp" line="397"/>
+        <source>%n thread(s)</source>
+        <translation>
+            <numerusform>%n thread</numerusform>
+            <numerusform>%n thread</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../src/ui/ProcessorPage.cpp" line="491"/>
@@ -9722,7 +9732,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     <name>ReportBuilder</name>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="23"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="468"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="470"/>
         <source>Yes</source>
         <translation>Sì</translation>
     </message>
@@ -9780,53 +9790,53 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="147"/>
         <location filename="../src/ui/ReportBuilder.cpp" line="206"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="316"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="318"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="148"/>
         <location filename="../src/ui/ReportBuilder.cpp" line="207"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="387"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="389"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="148"/>
         <location filename="../src/ui/ReportBuilder.cpp" line="210"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="449"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="451"/>
         <source>Graphics</source>
         <translation>Grafica</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="149"/>
         <location filename="../src/ui/ReportBuilder.cpp" line="214"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="512"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="514"/>
         <source>Storage</source>
         <translation>Archiviazione</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="149"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="614"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="616"/>
         <source>Network</source>
         <translation>Rete</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="150"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="668"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="672"/>
         <source>Devices</source>
         <translation>Dispositivi</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="150"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="482"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="705"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="484"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="709"/>
         <source>Power</source>
         <translation>Alimentazione</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="151"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="742"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="746"/>
         <source>Sensors</source>
         <translation>Sensori</translation>
     </message>
@@ -9852,7 +9862,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="193"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="615"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="617"/>
         <source>Host name</source>
         <translation>Nome host</translation>
     </message>
@@ -9883,11 +9893,6 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <location filename="../src/ui/ReportBuilder.cpp" line="203"/>
         <source>Desktop</source>
         <translation>Desktop</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="205"/>
-        <source>%1 cores, %2 threads</source>
-        <translation>%1 core, %2 thread</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="215"/>
@@ -9964,7 +9969,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="240"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="325"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="327"/>
         <source>Packages</source>
         <translation>Pacchetti</translation>
     </message>
@@ -9980,24 +9985,24 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="246"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="380"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="493"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="567"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="625"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="719"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="382"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="495"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="569"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="627"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="723"/>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="246"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="349"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="402"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="422"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="431"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="496"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="518"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="568"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="593"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="351"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="404"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="424"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="433"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="498"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="520"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="570"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="595"/>
         <source>Size</source>
         <translation>Dimensione</translation>
     </message>
@@ -10053,7 +10058,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="273"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="526"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="528"/>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -10069,15 +10074,15 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="275"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="342"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="343"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="344"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="345"/>
         <source>On</source>
         <translation>Attivo</translation>
     </message>
     <message>
         <location filename="../src/ui/ReportBuilder.cpp" line="275"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="342"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="343"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="344"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="345"/>
         <source>Off</source>
         <translation>Disattivo</translation>
     </message>
@@ -10087,865 +10092,865 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Boot loader</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="280"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="282"/>
         <source>Security chip</source>
         <translation>Chip di sicurezza</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="284"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="286"/>
         <source>Sensor chip</source>
         <translation>Chip dei sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="285"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="287"/>
         <source>ACPI tables</source>
         <translation>Tabelle ACPI</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="287"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="289"/>
         <source>SMBIOS</source>
         <translation>SMBIOS</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="288"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="438"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="290"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="440"/>
         <source>Field</source>
         <translation>Campo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="288"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="438"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="747"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="290"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="440"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="751"/>
         <source>Value</source>
         <translation>Valore</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="298"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="300"/>
         <source>Boot entries</source>
         <translation>Voci di avvio</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="299"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="301"/>
         <source>Entry</source>
         <translation>Voce</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="300"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="302"/>
         <source>Description</source>
         <translation>Descrizione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="301"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="303"/>
         <source>File</source>
         <translation>File</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="302"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="304"/>
         <source>Partition</source>
         <translation>Partizione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="303"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="380"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="630"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="305"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="382"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="632"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="306"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="308"/>
         <source>this boot</source>
         <translation>questo avvio</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="307"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="309"/>
         <source>off</source>
         <translation>disattivata</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="318"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="516"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="320"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="518"/>
         <source>Model</source>
         <translation>Modello</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="319"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="453"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="517"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="672"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="688"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="321"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="455"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="519"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="676"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="692"/>
         <source>Vendor</source>
         <translation>Produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="320"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="322"/>
         <source>Machine</source>
         <translation>Macchina</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="322"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="324"/>
         <source>Family / model / stepping</source>
         <translation>Famiglia / modello / stepping</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="324"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="326"/>
         <source>Microcode</source>
         <translation>Microcodice</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="326"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="328"/>
         <source>Cores</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="327"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="357"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="329"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="359"/>
         <source>Threads</source>
         <translation>Thread</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="328"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="330"/>
         <source>Base clock</source>
         <translation>Frequenza base</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="329"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="358"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="331"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="360"/>
         <source>Highest clock</source>
         <translation>Frequenza massima</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="331"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="333"/>
         <source>x86-64 level</source>
         <translation>Livello x86-64</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="335"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="337"/>
         <source>Instruction sets</source>
         <translation>Set di istruzioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="339"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="341"/>
         <source>Frequency driver</source>
         <translation>Driver della frequenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="340"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="709"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="342"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="713"/>
         <source>Governor</source>
         <translation>Governor</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="341"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="710"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="343"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="714"/>
         <source>Energy preference</source>
         <translation>Preferenza energetica</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="342"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="344"/>
         <source>Boost</source>
         <translation>Boost</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="343"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="345"/>
         <source>Simultaneous multithreading</source>
         <translation>Multithreading simultaneo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="344"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="346"/>
         <source>Idle driver</source>
         <translation>Driver di inattività</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="346"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="348"/>
         <source>Caches</source>
         <translation>Cache</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="347"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="349"/>
         <source>Level</source>
         <translation>Livello</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="348"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="358"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="401"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="421"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="592"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="720"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="350"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="360"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="403"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="423"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="594"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="724"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="350"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="352"/>
         <source>Count</source>
         <translation>Quantità</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="351"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="353"/>
         <source>Ways</source>
         <translation>Vie</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="358"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="360"/>
         <source>CPU</source>
         <translation>CPU</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="358"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="360"/>
         <source>Core</source>
         <translation>Core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="360"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="362"/>
         <source>Clock</source>
         <translation>Frequenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="360"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="475"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="362"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="477"/>
         <source>Load</source>
         <translation>Carico</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="379"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="381"/>
         <source>Vulnerabilities</source>
         <translation>Vulnerabilità</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="380"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="382"/>
         <source>Detail</source>
         <translation>Dettaglio</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="388"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="390"/>
         <source>Installed</source>
         <translation>Installata</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="390"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="498"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="392"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="500"/>
         <source>In use</source>
         <translation>In uso</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="391"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="393"/>
         <source>Available</source>
         <translation>Disponibile</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="393"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="395"/>
         <source>Swap</source>
         <translation>Swap</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="394"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="396"/>
         <source>%1 of %2 in use</source>
         <translation>%1 di %2 in uso</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="398"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="400"/>
         <source>Slot %1</source>
         <translation>Slot %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="403"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="721"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="405"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="725"/>
         <source>Manufacturer</source>
         <translation>Produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="404"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="406"/>
         <source>Part number</source>
         <translation>Codice prodotto</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="405"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="407"/>
         <source>Memory chips</source>
         <translation>Chip di memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="406"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="408"/>
         <source>Ranks</source>
         <translation>Rank</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="407"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="409"/>
         <source>ECC</source>
         <translation>ECC</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="408"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="410"/>
         <source>Standard speed</source>
         <translation>Velocità standard</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="413"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="415"/>
         <source>Overclocking profiles</source>
         <translation>Profili di overclock</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="415"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="417"/>
         <source>Made</source>
         <translation>Prodotto</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="415"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="417"/>
         <source>week %1 of %2</source>
         <translation>settimana %1 del %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="419"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="421"/>
         <source>Swap devices</source>
         <translation>Dispositivi di swap</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="420"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="429"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="627"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="673"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="422"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="431"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="629"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="677"/>
         <source>Device</source>
         <translation>Dispositivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="423"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="594"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="425"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="596"/>
         <source>Used</source>
         <translation>Usato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="424"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="426"/>
         <source>Priority</source>
         <translation>Priorità</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="428"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="430"/>
         <source>Compressed swap (zram)</source>
         <translation>Swap compresso (zram)</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="430"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="432"/>
         <source>Algorithm</source>
         <translation>Algoritmo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="432"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="434"/>
         <source>Stored</source>
         <translation>Memorizzati</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="433"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="435"/>
         <source>Compressed</source>
         <translation>Compressi</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="437"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="439"/>
         <source>Kernel memory counters</source>
         <translation>Contatori della memoria del kernel</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="454"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="456"/>
         <source>Card</source>
         <translation>Scheda</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="455"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="457"/>
         <source>Video memory</source>
         <translation>Memoria video</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="456"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="458"/>
         <source>PCI address</source>
         <translation>Indirizzo PCI</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="457"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="459"/>
         <source>Device ID</source>
         <translation>ID dispositivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="462"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="628"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="675"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="464"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="630"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="679"/>
         <source>Driver</source>
         <translation>Driver</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="463"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="465"/>
         <source>Video BIOS</source>
         <translation>BIOS video</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="464"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="466"/>
         <source>Memory maker</source>
         <translation>Produttore della memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="465"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="467"/>
         <source>Highest core clock</source>
         <translation>Frequenza core massima</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="466"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="468"/>
         <source>Highest memory clock</source>
         <translation>Frequenza memoria massima</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="467"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="469"/>
         <source>Fastest link</source>
         <translation>Collegamento più veloce</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="468"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="470"/>
         <source>Primary</source>
         <translation>Principale</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="472"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="474"/>
         <source>Power state</source>
         <translation>Stato di alimentazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="472"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="474"/>
         <source>Asleep, to save energy</source>
         <translation>In riposo, per risparmiare energia</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="473"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="533"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="475"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="535"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="476"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="478"/>
         <source>%1 % by your programs</source>
         <translation>%1 % dai tuoi programmi</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="477"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="479"/>
         <source>Core clock</source>
         <translation>Frequenza del core</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="478"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="480"/>
         <source>Memory clock</source>
         <translation>Frequenza memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="482"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="484"/>
         <source>%1, processor included</source>
         <translation>%1, processore compreso</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="485"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="487"/>
         <source>Video memory in use</source>
         <translation>Memoria video in uso</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="486"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="488"/>
         <source>%1 of %2</source>
         <translation>%1 di %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="487"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="489"/>
         <source>Link now</source>
         <translation>Collegamento attuale</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="491"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="493"/>
         <source>Monitors</source>
         <translation>Monitor</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="492"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="494"/>
         <source>Connector</source>
         <translation>Connettore</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="494"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="496"/>
         <source>Maker</source>
         <translation>Produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="495"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="497"/>
         <source>Resolution</source>
         <translation>Risoluzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="497"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="499"/>
         <source>Year</source>
         <translation>Anno</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="519"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="521"/>
         <source>Connection</source>
         <translation>Connessione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="520"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="522"/>
         <source>Controller</source>
         <translation>Controller</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="521"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="522"/>
         <location filename="../src/ui/ReportBuilder.cpp" line="523"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="676"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="524"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="525"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="680"/>
         <source>Link</source>
         <translation>Collegamento</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="524"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="626"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="526"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="628"/>
         <source>Kind</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="525"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="527"/>
         <source>Hard disk, %1 rpm</source>
         <translation>Disco rigido, %1 giri/min</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="525"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="527"/>
         <source>Hard disk</source>
         <translation>Disco rigido</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="525"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="527"/>
         <source>Solid state</source>
         <translation>A stato solido</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="527"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="692"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="722"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="529"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="696"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="726"/>
         <source>Serial number</source>
         <translation>Numero di serie</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="528"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="530"/>
         <source>World wide name</source>
         <translation>World Wide Name</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="529"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="531"/>
         <source>Partition table</source>
         <translation>Tabella delle partizioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="530"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="532"/>
         <source>Partition table ID</source>
         <translation>ID della tabella delle partizioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="531"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="533"/>
         <source>I/O scheduler</source>
         <translation>Scheduler I/O</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="547"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="549"/>
         <source>Good</source>
         <translation>Buono</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="550"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="552"/>
         <source>Warning</source>
         <translation>Attenzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="553"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="555"/>
         <source>Bad</source>
         <translation>Cattiva</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="558"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="735"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="560"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="739"/>
         <source>Health</source>
         <translation>Salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="560"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="732"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="562"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="736"/>
         <source>Wear</source>
         <translation>Usura</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="562"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="564"/>
         <source>Powered on</source>
         <translation>Ore di accensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="562"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="564"/>
         <source>%1 h</source>
         <translation>%1 h</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="564"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="566"/>
         <source>Written</source>
         <translation>Dati scritti</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="566"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="568"/>
         <source>Partitions and volumes</source>
         <translation>Partizioni e volumi</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="569"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="571"/>
         <source>File system</source>
         <translation>File system</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="570"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="572"/>
         <source>Label</source>
         <translation>Etichetta</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="571"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="573"/>
         <source>Volume name</source>
         <translation>Nome del volume</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="572"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="574"/>
         <source>UUID</source>
         <translation>UUID</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="573"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="590"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="575"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="592"/>
         <source>Mounted on</source>
         <translation>Montato su</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="582"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="584"/>
         <source>swap</source>
         <translation>swap</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="589"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="591"/>
         <source>Mounted file systems</source>
         <translation>File system montati</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="591"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="593"/>
         <source>Volume</source>
         <translation>Volume</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="595"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="597"/>
         <source>Free</source>
         <translation>Libero</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="617"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="619"/>
         <source>DNS servers</source>
         <translation>Server DNS</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="621"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="623"/>
         <source>Default gateway</source>
         <translation>Gateway predefinito</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="622"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="624"/>
         <source>VPN</source>
         <translation>VPN</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="624"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="626"/>
         <source>Interfaces</source>
         <translation>Interfacce</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="629"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="631"/>
         <source>MAC address</source>
         <translation>Indirizzo MAC</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="631"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="691"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="633"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="695"/>
         <source>Speed</source>
         <translation>Velocità</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="632"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="634"/>
         <source>Addresses</source>
         <translation>Indirizzi</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="633"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="635"/>
         <source>Interface</source>
         <translation>Interfaccia</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="633"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="670"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="635"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="674"/>
         <source>Address</source>
         <translation>Indirizzo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="633"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="635"/>
         <source>Scope</source>
         <translation>Ambito</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="634"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="651"/>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="643"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="657"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="658"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="645"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="660"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="661"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="649"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="652"/>
         <source>Network name</source>
         <translation>Nome della rete</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="650"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="653"/>
         <source>Access point</source>
         <translation>Access point</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="654"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="657"/>
         <source>Band</source>
         <translation>Banda</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="656"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="659"/>
         <source>Signal</source>
         <translation>Segnale</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="657"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="660"/>
         <source>Send rate</source>
         <translation>Velocità di invio</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="658"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="661"/>
         <source>Receive rate</source>
         <translation>Velocità di ricezione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="669"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="673"/>
         <source>PCI devices</source>
         <translation>Dispositivi PCI</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="671"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="675"/>
         <source>Class</source>
         <translation>Classe</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="674"/>
-        <location filename="../src/ui/ReportBuilder.cpp" line="690"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="678"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="694"/>
         <source>ID</source>
         <translation>ID</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="686"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="690"/>
         <source>USB devices</source>
         <translation>Dispositivi USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="687"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="691"/>
         <source>Port</source>
         <translation>Porta</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="689"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="693"/>
         <source>Product</source>
         <translation>Prodotto</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="708"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="712"/>
         <source>Power profile</source>
         <translation>Profilo energetico</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="711"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="715"/>
         <source>Sleep mode</source>
         <translation>Modalità di sospensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="712"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="716"/>
         <source>PCIe power saving</source>
         <translation>Risparmio energetico PCIe</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="714"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="718"/>
         <source>USB autosuspend</source>
         <translation>Sospensione automatica USB</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="715"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="719"/>
         <source>Never</source>
         <translation>Mai</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="715"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="719"/>
         <source>%1 s</source>
         <translation>%1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="718"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="722"/>
         <source>Wireless device</source>
         <translation>Dispositivo wireless</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="723"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="727"/>
         <source>Technology</source>
         <translation>Tecnologia</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="724"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="728"/>
         <source>Status</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="725"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="729"/>
         <source>Plugged in</source>
         <translation>Collegato alla corrente</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="726"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="730"/>
         <source>Charge</source>
         <translation>Carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="728"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="732"/>
         <source>Full charge</source>
         <translation>Carica completa</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="730"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="734"/>
         <source>Design capacity</source>
         <translation>Capacità di progetto</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="733"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="737"/>
         <source>Charge cycles</source>
         <translation>Cicli di carica</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="734"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="738"/>
         <source>Rate</source>
         <translation>Potenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="747"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="751"/>
         <source>Group</source>
         <translation>Gruppo</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="747"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="751"/>
         <source>Sensor</source>
         <translation>Sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/ReportBuilder.cpp" line="747"/>
+        <location filename="../src/ui/ReportBuilder.cpp" line="751"/>
         <source>Source</source>
         <translation>Origine</translation>
     </message>
@@ -12729,11 +12734,6 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>%1 anni</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="60"/>
-        <source>%1 hours</source>
-        <translation>%1 ore</translation>
-    </message>
-    <message>
         <location filename="../src/ui/StoragePage.cpp" line="95"/>
         <location filename="../src/ui/StoragePage.cpp" line="124"/>
         <source>EFI system</source>
@@ -12975,7 +12975,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="159"/>
-        <location filename="../src/ui/StoragePage.cpp" line="680"/>
+        <location filename="../src/ui/StoragePage.cpp" line="681"/>
         <source>Power cycles</source>
         <translation>Cicli di accensione</translation>
     </message>
@@ -13072,8 +13072,8 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="178"/>
         <location filename="../src/ui/StoragePage.cpp" line="393"/>
-        <location filename="../src/ui/StoragePage.cpp" line="687"/>
-        <location filename="../src/ui/StoragePage.cpp" line="703"/>
+        <location filename="../src/ui/StoragePage.cpp" line="688"/>
+        <location filename="../src/ui/StoragePage.cpp" line="704"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
@@ -13277,10 +13277,26 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <source>Unlock</source>
         <translation>Sblocca</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../src/ui/StoragePage.cpp" line="634"/>
+        <source>%Ln hour(s) in use</source>
+        <translation>
+            <numerusform>%Ln ora di utilizzo</numerusform>
+            <numerusform>%Ln ore di utilizzo</numerusform>
+        </translation>
+    </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="332"/>
         <source>Drive health (wear, hours in use, errors) is read from the drives themselves, which needs administrator access.</source>
         <translation>Lo stato di salute delle unità (usura, ore di utilizzo, errori) si legge dalle unità stesse, e per farlo servono i permessi di amministratore.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/StoragePage.cpp" line="60"/>
+        <source>%Ln hour(s)</source>
+        <translation>
+            <numerusform>%Ln ora</numerusform>
+            <numerusform>%Ln ore</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="136"/>
@@ -13321,7 +13337,7 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="390"/>
-        <location filename="../src/ui/StoragePage.cpp" line="775"/>
+        <location filename="../src/ui/StoragePage.cpp" line="776"/>
         <source>Read</source>
         <translation>Lettura</translation>
     </message>
@@ -13364,14 +13380,14 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="476"/>
-        <location filename="../src/ui/StoragePage.cpp" line="648"/>
-        <location filename="../src/ui/StoragePage.cpp" line="662"/>
+        <location filename="../src/ui/StoragePage.cpp" line="649"/>
+        <location filename="../src/ui/StoragePage.cpp" line="663"/>
         <source>Health data</source>
         <translation>Dati di salute</translation>
     </message>
     <message>
         <location filename="../src/ui/StoragePage.cpp" line="476"/>
-        <location filename="../src/ui/StoragePage.cpp" line="654"/>
+        <location filename="../src/ui/StoragePage.cpp" line="655"/>
         <source>Waiting for the first reading…</source>
         <translation>In attesa della prima lettura…</translation>
     </message>
@@ -13625,256 +13641,251 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>%1 % della durata dichiarata consumato</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="633"/>
-        <source>%1 hours in use</source>
-        <translation>%1 ore di utilizzo</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/StoragePage.cpp" line="635"/>
+        <location filename="../src/ui/StoragePage.cpp" line="636"/>
         <source>%1 written</source>
         <translation>%1 scritti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="648"/>
+        <location filename="../src/ui/StoragePage.cpp" line="649"/>
         <source>Not available for this kind of drive.</source>
         <translation>Non disponibili per questo tipo di unità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="652"/>
+        <location filename="../src/ui/StoragePage.cpp" line="653"/>
         <source>Needs administrator access: use the button at the top right.</source>
         <translation>Servono i permessi di amministratore: usa il pulsante in alto a destra.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="656"/>
+        <location filename="../src/ui/StoragePage.cpp" line="657"/>
         <source>The disk is asleep: its health is read once it spins up again, not to wake it.</source>
         <translation>Il disco è in standby: il suo stato di salute verrà letto quando ripartirà, per non svegliarlo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="658"/>
+        <location filename="../src/ui/StoragePage.cpp" line="659"/>
         <source>The drive&apos;s device node is missing.</source>
         <translation>Manca il file di dispositivo dell&apos;unità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="661"/>
+        <location filename="../src/ui/StoragePage.cpp" line="662"/>
         <source>The drive did not answer (%1). Many USB enclosures do not pass health requests through.</source>
         <translation>L&apos;unità non ha risposto (%1). Molti box USB non lasciano passare le richieste sullo stato di salute.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="670"/>
+        <location filename="../src/ui/StoragePage.cpp" line="671"/>
         <source>Verdict</source>
         <translation>Giudizio</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="673"/>
-        <location filename="../src/ui/StoragePage.cpp" line="701"/>
+        <location filename="../src/ui/StoragePage.cpp" line="674"/>
+        <location filename="../src/ui/StoragePage.cpp" line="702"/>
         <source>Endurance used</source>
         <translation>Durata consumata</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="673"/>
+        <location filename="../src/ui/StoragePage.cpp" line="674"/>
         <source>%1 % of what the maker rates</source>
         <translation>%1 % di quella dichiarata dal produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="674"/>
+        <location filename="../src/ui/StoragePage.cpp" line="675"/>
         <source>Spare blocks</source>
         <translation>Blocchi di riserva</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="675"/>
+        <location filename="../src/ui/StoragePage.cpp" line="676"/>
         <source>%1 % left (warning below %2 %)</source>
         <translation>%1 % rimasti (avviso sotto il %2 %)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="676"/>
+        <location filename="../src/ui/StoragePage.cpp" line="677"/>
         <source>Data written</source>
         <translation>Dati scritti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="678"/>
+        <location filename="../src/ui/StoragePage.cpp" line="679"/>
         <source>Data read</source>
         <translation>Dati letti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="679"/>
-        <location filename="../src/ui/StoragePage.cpp" line="702"/>
+        <location filename="../src/ui/StoragePage.cpp" line="680"/>
+        <location filename="../src/ui/StoragePage.cpp" line="703"/>
         <source>Power-on time</source>
         <translation>Tempo di accensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="681"/>
+        <location filename="../src/ui/StoragePage.cpp" line="682"/>
         <source>Unsafe shutdowns</source>
         <translation>Spegnimenti non sicuri</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="682"/>
+        <location filename="../src/ui/StoragePage.cpp" line="683"/>
         <source>Power lost without the drive being told first (a crash, a cut, holding the power button).</source>
         <translation>Alimentazione persa senza avvisare prima l&apos;unità (un blocco, un&apos;interruzione di corrente, il pulsante di accensione tenuto premuto).</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="683"/>
+        <location filename="../src/ui/StoragePage.cpp" line="684"/>
         <source>Data errors</source>
         <translation>Errori sui dati</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="684"/>
+        <location filename="../src/ui/StoragePage.cpp" line="685"/>
         <source>Errors the drive could not correct. Anything above zero is worth a backup.</source>
         <translation>Errori che l&apos;unità non è riuscita a correggere. Sopra lo zero conviene fare un backup.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="685"/>
+        <location filename="../src/ui/StoragePage.cpp" line="686"/>
         <source>Error log entries</source>
         <translation>Voci nel registro errori</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="686"/>
+        <location filename="../src/ui/StoragePage.cpp" line="687"/>
         <source>Every error the controller logged, mostly harmless commands the drive rejected.</source>
         <translation>Tutti gli errori registrati dal controller, per lo più comandi innocui rifiutati dall&apos;unità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="689"/>
+        <location filename="../src/ui/StoragePage.cpp" line="690"/>
         <source>Sensor %1</source>
         <translation>Sensore %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="690"/>
+        <location filename="../src/ui/StoragePage.cpp" line="691"/>
         <source>Time above warning temperature</source>
         <translation>Tempo sopra la temperatura di avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="691"/>
-        <location filename="../src/ui/StoragePage.cpp" line="693"/>
+        <location filename="../src/ui/StoragePage.cpp" line="692"/>
+        <location filename="../src/ui/StoragePage.cpp" line="694"/>
         <source>never</source>
         <translation>mai</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="692"/>
+        <location filename="../src/ui/StoragePage.cpp" line="693"/>
         <source>Time above critical temperature</source>
         <translation>Tempo sopra la temperatura critica</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="694"/>
-        <location filename="../src/ui/StoragePage.cpp" line="781"/>
+        <location filename="../src/ui/StoragePage.cpp" line="695"/>
+        <location filename="../src/ui/StoragePage.cpp" line="782"/>
         <source>Time busy</source>
         <translation>Tempo di attività</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="695"/>
+        <location filename="../src/ui/StoragePage.cpp" line="696"/>
         <source>Commands</source>
         <translation>Comandi</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="696"/>
+        <location filename="../src/ui/StoragePage.cpp" line="697"/>
         <source>%1 reads · %2 writes</source>
         <translation>%1 letture · %2 scritture</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="701"/>
+        <location filename="../src/ui/StoragePage.cpp" line="702"/>
         <source>%1 %</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="707"/>
+        <location filename="../src/ui/StoragePage.cpp" line="708"/>
         <source>Passed, or never run</source>
         <translation>Superato, o mai eseguito</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="710"/>
+        <location filename="../src/ui/StoragePage.cpp" line="711"/>
         <source>Running, %1 % left</source>
         <translation>In corso, manca il %1 %</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="714"/>
+        <location filename="../src/ui/StoragePage.cpp" line="715"/>
         <source>Interrupted</source>
         <translation>Interrotto</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="717"/>
+        <location filename="../src/ui/StoragePage.cpp" line="718"/>
         <source>Failed (code %1)</source>
         <translation>Fallito (codice %1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="719"/>
+        <location filename="../src/ui/StoragePage.cpp" line="720"/>
         <source>Last self-test</source>
         <translation>Ultimo autotest</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="723"/>
+        <location filename="../src/ui/StoragePage.cpp" line="724"/>
         <source>Vendor specific</source>
         <translation>Specifico del produttore</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="724"/>
+        <location filename="../src/ui/StoragePage.cpp" line="725"/>
         <source>%1 (worst %2, limit %3) · raw %4</source>
         <translation>%1 (peggiore %2, limite %3) · grezzo %4</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="730"/>
+        <location filename="../src/ui/StoragePage.cpp" line="731"/>
         <source>— below the limit</source>
         <translation>— sotto il limite</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="732"/>
+        <location filename="../src/ui/StoragePage.cpp" line="733"/>
         <source>— was below the limit</source>
         <translation>— è stato sotto il limite</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="734"/>
+        <location filename="../src/ui/StoragePage.cpp" line="735"/>
         <source>Pre-failure attribute: below its limit, the drive is expected to fail soon.</source>
         <translation>Attributo di pre-guasto: sotto il suo limite, l&apos;unità probabilmente si guasterà a breve.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="735"/>
+        <location filename="../src/ui/StoragePage.cpp" line="736"/>
         <source>Wear and age attribute.</source>
         <translation>Attributo di usura e invecchiamento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="738"/>
+        <location filename="../src/ui/StoragePage.cpp" line="739"/>
         <source>Note</source>
         <translation>Nota</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="738"/>
+        <location filename="../src/ui/StoragePage.cpp" line="739"/>
         <source>The drive&apos;s data block has a bad checksum.</source>
         <translation>Il blocco dati dell&apos;unità ha un checksum errato.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="740"/>
+        <location filename="../src/ui/StoragePage.cpp" line="741"/>
         <source>Read at</source>
         <translation>Letti alle</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="776"/>
+        <location filename="../src/ui/StoragePage.cpp" line="777"/>
         <source>Written</source>
         <translation>Scritti</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="778"/>
+        <location filename="../src/ui/StoragePage.cpp" line="779"/>
         <source>Freed with TRIM</source>
         <translation>Liberati con TRIM</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="779"/>
+        <location filename="../src/ui/StoragePage.cpp" line="780"/>
         <source>Space the file system told the drive it no longer uses, so the drive can erase it ahead of time.</source>
         <translation>Spazio che il file system ha segnalato all&apos;unità come non più usato, così l&apos;unità può cancellarlo in anticipo.</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="783"/>
+        <location filename="../src/ui/StoragePage.cpp" line="784"/>
         <source>Operations now</source>
         <translation>Operazioni ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="784"/>
+        <location filename="../src/ui/StoragePage.cpp" line="785"/>
         <source>%1 reads/s · %2 writes/s</source>
         <translation>%1 letture/s · %2 scritture/s</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="795"/>
+        <location filename="../src/ui/StoragePage.cpp" line="796"/>
         <source>size unknown</source>
         <translation>dimensione sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/ui/StoragePage.cpp" line="800"/>
+        <location filename="../src/ui/StoragePage.cpp" line="801"/>
         <source>%1 free of %2</source>
         <translation>%1 liberi su %2</translation>
     </message>
@@ -13943,11 +13954,6 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Data BIOS</translation>
     </message>
     <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="69"/>
-        <source>%1 modules</source>
-        <translation>%1 moduli</translation>
-    </message>
-    <message>
         <location filename="../src/ui/SummaryPage.cpp" line="71"/>
         <location filename="../src/ui/SummaryPage.cpp" line="182"/>
         <source>Memory</source>
@@ -13962,11 +13968,6 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <location filename="../src/ui/SummaryPage.cpp" line="76"/>
         <source>Vendor</source>
         <translation>Produttore</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/SummaryPage.cpp" line="78"/>
-        <source>%1 cores, %2 threads</source>
-        <translation>%1 core, %2 thread</translation>
     </message>
     <message>
         <location filename="../src/ui/SummaryPage.cpp" line="79"/>
@@ -14089,6 +14090,14 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <source>Details</source>
         <translation>Dettagli</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../src/ui/SummaryPage.cpp" line="69"/>
+        <source>%n module(s)</source>
+        <translation>
+            <numerusform>%n modulo</numerusform>
+            <numerusform>%n moduli</numerusform>
+        </translation>
+    </message>
     <message>
         <location filename="../src/ui/SummaryPage.cpp" line="125"/>
         <source>Not available on this system</source>
@@ -14169,6 +14178,22 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <location filename="../src/ui/Format.cpp" line="99"/>
         <source>%1m %2s</source>
         <translation>%1m %2s</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/Format.cpp" line="103"/>
+        <source>%n core(s)</source>
+        <translation>
+            <numerusform>%n core</numerusform>
+            <numerusform>%n core</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/Format.cpp" line="104"/>
+        <source>%n thread(s)</source>
+        <translation>
+            <numerusform>%n thread</numerusform>
+            <numerusform>%n thread</numerusform>
+        </translation>
     </message>
 </context>
 <context>
