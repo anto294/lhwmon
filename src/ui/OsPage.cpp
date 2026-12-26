@@ -315,11 +315,13 @@ QWidget* OsPage::buildOverview() {
 
   kernelCard_ = new LiveInfoCard(QStringLiteral("chip"), tr("Kernel"));
   kernelCard_->setRow(QStringLiteral("version"), tr("Version"),
-                      QStringLiteral("Linux %1 (%2)").arg(q(profile_.kernel.release), profile_.arch));
+                      QStringLiteral("Linux %1 (%2)").arg(q(profile_.kernel.release), profile_.arch).simplified());
   if (!profile_.kernelBuild.date.empty())
     kernelCard_->setRow(QStringLiteral("built"), tr("Built"), q(profile_.kernelBuild.date));
-  kernelCard_->setRow(QStringLiteral("preempt"), tr("Preemption"), preemptionText(profile_.kernelBuild.preemption()),
-                      tr("How readily the kernel interrupts a task for a more urgent one"));
+  // Without its build nobody knows: a debug file does not have it.
+  if (!profile_.kernelBuild.flags.empty())
+    kernelCard_->setRow(QStringLiteral("preempt"), tr("Preemption"), preemptionText(profile_.kernelBuild.preemption()),
+                        tr("How readily the kernel interrupts a task for a more urgent one"));
   grid->addWidget(kernelCard_);
 
   desktopCard_ = new LiveInfoCard(QStringLiteral("summary"), tr("Desktop and session"));
@@ -328,7 +330,8 @@ QWidget* OsPage::buildOverview() {
   if (!desk.trimmed().isEmpty()) desktopCard_->setRow(QStringLiteral("desktop"), tr("Desktop"), desk);
   if (!profile_.session.isEmpty())
     desktopCard_->setRow(QStringLiteral("session"), tr("Display server"), sessionName(profile_.session));
-  desktopCard_->setRow(QStringLiteral("host"), tr("Computer name"), q(profile_.kernel.hostname));
+  if (!profile_.kernel.hostname.empty())
+    desktopCard_->setRow(QStringLiteral("host"), tr("Computer name"), q(profile_.kernel.hostname));
   const QString lang = qEnvironmentVariable("LANG");
   if (!lang.isEmpty())
     desktopCard_->setRow(
@@ -391,7 +394,8 @@ QWidget* OsPage::buildKernel() {
 
   auto* grid = new ResponsiveGrid(400, 2);
   auto* build = new LiveInfoCard(QStringLiteral("chip"), tr("Build"));
-  build->setRow(QStringLiteral("release"), tr("Release"), q(profile_.kernel.release));
+  if (!profile_.kernel.release.empty())
+    build->setRow(QStringLiteral("release"), tr("Release"), q(profile_.kernel.release));
   build->setRow(QStringLiteral("arch"), tr("Architecture"), profile_.arch);
   if (!b.date.empty()) build->setRow(QStringLiteral("date"), tr("Built"), q(b.date));
   if (b.number > 0) build->setRow(QStringLiteral("number"), tr("Build number"), QStringLiteral("#%1").arg(b.number));
@@ -399,7 +403,7 @@ QWidget* OsPage::buildKernel() {
   if (!b.compiler.empty()) build->setRow(QStringLiteral("cc"), tr("Compiler"), q(b.compiler));
   if (!b.linker.empty()) build->setRow(QStringLiteral("ld"), tr("Linker"), q(b.linker));
   if (!b.flags.empty()) build->setRow(QStringLiteral("flags"), tr("Options"), q(b.flags));
-  build->setRow(QStringLiteral("preempt"), tr("Preemption"), preemptionText(b.preemption()));
+  if (!b.flags.empty()) build->setRow(QStringLiteral("preempt"), tr("Preemption"), preemptionText(b.preemption()));
   grid->addWidget(build);
 
   securityCard_ = new LiveInfoCard(QStringLiteral("shield"), tr("Security"));
