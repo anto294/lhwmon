@@ -5,27 +5,23 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.9.1] - 2026-12-26
+
 ### Added
 
 - The window can be used without a mouse: Ctrl+Tab and Ctrl+Shift+Tab change
   page, the arrows do in the sidebar once Tab has reached it and go through
-  the table of the sensors, and what has the keyboard is outlined. For who has
-  the screen read out, every field says what it is for.
+  the table of the sensors, and what has the keyboard is outlined. For those
+  who have the screen read out, every field says what it is for.
 
 ### Fixed
 
-- Processor: when cores are taken offline while lhwmon runs (a game mode that
-  parks them), the load and clock of the others stay with their core, on the
-  page, in the report and in `/metrics`. They moved to the core before. Cores
-  put online later appear.
-- Processor: the governor, the energy preference, the boost and the limits
-  follow the power profile. The page and the report showed those of when
-  lhwmon was started.
-- Summary: whether the network is connected, and its speed, are those of now.
-  Started at login, before the network was up, lhwmon said "not connected"
-  until it was closed.
-- Summary: of two drives unplugged together, one could stay in the list until
-  something else was plugged in or out.
+- Sensors: a probe that its chip reports as broken shows no value, and fans
+  that follow one, or one that has come loose, go back to the firmware instead
+  of slowing down. Limits that nobody has set (65261 °C, on many NVMe drives)
+  are no longer shown, nor used for the colour of the temperature.
+- Fans, on Dell laptops: a fan given back to the firmware because lhwmon did
+  not answer for a while is taken again as soon as it does.
 - Laptops with an AMD processor: what its graphics measure is the power of the
   whole chip, and was shown as that of the graphics alone. It is now the
   processor's, also without administrator access: on the Power and Processor
@@ -33,34 +29,40 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Devices: a USB 3 device on a USB 2 port, or behind a USB 2 cable or hub, is
   pointed out (Linux 6.9 and later). lhwmon looked for it, but such a device
   calls itself USB 2.1 there and was never recognised.
-- Network: Wi-Fi 7 connections that use several bands at once show the band,
-  the channel and the width of each. They showed none.
 - Power: a USB-C adapter that adjusts its voltage (PPS) is plugged in; it was
   taken for unplugged. A battery that does not count its charge cycles no
   longer says 0.
-- Sensors: a probe that its chip reports as broken shows no value, and fans
-  that follow one, or one that has come loose, go back to the firmware instead
-  of slowing down. Limits that nobody has set (65261 °C, on many NVMe drives)
-  are no longer shown, nor used for the colour of the temperature.
+- Network: Wi-Fi 7 connections that use several bands at once show the band,
+  the channel and the width of each. They showed none.
+- Processor: when cores are taken offline while lhwmon runs (a game mode that
+  parks them), the load and clock of the others stay with their core, on the
+  page, in the report and in `/metrics`. They moved to the core before. Cores
+  put online later appear.
+- Processor: the governor, the energy preference, the boost and the limits
+  follow the power profile. The page and the report showed those of when
+  lhwmon was started.
 - Processor: the low-power cores of recent Intel laptops have their name, and
   the star marks the best cores of their kind, not every performance core.
 - Graphics: the power of Intel Arc cards that only measure their chip, and the
   sustained limit instead of the short one.
-- Storage: ZFS volumes and other disks that exist only in software (bcache,
-  DRBD) are no longer listed as drives.
-- Narrow windows: whatever the language and the font, no page scrolls sideways
-  any more, no button loses its text and nothing lies on something else. The
-  settings, the stability test, the sensors, the devices and the fans did.
-- The strip of colour to the left of the chosen page is gone (Debian 13).
-- On desktops in Arabic, Hebrew or Persian the window, which is in English, is
-  no longer laid out from right to left, with the numbers of the charts cut.
+- Summary: whether the network is connected, and its speed, are those of now.
+  Started at login, before the network was up, lhwmon said "not connected"
+  until it was closed.
+- Summary: of two drives unplugged together, one could stay in the list until
+  something else was plugged in or out.
 - Drive health: USB sticks and cards are no longer asked for data they do not
   have; some get stuck on the question. A drive that has died no longer keeps
   the health of the others from being read.
+- Storage: ZFS volumes and other disks that exist only in software (bcache,
+  DRBD) are no longer listed as drives.
 - Disk benchmark: on a very busy computer a test could run out of time before
   reading anything, and still count as done.
-- Fans, on Dell laptops: a fan given back to the firmware because lhwmon did
-  not answer for a while is taken again as soon as it does.
+- Narrow windows: whatever the language and the font, no page scrolls sideways
+  any more, no button loses its text and nothing lies on something else. The
+  settings, the stability test, the sensors, the devices and the fans did.
+- On desktops in Arabic, Hebrew or Persian the window, which is in English, is
+  no longer laid out from right to left, with the numbers of the charts cut.
+- The strip of colour to the left of the chosen page is gone (Debian 13).
 - An update of the AppImage does not restart lhwmon while a dialog is open.
 - Starting lhwmon again while the first copy is frozen says so (exit code 1);
   it used to say that the window was shown. `--sysroot` with a folder that is
