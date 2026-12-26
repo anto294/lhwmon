@@ -23,6 +23,7 @@
 #include <QTimer>
 #include <QToolButton>
 #include <QToolTip>
+#include <QTreeWidget>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
@@ -1100,4 +1101,13 @@ void TabbedPage::keyPressEvent(QKeyEvent* e) {
     return;
   }
   QWidget::keyPressEvent(e);
+}
+
+// ---- KeepScroll ------------------------------------------------------------------
+
+KeepScroll::KeepScroll(QTreeWidget* list) : list_(list), at_(list->verticalScrollBar()->value()) {}
+
+KeepScroll::~KeepScroll() {
+  list_->doItemsLayout();  // how far it can be scrolled is known only then
+  list_->verticalScrollBar()->setValue(at_);
 }

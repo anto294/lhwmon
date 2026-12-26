@@ -414,9 +414,13 @@ uint64_t fftKernel(uint64_t seed, size_t points, StressIsa isa, FftWork& w, doub
     }
   }
   double worst = 0;
+  // Something that is no number at all counts too: std::max() leaves it out.
+  const auto off = [&worst](double by) {
+    if (!(by <= worst) && !std::isnan(worst)) worst = by;
+  };
   for (size_t i = 0; i < points; i++) {
-    worst = std::max(worst, std::abs(w.re[i] - inputValue(seed, 2 * i)));
-    worst = std::max(worst, std::abs(w.im[i] - inputValue(seed, 2 * i + 1)));
+    off(std::abs(w.re[i] - inputValue(seed, 2 * i)));
+    off(std::abs(w.im[i] - inputValue(seed, 2 * i + 1)));
   }
   if (error) *error = worst;
   return hashDoubles(w.im.data(), points, hashDoubles(w.re.data(), points, seed));

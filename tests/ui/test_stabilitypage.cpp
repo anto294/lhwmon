@@ -1,4 +1,7 @@
+#include <QApplication>
+#include <QScrollBar>
 #include <QSpinBox>
+#include <QTreeWidget>
 
 #include "Channels.h"
 #include "SensorPrefs.h"
@@ -46,6 +49,31 @@ TEST(stability_stops_without_readings) {
   CHECK(test::waitFor([&] { return t.result >= 0; }, 8000));
   CHECK_EQ(t.result, 3);
   CHECK(!t.page.running());
+}
+
+// The peaks are written again at each reading: whoever is looking at them
+// further down is left there.
+TEST(stability_peaks_stay_where_they_are_scrolled_to) {
+  Stability t;
+  t.page.setExpert(true);
+  t.page.setCurrent(1);
+  t.page.resize(800, 700);
+  t.page.show();
+  CHECK(t.page.setPreset(QStringLiteral("heat")));
+  t.page.startTest(60);
+  t.sample();
+  QTreeWidget* peaks = nullptr;
+  for (auto* tree : t.page.findChildren<QTreeWidget*>())
+    if (tree->headerItem()->text(3) == QLatin1String("Maximum")) peaks = tree;
+  CHECK(peaks != nullptr);
+  if (!peaks) return;
+  peaks->setFixedHeight(90);
+  QApplication::processEvents();
+  peaks->verticalScrollBar()->setValue(3);
+  CHECK_EQ(peaks->verticalScrollBar()->value(), 3);
+  t.sample();
+  QApplication::processEvents();
+  CHECK_EQ(peaks->verticalScrollBar()->value(), 3);
 }
 
 // Not all of it ran: the result must not read as a pass, from a script too.
