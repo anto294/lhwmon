@@ -183,12 +183,16 @@ jobs:
 
       # https works with the libraries the AppImage carries: any answer from
       # GitHub will do (shared runners are often over its request limit, and
-      # it has its own bad moments).
+      # it has its own bad moments). Asked again when none comes.
       - name: Check for updates from the AppImage
         run: |
-          answer=$(dist/lhwmon-linux-${{ matrix.arch }}.AppImage --appimage-extract-and-run --check-update 2>&1) || true
-          echo "$answer"
-          grep -qE 'up to date|is available|HTTP (403|429|5[0-9][0-9])' <<< "$answer"
+          for pause in 15 30 0; do
+            answer=$(dist/lhwmon-linux-${{ matrix.arch }}.AppImage --appimage-extract-and-run --check-update 2>&1) || true
+            echo "$answer"
+            if grep -qE 'up to date|is available|HTTP (403|429|5[0-9][0-9])' <<< "$answer"; then exit 0; fi
+            sleep "$pause"
+          done
+          exit 1
 
       # This runner is the system it was built on: what it wrongly takes from
       # the system shows on others, with newer libraries.

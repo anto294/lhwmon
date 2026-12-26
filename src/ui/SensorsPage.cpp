@@ -608,7 +608,7 @@ SensorDialog::SensorDialog(const lhw::Chip& chip, const lhw::Sensor& sensor, lhw
 
   scale_ = new QDoubleSpinBox;
   scale_->setDecimals(3);
-  scale_->setRange(0.0001, 1000);
+  scale_->setRange(0.001, 1000);  // never 0: every reading would be the offset
   scale_->setSingleStep(0.1);
   scale_->setPrefix(QStringLiteral("× "));
   scale_->setToolTip(
