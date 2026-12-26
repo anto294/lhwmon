@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <utility>
 
 namespace {
 
@@ -58,6 +59,22 @@ void splitCsv(const QByteArray& line, QList<QByteArray>& out) {
 double secondsOf(const QString& text) {
   const QDateTime at = QDateTime::fromString(text, Qt::ISODateWithMs);
   return at.isValid() ? static_cast<double>(at.toMSecsSinceEpoch()) / 1000.0 : qQNaN();
+}
+
+// When a file begins; 0 where it does not say (it is refused later).
+double startOf(const QString& path) {
+  QFile in(path);
+  if (!in.open(QIODevice::ReadOnly)) return 0;
+  QByteArray line = in.readLine(kMaxLine);
+  double time = 0;
+  if (line.startsWith('{')) {
+    time = secondsOf(QJsonDocument::fromJson(line).object().value(QStringLiteral("time")).toString());
+  } else {
+    QList<QByteArray> cells;
+    splitCsv(in.readLine(kMaxLine).trimmed(), cells);
+    time = secondsOf(QString::fromUtf8(cells.first()));
+  }
+  return std::isfinite(time) ? time : 0;
 }
 
 class Reader {
@@ -255,10 +272,12 @@ class Reader {
 std::optional<Recording> readRecording(const QStringList& files, QString* error, const std::atomic<bool>* cancel) {
   QString why;
   Reader reader(cancel);
-  // The names lhwmon gives sort in time order.
-  QStringList sorted = files;
+  // By what is in them: a name can be given by anybody.
+  std::vector<std::pair<double, QString>> sorted;
+  sorted.reserve(static_cast<size_t>(files.size()));
+  for (const QString& file : files) sorted.emplace_back(startOf(file), file);
   std::sort(sorted.begin(), sorted.end());
-  for (const QString& file : sorted) {
+  for (const auto& [start, file] : sorted) {
     if (reader.file(file, &why)) continue;
     if (error) *error = why;
     return std::nullopt;

@@ -55,7 +55,7 @@ struct PowerSupply {
   bool isAdapter() const { return type == "Mains" || type == "USB" || type == "Wireless"; }
   // A mouse, keyboard, headset or game pad battery rather than the computer's.
   bool isPeripheral() const { return scope == "Device"; }
-  bool offersChargeType(const std::string& type) const;
+  bool offersChargeType(const std::string& name) const;
   // The battery is kept below full: its limits are in use, and say so.
   bool chargeLimited() const;
   // There is something to choose about its charge: see ChargePlan.
