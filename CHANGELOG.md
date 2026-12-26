@@ -40,6 +40,21 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 - Logging, in a narrow window: the buttons no longer push the page wider than
   the window while recording, and "Start recording" is no longer cut after it.
+- Alerts: one that comes back within its quiet time, and is still on when that
+  is over, is given out then. It was not, until it had ended once. The time the
+  computer sleeps no longer counts towards "for at least".
+- What was chosen for a device that is not plugged in is kept. Editing an alert
+  about it, another setting of a fan that follows its temperature, or of the
+  tray that shows it, moved the choice to another sensor; moving the chips of
+  the Sensors page sent it to the end of the list.
+- Lists that are filled again while people look at them (the peaks of the
+  stability test, the kernel modules, the alerts) stay where they were scrolled
+  to.
+- Benchmarks: a rename, a deletion or an import that cannot be saved says so.
+- Report: with two Wi-Fi adapters connected, each has its own part. In JSON they
+  had the same names, and one hid the other.
+- Stability test: billions of memory errors are no longer shown as a negative
+  number.
 
 ## [v0.9.1] - 2026-12-26
 
