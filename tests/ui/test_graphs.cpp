@@ -155,6 +155,38 @@ TEST(history_of_the_graphs_only_looked_at) {
   CHECK_EQ(lhw::diskUsage(folder.toStdString()), bytes);
 }
 
+// Started with the clock of a computer whose battery is flat, which is set
+// right a minute later.
+TEST(history_of_the_graphs_once_the_clock_is_right) {
+  const QString folder = HistoryKeeper::folderFor(QStringLiteral("graphs"));
+  Readings r;
+  {
+    HistoryKeeper keeper(&r.catalog, folder);
+    run(r, keeper, kNoon - 86400, 30);
+  }
+  HistoryKeeper keeper(&r.catalog, folder);
+  GraphsPage page(&r.catalog, &r.prefs, QStringLiteral("test"), &keeper);
+  page.resize(900, 600);
+  page.show();
+  button(page, QStringLiteral("1 week"))->click();
+  const auto read = [&](double time) {
+    r.read(time, 50);
+    keeper.onSnapshot();
+    page.onSnapshot();
+  };
+  for (int i = 0; i < 70; i++) read(946728000 + i);  // 2000
+  test::waitFor([] { return false; }, 100);
+  CHECK(keeper.digests().size() <= 1);
+  for (int i = 0; i < 5; i++) read(kNoon + i);
+  CHECK(test::waitFor([&keeper] { return keeper.digests().size() >= 30; }));
+  const auto* chart = page.findChildren<GraphChart*>().front();
+  CHECK_NEAR(chart->t1(), kNoon + 4, 1e-6);
+  CHECK(!page.grab().isNull());
+  // Turned off, what stays is from when the clock was right.
+  keeper.setKeeping(false);
+  CHECK_EQ(keeper.digests().size(), size_t(0));
+}
+
 TEST(graphs_go_back_a_week) {
   const QString folder = HistoryKeeper::folderFor(QStringLiteral("graphs"));
   Readings r;

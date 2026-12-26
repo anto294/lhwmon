@@ -109,15 +109,19 @@ class MinuteMeter {
 // written next makes it end in "~".
 class MinuteFiles {
  public:
-  // Files from more than `days` days before the newest are deleted.
+  // Files from more than `days` days before the one written are deleted, and
+  // those of days to come; but only once there is another day close to it. A
+  // clock that is wrong for a while (a flat battery on the board) makes every
+  // other day look too old, or not here yet.
   MinuteFiles(std::string folder, int days);
   // Adds rows, in time order, of the channels named `ids` (only ever longer
   // from one call to the next). False, and `error`, when they cannot be written.
   bool append(const std::vector<std::string>& ids, const std::vector<MinuteRow>& rows, std::string* error);
 
-  // What the files hold from the day of `from` (seconds) on, for the channels
-  // named `ids`; others are left out.
-  static void read(const std::string& folder, const std::vector<std::string>& ids, double from, DigestHistory& out);
+  // What the files hold from the day of `from` to that of `to` (seconds), for
+  // the channels named `ids`; others are left out.
+  static void read(const std::string& folder, const std::vector<std::string>& ids, double from, double to,
+                   DigestHistory& out);
   // The day files there, oldest first, and the day a name stands for (days
   // since the epoch; -1: not one of them).
   static std::vector<std::string> list(const std::string& folder);

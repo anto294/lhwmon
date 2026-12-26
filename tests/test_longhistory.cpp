@@ -14,6 +14,7 @@ namespace {
 // 2026-12-26 00:00 UTC, a round day.
 constexpr int64_t kDay = 20813;
 constexpr int64_t kMidnight = kDay * 24 * 60;
+constexpr double kNow = double(kMidnight) * 60 + 3600;
 
 std::string content(const std::string& path) {
   std::ifstream in(path, std::ios::binary);
@@ -157,7 +158,7 @@ TEST(minute_files_there_and_back) {
                                        "29970721 0=11,1,99.75 2=1.235e+06\n29970722 0=12,1,99.75\n29970723 0=-\n"));
 
   DigestHistory h(3);
-  MinuteFiles::read(folder, ids, 0, h);
+  MinuteFiles::read(folder, ids, 0, kNow, h);
   CHECK_EQ(h.size(), size_t(7));
   CHECK_NEAR(h.time(0), double(kMidnight - 3) * 60 + 30, 1e-6);
   CHECK(same(h.at(0, 0), 7, 1, 99.75));
@@ -168,7 +169,7 @@ TEST(minute_files_there_and_back) {
   CHECK(!h.at(0, 6).valid());
   // Today alone; a computer with other channels, in another order.
   DigestHistory less(2);
-  MinuteFiles::read(folder, {"gone", "cpu:load"}, double(kMidnight) * 60 + 5, less);
+  MinuteFiles::read(folder, {"gone", "cpu:load"}, double(kMidnight) * 60 + 5, kNow, less);
   CHECK_EQ(less.size(), size_t(4));
   CHECK(!less.at(0, 0).valid());
   CHECK(same(less.at(1, 0), 10, 1, 99.75));
@@ -190,7 +191,7 @@ TEST(minute_files_after_a_crash) {
   // everything that they need.
   CHECK(first.append(ids, {{kMidnight + 6, {Digest::of(3), Digest::of(9)}}}, &error));
   DigestHistory h(2);
-  MinuteFiles::read(folder, ids, 0, h);
+  MinuteFiles::read(folder, ids, 0, kNow, h);
   CHECK_EQ(h.size(), size_t(3));
   CHECK(same(h.at(0, 0), 1, 1, 1) && same(h.at(1, 0), 2, 2, 2));
   CHECK(same(h.at(0, 1), 7, 7, 7) && same(h.at(1, 1), 8, 8, 8));
@@ -200,7 +201,7 @@ TEST(minute_files_after_a_crash) {
   std::filesystem::remove_all(folder);
   CHECK(first.append(ids, {{kMidnight + 7, {Digest::of(3), Digest::of(9)}}}, &error));
   DigestHistory again(2);
-  MinuteFiles::read(folder, ids, 0, again);
+  MinuteFiles::read(folder, ids, 0, kNow, again);
   CHECK_EQ(again.size(), size_t(1));
   CHECK(same(again.at(0, 0), 3, 3, 3) && same(again.at(1, 0), 9, 9, 9));
 
@@ -212,7 +213,7 @@ TEST(minute_files_after_a_crash) {
   std::filesystem::remove(folder);
   CHECK(first.append(ids, {{kMidnight + 9, {Digest::of(3), Digest::of(9)}}}, &error));
   DigestHistory last(2);
-  MinuteFiles::read(folder, ids, 0, last);
+  MinuteFiles::read(folder, ids, 0, kNow, last);
   CHECK(same(last.at(1, 0), 9, 9, 9));
 }
 
@@ -234,6 +235,42 @@ TEST(minute_files_older_than_a_week_go) {
   CHECK_EQ(MinuteFiles::nameOf(0), std::string("readings-1970-01-01.txt"));
   CHECK_EQ(MinuteFiles::dayOf("readings-2024-02-29.txt"), int64_t(19782));
   CHECK_EQ(MinuteFiles::nameOf(19782), std::string("readings-2024-02-29.txt"));
+}
+
+TEST(minute_files_with_a_wrong_clock) {
+  test::FakeRoot r;
+  const std::string folder = r.root() + "/history";
+  const auto write = [&folder](int64_t day) {
+    std::string error;
+    MinuteFiles files(folder, 7);
+    CHECK(files.append({"a"}, {{day * 24 * 60 + 5, {Digest::of(1)}}}, &error));
+  };
+  const auto there = [&folder](int64_t day) {
+    const auto names = MinuteFiles::list(folder);
+    return std::find(names.begin(), names.end(), MinuteFiles::nameOf(day)) != names.end();
+  };
+  for (int back = 7; back >= 0; back--) write(kDay - back);
+  CHECK_EQ(MinuteFiles::list(folder).size(), size_t(8));
+  // Started for a while in 2000, then in 2040: nothing of the week goes.
+  const int64_t past = MinuteFiles::dayOf("readings-2000-01-01.txt"),
+                future = MinuteFiles::dayOf("readings-2040-01-01.txt");
+  write(past);
+  write(past);
+  write(future);
+  CHECK_EQ(MinuteFiles::list(folder).size(), size_t(10));
+  // What is still to come is not read.
+  DigestHistory h(1);
+  MinuteFiles::read(folder, {"a"}, double(kDay - 7) * 86400, kNow, h);
+  CHECK_EQ(h.size(), size_t(8));
+  // With the right time again, the two wrong days go like the old ones.
+  write(kDay + 1);
+  CHECK_EQ(MinuteFiles::list(folder).size(), size_t(8));
+  CHECK(!there(past) && !there(future) && !there(kDay - 7) && there(kDay - 6) && there(kDay + 1));
+  // Off for a month: the old ones go on the second day.
+  write(kDay + 30);
+  CHECK(there(kDay));
+  write(kDay + 31);
+  CHECK_EQ(MinuteFiles::list(folder).size(), size_t(2));
 }
 
 TEST(minute_files_that_make_no_sense) {

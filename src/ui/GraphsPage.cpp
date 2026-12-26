@@ -573,7 +573,10 @@ void GraphWorkspace::refreshCharts() {
 }
 
 void GraphWorkspace::onSnapshot() {
-  const bool first = latest_ == 0;
+  // The clock was wrong until now (or this is the first reading): what was
+  // read then would stand between the minutes from the files and the present.
+  const bool first = catalog_->time() - latest_ > kWeek;
+  if (first) history_->clear();
   latest_ = catalog_->time();
   history_->push(latest_, catalog_->values());
   if (!isVisible()) return;
