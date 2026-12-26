@@ -41,8 +41,8 @@ int order(const PowerSupply& p) {
 
 }  // namespace
 
-bool PowerSupply::offersChargeType(const std::string& type) const {
-  return std::find(chargeTypes.options.begin(), chargeTypes.options.end(), type) != chargeTypes.options.end();
+bool PowerSupply::offersChargeType(const std::string& name) const {
+  return std::find(chargeTypes.options.begin(), chargeTypes.options.end(), name) != chargeTypes.options.end();
 }
 
 bool PowerSupply::chargeLimited() const {

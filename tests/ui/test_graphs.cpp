@@ -301,7 +301,10 @@ TEST(recording_of_several_days) {
   CHECK(log.sample(kNoon + 86400, {1, 2, 3, 4}));
   log.stop(kNoon + 86401);
   QString error;
-  const auto rec = readRecording({q(log.path()), monday}, &error);
+  // Renamed since: what counts is when they begin.
+  const QString first = q(r.root() + "/z.csv"), second = q(r.root() + "/a.csv");
+  CHECK(QFile::rename(monday, first) && QFile::rename(q(log.path()), second));
+  const auto rec = readRecording({second, first}, &error);
   CHECK(rec.has_value());
   CHECK_EQ(rec->channels.size(), size_t(5));
   CHECK_EQ(rec->rows.size(), size_t(21));

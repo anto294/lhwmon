@@ -574,9 +574,8 @@ std::string setCharge(const SysFs& fs, const std::string& battery, const ChargeP
   if (!plan.type.empty() && !before.offersChargeType(plan.type)) return err("this battery is not charged that way");
   const bool limits = plan.start >= 0 || plan.end >= 0;
   // One alone has to go with the other as it is.
-  const int start = plan.start >= 0 ? plan.start : before.chargeStart,
-            end = plan.end >= 0 ? plan.end : before.chargeEnd;
-  if (limits && end >= 0 && start >= end) return err("bad charge limit");
+  const int from = plan.start >= 0 ? plan.start : before.chargeStart, to = plan.end >= 0 ? plan.end : before.chargeEnd;
+  if (limits && to >= 0 && from >= to) return err("bad charge limit");
 
   std::string e;
   const ChargeLimitFiles files{[&](bool end) { return static_cast<int>(fs.readInt(file(end)).value_or(-1)); },
