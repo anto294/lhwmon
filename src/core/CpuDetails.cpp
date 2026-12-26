@@ -186,6 +186,17 @@ CpuPower readCpuPower(const SysFs& fs) {
   return p;
 }
 
+bool sameCpuPower(const CpuPower& a, const CpuPower& b) {
+  const auto modes = [](const CpuPower& p) {
+    return std::tie(p.driver, p.driverMode, p.governor, p.governors, p.epp, p.epps, p.boost, p.smtControl, p.smtActive,
+                    p.idleDriver, p.idleGovernor, p.idleStates);
+  };
+  const auto clocks = [](const CpuPower& p) {
+    return std::tie(p.hwMinMhz, p.hwMaxMhz, p.scalingMinMhz, p.scalingMaxMhz, p.baseMhz);
+  };
+  return modes(a) == modes(b) && clocks(a) == clocks(b);
+}
+
 VulnState classifyVulnerability(const std::string& status) {
   const std::string s = trim(status);
   if (s.empty()) return VulnState::Unknown;

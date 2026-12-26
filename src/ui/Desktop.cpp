@@ -38,6 +38,9 @@ const char* const kTrayService = "org.kde.StatusNotifierWatcher";
 constexpr int kTrayWaitMs = 15000;
 constexpr int kOldTrayMs = 3000;
 
+// "wayland", or "wayland-egl" when it was asked for by that name.
+bool onWayland() { return QGuiApplication::platformName().startsWith(QLatin1String("wayland")); }
+
 }  // namespace
 
 QByteArray DesktopSettings::toJson() const {
@@ -156,7 +159,7 @@ DesktopManager::DesktopManager(ChannelCatalog* catalog, AlertManager* alerts, Se
 
 DesktopManager::~DesktopManager() {
   // Where the panel was, for next time (X11; Wayland does not tell).
-  if (panel_->isVisible() && QGuiApplication::platformName() != QLatin1String("wayland")) {
+  if (panel_->isVisible() && !onWayland()) {
     settings_.panelPos = panel_->pos();
     save();
   }
@@ -167,9 +170,8 @@ DesktopManager::~DesktopManager() {
 bool DesktopManager::trayExpected() const { return trayWait_->isActive(); }
 
 void DesktopManager::lookForTray() {
-  const QString platform = QGuiApplication::platformName();
-  const bool wayland = platform.startsWith(QLatin1String("wayland"));
-  const bool desktop = wayland || platform == QLatin1String("xcb");
+  const bool wayland = onWayland();
+  const bool desktop = wayland || QGuiApplication::platformName() == QLatin1String("xcb");
   // Qt 6.4 looks for the service once and keeps to what it found: it must
   // not be asked too early. On X11 it then falls back to the older kind of
   // tray, which it does look for every time.
@@ -278,7 +280,7 @@ bool DesktopManager::panelShown() const { return panel_->isVisible(); }
 
 void DesktopManager::showPanel(bool show) {
   if (show == panelShown()) return;
-  const bool x11 = QGuiApplication::platformName() != QLatin1String("wayland");
+  const bool x11 = !onWayland();
   if (show) {
     QPoint pos = settings_.panelPos;
     if (x11) {
@@ -375,6 +377,8 @@ void DesktopManager::updateTray(bool force) {
     }
   }
   if (logger_->running()) lines << tr("Recording");
-  tray_->setToolTip(lines.isEmpty() ? QStringLiteral("lhwmon")
-                                    : QStringLiteral("lhwmon\n") + lines.join(QLatin1Char('\n')));
+  // Said again, the desktop would read it, and the icon, all over again.
+  const QString toolTip =
+      lines.isEmpty() ? QStringLiteral("lhwmon") : QStringLiteral("lhwmon\n") + lines.join(QLatin1Char('\n'));
+  if (toolTip != tray_->toolTip()) tray_->setToolTip(toolTip);
 }

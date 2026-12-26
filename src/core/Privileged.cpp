@@ -300,17 +300,22 @@ std::string Executor::setFan(const std::string& hwmon, int channel, bool mode, i
   if (!fs_.exists(mode && !noSwitch ? enable : duty)) return err("no such channel");
   if (noSwitch && value != kManual) return err("this channel has no automatic mode");
   std::string e;
-  const Saved* saved = save(hwmon, channel, &e);
+  Saved* saved = save(hwmon, channel, &e);
   if (!saved) return err(e);
   if (noSwitch) return "ok";
   bool ok = true;
   if (!mode) {
     // Taken back since: by the watchdog, by a resume from sleep or by the
-    // firmware. A duty written in automatic mode would do nothing.
-    if (const auto now = fs_.readInt(enable); now && *now != kManual)
+    // firmware. A duty written in automatic mode would do nothing. Where the
+    // mode cannot be read (Dell), what was asked for since the save tells.
+    const auto now = fs_.readInt(enable);
+    if (now ? *now != kManual : !saved->manual && fs_.exists(enable)) {
       ok = writeAttribute(fs_, enable, std::to_string(kManual), &e);
+      saved->manual = ok;
+    }
   }
   ok = ok && writeAttribute(fs_, mode ? enable : duty, std::to_string(value), &e);
+  if (ok && mode) saved->manual = value == kManual;
   if (ok) return "ok";
   // Refused, and all is as it was: nothing to put back later.
   if (asFound(*saved)) forget(saved_.begin() + (saved - saved_.data()));

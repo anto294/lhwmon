@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <iterator>
 #include <map>
 #include <set>
 
@@ -127,14 +128,17 @@ void Sampler::followDevices(lhw::DeviceWatch watch, const SystemProfile& profile
   watch_ = std::move(watch);
   pci_ = profile.pciDevices;
   monitors_ = profile.monitors;
+  cpus_ = profile.cpus;
+  cpuPower_ = profile.cpuPower;
+  cpuNumbers_.clear();
+  for (const auto& cpu : cpus_) cpuNumbers_.push_back(cpu.index);
   pciIds_ = std::move(pciIds);
   follow_ = true;
 }
 
-std::shared_ptr<const DeviceChanges> Sampler::findChanges(double now) {
+void Sampler::findChanges(double now, DeviceChanges& changes) {
   const lhw::DeviceWatch::Due due = watch_.check(fs_, now);
-  auto changes = std::make_shared<DeviceChanges>();
-  if (due.chips) findChips(*changes);
+  if (due.chips) findChips(changes);
   if (follow_) {
     std::optional<lhw::IdDatabase> ids;
     const PciNames names = [this, &ids]() -> const lhw::IdDatabase& {
@@ -150,14 +154,14 @@ std::shared_ptr<const DeviceChanges> Sampler::findChanges(double now) {
       const bool wait = drivesHeldSince_ >= 0 && now - drivesHeldSince_ < 2.5;  // not for ever
       if (!wait && !lhw::sameDrives(lists.drives, drives_)) {
         setDrives(lists.drives, lists.filesystems);
-        changes->storage = std::move(lists);
+        changes.storage = std::move(lists);
       }
     }
     if (due.networks) {
       NetworkLists lists = readNetworks(fs_, names, nets_);
       if (!lhw::sameInterfaces(lists.networks, nets_)) {
         setNetworks(lists.networks);
-        changes->networks = std::move(lists);
+        changes.networks = std::move(lists);
       }
     }
     if (due.pci) {
@@ -168,19 +172,17 @@ std::shared_ptr<const DeviceChanges> Sampler::findChanges(double now) {
         addresses.reserve(devices.size());
         for (const auto& d : devices) addresses.push_back(d.addr.slot);
         setPciSlots(std::move(addresses));
-        changes->pciDevices = std::move(devices);
+        changes.pciDevices = std::move(devices);
       }
     }
     if (due.monitors) {
       std::vector<lhw::Monitor> monitors = lhw::readMonitors(fs_);
       if (!lhw::sameMonitors(monitors, monitors_)) {
         monitors_ = monitors;
-        changes->monitors = std::move(monitors);
+        changes.monitors = std::move(monitors);
       }
     }
   }
-  if (changes->empty()) return nullptr;
-  return changes;
 }
 
 void Sampler::findChips(DeviceChanges& changes) {
@@ -331,8 +333,10 @@ void Sampler::setDrives(std::vector<lhw::Drive> drives, std::vector<lhw::Mounted
     } else {
       again = true;
     }
-    health[i].supported = !d.controller.empty() ||
-                          (lhw::priv::validScsiDiskName(d.name) && (d.transport == "SATA" || d.transport == "USB"));
+    // Not a USB stick or a card in a reader: they have no such data, and some
+    // get stuck on the question. udev, too, asks only the drives in enclosures.
+    const bool ata = d.transport == "SATA" || (d.transport == "USB" && !d.removable);
+    health[i].supported = !d.controller.empty() || (ata && lhw::priv::validScsiDiskName(d.name));
   }
   drives_ = std::move(drives);
   filesystems_ = std::move(filesystems);
@@ -430,6 +434,59 @@ void Sampler::setCorrections(const lhw::SensorSettings& settings) {
   correctionsDue_ = true;
 }
 
+void Sampler::readCpus(Snapshot& s, DeviceChanges& changes) {
+  // By number: one taken offline (a game mode that parks cores) must not
+  // hand its place to the next.
+  const auto place = [](const std::vector<int>& numbers, int number) -> std::optional<int> {
+    const auto it = std::lower_bound(numbers.begin(), numbers.end(), number);
+    if (it == numbers.end() || *it != number) return std::nullopt;
+    return static_cast<int>(it - numbers.begin());
+  };
+  if (auto st = lhw::readProcStat(fs_)) {
+    if (cpuNumbers_.empty()) cpuNumbers_ = st->numbers;
+    if (follow_) findCpus(st->numbers, changes);
+    if (prevStat_) {
+      if (auto u = lhw::cpuUsage(prevStat_->all, st->all)) s.cpuTotal = *u;
+      s.cpuCores.fill(qQNaN(), static_cast<qsizetype>(cpuNumbers_.size()));
+      for (size_t i = 0; i < st->cores.size(); i++) {
+        const auto at = place(cpuNumbers_, st->numbers[i]), before = place(prevStat_->numbers, st->numbers[i]);
+        if (!at || !before) continue;
+        if (auto u = lhw::cpuUsage(prevStat_->cores[static_cast<size_t>(*before)], st->cores[i])) s.cpuCores[*at] = *u;
+      }
+    }
+    prevStat_ = std::move(st);
+  }
+  for (const auto& [number, mhz] : lhw::readCpuFrequencies(fs_)) {
+    const auto at = place(cpuNumbers_, number);
+    if (!at) continue;
+    if (s.cpuMhz.isEmpty()) s.cpuMhz.fill(qQNaN(), static_cast<qsizetype>(cpuNumbers_.size()));
+    s.cpuMhz[*at] = mhz;
+  }
+}
+
+void Sampler::findCpus(const std::vector<int>& online, DeviceChanges& changes) {
+  std::vector<int> unknown;
+  std::set_difference(online.begin(), online.end(), cpuNumbers_.begin(), cpuNumbers_.end(),
+                      std::back_inserter(unknown));
+  const bool settled = !unknown.empty() && unknown == newCpus_;
+  newCpus_ = settled ? std::vector<int>() : unknown;
+  if (!settled) return;
+
+  // The ones online as they are now (who shares a core with whom); the others
+  // as they were.
+  std::map<int, lhw::LogicalCpu> all;
+  for (const int n : unknown) all[n].index = all[n].core = n;  // should it have no details
+  for (const auto& cpu : cpus_) all[cpu.index] = cpu;
+  for (const auto& cpu : lhw::readLogicalCpus(fs_)) all[cpu.index] = cpu;
+  cpus_.clear();
+  cpuNumbers_.clear();
+  for (const auto& [number, cpu] : all) {
+    cpus_.push_back(cpu);
+    cpuNumbers_.push_back(number);
+  }
+  changes.cpus = cpus_;
+}
+
 void Sampler::setHelper(std::shared_ptr<lhw::priv::HelperClient> helper) {
   std::lock_guard<std::mutex> lock(helperMutex_);
   helper_ = std::move(helper);
@@ -439,23 +496,10 @@ void Sampler::tick() {
   Snapshot s;
   s.monotonicMs = lhw::bootClockMs();
   s.msecsSinceEpoch = wallClock_.map(QDateTime::currentMSecsSinceEpoch(), s.monotonicMs);
-  s.changes = findChanges(static_cast<double>(s.monotonicMs) / 1000.0);
+  const auto changes = std::make_shared<DeviceChanges>();
+  findChanges(static_cast<double>(s.monotonicMs) / 1000.0, *changes);
 
-  if (auto st = lhw::readProcStat(fs_)) {
-    if (prevStat_) {
-      if (auto u = lhw::cpuUsage(prevStat_->all, st->all)) s.cpuTotal = *u;
-      // CPUs can go offline between samples: only compare when the count matches.
-      if (prevStat_->cores.size() == st->cores.size()) {
-        s.cpuCores.reserve(static_cast<int>(st->cores.size()));
-        for (size_t i = 0; i < st->cores.size(); i++) {
-          auto u = lhw::cpuUsage(prevStat_->cores[i], st->cores[i]);
-          s.cpuCores.push_back(u ? *u : qQNaN());
-        }
-      }
-    }
-    prevStat_ = std::move(st);
-  }
-  for (double mhz : lhw::readCpuFrequencies(fs_)) s.cpuMhz.push_back(mhz);
+  readCpus(s, *changes);
   if (auto text = fs_.readText("/proc/meminfo")) {
     const lhw::MemInfo m = lhw::parseMemInfo(*text);
     if (m.total > 0) s.mem = m;
@@ -670,6 +714,10 @@ void Sampler::tick() {
   }
   s.supplies = lhw::readPowerSupplies(fs_);
   s.power = lhw::readPowerSettings(fs_);
+  if (follow_ && !lhw::sameCpuPower(s.power.cpu, cpuPower_)) {
+    cpuPower_ = s.power.cpu;
+    changes->cpuPower = cpuPower_;
+  }
   if (modules_.empty() || ++moduleTicks_ >= 5) {
     moduleTicks_ = 0;
     modules_ = lhw::readModules(fs_);
@@ -678,5 +726,6 @@ void Sampler::tick() {
   if (auto t = fs_.readInt("/proc/sys/kernel/tainted")) s.taint = static_cast<uint64_t>(*t);
   s.suspend = lhw::readSuspendStats(fs_);
   if (fs_.root().empty()) s.clockSync = lhw::clockSynchronized();
+  if (!changes->empty()) s.changes = changes;
   emit sampled(s);
 }

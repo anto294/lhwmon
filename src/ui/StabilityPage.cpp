@@ -154,15 +154,7 @@ StabilityPage::StabilityPage(ChannelCatalog* catalog, const SystemProfile& profi
     if (profile_.gpuDetails[i].bootVga) break;
   }
   hasThrottleCounters_ = lhw::readThrottleCount(fs_).has_value();
-  // Core by core: the first logical CPU of every physical core, under the
-  // name the core has on the Processor page.
-  const auto cores = lhw::groupCores(profile_.cpus);
-  for (const auto& core : cores) {
-    coreCpus_.push_back(profile_.cpus[core.threads.front()].index);
-    QString name = physicalCoreName(core, cores.back().package != cores.front().package);
-    if (!core.coreType.empty()) name += QStringLiteral(" (%1)").arg(QString::fromStdString(core.coreType));
-    coreLabels_ << name;
-  }
+  listCores();
   addTab(QStringLiteral("test"), tr("Test"), buildTest());
   addTab(QStringLiteral("results"), tr("Results"), buildResults());
   connect(gpu_, &GpuStress::failed, this, [this](const QString& reason) {
@@ -270,6 +262,25 @@ QString StabilityPage::presetDescription(int index) const {
       break;
   }
   return {};
+}
+
+void StabilityPage::listCores() {
+  // Core by core: the first logical CPU of every physical core, under the
+  // name the core has on the Processor page.
+  coreCpus_.clear();
+  coreLabels_.clear();
+  const auto cores = lhw::groupCores(profile_.cpus);
+  for (const auto& core : cores) {
+    coreCpus_.push_back(profile_.cpus[core.threads.front()].index);
+    QString name = physicalCoreName(core, cores.back().package != cores.front().package);
+    if (!core.coreType.empty()) name += QStringLiteral(" (%1)").arg(QString::fromStdString(core.coreType));
+    coreLabels_ << name;
+  }
+}
+
+void StabilityPage::coresChanged() {
+  listCores();  // a test under way goes on with the ones it has
+  applyPreset();
 }
 
 QString StabilityPage::coreName(int cpu) const {

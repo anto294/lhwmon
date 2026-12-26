@@ -10,6 +10,7 @@
 #include "SystemProfile.h"
 #include "Widgets.h"
 
+struct NetSample;
 struct Snapshot;
 class StatCard;
 class Meter;
@@ -27,11 +28,13 @@ class SummaryPage : public QWidget {
   // The profile or the chips are not the ones of before.
   void devicesChanged(const std::vector<lhw::Chip>& chips);
 
-  // Also used by the report later; no live values.
-  static QList<InfoSection> sections(const SystemProfile& p);
-
  private:
-  QWidget* buildCards() const;
+  // What does not change by itself while the page is open.
+  static QList<InfoSection> sections(const SystemProfile& p);
+  // `live`: the readings of the interfaces; null before the first.
+  static InfoSection networkSection(const SystemProfile& p, const std::vector<NetSample>* live);
+  QWidget* buildCards();
+  void showNetwork(const InfoSection& network);
 
   const SystemProfile& profile_;
   std::optional<int> cpuTempIndex_;  // flat sensor index
@@ -47,4 +50,6 @@ class SummaryPage : public QWidget {
   Meter* loadMeter_;
   QLabel* loadLabel_;
   QWidget* cards_;
+  InfoCard* networkCard_ = nullptr;
+  QString networkShown_;
 };

@@ -43,6 +43,8 @@ class StabilityPage : public TabbedPage {
   ~StabilityPage() override;
   void setExpert(bool expert);
   void onSnapshot(const Snapshot& s);
+  // The profile has more processors than before.
+  void coresChanged();
   bool running() const { return running_; }
   // Starts a test of `seconds` with the loads chosen on the page (the
   // command line's --stability-test).
@@ -70,6 +72,7 @@ class StabilityPage : public TabbedPage {
   std::array<bool, lhw::kStressKinds> chosenKinds(bool* gpu, bool* gpuMemory) const;
   QString presetName(int index) const;
   QString presetDescription(int index) const;
+  void listCores();
   QString coreName(int cpu) const;
   void updateCores();
   void start();

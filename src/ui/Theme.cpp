@@ -91,10 +91,11 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     #Sidebar { background: %2; border-right: 1px solid %5; }
     #Brand { color: %6; font-size: 15pt; font-weight: 700; }
     #BrandSub { color: %7; font-size: 8.5pt; letter-spacing: 1px; }
-    #NavTree { background: transparent; border: none; outline: 0; color: %7; }
-    #NavTree::item { padding: 5px 6px; border-radius: 8px; margin: 1px 8px 1px 4px; }
+    #NavTree { background: transparent; border: none; outline: 0; color: %7; padding-left: 4px; }
+    #NavTree::item { padding: 4px 5px; border: 1px solid transparent; border-radius: 8px; margin: 1px 8px 1px 0; }
     #NavTree::item:hover { background: %4; color: %6; }
     #NavTree::item:selected { background: %9; color: %6; }
+    #NavTree::item:selected:focus { border-color: %8; }
     #NavTree::branch { background: transparent; image: none; border-image: none; }
 
     QLineEdit { background: %3; border: 1px solid %5; border-radius: 8px; padding: 6px 10px; color: %6;

@@ -13,6 +13,7 @@ add_executable(lhwui_tests
     test_stabilitypage.cpp
     test_sensorspage.cpp
     test_hotplug.cpp
+    test_mainwindow.cpp
     test_diskbenchmarkpage.cpp
 )
 target_include_directories(lhwui_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)

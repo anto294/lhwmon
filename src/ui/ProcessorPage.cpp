@@ -43,13 +43,21 @@ constexpr int kTileMinW = 210, kTileGap = 10, kPad = 12, kHeadH = 20, kRowH = 19
 
 // ---- CoreGrid ---------------------------------------------------------------------
 
-CoreGrid::CoreGrid(std::vector<lhw::LogicalCpu> cpus, QWidget* parent) : QWidget(parent), cpus_(std::move(cpus)) {
-  cores_ = lhw::groupCores(cpus_);
-  for (const auto& c : cores_) maxThreads_ = std::max(maxThreads_, static_cast<int>(c.threads.size()));
-  for (const auto& c : cpus_) maxMhz_ = std::max(maxMhz_, c.maxMhz);
+CoreGrid::CoreGrid(std::vector<lhw::LogicalCpu> cpus, QWidget* parent) : QWidget(parent) {
+  setCpus(std::move(cpus));
   QSizePolicy sp(QSizePolicy::Preferred, QSizePolicy::Preferred);
   sp.setHeightForWidth(true);
   setSizePolicy(sp);
+}
+
+void CoreGrid::setCpus(std::vector<lhw::LogicalCpu> cpus) {
+  cpus_ = std::move(cpus);
+  cores_ = lhw::groupCores(cpus_);
+  for (const auto& c : cores_) maxThreads_ = std::max(maxThreads_, static_cast<int>(c.threads.size()));
+  for (const auto& c : cpus_) maxMhz_ = std::max(maxMhz_, c.maxMhz);
+  load_.clear();
+  mhz_.clear();
+  updateGeometry();
 }
 
 void CoreGrid::setValues(const QVector<double>& load, const QVector<double>& mhz) {
@@ -327,6 +335,12 @@ void ProcessorPage::chipsAdded(const std::vector<lhw::Chip>& chips) {
   cpuTempIndex_ = cpuTemp;
 }
 
+void ProcessorPage::processorChanged() {
+  cores_->setCpus(profile_.cpus);
+  cores_->setVisible(!profile_.cpus.empty());
+  replaceTab(detailsTab_, buildDetails());
+}
+
 ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent)
     : TabbedPage(parent), profile_(profile) {
   const auto& c = theme::colors();
@@ -409,7 +423,11 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   v->addWidget(coresCard);
   addTab(QStringLiteral("overview"), tr("Overview"), overview);
 
-  // Static information.
+  detailsTab_ = addTab(QStringLiteral("details"), tr("Details"), buildDetails());
+  securityTab_ = addTab(QStringLiteral("security"), tr("Security"), buildVulnerabilityCard());
+}
+
+QWidget* ProcessorPage::buildDetails() {
   auto* details = new QWidget;
   auto* grid = new QGridLayout(details);
   grid->setContentsMargins(0, 0, 0, 0);
@@ -421,8 +439,7 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
   grid->addWidget(buildIsaCard(), 1, 1);
   grid->setColumnStretch(0, 1);
   grid->setColumnStretch(1, 1);
-  detailsTab_ = addTab(QStringLiteral("details"), tr("Details"), details);
-  securityTab_ = addTab(QStringLiteral("security"), tr("Security"), buildVulnerabilityCard());
+  return details;
 }
 
 void ProcessorPage::setExpert(bool expert) {

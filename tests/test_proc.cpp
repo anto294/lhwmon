@@ -13,6 +13,10 @@ TEST(procstat_parses_total_and_cores) {
   CHECK_EQ(st.cores.size(), size_t(2));
   CHECK_EQ(st.all.idle, uint64_t(840));
   CHECK_EQ(st.all.busy, uint64_t(170));  // guest (7) not double-counted
+  // One taken offline has no line: the others keep their numbers.
+  st = parseProcStat("cpu  1 0 0 1\ncpu0 1 0 0 1\ncpu2 1 0 0 1\ncpu11 1 0 0 1\n");
+  CHECK_EQ(st.cores.size(), size_t(3));
+  CHECK(st.numbers == std::vector<int>({0, 2, 11}));
 }
 
 TEST(cpu_usage_from_deltas) {
@@ -66,14 +70,16 @@ TEST(cpu_frequencies_cpufreq_and_fallback) {
   r.mkdir("/sys/devices/system/cpu/cpufreq");
   auto f = readCpuFrequencies(SysFs(r.root()));
   CHECK_EQ(f.size(), size_t(2));
-  CHECK_NEAR(f[1], 4650.0, 1e-9);
+  CHECK_EQ(f[1].first, 1);
+  CHECK_NEAR(f[1].second, 4650.0, 1e-9);
 
   test::FakeRoot vm;
   vm.mkdir("/sys/devices/system/cpu/cpu0");
-  vm.put("/proc/cpuinfo", "processor : 0\ncpu MHz : 2994.374\n\nprocessor : 1\ncpu MHz : 2994.374\n");
+  vm.put("/proc/cpuinfo", "processor : 0\ncpu MHz : 2994.374\n\nprocessor : 2\ncpu MHz : 2994.375\n");
   auto g = readCpuFrequencies(SysFs(vm.root()));
   CHECK_EQ(g.size(), size_t(2));
-  CHECK_NEAR(g[0], 2994.374, 1e-6);
+  CHECK_NEAR(g[0].second, 2994.374, 1e-6);
+  CHECK_EQ(g[1].first, 2);
 }
 
 TEST(proc_usage_of_other_programs) {

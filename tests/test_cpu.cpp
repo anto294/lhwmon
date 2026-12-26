@@ -61,10 +61,11 @@ TEST(logical_cpus_smt_preferred_and_offline) {
   CHECK(cores[1].preferred);
   CHECK(!cores[2].preferred);
 
-  // Frequencies skip the offline CPU too, so both arrays line up.
+  // Frequencies skip the offline CPU too, and come with the number.
   auto mhz = readCpuFrequencies(fs);
   CHECK_EQ(mhz.size(), size_t(5));
-  CHECK_NEAR(mhz[4], 3010.0, 1e-9);
+  CHECK_EQ(mhz[4].first, 10);
+  CHECK_NEAR(mhz[4].second, 3010.0, 1e-9);
 }
 
 TEST(logical_cpus_equal_ranks_and_hybrid) {
@@ -159,6 +160,10 @@ TEST(cpu_power_amd_pstate) {
   CHECK_EQ(p.idleGovernor, std::string("menu"));
   CHECK_EQ(p.idleStates.size(), size_t(3));
   CHECK_EQ(p.idleStates[2], std::string("C2"));
+  // Another power profile.
+  CHECK(sameCpuPower(p, readCpuPower(SysFs(r.root()))));
+  r.put(f + "energy_performance_preference", "performance");
+  CHECK(!sameCpuPower(p, readCpuPower(SysFs(r.root()))));
 }
 
 TEST(cpu_power_intel_and_empty) {

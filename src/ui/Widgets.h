@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QList>
 #include <QPair>
+#include <QPointer>
 #include <QSet>
 #include <QString>
 #include <QWidget>
@@ -89,6 +90,25 @@ class TabbedPage : public QWidget {
 
 // Short fade-in, for page and tab switches.
 void fadeIn(QWidget* w);
+
+// Shows what has the keyboard, with an outline over its edge, once it is the
+// keyboard that moves it (Tab): a click draws none. One for the whole app.
+class KeyboardFocus : public QObject {
+  Q_OBJECT
+ public:
+  explicit KeyboardFocus(QObject* parent);
+  // What is outlined now, if anything.
+  QWidget* widget() const { return on_; }
+
+ protected:
+  bool eventFilter(QObject* watched, QEvent* e) override;
+
+ private:
+  void show(QWidget* w);
+
+  QPointer<QWidget> on_;
+  QPointer<QWidget> outline_;  // next to it: scrolled, clipped and hidden like it
+};
 
 class LiveChart : public QWidget {
   Q_OBJECT

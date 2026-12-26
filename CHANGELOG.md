@@ -5,10 +5,31 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- The window can be used without a mouse: Ctrl+Tab and Ctrl+Shift+Tab change
+  page, the arrows do in the sidebar once Tab has reached it, and what has the
+  keyboard is outlined.
+
 ### Fixed
 
+- Processor: when cores are taken offline while lhwmon runs (a game mode that
+  parks them), the load and clock of the others stay with their core, on the
+  page, in the report and in `/metrics`. They moved to the core before. Cores
+  put online later appear.
+- Processor: the governor, the energy preference, the boost and the limits
+  follow the power profile. The page and the report showed those of when
+  lhwmon was started.
+- Summary: whether the network is connected, and its speed, are those of now.
+  Started at login, before the network was up, lhwmon said "not connected"
+  until it was closed.
 - Summary: of two drives unplugged together, one could stay in the list until
   something else was plugged in or out.
+- Drive health: USB sticks and cards are no longer asked for data they do not
+  have; some get stuck on the question.
+- Fans, on Dell laptops: a fan given back to the firmware because lhwmon did
+  not answer for a while is taken again as soon as it does.
+- An update of the AppImage does not restart lhwmon while a dialog is open.
 
 ## [v0.9.0] - 2026-12-26
 

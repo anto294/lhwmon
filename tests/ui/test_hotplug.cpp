@@ -18,6 +18,7 @@
 #include "Clock.h"
 #include "GraphsPage.h"
 #include "MainWindow.h"
+#include "ProcessorPage.h"
 #include "Remote.h"
 #include "RemoteService.h"
 #include "SensorLogger.h"
@@ -121,6 +122,26 @@ struct Ports {
     root.put("/sys/class/drm/card1-DP-1/status", "connected");
   }
   void unplugMonitor() const { root.put("/sys/class/drm/card1-DP-1/status", "disconnected"); }
+
+  // Four processors, two to a core; the clock of each is 3000 MHz and its number.
+  void processor(int n, bool online) const {
+    const std::string cpu = "/sys/devices/system/cpu/cpu" + std::to_string(n), first = std::to_string(n % 2);
+    root.put(cpu + "/topology/physical_package_id", "0");
+    root.put(cpu + "/topology/core_id", first);
+    root.put(cpu + "/topology/core_cpus_list", first + "," + std::to_string(n % 2 + 2));
+    root.put(cpu + "/cpufreq/scaling_cur_freq", std::to_string(3000000 + n * 1000));
+    if (n > 0) root.put(cpu + "/online", online ? "1" : "0");
+  }
+  // What the kernel has counted by then: the load of each is always 10 % and
+  // ten times its number.
+  void counted(const std::vector<int>& online, int time) const {
+    std::string text = "cpu  " + std::to_string(time) + " 0 0 " + std::to_string(time) + "\n";
+    for (const int n : online)
+      text += "cpu" + std::to_string(n) + ' ' + std::to_string(time * (10 + 10 * n)) + " 0 0 " +
+              std::to_string(time * (90 - 10 * n)) + '\n';
+    root.put("/proc/stat", text, false);
+  }
+  void governor(const char* name) const { root.put("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor", name); }
 };
 
 // A machine with a drive and a network adapter, read as at the start.
@@ -143,6 +164,8 @@ struct Followed {
     m.root.put("/sys/class/net/enp1s0/statistics/rx_bytes", "1000");
     m.root.put("/sys/class/net/enp1s0/statistics/tx_bytes", "1000");
     m.root.mkdir("/sys/class/net/enp1s0/device");
+    for (const int n : {0, 1, 2, 3}) ports.processor(n, n != 2);
+    ports.governor("powersave");
     lhw::DeviceWatch watch;
     watch.check(m.fs, now());
     const lhw::IdDatabase none;
@@ -329,6 +352,84 @@ TEST(hotplug_pci_and_monitors) {
   CHECK_EQ(monitor.changes->monitors->size(), size_t(1));
   t.ports.unplugMonitor();
   CHECK(t.until([](const Snapshot& s) { return s.changes != nullptr; }).changes->monitors->empty());
+}
+
+// Processors taken offline (a game mode that parks cores) and put online while
+// lhwmon runs: each reading stays with its processor.
+TEST(hotplug_processors) {
+  Told t;
+  int time = 1;
+  // The next one with the loads of the processors.
+  const auto loaded = [&t, &time](const std::vector<int>& online) {
+    Snapshot out;
+    CHECK(test::waitFor([&] {
+      t.ports.counted(online, ++time);
+      for (; t.read < t.got.size(); t.read++) {
+        const Snapshot& s = t.got[t.read];
+        if (s.changes || s.cpuCores.isEmpty() || !std::isfinite(s.cpuCores[0])) continue;
+        out = t.got[t.read++];
+        return true;
+      }
+      return false;
+    }));
+    return out;
+  };
+  CHECK_EQ(t.profile.cpus.size(), size_t(3));  // one was parked at the start
+  Snapshot s = loaded({0, 1, 3});
+  CHECK_EQ(s.cpuCores.size(), 3);
+  CHECK_NEAR(s.cpuCores[1], 20, 0.01);
+  CHECK_NEAR(s.cpuCores[2], 40, 0.01);
+  CHECK_NEAR(s.cpuMhz[2], 3003, 0.01);
+
+  t.ports.processor(1, false);
+  loaded({0, 3});
+  s = loaded({0, 3});
+  CHECK_EQ(s.cpuCores.size(), 3);
+  CHECK_NEAR(s.cpuCores[0], 10, 0.01);
+  CHECK(std::isnan(s.cpuCores[1]) && std::isnan(s.cpuMhz[1]));
+  CHECK_NEAR(s.cpuCores[2], 40, 0.01);
+  CHECK_NEAR(s.cpuMhz[2], 3003, 0.01);
+
+  t.ports.processor(2, true);
+  t.ports.counted({0, 2, 3}, ++time);
+  s = t.until([](const Snapshot& x) { return x.changes != nullptr; });
+  CHECK(s.changes->cpus.has_value());
+  CHECK_EQ(s.changes->cpus->size(), size_t(4));
+  CHECK_EQ(s.changes->cpus->at(2).index, 2);
+  CHECK_EQ(lhw::groupCores(*s.changes->cpus).size(), size_t(2));
+  loaded({0, 2, 3});
+  s = loaded({0, 2, 3});
+  CHECK_EQ(s.cpuCores.size(), 4);
+  CHECK(std::isnan(s.cpuCores[1]));
+  CHECK_NEAR(s.cpuCores[2], 30, 0.01);
+  CHECK_NEAR(s.cpuCores[3], 40, 0.01);
+
+  // Another power profile.
+  t.ports.governor("performance");
+  s = t.until([](const Snapshot& x) { return x.changes != nullptr; });
+  CHECK_EQ(s.changes->cpuPower->governor, std::string("performance"));
+  CHECK(!s.changes->cpus);
+}
+
+// What the pages tell of the processor and of the network is how they are now.
+TEST(window_follows_the_processor_and_the_network) {
+  Followed f;
+  Sampler* sampler = f.sampler.get();
+  MainWindow w(f.profile, std::move(f.sampler));
+  w.setExpert(true);
+  w.show();
+  sampler->start(100);
+  const auto* processor = w.findChild<ProcessorPage*>();
+  const auto* summary = w.findChild<SummaryPage*>();
+  CHECK(test::waitFor([&] { return shows(*summary, QStringLiteral("Ethernet · connected")); }));
+  CHECK(shows(*processor, QStringLiteral("powersave")));
+  CHECK(!shows(*processor, QStringLiteral("CPU 2")));
+  f.ports.governor("performance");
+  f.m.root.put("/sys/class/net/enp1s0/operstate", "down");
+  CHECK(test::waitFor([&] {
+    return shows(*processor, QStringLiteral("performance")) && !shows(*processor, QStringLiteral("powersave")) &&
+           shows(*summary, QStringLiteral("Ethernet · not connected"));
+  }));
 }
 
 // The whole window, every page of it: the devices come, are shown, go, and

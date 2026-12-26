@@ -62,6 +62,8 @@ struct CpuPower {
   std::vector<std::string> idleStates;  // "POLL", "C1", "C2", ... (cpu0)
 };
 CpuPower readCpuPower(const SysFs& fs);
+// Whether two readings say the same of everything in it.
+bool sameCpuPower(const CpuPower& a, const CpuPower& b);
 
 enum class VulnState { NotAffected, Mitigated, Vulnerable, Unknown };
 

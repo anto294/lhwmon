@@ -1,11 +1,15 @@
 #include "Widgets.h"
 
+#include <QApplication>
+#include <QCheckBox>
+#include <QFocusEvent>
 #include <QGraphicsOpacityEffect>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHelpEvent>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLineEdit>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -663,6 +667,73 @@ void fadeIn(QWidget* w) {
   // Drop the effect afterwards: it would render the page offscreen forever.
   QObject::connect(anim, &QPropertyAnimation::finished, w, [w] { w->setGraphicsEffect(nullptr); });
   anim->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+namespace {
+
+class FocusOutline : public QWidget {
+ public:
+  FocusOutline(QWidget* parent, qreal radius, const QColor& color) : QWidget(parent), radius_(radius), color_(color) {
+    setAttribute(Qt::WA_TransparentForMouseEvents);
+    setFocusPolicy(Qt::NoFocus);
+  }
+
+ protected:
+  void paintEvent(QPaintEvent*) override {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(color_, 2));
+    p.drawRoundedRect(QRectF(rect()).adjusted(1, 1, -1, -1), radius_, radius_);
+  }
+
+ private:
+  qreal radius_;
+  QColor color_;
+};
+
+}  // namespace
+
+KeyboardFocus::KeyboardFocus(QObject* parent) : QObject(parent) { qApp->installEventFilter(this); }
+
+void KeyboardFocus::show(QWidget* w) {
+  if (outline_) {
+    // Not at once: Qt may be going through the widgets next to it (a window that closes).
+    outline_->hide();
+    outline_->deleteLater();
+    outline_.clear();
+  }
+  on_ = w;
+  if (!w || !w->parentWidget()) return;
+  // The tabs and the access button are pills.
+  const bool pill = w->objectName() == QLatin1String("PageTab") || w->objectName() == QLatin1String("AccessPill");
+  const bool filled = w->objectName() == QLatin1String("Primary");  // with the accent itself
+  const auto& c = theme::colors();
+  outline_ = new FocusOutline(w->parentWidget(), pill ? w->height() / 2.0 : 7, filled ? c.text : c.accent);
+  outline_->setGeometry(w->geometry());
+  outline_->show();
+  outline_->raise();
+}
+
+bool KeyboardFocus::eventFilter(QObject* watched, QEvent* e) {
+  if (watched == on_ && outline_) {
+    if (e->type() == QEvent::Move || e->type() == QEvent::Resize) outline_->setGeometry(on_->geometry());
+    if (e->type() == QEvent::Hide || e->type() == QEvent::ParentAboutToChange) show(nullptr);
+  }
+  if (e->type() == QEvent::MouseButtonPress) {
+    if (on_) show(nullptr);
+  } else if (e->type() == QEvent::FocusIn) {
+    const auto reason = static_cast<QFocusEvent*>(e)->reason();
+    auto* w = qobject_cast<QWidget*>(watched);
+    // A window that comes forward gives it back to what had it.
+    if (w && reason != Qt::ActiveWindowFocusReason && reason != Qt::PopupFocusReason) {
+      const bool keyboard = reason == Qt::TabFocusReason || reason == Qt::BacktabFocusReason;
+      // These show it themselves; a whole page would be too much.
+      const bool own = qobject_cast<QLineEdit*>(w) || qobject_cast<QCheckBox*>(w) || qobject_cast<TabbedPage*>(w) ||
+                       w->objectName() == QLatin1String("NavTree");
+      show(keyboard && !own ? w : nullptr);
+    }
+  }
+  return QObject::eventFilter(watched, e);
 }
 
 TabbedPage::TabbedPage(QWidget* parent) : QWidget(parent) {

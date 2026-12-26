@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "SysFs.h"
@@ -18,7 +19,8 @@ struct CpuTimes {
 
 struct ProcStat {
   CpuTimes all;
-  std::vector<CpuTimes> cores;  // index = logical CPU number as listed (cpu0, cpu1, ...)
+  std::vector<CpuTimes> cores;  // the logical CPUs that are online, by number
+  std::vector<int> numbers;     // which ones: 3 for "cpu3"
 };
 
 ProcStat parseProcStat(const std::string& text);
@@ -58,8 +60,8 @@ struct LoadAvg {
 };
 std::optional<LoadAvg> readLoadAvg(const SysFs& fs);
 
-// Current frequency of each online logical CPU, MHz (scaling_cur_freq, falling back
-// to "cpu MHz" in /proc/cpuinfo when cpufreq is not available).
-std::vector<double> readCpuFrequencies(const SysFs& fs);
+// Number and current frequency (MHz) of each online logical CPU: scaling_cur_freq,
+// falling back to "cpu MHz" in /proc/cpuinfo when cpufreq is not available.
+std::vector<std::pair<int, double>> readCpuFrequencies(const SysFs& fs);
 
 }  // namespace lhw
