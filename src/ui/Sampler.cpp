@@ -377,6 +377,8 @@ void Sampler::readHealth(lhw::priv::HelperClient& helper, qint64 monotonicMs, qi
       QThread::msleep(5);
     }
     healthJob_.reset();
+    // The helper is still waiting for it since an earlier round: nothing new.
+    if (!answer.payload && answer.error == "busy") continue;
     storeHealth(r, d, answer.payload, std::move(answer.error), now);
   }
 }

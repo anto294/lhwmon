@@ -193,6 +193,10 @@ class TabbedPage : public QWidget {
 // Short fade-in, for page and tab switches.
 void fadeIn(QWidget* w);
 
+// Ties each label of `w` to the field it stands before: for who has the
+// screen read out, the label is the name of the field.
+void nameFields(QWidget* w);
+
 // Shows what has the keyboard, with an outline over its edge, once it is the
 // keyboard that moves it (Tab): a click draws none. One for the whole app.
 class KeyboardFocus : public QObject {

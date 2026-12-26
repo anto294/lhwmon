@@ -657,6 +657,7 @@ SensorDialog::SensorDialog(const lhw::Chip& chip, const lhw::Sensor& sensor, lhw
     connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), this, &SensorDialog::updatePreview);
   connect(decimals_, qOverload<int>(&QComboBox::currentIndexChanged), this, &SensorDialog::updatePreview);
   updatePreview();
+  nameFields(this);
 }
 
 void SensorDialog::setFields(const lhw::SensorCustom& custom) {

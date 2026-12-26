@@ -188,6 +188,7 @@ AlertDialog::AlertDialog(AlertManager* manager, ChannelCatalog* catalog, const A
 
   channelChanged();
   buttons->button(QDialogButtonBox::Save)->setEnabled(channel_->count() > 0);
+  nameFields(this);
 }
 
 void AlertDialog::channelChanged() {

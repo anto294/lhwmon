@@ -249,37 +249,37 @@
         <translation>Esegui subito le azioni, come se l&apos;avviso fosse scattato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="229"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="230"/>
         <source>Now: %1</source>
         <translation>Ora: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="254"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="255"/>
         <source>No sensor has a reading yet.</source>
         <translation>Nessun sensore ha ancora una lettura.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="259"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="260"/>
         <source>a notification</source>
         <translation>una notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="260"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="261"/>
         <source>a sound</source>
         <translation>un suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="261"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="262"/>
         <source>the command</source>
         <translation>il comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="262"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="263"/>
         <source>%1: recorded in the list below, nothing else.</source>
         <translation>%1: annotato nell&apos;elenco qui sotto, nient&apos;altro.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="263"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="264"/>
         <source>%1: %2.</source>
         <translation>%1: %2.</translation>
     </message>
@@ -335,153 +335,153 @@
 <context>
     <name>AlertsPage</name>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="274"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="275"/>
         <source>Alerts</source>
         <translation>Avvisi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="275"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="276"/>
         <source>tick to switch on or off · double-click to edit</source>
         <translation>spunta per attivare o disattivare · doppio clic per modificare</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="278"/>
-        <location filename="../src/ui/AlertsPage.cpp" line="302"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
         <source>Alert</source>
         <translation>Avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="278"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
         <source>Now</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="278"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="278"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
         <source>Then</source>
         <translation>Poi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="285"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="286"/>
         <source>Add alert…</source>
         <translation>Aggiungi avviso…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="287"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="288"/>
         <source>Edit…</source>
         <translation>Modifica…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="288"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="289"/>
         <source>Remove</source>
         <translation>Rimuovi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="293"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="294"/>
         <source>Alerts work while lhwmon is open.</source>
         <translation>Gli avvisi funzionano mentre lhwmon è aperto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="299"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="300"/>
         <source>Recently</source>
         <translation>Di recente</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="302"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
         <source>Time</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="302"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="303"/>
         <source>Reading</source>
         <translation>Lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="312"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="313"/>
         <source>Clear</source>
         <translation>Svuota</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="323"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="324"/>
         <source>Remove alert</source>
         <translation>Rimuovi avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="324"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="325"/>
         <source>Remove the alert &quot;%1&quot;?</source>
         <translation>Rimuovere l&apos;avviso &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="393"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="394"/>
         <source>This sensor is not on this machine at the moment.</source>
         <translation>Questo sensore al momento non è presente su questa macchina.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="396"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="397"/>
         <source>notification</source>
         <translation>notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="397"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="398"/>
         <source>sound</source>
         <translation>suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="398"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="399"/>
         <source>command</source>
         <translation>comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="399"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="400"/>
         <source>list only</source>
         <translation>solo elenco</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="404"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="405"/>
         <source>No alerts yet. Add one, for example the processor above 90 °C.</source>
         <translation>Ancora nessun avviso. Aggiungine uno, per esempio il processore sopra 90 °C.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="430"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="431"/>
         <source>Off</source>
         <translation>Spento</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="433"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="434"/>
         <source>No reading</source>
         <translation>Nessuna lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="436"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="437"/>
         <source>ALERT since %1</source>
         <translation>AVVISO dalle %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="441"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="442"/>
         <source>Past the threshold for %1 s</source>
         <translation>Oltre la soglia da %1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="444"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="445"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="461"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="462"/>
         <source>%1 (again within the quiet time: no actions)</source>
         <translation>%1 (di nuovo durante la pausa: nessuna azione)</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="462"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="463"/>
         <source>Back to normal: %1</source>
         <translation>Tornato normale: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="469"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="470"/>
         <source>Nothing yet.</source>
         <translation>Ancora niente.</translation>
     </message>
@@ -570,7 +570,7 @@
     <name>BenchmarkPage</name>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="123"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="495"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="497"/>
         <source>Run</source>
         <translation>Esegui</translation>
     </message>
@@ -750,6 +750,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="266"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="354"/>
         <source>Compare with</source>
         <translation>Confronta con</translation>
     </message>
@@ -760,7 +761,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="294"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="361"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="363"/>
         <source>Test</source>
         <translation>Test</translation>
     </message>
@@ -771,7 +772,7 @@
     </message>
     <message>
         <location filename="../src/ui/BenchmarkPage.cpp" line="294"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="520"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="522"/>
         <source>Compared</source>
         <translation>Confronto</translation>
     </message>
@@ -831,42 +832,47 @@
         <translation>Affiancate</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="358"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="352"/>
+        <source>Run to compare</source>
+        <translation>Esecuzione da confrontare</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="360"/>
         <source>against</source>
         <translation>contro</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="361"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="363"/>
         <source>Change</source>
         <translation>Variazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="400"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="402"/>
         <source>Could not start: %1</source>
         <translation>Impossibile avviare: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="427"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="429"/>
         <source>Stopped: the results of a partial run are not saved.</source>
         <translation>Interrotto: i risultati di un&apos;esecuzione parziale non vengono salvati.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="438"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="440"/>
         <source>Measuring %1 (%2 of %3)…</source>
         <translation>Misuro %1 (%2 di %3)…</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="470"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="472"/>
         <source>Other programs were using %1 % of the processor meanwhile: the results may be lower than they should. Close them and run the tests again.</source>
         <translation>Intanto altri programmi usavano il %1 % del processore: i risultati possono essere più bassi del dovuto. Chiudili e ripeti i test.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="477"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="479"/>
         <source>Could not save the results: %1</source>
         <translation>Impossibile salvare i risultati: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="479"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="481"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finito: %n test.</numerusform>
@@ -874,17 +880,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="480"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="482"/>
         <source>Finished, but some tests computed wrong results: the machine is not stable.</source>
         <translation>Finito, ma alcuni test hanno dato risultati sbagliati: il sistema non è stabile.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="495"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="497"/>
         <source>Stop</source>
         <translation>Ferma</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="503"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="505"/>
         <source>A run takes about %n second(s).</source>
         <translation>
             <numerusform>Un&apos;esecuzione dura circa %n secondo.</numerusform>
@@ -892,75 +898,75 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="518"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="520"/>
         <source>Compared with %1</source>
         <translation>Confronto con %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="537"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="539"/>
         <source>Higher is better</source>
         <translation>Più alto è meglio</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="537"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="539"/>
         <source>Lower is better</source>
         <translation>Più basso è meglio</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="541"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="770"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="543"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="772"/>
         <source>Wrong result</source>
         <translation>Risultato sbagliato</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="543"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="545"/>
         <source>The test checks its own calculations, and they came out wrong: the processor or the memory is not stable at these settings.</source>
         <translation>Il test verifica i propri calcoli, e sono risultati sbagliati: il processore o la memoria non sono stabili con queste impostazioni.</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="568"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="570"/>
         <source>Nothing</source>
         <translation>Niente</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="692"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="694"/>
         <source>Rename run</source>
         <translation>Rinomina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="692"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="694"/>
         <source>Name, e.g. what was changed before it:</source>
         <translation>Nome, per esempio cosa è stato cambiato prima:</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="707"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="709"/>
         <source>Delete run</source>
         <translation>Elimina esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="708"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="710"/>
         <source>Delete the run of %1?</source>
         <translation>Eliminare l&apos;esecuzione del %1?</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="723"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="730"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="748"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="725"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="732"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="750"/>
         <source>Import benchmark runs</source>
         <translation>Importa esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="724"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="726"/>
         <source>Benchmark runs (*.txt);;All files (*)</source>
         <translation>Esecuzioni dei benchmark (*.txt);;Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="730"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="732"/>
         <source>%1 holds no benchmark runs.</source>
         <translation>%1 non contiene esecuzioni dei benchmark.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="748"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="750"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n esecuzione aggiunta.</numerusform>
@@ -968,13 +974,13 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="753"/>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="760"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="755"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="762"/>
         <source>Export benchmark runs</source>
         <translation>Esporta esecuzioni dei benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/BenchmarkPage.cpp" line="755"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="757"/>
         <source>Benchmark runs (*.txt)</source>
         <translation>Esecuzioni dei benchmark (*.txt)</translation>
     </message>
@@ -5131,123 +5137,124 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="131"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="132"/>
         <source>Choose…</source>
         <translation>Scegli…</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="134"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="131"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="135"/>
         <source>Folder</source>
         <translation>Cartella</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="136"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="137"/>
         <source>One per session</source>
         <translation>Uno per sessione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="137"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="138"/>
         <source>A new one every day</source>
         <translation>Uno nuovo ogni giorno</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="138"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="139"/>
         <source>Every start of recording opens a new file; this can also split a long session at midnight</source>
         <translation>Ogni avvio della registrazione apre un nuovo file; così si può anche dividere una sessione lunga a mezzanotte</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="139"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="140"/>
         <source>Files</source>
         <translation>File</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="143"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="144"/>
         <source> MB</source>
         <translation> MB</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="144"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="145"/>
         <source>No limit</source>
         <translation>Nessun limite</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="145"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="146"/>
         <source>Start a new file once the current one reaches this size</source>
         <translation>Inizia un nuovo file quando quello attuale raggiunge questa dimensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="146"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="147"/>
         <source>New file past</source>
         <translation>Nuovo file oltre</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="149"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="150"/>
         <source> files</source>
         <translation> file</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="150"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="151"/>
         <source>All</source>
         <translation>Tutti</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="151"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="152"/>
         <source>Delete the oldest log files beyond this many. Only files lhwmon named are touched.</source>
         <translation>Elimina i file di registro più vecchi oltre questo numero. Tocca solo i file nominati da lhwmon.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="152"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="153"/>
         <source>Keep</source>
         <translation>Conserva</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="153"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="154"/>
         <source>Start recording when lhwmon opens</source>
         <translation>Avvia la registrazione all&apos;apertura di lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="156"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="157"/>
         <source>Stop recording to change these.</source>
         <translation>Ferma la registrazione per modificarle.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="159"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="160"/>
         <source>Readings are written as the Sensors page shows them: with your names and corrections, temperatures in the unit chosen when recording starts. The file is written as it goes, so it can be opened at any time.</source>
         <translation>Le letture sono scritte come le mostra la pagina Sensori: con i tuoi nomi e le tue correzioni, le temperature nell&apos;unità scelta all&apos;avvio della registrazione. Il file viene scritto man mano, quindi si può aprire in qualsiasi momento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="178"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="179"/>
         <source>Folder for the log files</source>
         <translation>Cartella per i file di registro</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="244"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="245"/>
         <source>Recording</source>
         <translation>Registrazione in corso</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="244"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="245"/>
         <source>Not recording</source>
         <translation>Registrazione ferma</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="245"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="246"/>
         <source>Stop recording</source>
         <translation>Ferma la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="245"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="246"/>
         <source>Start recording</source>
         <translation>Avvia la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="263"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="264"/>
         <source>Writing to %1</source>
         <translation>Scrittura in %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="264"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="273"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="265"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="274"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n riga</numerusform>
@@ -5255,32 +5262,32 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="266"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="267"/>
         <source>since %1 (%2)</source>
         <translation>dalle %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="269"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="270"/>
         <source>file %1</source>
         <translation>file %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="272"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="273"/>
         <source>Last file: %1</source>
         <translation>Ultimo file: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="275"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="276"/>
         <source>Readings go to %1, one row every %2 s.</source>
         <translation>Le letture vanno in %1, una riga ogni %2 s.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="283"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="284"/>
         <source>Add a marker</source>
         <translation>Aggiungi un segnaposto</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="283"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="284"/>
         <source>Text written in the log at this moment:</source>
         <translation>Testo da scrivere nel registro in questo momento:</translation>
     </message>
@@ -5712,12 +5719,12 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Interrompere e riavviare ora?</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="837"/>
+        <location filename="../src/ui/MainWindow.cpp" line="838"/>
         <source>%1 on %2  ·  updated %3</source>
         <translation>%1 su %2  ·  aggiornato alle %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="838"/>
+        <location filename="../src/ui/MainWindow.cpp" line="839"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensore</numerusform>
@@ -5725,7 +5732,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="838"/>
+        <location filename="../src/ui/MainWindow.cpp" line="839"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
@@ -5831,12 +5838,12 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Impossibile controllare gli aggiornamenti: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="679"/>
+        <location filename="../src/ui/MainWindow.cpp" line="680"/>
         <source>Click to close or open this section</source>
         <translation>Clic per chiudere o aprire questa sezione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="707"/>
+        <location filename="../src/ui/MainWindow.cpp" line="708"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
@@ -10770,57 +10777,57 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
 <context>
     <name>SensorDialog</name>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="583"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="582"/>
         <source>Customise sensor</source>
         <translation>Personalizza sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="608"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="607"/>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="616"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="615"/>
         <source>For a reading behind a resistor divider the driver does not know about: a +12 V line read through a 1:8 divider needs × 8.</source>
         <translation>Per una lettura dietro un partitore di tensione che il driver non conosce: una linea +12 V letta con un partitore 1:8 richiede × 8.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="618"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="617"/>
         <source>Multiply by</source>
         <translation>Moltiplica per</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="624"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="623"/>
         <source>Added after the multiplication: for a sensor that reads a few degrees high or low.</source>
         <translation>Sommato dopo la moltiplicazione: per un sensore che segna qualche grado in più o in meno.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="625"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="624"/>
         <source>Then add</source>
         <translation>Poi aggiungi</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="628"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="627"/>
         <source>Automatic (%1)</source>
         <translation>Automatico (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="630"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="629"/>
         <source>Decimals</source>
         <translation>Decimali</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="637"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="636"/>
         <source>Hide this sensor</source>
         <translation>Nascondi questo sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="641"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="640"/>
         <source>Corrections change the values lhwmon shows. Fan control keeps using the readings exactly as the chip reports them.</source>
         <translation>Le correzioni cambiano i valori mostrati da lhwmon. Il controllo ventole continua a usare le letture così come le riporta il chip.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="649"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="648"/>
         <source>Reset</source>
         <translation>Ripristina</translation>
     </message>
@@ -13788,167 +13795,167 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="141"/>
+        <location filename="../src/main.cpp" line="144"/>
         <source>Linux hardware monitor</source>
         <translation>Monitor hardware per Linux</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="145"/>
+        <location filename="../src/main.cpp" line="148"/>
         <source>Show this help, then quit.</source>
         <translation>Mostra questo aiuto ed esce.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="147"/>
+        <location filename="../src/main.cpp" line="150"/>
         <source>Show the version, then quit.</source>
         <translation>Mostra la versione ed esce.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="151"/>
+        <location filename="../src/main.cpp" line="154"/>
         <source>Page to open: %1; a tab too, e.g. processor/details.</source>
         <translation>Pagina da aprire: %1; anche una scheda, ad es. processor/details.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="156"/>
+        <location filename="../src/main.cpp" line="159"/>
         <source>Save a PNG of the window after a few samples, then quit.</source>
         <translation>Salva un PNG della finestra dopo alcuni campioni, poi esce.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="159"/>
+        <location filename="../src/main.cpp" line="162"/>
         <source>Read another machine: /sys and /proc under this directory, or a file written by --debug-file (testing).</source>
         <translation>Leggi un&apos;altra macchina: /sys e /proc in questa cartella, o un file scritto da --debug-file (per i test).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="165"/>
+        <location filename="../src/main.cpp" line="168"/>
         <source>Write what the kernel says about this machine&apos;s hardware to a text file (- for the terminal) to attach to a problem report, then quit. Serial numbers, addresses and other identifiers are left out.</source>
         <translation>Scrive in un file di testo (- per il terminale) ciò che il kernel dice dell&apos;hardware di questo computer, da allegare a una segnalazione, poi esce. Numeri di serie, indirizzi e altri identificativi sono esclusi.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="172"/>
+        <location filename="../src/main.cpp" line="175"/>
         <source>Refresh interval in milliseconds, for this run (otherwise the one chosen in Settings, 1000 at first).</source>
         <translation>Intervallo di aggiornamento in millisecondi, per questa esecuzione (altrimenti quello scelto nelle Impostazioni, 1000 all&apos;inizio).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="177"/>
+        <location filename="../src/main.cpp" line="180"/>
         <source>Initial window size, e.g. 1320x860.</source>
         <translation>Dimensione iniziale della finestra, ad es. 1320x860.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="180"/>
+        <location filename="../src/main.cpp" line="183"/>
         <source>Interface mode: basic or expert (saved).</source>
         <translation>Modalità dell&apos;interfaccia: basic o expert (viene salvata).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="184"/>
+        <location filename="../src/main.cpp" line="187"/>
         <source>Write a report of the whole machine (.html, .txt or .json) without opening the window, then quit. Serial numbers, MAC addresses and other identifiers are left out.</source>
         <translation>Scrive un report dell&apos;intero computer (.html, .txt o .json) senza aprire la finestra, poi esce. Numeri di serie, indirizzi MAC e altri identificativi sono esclusi.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="189"/>
+        <location filename="../src/main.cpp" line="192"/>
         <source>Keep identifiers in the --report file.</source>
         <translation>Mantiene gli identificativi nel file di --report.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="192"/>
+        <location filename="../src/main.cpp" line="195"/>
         <source>Run the stability test for this many seconds with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, or not all of it, 3 stopped for safety (too hot). With --screenshot, the picture is taken at the end.</source>
         <translation>Esegue il test di stabilità per questi secondi con gli ultimi carichi scelti nella sua pagina, poi esce: codice 0 nessun errore, 1 errori, 2 non è potuto partire, o non tutto, 3 fermato per sicurezza (troppo caldo). Con --screenshot l&apos;immagine viene salvata alla fine.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="199"/>
+        <location filename="../src/main.cpp" line="202"/>
         <source>The test --stability-test runs: custom, heat, large, blend, power, cores, variable, memory, gpu, gpu-memory or system (saved).</source>
         <translation>Il test eseguito da --stability-test: custom, heat, large, blend, power, cores, variable, memory, gpu, gpu-memory o system (viene salvato).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="205"/>
+        <location filename="../src/main.cpp" line="208"/>
         <source>Run every benchmark, print the results, save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run. With --screenshot, the picture is taken at the end.</source>
         <translation>Esegue tutti i benchmark, stampa i risultati, li salva insieme agli altri ed esce: codice di uscita 0 completato, 1 un test ha dato risultati sbagliati, 2 non è stato possibile eseguirli. Con --screenshot l&apos;immagine viene presa alla fine.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="211"/>
+        <location filename="../src/main.cpp" line="214"/>
         <source>Open a monitor test pattern full screen: black-level, white-level, gamma, gray-ramp, sharpness, grid, edges, bars, color-ramps, a solid colour (white, black, red, green, blue, cyan, magenta, yellow, gray) or motion. With --screenshot, the picture is of the pattern.</source>
         <translation>Apre a tutto schermo una schermata di test del monitor: black-level, white-level, gamma, gray-ramp, sharpness, grid, edges, bars, color-ramps, un colore pieno (white, black, red, green, blue, cyan, magenta, yellow, gray) o motion. Con --screenshot, l&apos;immagine è della schermata.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="219"/>
+        <location filename="../src/main.cpp" line="222"/>
         <source>Theme: system (follow the desktop), light or dark (saved).</source>
         <translation>Tema: system (segue il desktop), light o dark (salvato).</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="223"/>
+        <location filename="../src/main.cpp" line="226"/>
         <source>Remote monitoring: no window, serve the readings over HTTP on this port (every interface) or HOST:PORT until stopped: /metrics for Prometheus, /api/v1/metrics, /api/v1/sensors and /api/v1/report as JSON. Every request needs the token kept in ~/.config/lhwmon/remote-token (made on first use) or given in LHWMON_TOKEN.</source>
         <translation>Monitoraggio remoto: senza finestra, serve le letture via HTTP su questa porta (tutte le interfacce) o HOST:PORTA finché non viene fermato: /metrics per Prometheus, /api/v1/metrics, /api/v1/sensors e /api/v1/report in JSON. Ogni richiesta deve portare il token salvato in ~/.config/lhwmon/remote-token (creato al primo uso) o dato in LHWMON_TOKEN.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="231"/>
+        <location filename="../src/main.cpp" line="234"/>
         <source>Ask GitHub whether a newer lhwmon is out, print the answer, then quit: exit code 0 up to date, 1 a newer version is out, 2 it could not be checked.</source>
         <translation>Chiede a GitHub se è uscita una versione più recente di lhwmon, mostra la risposta ed esce: codice di uscita 0 aggiornato, 1 c&apos;è una versione più recente, 2 impossibile controllare.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="235"/>
+        <location filename="../src/main.cpp" line="238"/>
         <source>With --serve: make a new token, replacing the old.</source>
         <translation>Con --serve: crea un nuovo token al posto del vecchio.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="248"/>
+        <location filename="../src/main.cpp" line="251"/>
         <source>Could not check for updates: %1</source>
         <translation>Impossibile controllare gli aggiornamenti: %1</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="255"/>
+        <location filename="../src/main.cpp" line="258"/>
         <source>lhwmon %1 is up to date.</source>
         <translation>lhwmon %1 è aggiornato.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="258"/>
+        <location filename="../src/main.cpp" line="261"/>
         <source>lhwmon %1 is available.</source>
         <translation>È disponibile lhwmon %1.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="286"/>
+        <location filename="../src/main.cpp" line="289"/>
         <source>no such file or folder</source>
         <translation>nessun file o cartella con questo nome</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="302"/>
+        <location filename="../src/main.cpp" line="305"/>
         <source>Written to %1. Read it before sharing it: it is plain text.</source>
         <translation>Scritto in %1. Leggilo prima di condividerlo: è testo semplice.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="315"/>
+        <location filename="../src/main.cpp" line="318"/>
         <source>lhwmon is already running: close it first.</source>
         <translation>lhwmon è già aperto: chiudilo prima.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="323"/>
+        <location filename="../src/main.cpp" line="326"/>
         <source>lhwmon is already running: its window is shown.</source>
         <translation>lhwmon è già aperto: ne viene mostrata la finestra.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="327"/>
+        <location filename="../src/main.cpp" line="330"/>
         <source>lhwmon is already running, but does not answer.</source>
         <translation>lhwmon è già aperto, ma non risponde.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="417"/>
+        <location filename="../src/main.cpp" line="420"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="460"/>
+        <location filename="../src/main.cpp" line="463"/>
         <source>Invalid --stability-test duration</source>
         <translation>Durata di --stability-test non valida</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="464"/>
+        <location filename="../src/main.cpp" line="467"/>
         <source>Unknown stability test</source>
         <translation>Prova di stabilità sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="507"/>
+        <location filename="../src/main.cpp" line="510"/>
         <source>Unknown monitor test pattern</source>
         <translation>Schermata di test del monitor sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="537"/>
+        <location filename="../src/main.cpp" line="540"/>
         <source>lhwmon could not start again: start it yourself.</source>
         <translation>lhwmon non è riuscito a ripartire: avvialo tu.</translation>
     </message>

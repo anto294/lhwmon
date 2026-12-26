@@ -1,7 +1,11 @@
 // The window itself: getting around in it without a mouse.
 
+#include <QAbstractSpinBox>
+#include <QAccessible>
 #include <QApplication>
+#include <QComboBox>
 #include <QKeyEvent>
+#include <QLineEdit>
 #include <QMouseEvent>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -74,4 +78,30 @@ TEST(window_shows_what_has_the_keyboard) {
                     Qt::LeftButton, Qt::NoModifier);
   QApplication::sendEvent(&w, &click);
   CHECK(!outlined());
+}
+
+// Whoever has the screen read out hears what each field is for.
+TEST(window_fields_have_a_name) {
+  Machine m;
+  const SystemProfile profile = SystemProfile::read(m.fs, lhw::IdDatabase(), lhw::IdDatabase());
+  MainWindow w(profile, std::make_unique<Sampler>(m.fs, m.chips));
+  const auto isField = [](QWidget* f) {
+    return qobject_cast<QComboBox*>(f) || qobject_cast<QAbstractSpinBox*>(f) || qobject_cast<QLineEdit*>(f);
+  };
+  int fields = 0;
+  std::string nameless;
+  for (QWidget* f : w.findChildren<QWidget*>()) {
+    if (!isField(f) || isField(f->parentWidget())) continue;  // the line inside a number's field
+    fields++;
+    const auto* line = qobject_cast<QLineEdit*>(f);
+    if (line && !line->placeholderText().isEmpty()) continue;
+    if (!QAccessible::queryAccessibleInterface(f)->text(QAccessible::Name).isEmpty()) continue;
+    for (QWidget* p = f; p != nullptr; p = p->parentWidget())
+      nameless += std::string(p->metaObject()->className()) + " < ";
+    if (const auto* box = qobject_cast<QComboBox*>(f)) nameless += box->currentText().toStdString();
+    if (const auto* spin = qobject_cast<QAbstractSpinBox*>(f)) nameless += spin->text().toStdString();
+    nameless += " | " + f->toolTip().toStdString() + "\n";
+  }
+  CHECK(fields > 30);
+  CHECK_EQ(nameless, std::string());
 }

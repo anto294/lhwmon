@@ -335,8 +335,13 @@ TEST(privileged_background_requests) {
   CHECK_EQ(ex.handle("ping"), std::string("ok"));
   CHECK_EQ(ex.handle("pwm hwmon3 2 30"), std::string("ok"));
   CHECK_EQ(ex.handle("result 2"), std::string("ok wait"));
+  CHECK_EQ(ex.handle("bg disk-read sdz read.seq.q8 1500 0"), std::string("err busy"));  // once is enough
+  CHECK_EQ(ex.handle("bg disk-read sdz read.seq.q8 10 0"), std::string("ok 3"));
   CHECK(std::chrono::steady_clock::now() - begin < std::chrono::milliseconds(1200));
   CHECK(wait("2").rfind("ok done ok ", 0) == 0);
+  CHECK(wait("3").rfind("ok done ok ", 0) == 0);
+  CHECK_EQ(ex.handle("bg disk-read sdz read.seq.q8 1500 0"), std::string("ok 4"));
+  CHECK(wait("4").rfind("ok done ok ", 0) == 0);
 
   // Answers nobody asks for do not pile up.
   for (size_t i = 0; i < 3 * kMaxJobs; i++) {

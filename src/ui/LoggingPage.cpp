@@ -128,6 +128,7 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   fl->setSpacing(6);
   folder_ = new QLineEdit;
   folder_->setReadOnly(true);
+  folder_->setAccessibleName(tr("Folder"));
   auto* browse = new QPushButton(tr("Choose…"));
   fl->addWidget(folder_, 1);
   fl->addWidget(browse);

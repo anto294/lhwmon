@@ -661,6 +661,7 @@ void MainWindow::addPage(const Page& page) {
   const auto& c = theme::colors();
   pages_.push_back(page);
   stack_->addWidget(page.widget);
+  nameFields(page.widget);
 
   QTreeWidgetItem* group = nullptr;
   for (int i = 0; i < nav_->topLevelItemCount(); i++) {

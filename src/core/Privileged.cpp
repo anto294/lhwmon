@@ -505,6 +505,12 @@ std::string askDrive(const SysFs& fs, const std::vector<std::string>& w) {
 std::string Executor::startJob(const std::string& request) {
   const auto w = words(request);
   if (w.empty() || !slowRequest(w[0])) return err("not a background request");
+  // Asked again and again, a drive that has died would take every place, and
+  // the others would get no answer either.
+  for (const auto& [id, job] : jobs_) {
+    const std::lock_guard<std::mutex> lock(job->mutex);
+    if (!job->done && job->request == w) return err("busy");
+  }
   // Answers nobody came back for make room first.
   for (auto it = jobs_.begin(); it != jobs_.end() && jobs_.size() >= kMaxJobs;) {
     const std::shared_ptr<Job> job = it->second;
@@ -513,6 +519,7 @@ std::string Executor::startJob(const std::string& request) {
   }
   if (jobs_.size() >= kMaxJobs) return err("busy");
   auto job = std::make_shared<Job>();
+  job->request = w;
   try {
     std::thread([job, w, fs = fs_] {
       std::string answer;

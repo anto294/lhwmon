@@ -9,7 +9,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 - The window can be used without a mouse: Ctrl+Tab and Ctrl+Shift+Tab change
   page, the arrows do in the sidebar once Tab has reached it and go through
-  the table of the sensors, and what has the keyboard is outlined.
+  the table of the sensors, and what has the keyboard is outlined. For who has
+  the screen read out, every field says what it is for.
 
 ### Fixed
 
@@ -51,8 +52,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
   any more, no button loses its text and nothing lies on something else. The
   settings, the stability test, the sensors, the devices and the fans did.
 - The strip of colour to the left of the chosen page is gone (Debian 13).
+- On desktops in Arabic, Hebrew or Persian the window, which is in English, is
+  no longer laid out from right to left, with the numbers of the charts cut.
 - Drive health: USB sticks and cards are no longer asked for data they do not
-  have; some get stuck on the question.
+  have; some get stuck on the question. A drive that has died no longer keeps
+  the health of the others from being read.
 - Fans, on Dell laptops: a fan given back to the firmware because lhwmon did
   not answer for a while is taken again as soon as it does.
 - An update of the AppImage does not restart lhwmon while a dialog is open.
