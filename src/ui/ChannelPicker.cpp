@@ -4,7 +4,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QScrollBar>
 #include <QSet>
 #include <QTreeWidget>
 #include <QVBoxLayout>
@@ -13,6 +12,7 @@
 #include "Channels.h"
 #include "Icons.h"
 #include "Theme.h"
+#include "Widgets.h"
 
 ChannelPicker::ChannelPicker(ChannelCatalog* catalog, QWidget* parent) : QWidget(parent), catalog_(catalog) {
   const auto& c = theme::colors();
@@ -85,7 +85,7 @@ void ChannelPicker::fill() {
   const auto& c = theme::colors();
   const QString text = filter_->text().trimmed();
   const QSet<QString> chosen(chosen_.begin(), chosen_.end());
-  const int scroll = list_->verticalScrollBar() ? list_->verticalScrollBar()->value() : 0;
+  const KeepScroll scroll(list_);
   filling_ = true;
   list_->clear();
   QTreeWidgetItem* group = nullptr;
@@ -120,7 +120,6 @@ void ChannelPicker::fill() {
     empty->setForeground(0, c.faint);
   }
   list_->expandAll();
-  if (list_->verticalScrollBar()) list_->verticalScrollBar()->setValue(scroll);
   filling_ = false;
   updateCount();
 }

@@ -120,6 +120,10 @@ bool softwareRenderer(const QString& renderer) {
   return false;
 }
 
+// For texts with a plural, which take an int: faulty memory can give billions
+// of wrong words.
+int plural(uint64_t n) { return static_cast<int>(std::min<uint64_t>(n, INT_MAX)); }
+
 double average(const QVector<double>& values) {
   double sum = 0;
   int n = 0;
@@ -327,6 +331,7 @@ void StabilityPage::updateCores() {
   coresCard_->setVisible(runCores_);
   if (!runCores_) return;
   const auto& c = theme::colors();
+  const KeepScroll scroll(coresTree_);
   coresTree_->clear();
   for (const lhw::CoreRun& r : engine_.coreRuns()) {
     auto* item = new QTreeWidgetItem(coresTree_);
@@ -698,8 +703,7 @@ QString StabilityPage::errorText(const lhw::StressError& e) const {
       return tr("%1: a calculation gave a different result than at the start (expected %2, got %3)")
           .arg(where, hex(e.expected), hex(e.read));
     case lhw::StressError::What::Pattern:
-      return tr("%1: %n word(s) read back wrong; the first at byte %2 (expected %3, read %4)", nullptr,
-                static_cast<int>(std::min<uint64_t>(e.words, 1000000000)))
+      return tr("%1: %n word(s) read back wrong; the first at byte %2 (expected %3, read %4)", nullptr, plural(e.words))
           .arg(where)
           .arg(e.byteOffset)
           .arg(hex(e.expected), hex(e.read));
@@ -909,17 +913,18 @@ void StabilityPage::refreshCounters() {
     logEvent(errorText(errors[errorsLogged_]), theme::colors().danger);
   if (gpu_->errors() > gpuErrorsLogged_) {
     logEvent(tr("Graphics card: the picture came out different from the first frame (%n time(s))", nullptr,
-                static_cast<int>(gpu_->errors())),
+                plural(gpu_->errors())),
              theme::colors().danger);
     gpuErrorsLogged_ = gpu_->errors();
   }
   if (gpu_->memoryErrors() > gpuMemoryErrorsLogged_) {
     logEvent(tr("Graphics memory: %n word(s) read back wrong", nullptr,
-                static_cast<int>(gpu_->memoryErrors() - gpuMemoryErrorsLogged_)),
+                plural(gpu_->memoryErrors() - gpuMemoryErrorsLogged_)),
              theme::colors().danger);
     gpuMemoryErrorsLogged_ = gpu_->memoryErrors();
   }
 
+  const KeepScroll scroll(counters_);
   counters_->clear();
   for (int k = 0; k < lhw::kStressKinds; k++) {
     if (!runKinds_[static_cast<size_t>(k)]) continue;
@@ -962,7 +967,7 @@ void StabilityPage::checkHardware() {
   for (const auto& e : lhw::hardwareErrorsSince(hardwareLast_, now)) {
     (e.serious() ? hardwareSerious_ : hardwareCorrected_) += e.count;
     if (++hardwareEvents_ > kMaxHardwareEvents) continue;
-    const int n = static_cast<int>(std::min<uint64_t>(e.count, INT_MAX));
+    const int n = plural(e.count);
     const QString device = QString::fromStdString(e.device);
     QString text;
     switch (e.kind) {
@@ -1015,7 +1020,7 @@ void StabilityPage::tick() {
     if (cpu >= 0) detail << coreName(cpu);
     updateCores();
   }
-  detail << (errorCount == 0 ? tr("no errors so far") : tr("%n error(s)", nullptr, static_cast<int>(errorCount)));
+  detail << (errorCount == 0 ? tr("no errors so far") : tr("%n error(s)", nullptr, plural(errorCount)));
   if (throttle_.throttled()) detail << tr("throttling");
   detail_->setText(detail.join(QStringLiteral(" · ")));
   status_->setStyleSheet(QStringLiteral("font-size: 17px; font-weight: 600; color: %1;")
@@ -1072,9 +1077,8 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
       const QString at = std::isfinite(e.temp) ? tr(" at %1").arg(fmt::temperature(e.temp)) : QString();
       switch (e.kind) {
         case lhw::ThrottleEvent::Kind::Counter:
-          logEvent(
-              tr("The processor throttled itself to cool down (%n time(s))", nullptr, static_cast<int>(e.count)) + at,
-              theme::colors().warn);
+          logEvent(tr("The processor throttled itself to cool down (%n time(s))", nullptr, plural(e.count)) + at,
+                   theme::colors().warn);
           break;
         case lhw::ThrottleEvent::Kind::ClockDrop:
           logEvent(tr("Processor clock fell from %1 to %2 (−%3 %)")
@@ -1137,6 +1141,7 @@ void StabilityPage::onSnapshot(const Snapshot& s) {
 }
 
 void StabilityPage::updatePeaks() {
+  const KeepScroll scroll(peaksTree_);
   peaksTree_->clear();
   const auto& chs = catalog_->channels();
   if (peaks_.empty()) return;
@@ -1195,7 +1200,7 @@ void StabilityPage::showVerdict() {
       break;
     default:
       if (errors > 0) {
-        title = tr("Unstable: %n error(s) in %1", nullptr, static_cast<int>(errors)).arg(clockText(elapsed()));
+        title = tr("Unstable: %n error(s) in %1", nullptr, plural(errors)).arg(clockText(elapsed()));
         color = c.danger;
       } else if (!missing_.isEmpty()) {
         // Never "passed" for something that was not tested.
@@ -1236,8 +1241,7 @@ void StabilityPage::showVerdict() {
     lines << tr("Throttling: the processor clock fell from %1 to %2 (%n time(s))", nullptr, throttle_.drops())
                  .arg(fmt::mhz(throttle_.highestMhz()), fmt::mhz(throttle_.lowestMhz()));
   if (throttle_.counterEvents() > 0)
-    lines << tr("The processor throttled itself to cool down %n time(s)", nullptr,
-                static_cast<int>(throttle_.counterEvents()));
+    lines << tr("The processor throttled itself to cool down %n time(s)", nullptr, plural(throttle_.counterEvents()));
   if ((gpuThrottleSeen_ & lhw::kGpuHeatReasons) != 0)
     lines << tr("The graphics card slowed down because of its temperature");
   else if ((gpuThrottleSeen_ & (lhw::kGpuPowerCap | lhw::kGpuPowerBrake)) != 0)
@@ -1255,11 +1259,10 @@ void StabilityPage::showVerdict() {
                                 : tr("Cores with errors: %1").arg(failing.join(QStringLiteral(", "))));
   }
   if (hardwareSerious_ > 0)
-    lines << tr("The hardware itself reported %n error(s): see the events", nullptr,
-                static_cast<int>(std::min<uint64_t>(hardwareSerious_, INT_MAX)));
+    lines << tr("The hardware itself reported %n error(s): see the events", nullptr, plural(hardwareSerious_));
   if (hardwareCorrected_ > 0)
     lines << tr("The hardware corrected %n error(s) on the fly: worth watching, see the events", nullptr,
-                static_cast<int>(std::min<uint64_t>(hardwareCorrected_, INT_MAX)));
+                plural(hardwareCorrected_));
   if (errors > 0)
     lines << tr(
         "Errors under load mean the machine is not stable: check overclock and undervolt settings, memory "

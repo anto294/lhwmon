@@ -472,6 +472,7 @@ void OsPage::fillModules(const std::vector<lhw::KernelModule>& mods) {
   moduleNames_ = std::move(names);
   const auto& c = theme::colors();
   const QString selected = modules_->currentItem() ? modules_->currentItem()->text(0) : QString();
+  const KeepScroll scroll(modules_);
   modules_->setSortingEnabled(false);
   modules_->clear();
   for (const auto& m : mods) {

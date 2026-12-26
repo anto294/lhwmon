@@ -17,6 +17,7 @@
 
 class QGridLayout;
 class QHBoxLayout;
+class QTreeWidget;
 class QVBoxLayout;
 
 // Draws `series` as a smooth line with a soft gradient fill into `rect`,
@@ -398,4 +399,17 @@ class BadgeFlow : public QWidget {
   // Badge rectangles laid out for `width`.
   QList<QRectF> layoutFor(int width) const;
   QList<Badge> badges_;
+};
+
+// For a list that is emptied and filled again while people look at it: once
+// this goes out of scope, it is scrolled to where it was.
+class KeepScroll {
+ public:
+  explicit KeepScroll(QTreeWidget* list);
+  ~KeepScroll();
+  Q_DISABLE_COPY_MOVE(KeepScroll)
+
+ private:
+  QTreeWidget* list_;
+  int at_;
 };

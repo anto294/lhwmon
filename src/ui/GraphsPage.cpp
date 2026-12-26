@@ -339,6 +339,7 @@ void GraphWorkspace::showEvent(QShowEvent* e) {
 void GraphWorkspace::fillList() {
   const auto& c = theme::colors();
   const QString text = filter_->text().trimmed();
+  const KeepScroll scroll(list_);
   list_->clear();
   QTreeWidgetItem* group = nullptr;
   QString groupName;
