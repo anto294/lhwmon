@@ -294,9 +294,13 @@ bool MinuteFiles::open(int64_t day, std::string* error) {
   // folder) must not make lines out of what was written before.
   if (day != day_ || ec || size != size_) last_.clear();
   if (day != day_) {
-    for (const std::string& name : list(folder_)) {
+    const auto names = list(folder_);
+    const bool sure = std::any_of(names.begin(), names.end(), [&](const std::string& name) {
+      return dayOf(name) < day && dayOf(name) >= day - days_;
+    });
+    for (const std::string& name : names) {
       std::error_code gone;
-      if (dayOf(name) < day - days_) fs::remove(fs::path(folder_) / name, gone);
+      if (sure && (dayOf(name) < day - days_ || dayOf(name) > day + 1)) fs::remove(fs::path(folder_) / name, gone);
     }
   }
   day_ = day;
@@ -343,11 +347,11 @@ bool MinuteFiles::append(const std::vector<std::string>& ids, const std::vector<
   return true;
 }
 
-void MinuteFiles::read(const std::string& folder, const std::vector<std::string>& ids, double from,
+void MinuteFiles::read(const std::string& folder, const std::vector<std::string>& ids, double from, double to,
                        DigestHistory& out) {
-  const auto first = static_cast<int64_t>(std::floor(from / 60 / kMinutesPerDay));
+  const auto day = [](double seconds) { return static_cast<int64_t>(std::floor(seconds / 60 / kMinutesPerDay)); };
   for (const std::string& name : list(folder)) {
-    if (dayOf(name) < first) continue;
+    if (dayOf(name) < day(from) || dayOf(name) > day(to)) continue;
     std::ifstream in(fs::path(folder) / name, std::ios::binary);
     parseMinutes({std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()}, ids, out);
   }

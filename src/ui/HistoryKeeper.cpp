@@ -25,9 +25,14 @@ HistoryKeeper::HistoryKeeper(ChannelCatalog* catalog, const QString& folder, Fil
   if (mode_ == Files::Keep && keeping()) files_ = std::make_unique<lhw::MinuteFiles>(folder_, kDays);
   connect(catalog_, &ChannelCatalog::grew, this, [this] {
     updateIds();
-    // The files may know them from another time.
-    loadedFrom_ = std::numeric_limits<double>::infinity();
+    startOver();  // the files may know them from another time
   });
+}
+
+// The files are to be read again, when somebody looks.
+void HistoryKeeper::startOver() {
+  turn_++;
+  loadedFrom_ = wanted_ = std::numeric_limits<double>::infinity();
 }
 
 HistoryKeeper::~HistoryKeeper() {
@@ -53,6 +58,7 @@ void HistoryKeeper::setKeeping(bool on) {
   lhw::DigestHistory now(ids_.size());
   keepOwn(now);
   digests_ = std::move(now);
+  startOver();
   emit loaded();
 }
 
@@ -91,8 +97,15 @@ void HistoryKeeper::write() {
 }
 
 void HistoryKeeper::onSnapshot() {
-  if (started_ == 0) started_ = catalog_->time();
-  auto row = meter_.push(catalog_->time(), catalog_->values());
+  const double now = catalog_->time();
+  if (now - last_ > kDays * kDay) {
+    // The first one; or the clock was wrong until now, and so was what was
+    // looked for in the files.
+    started_ = now;
+    startOver();
+  }
+  last_ = now;
+  auto row = meter_.push(now, catalog_->values());
   if (!row) return;
   digests_.put(row->middle(), row->values);
   if (!files_) return;
@@ -117,14 +130,15 @@ void HistoryKeeper::need(double from) {
   write();
   loading_ = true;
   if (loader_.joinable()) loader_.join();
-  loader_ = std::thread([this, folder = folder_, ids = ids_, from = wanted_] {
+  loader_ = std::thread([this, folder = folder_, ids = ids_, from = wanted_, to = last_, turn = turn_] {
     auto read = std::make_shared<lhw::DigestHistory>(ids.size());
-    lhw::MinuteFiles::read(folder, ids, from, *read);
-    QMetaObject::invokeMethod(this, [this, read, from] { finishLoading(*read, from); }, Qt::QueuedConnection);
+    lhw::MinuteFiles::read(folder, ids, from, to, *read);
+    QMetaObject::invokeMethod(
+        this, [this, read, from, turn] { finishLoading(*read, from, turn); }, Qt::QueuedConnection);
   });
 }
 
-void HistoryKeeper::finishLoading(lhw::DigestHistory& read, double from) {
+void HistoryKeeper::finishLoading(lhw::DigestHistory& read, double from, int turn) {
   loading_ = false;
   if (!reads()) return;  // turned off meanwhile
   read.grow(ids_.size());
@@ -132,11 +146,9 @@ void HistoryKeeper::finishLoading(lhw::DigestHistory& read, double from) {
   // where they could not be written or were not to be kept for a while.
   keepOwn(read);
   digests_ = std::move(read);
-  loadedFrom_ = from;
-  if (wanted_ < from) {
-    need(wanted_);  // asked for more meanwhile
-  } else {
-    wanted_ = std::numeric_limits<double>::infinity();
-  }
+  if (turn == turn_) loadedFrom_ = from;
+  const double more = wanted_;
+  wanted_ = std::numeric_limits<double>::infinity();
+  if (more < loadedFrom_) need(more);  // asked for meanwhile
   emit loaded();
 }

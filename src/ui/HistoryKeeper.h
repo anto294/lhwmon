@@ -52,7 +52,8 @@ class HistoryKeeper : public QObject {
   bool reads() const { return mode_ != Files::None && keeping(); }
   void updateIds();
   void write();
-  void finishLoading(lhw::DigestHistory& read, double from);
+  void finishLoading(lhw::DigestHistory& read, double from, int turn);
+  void startOver();
   void keepOwn(lhw::DigestHistory& into) const;
 
   ChannelCatalog* catalog_;
@@ -66,6 +67,8 @@ class HistoryKeeper : public QObject {
   double loadedFrom_ = std::numeric_limits<double>::infinity();
   double wanted_ = std::numeric_limits<double>::infinity();
   double started_ = 0;  // the first reading of this run
+  double last_ = 0;     // the latest one
+  int turn_ = 0;        // what is being read is of use only while this stays the same
   bool loading_ = false, told_ = false;
   std::thread loader_;
 };
