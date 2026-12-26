@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <sstream>
 
 namespace lhw {
@@ -33,6 +34,7 @@ ProcStat parseProcStat(const std::string& text) {
     if (!parseCpuLine(line, t)) continue;
     if (line.size() > 3 && std::isdigit(static_cast<unsigned char>(line[3]))) {
       st.cores.push_back(t);
+      st.numbers.push_back(static_cast<int>(std::strtol(line.c_str() + 3, nullptr, 10)));
     } else if (line.size() > 3 && line[3] == ' ') {
       st.all = t;
     }
@@ -122,31 +124,31 @@ std::optional<LoadAvg> readLoadAvg(const SysFs& fs) {
   return l;
 }
 
-std::vector<double> readCpuFrequencies(const SysFs& fs) {
-  std::vector<double> out;
+std::vector<std::pair<int, double>> readCpuFrequencies(const SysFs& fs) {
+  std::vector<std::pair<int, double>> out;
   for (const std::string& e : fs.list("/sys/devices/system/cpu")) {
     if (!startsWith(e, "cpu") || e.size() < 4 || !std::isdigit(static_cast<unsigned char>(e[3]))) continue;
-    // Offline CPUs have no line in /proc/stat either: skip them so index i
-    // means the same CPU in both arrays.
     if (fs.readInt("/sys/devices/system/cpu/" + e + "/online").value_or(1) == 0) continue;
     auto khz = fs.readInt("/sys/devices/system/cpu/" + e + "/cpufreq/scaling_cur_freq");
     if (!khz) {
       out.clear();
       break;
     }
-    out.push_back(static_cast<double>(*khz) / 1000.0);
+    out.emplace_back(static_cast<int>(std::strtol(e.c_str() + 3, nullptr, 10)), static_cast<double>(*khz) / 1000.0);
   }
   if (!out.empty()) return out;
   // No cpufreq (VMs, some ARM boards): /proc/cpuinfo "cpu MHz" lines.
   if (auto text = fs.readText("/proc/cpuinfo", 4 * 1024 * 1024)) {
+    int number = -1;
     for (const std::string& line : splitLines(*text)) {
-      if (!startsWith(line, "cpu MHz")) continue;
       const auto colon = line.find(':');
       if (colon == std::string::npos) continue;
       const std::string value = line.substr(colon + 1);
+      if (startsWith(line, "processor")) number = static_cast<int>(std::strtol(value.c_str(), nullptr, 10));
+      if (!startsWith(line, "cpu MHz") || number < 0) continue;
       const char* end = nullptr;
       const double mhz = parseDouble(value.c_str(), &end);
-      if (end != value.c_str()) out.push_back(mhz);
+      if (end != value.c_str()) out.emplace_back(number, mhz);
     }
   }
   return out;

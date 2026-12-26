@@ -199,6 +199,12 @@ TEST(privileged_switch_that_cannot_be_read) {
     mode(r, "pwm1_enable", 0600);
     CHECK_EQ(value(r, "pwm1_enable"), int64_t(1));
     mode(r, "pwm1_enable", 0200);
+    // Given back meanwhile (the watchdog): the next duty takes it again.
+    CHECK_EQ(ex.handle("restore-all"), std::string("ok"));
+    CHECK_EQ(ex.handle("pwm hwmon3 1 200"), std::string("ok"));
+    mode(r, "pwm1_enable", 0600);
+    CHECK_EQ(value(r, "pwm1_enable"), int64_t(1));
+    mode(r, "pwm1_enable", 0200);
   }
   // The BIOS has them back, though nobody could tell it had them before.
   mode(r, "pwm1_enable", 0600);

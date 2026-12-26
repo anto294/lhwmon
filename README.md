@@ -224,7 +224,8 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
   top (Ctrl+PgUp / Ctrl+PgDown). The sidebar's sections close and open
-  with a click on their name, and stay as you left them.
+  with a click on their name, and stay as you left them. Ctrl+Tab goes to
+  the next page, Ctrl+Shift+Tab to the one before.
 - **Settings** in one page: theme, mode, language, temperature unit, how
   often readings refresh, starting at login, where lhwmon keeps its data,
   and **Reset app**, which puts everything back as on the first start

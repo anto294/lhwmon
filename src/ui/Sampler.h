@@ -75,8 +75,10 @@ struct Snapshot {
   // lists below are already in the new order: to be taken over first.
   std::shared_ptr<const DeviceChanges> changes;
   double cpuTotal = qQNaN();
-  QVector<double> cpuCores;  // per logical CPU, 0..100
-  QVector<double> cpuMhz;    // per logical CPU
+  // Per logical CPU, in the order of SystemProfile::cpus: NaN for one taken
+  // offline; empty when none can be read.
+  QVector<double> cpuCores;  // 0..100
+  QVector<double> cpuMhz;
   std::optional<lhw::MemInfo> mem;
   std::vector<std::pair<std::string, uint64_t>> memFields;  // all of /proc/meminfo
   std::vector<lhw::SwapDevice> swaps;
@@ -198,8 +200,8 @@ class Sampler : public QObject {
 
  private:
   void tick();
-  // What came or went; null when nothing did.
-  std::shared_ptr<const DeviceChanges> findChanges(double now);
+  // What came or went.
+  void findChanges(double now, DeviceChanges& changes);
   // The chips that went, came back or changed number, and the new ones.
   void findChips(DeviceChanges& changes);
   // Whether udev has yet to say who a drive that has just come is.
@@ -207,6 +209,9 @@ class Sampler : public QObject {
   void setDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems);
   void setNetworks(std::vector<lhw::NetInterface> interfaces);
   void setPciSlots(std::vector<std::string> pciSlots);
+  // Load and clock of every logical CPU; the ones put online since the start.
+  void readCpus(Snapshot& s, DeviceChanges& changes);
+  void findCpus(const std::vector<int>& online, DeviceChanges& changes);
   int gpuOf(const lhw::Chip& chip) const;  // the card it belongs to, or -1
   // Which graphics cards to read in this round; one entry per gpus_.
   std::vector<lhw::GpuSleep::Read> planGpus(double now);
@@ -228,6 +233,10 @@ class Sampler : public QObject {
   std::unique_ptr<QThread> thread_;
   QTimer* timer_ = nullptr;  // lives on the worker thread
   std::optional<lhw::ProcStat> prevStat_;
+  std::vector<lhw::LogicalCpu> cpus_;  // as last told of, like their settings
+  lhw::CpuPower cpuPower_;
+  std::vector<int> cpuNumbers_;  // the order of the per-CPU readings, rising
+  std::vector<int> newCpus_;     // put online a moment ago: the kernel may still be adding their details
   lhw::RaplMeter rapl_;
   std::vector<lhw::GpuDetails> gpus_;
   std::vector<lhw::GpuSysfsSampler> gpuSamplers_;

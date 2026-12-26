@@ -81,6 +81,8 @@ void SystemProfile::apply(const DeviceChanges& changes) {
   }
   if (changes.pciDevices) pciDevices = *changes.pciDevices;
   if (changes.monitors) monitors = *changes.monitors;
+  if (changes.cpus) cpus = *changes.cpus;
+  if (changes.cpuPower) cpuPower = *changes.cpuPower;
 }
 
 SystemProfile SystemProfile::read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds) {

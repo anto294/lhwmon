@@ -43,11 +43,17 @@ struct DeviceChanges {
   std::optional<NetworkLists> networks;
   std::optional<std::vector<lhw::PciDevice>> pciDevices;
   std::optional<std::vector<lhw::Monitor>> monitors;
-  bool empty() const { return newChips.empty() && !superIo && !storage && !networks && !pciDevices && !monitors; }
+  // Those of before, also the ones taken offline, and the ones put online since.
+  std::optional<std::vector<lhw::LogicalCpu>> cpus;
+  // Another governor, energy preference, limit...: what a power profile sets.
+  std::optional<lhw::CpuPower> cpuPower;
+  bool empty() const {
+    return newChips.empty() && !superIo && !storage && !networks && !pciDevices && !monitors && !cpus && !cpuPower;
+  }
 };
 
-// Facts about the machine, read at startup. Of them only the devices change
-// while the app runs: see apply().
+// Facts about the machine, read at startup. Of them only the devices and the
+// settings of the processor change while the app runs: see apply().
 struct SystemProfile {
   lhw::OsRelease os;
   lhw::KernelInfo kernel;
@@ -60,7 +66,7 @@ struct SystemProfile {
   lhw::CpuInfo cpu;
   lhw::CpuPower cpuPower;
   bool cpuEnergyMeter = false;        // RAPL package zones exist (readable or through the helper)
-  std::vector<lhw::LogicalCpu> cpus;  // online, same order as the sampler's per-CPU arrays
+  std::vector<lhw::LogicalCpu> cpus;  // online at some time, same order as the sampler's per-CPU arrays
   std::vector<lhw::Vulnerability> vulnerabilities;
   std::vector<lhw::GpuInfo> gpus;
   std::vector<lhw::GpuDetails> gpuDetails;  // same order as gpus
@@ -92,7 +98,7 @@ struct SystemProfile {
   QString machineKey() const;
 
   static SystemProfile read(const lhw::SysFs& fs, const lhw::IdDatabase& pciIds, const lhw::IdDatabase& usbIds);
-  // Takes over the lists that changed (not the chips, which are not here).
+  // Takes over what changed (not the chips, which are not here).
   void apply(const DeviceChanges& changes);
 };
 

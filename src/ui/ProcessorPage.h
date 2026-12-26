@@ -22,6 +22,7 @@ class CoreGrid : public QWidget {
   Q_OBJECT
  public:
   CoreGrid(std::vector<lhw::LogicalCpu> cpus, QWidget* parent = nullptr);
+  void setCpus(std::vector<lhw::LogicalCpu> cpus);
   // Per-CPU arrays in readLogicalCpus() order (Snapshot::cpuCores / cpuMhz).
   void setValues(const QVector<double>& load, const QVector<double>& mhz);
 
@@ -56,6 +57,8 @@ class ProcessorPage : public TabbedPage {
   ProcessorPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent = nullptr);
   // There are more chips than before: its sensor may be among them.
   void chipsAdded(const std::vector<lhw::Chip>& chips);
+  // The profile has other processors than before, or other settings of theirs.
+  void processorChanged();
   void onSnapshot(const Snapshot& s);
   void setExpert(bool expert);
 
@@ -63,6 +66,7 @@ class ProcessorPage : public TabbedPage {
   static QList<InfoSection> sections(const SystemProfile& p);
 
  private:
+  QWidget* buildDetails();
   QWidget* buildIsaCard();
   QWidget* buildVulnerabilityCard();
 

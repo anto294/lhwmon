@@ -3,6 +3,7 @@
 #include <QGridLayout>
 #include <QLabel>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <cmath>
 
 #include "BoardPage.h"
@@ -131,26 +132,36 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
   if (st.rows.isEmpty()) addRow(st, tr("Drives"), tr("None found"));
   out << st;
 
-  InfoSection net{tr("Network"), QStringLiteral("network"), {}};
-  for (const auto& n : p.nics) {
-    QString v = n.wireless ? tr("Wi-Fi") : tr("Ethernet");
-    if (n.speedMbps > 0)
-      v += QStringLiteral(" · %1").arg(
-          n.speedMbps >= 1000 ? tr("%1 Gbit/s").arg(fmt::number(n.speedMbps / 1000.0, n.speedMbps % 1000 ? 1 : 0))
-                              : tr("%1 Mbit/s").arg(n.speedMbps));
-    v += QStringLiteral(" · %1").arg(n.state == "up" ? tr("connected") : tr("not connected"));
-    if (!n.driver.empty()) v += QStringLiteral(" · %1").arg(q(n.driver));
-    addRow(net, q(n.name), v);
-  }
-  if (net.rows.isEmpty()) addRow(net, tr("Interfaces"), tr("None found"));
-  out << net;
-
   // A section with nothing readable (VMs, containers, locked-down firmware)
   // still says so instead of showing an empty card.
   for (InfoSection& sec : out) {
     if (sec.rows.isEmpty()) sec.rows.push_back({tr("Details"), tr("Not available on this system")});
   }
   return out;
+}
+
+InfoSection SummaryPage::networkSection(const SystemProfile& p, const std::vector<NetSample>* live) {
+  InfoSection net{tr("Network"), QStringLiteral("network"), {}};
+  for (const auto& n : p.nics) {
+    int speed = n.speedMbps;
+    bool up = n.state == "up";
+    if (live != nullptr) {
+      const auto now = std::find_if(live->begin(), live->end(), [&n](const NetSample& s) { return s.name == n.name; });
+      if (now == live->end()) continue;
+      up = now->link.up();
+      speed = up ? now->link.speedMbps : 0;
+    }
+    QString v = n.wireless ? tr("Wi-Fi") : tr("Ethernet");
+    if (speed > 0)
+      v += QStringLiteral(" · %1").arg(speed >= 1000
+                                           ? tr("%1 Gbit/s").arg(fmt::number(speed / 1000.0, speed % 1000 ? 1 : 0))
+                                           : tr("%1 Mbit/s").arg(speed));
+    v += QStringLiteral(" · %1").arg(up ? tr("connected") : tr("not connected"));
+    if (!n.driver.empty()) v += QStringLiteral(" · %1").arg(q(n.driver));
+    addRow(net, q(n.name), v);
+  }
+  if (net.rows.isEmpty()) addRow(net, tr("Interfaces"), tr("None found"));
+  return net;
 }
 
 SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, QWidget* parent)
@@ -212,16 +223,39 @@ SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Ch
   v->addStretch(1);
 }
 
-QWidget* SummaryPage::buildCards() const {
+namespace {
+
+QString textOf(const InfoSection& s) {
+  QString out;
+  for (const auto& row : s.rows) out += row.field + QLatin1Char('\t') + row.value + QLatin1Char('\n');
+  return out;
+}
+
+}  // namespace
+
+QWidget* SummaryPage::buildCards() {
   auto* cards = new QWidget;
   auto* grid = new QGridLayout(cards);
   grid->setContentsMargins(0, 0, 0, 0);
   grid->setSpacing(14);
   const QList<InfoSection> secs = sections(profile_);
   for (int i = 0; i < secs.size(); i++) grid->addWidget(new InfoCard(secs[i]), i / 2, i % 2);
+  const InfoSection network = networkSection(profile_, nullptr);
+  networkCard_ = new InfoCard(network);
+  networkShown_ = textOf(network);
+  grid->addWidget(networkCard_, static_cast<int>(secs.size()) / 2, static_cast<int>(secs.size()) % 2);
   grid->setColumnStretch(0, 1);
   grid->setColumnStretch(1, 1);
   return cards;
+}
+
+void SummaryPage::showNetwork(const InfoSection& network) {
+  auto* card = new InfoCard(network);
+  delete cards_->layout()->replaceWidget(networkCard_, card);
+  delete networkCard_;
+  networkCard_ = card;
+  networkCard_->show();
+  networkShown_ = textOf(network);
 }
 
 void SummaryPage::devicesChanged(const std::vector<lhw::Chip>& chips) {
@@ -288,6 +322,9 @@ void SummaryPage::onSnapshot(const Snapshot& s) {
     const double frac = s.load->one / threads;
     loadMeter_->setValue(frac, theme::loadColor(frac * 100));
   }
+  // Started at login, lhwmon is there before the network is.
+  if (const InfoSection network = networkSection(profile_, &s.nets); textOf(network) != networkShown_)
+    showNetwork(network);
   cpuChart_->update();
   tempChart_->update();
   memChart_->update();

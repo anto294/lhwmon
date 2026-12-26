@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLocale>
 #include <QMenu>
@@ -16,6 +17,7 @@
 #include <QSaveFile>
 #include <QScrollArea>
 #include <QSettings>
+#include <QShortcut>
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QStyle>
@@ -257,6 +259,16 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   // A restart (new language, reset) happens in main() once the window is gone.
   connect(settings_, &SettingsPage::restartRequested, desktop_, &DesktopManager::quit);
 
+  // Without a mouse: the arrows in the sidebar, and these from anywhere.
+  for (const auto key : {QKeySequence::NextChild, QKeySequence::PreviousChild}) {
+    auto* step = new QShortcut(QKeySequence(key), this);  // Ctrl+Tab, Ctrl+Shift+Tab
+    connect(step, &QShortcut::activated, this, [this, key] {
+      stepPage(key == QKeySequence::NextChild ? 1 : -1, true);
+      stack_->currentWidget()->setFocus();  // its tabs and its scroll bar have the keys now
+    });
+  }
+  new KeyboardFocus(this);
+
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);
   statusBar()->setSizeGripEnabled(false);
@@ -267,6 +279,8 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   sampler_->setHelper(privileges_->client());
   connect(sampler_.get(), &Sampler::sampled, this, &MainWindow::onSnapshot);
   nav_->setCurrentItem(nav_->topLevelItem(0)->child(0));
+  // Not the sidebar, the first in line: its focus is for who reaches for it.
+  stack_->currentWidget()->setFocus();
 }
 
 MainWindow::~MainWindow() { leaveSampler(std::move(sampler_)); }
@@ -310,6 +324,41 @@ void MainWindow::closeEvent(QCloseEvent* e) {
   e->accept();
   // The panel is a window of its own: closing this one ends the app.
   QTimer::singleShot(0, qApp, &QApplication::quit);
+}
+
+bool MainWindow::eventFilter(QObject* watched, QEvent* e) {
+  if (watched == nav_ && e->type() == QEvent::KeyPress) {
+    switch (static_cast<QKeyEvent*>(e)->key()) {
+      case Qt::Key_Up:
+        stepPage(-1, false);
+        return true;
+      case Qt::Key_Down:
+        stepPage(1, false);
+        return true;
+      case Qt::Key_Left:
+      case Qt::Key_Right:  // would go to the names of the sections, which are no pages
+        return true;
+      default:
+        break;
+    }
+  }
+  return QMainWindow::eventFilter(watched, e);
+}
+
+void MainWindow::stepPage(int by, bool around) {
+  QList<QTreeWidgetItem*> open;
+  for (int g = 0; g < nav_->topLevelItemCount(); g++) {
+    QTreeWidgetItem* group = nav_->topLevelItem(g);
+    if (!group->isExpanded() && nav_->currentItem()->parent() != group) continue;
+    for (int i = 0; i < group->childCount(); i++) open << group->child(i);
+  }
+  const auto count = open.size();
+  auto next = open.indexOf(nav_->currentItem()) + by;
+  if (around) next = (next + count) % count;
+  if (next < 0 || next >= count) return;
+  nav_->setCurrentItem(open[next]);
+  // The name of the section too, when it is the first there.
+  if (QTreeWidgetItem* group = open[next]->parent(); group->child(0) == open[next]) nav_->scrollToItem(group);
 }
 
 void MainWindow::updateAccess() {
@@ -373,7 +422,9 @@ QWidget* MainWindow::buildSidebar() {
   nav_->setRootIsDecorated(false);
   nav_->setIndentation(0);
   nav_->setIconSize(QSize(18, 18));
-  nav_->setFocusPolicy(Qt::NoFocus);
+  nav_->setFocusPolicy(Qt::TabFocus);
+  nav_->setAccessibleName(tr("Pages"));
+  nav_->installEventFilter(this);
   nav_->setExpandsOnDoubleClick(false);
   connect(nav_, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem* item) {
     if (item && item->parent() == nullptr) setGroupOpen(item, !item->isExpanded(), true);
@@ -557,6 +608,7 @@ QString MainWindow::busyWith() const {
   if (benchmark_->running() || diskBenchmark_->running()) return tr("A benchmark is running.");
   if (fanManager_->calibratingChannel() >= 0) return tr("A fan is being calibrated.");
   if (logger_->running()) return tr("Sensors are being recorded.");
+  if (QApplication::activeModalWidget()) return tr("A dialog is open.");
   return {};
 }
 
@@ -745,6 +797,8 @@ void MainWindow::takeOver(const DeviceChanges& changes) {
   if (changes.networks) network_->interfacesChanged();
   if (changes.pciDevices) devices_->pciChanged();
   if (changes.monitors) graphics_->monitorsChanged();
+  if (changes.cpus || changes.cpuPower) processor_->processorChanged();
+  if (changes.cpus) stability_->coresChanged();
 }
 
 void MainWindow::onSnapshot(const Snapshot& s) {

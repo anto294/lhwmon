@@ -78,6 +78,8 @@ class MainWindow : public QMainWindow {
 
  protected:
   void closeEvent(QCloseEvent* e) override;
+  // The arrows in the sidebar.
+  bool eventFilter(QObject* watched, QEvent* e) override;
 
  private:
   struct Page {
@@ -85,6 +87,9 @@ class MainWindow : public QMainWindow {
     QWidget* widget;
   };
   void addPage(const Page& page);
+  // To the next page of the open sections (by = 1) or the one before (-1),
+  // from the last to the first with `around`.
+  void stepPage(int by, bool around);
   // Sidebar sections: open or closed by a click on their name, remembered
   // in "ui/closedGroups" by the id of their first page.
   void setGroupOpen(class QTreeWidgetItem* group, bool open, bool remember);

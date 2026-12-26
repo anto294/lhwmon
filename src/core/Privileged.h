@@ -106,6 +106,7 @@ class Executor {
     std::optional<int64_t> enable;  // nullopt: the output has no pwmN_enable
     std::optional<int64_t> duty;
     bool enableKnown = true;  // false: write-only, or not readable then: taken for automatic
+    bool manual = false;      // set to manual since
     int rescue = -1;          // its place in rescue_, -1 none
   };
   // What puts it back, ready for rescue().
