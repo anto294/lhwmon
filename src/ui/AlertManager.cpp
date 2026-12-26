@@ -162,7 +162,7 @@ void AlertManager::onSnapshot() {
     const auto before = tracker.phase();
     const double v = value(a);
     const auto event = tracker.update(a.rule, t, v);
-    if (tracker.phase() != before) changed = true;
+    if (tracker.phase() != before || event != lhw::AlertEvent::None) changed = true;
     if (event == lhw::AlertEvent::Raised) act(i, true, v, tracker.quiet());
     if (event == lhw::AlertEvent::Cleared) act(i, false, v, tracker.quiet());
   }
