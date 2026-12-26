@@ -21,6 +21,7 @@
 #include <sstream>
 #include <thread>
 
+#include "Clock.h"
 #include "DiskBench.h"
 #include "Smart.h"
 
@@ -473,7 +474,9 @@ std::string diskRead(const SysFs& fs, const std::string& disk, const std::string
   return "ok " + formatDiskSample(s);
 }
 
-bool slowRequest(const std::string& op) { return op == "nvme-health" || op == "ata-smart" || op == "disk-read"; }
+bool slowRequest(const std::string& op) {
+  return op == "nvme-health" || op == "ata-smart" || op == "disk-read" || op == "gpu-clients";
+}
 
 // The requests that wait for a drive.
 std::string askDrive(const SysFs& fs, const std::vector<std::string>& w) {
@@ -502,6 +505,15 @@ std::string askDrive(const SysFs& fs, const std::vector<std::string>& w) {
 
 }  // namespace
 
+std::string Executor::slowAnswer(const SysFs& fs, Cards& cards, const std::vector<std::string>& w) {
+  if (w[0] != "gpu-clients") return askDrive(fs, w);
+  if (w.size() != 2 || !validPciSlot(w[1])) return err("bad PCI address");
+  const std::lock_guard<std::mutex> lock(cards.mutex);
+  const int64_t ms = bootClockMs();
+  const std::string clients = formatDrmClients(cards.clients.read(fs, w[1], static_cast<double>(ms) / 1000.0));
+  return "ok " + std::to_string(ms) + (clients.empty() ? "" : " ") + clients;
+}
+
 std::string Executor::startJob(const std::string& request) {
   const auto w = words(request);
   if (w.empty() || !slowRequest(w[0])) return err("not a background request");
@@ -521,10 +533,10 @@ std::string Executor::startJob(const std::string& request) {
   auto job = std::make_shared<Job>();
   job->request = w;
   try {
-    std::thread([job, w, fs = fs_] {
+    std::thread([job, w, fs = fs_, cards = cards_] {
       std::string answer;
       try {
-        answer = askDrive(fs, w);
+        answer = slowAnswer(fs, *cards, w);
       } catch (const std::exception&) {  // no memory, no threads: this request fails, not the fans' keeper
         answer = err("out of memory");
       }
@@ -578,7 +590,7 @@ std::string Executor::handle(const std::string& line) {
     return readMsr(static_cast<int>(*cpu), static_cast<uint32_t>(*reg));
   }
 
-  if (slowRequest(op)) return askDrive(fs_, w);
+  if (slowRequest(op)) return slowAnswer(fs_, *cards_, w);
   if (op == "bg" && w.size() > 1) return startJob(line.substr(line.find("bg") + 2));
   if (op == "result" && w.size() == 2) {
     const auto id = number(w[1]);

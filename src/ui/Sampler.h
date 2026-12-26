@@ -15,6 +15,7 @@
 #include "Clock.h"
 #include "DeviceTree.h"
 #include "DeviceWatch.h"
+#include "DrmUsage.h"
 #include "Gpu.h"
 #include "GpuSleep.h"
 #include "Hwmon.h"
@@ -214,6 +215,8 @@ class Sampler : public QObject {
   void readCpus(Snapshot& s, DeviceChanges& changes);
   void findCpus(const std::vector<int>& online, DeviceChanges& changes);
   int gpuOf(const lhw::Chip& chip) const;  // the card it belongs to, or -1
+  // The load of a card whose driver does not tell it, from its programs.
+  void readDrmLoad(size_t gpu, lhw::GpuSample& sample, double now);
   // Which graphics cards to read in this round; one entry per gpus_.
   std::vector<lhw::GpuSleep::Read> planGpus(double now);
   // Goes on with the round of drive health requests, a little at each tick.
@@ -241,6 +244,14 @@ class Sampler : public QObject {
   lhw::RaplMeter rapl_;
   std::vector<lhw::GpuDetails> gpus_;
   std::vector<lhw::GpuSysfsSampler> gpuSamplers_;
+  // Per gpus_ as well: its programs, read here or, for all of them, by the helper.
+  struct DrmReading {
+    lhw::DrmLoad load;
+    std::map<std::string, double> busy;
+    std::optional<uint64_t> job;
+  };
+  std::vector<DrmReading> drm_;
+  lhw::DrmClients drmClients_;
   std::vector<lhw::GpuSleep> gpuSleep_;
   std::vector<int> chipGpu_;                // per chip: gpuOf()
   std::vector<int> pciGpu_;                 // per PCI function: the card it is part of, or -1

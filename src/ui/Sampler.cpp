@@ -252,6 +252,8 @@ lhw::Nvml::Status Sampler::attachGpus(std::vector<lhw::GpuDetails>& gpus) {
   }
   gpus_ = gpus;
   gpuSamplers_.assign(gpus_.size(), lhw::GpuSysfsSampler());
+  drm_.clear();
+  drm_.resize(gpus_.size());
   gpuSleep_.assign(gpus_.size(), lhw::GpuSleep());
   lastGpus_.assign(gpus_.size(), lhw::GpuSample());
   for (size_t c = 0; c < all_.size(); c++) chipGpu_[c] = gpuOf(all_[c]);
@@ -489,6 +491,44 @@ void Sampler::findCpus(const std::vector<int>& online, DeviceChanges& changes) {
   changes.cpus = cpus_;
 }
 
+void Sampler::readDrmLoad(size_t gpu, lhw::GpuSample& sample, double now) {
+  if (fs_.sandboxed()) return;  // its processes are not the computer's
+  DrmReading& r = drm_[gpu];
+  const std::string& slot = gpus_[gpu].slot;
+  std::shared_ptr<lhw::priv::HelperClient> helper;
+  {
+    const std::lock_guard<std::mutex> lock(helperMutex_);
+    helper = helper_;
+  }
+  const bool all = helper && helper->running();
+  if (all) {
+    // Asked for at one tick, taken at the next: it goes through every
+    // process, and must not hold up the other readings.
+    if (r.job) {
+      const auto answer = helper->poll(*r.job);
+      if (answer.done) {
+        r.job.reset();
+        const char* end = nullptr;
+        const double ms = answer.payload ? lhw::parseDouble(answer.payload->c_str(), &end) : 0;
+        if (ms > 0) r.busy = r.load.update(lhw::parseDrmClients(end), ms / 1000);
+        if (ms > 0 && r.busy.empty()) r.busy["render"] = 0;  // only those that work are told
+      }
+    }
+    if (!r.job) r.job = helper->submit("gpu-clients " + slot);
+  } else {
+    r.job.reset();
+    r.busy = r.load.update(drmClients_.read(fs_, slot, now), now);
+  }
+  const auto busy = [&r](const char* engine) {
+    const auto it = r.busy.find(engine);
+    return it == r.busy.end() ? 0.0 : it->second;
+  };
+  if (r.busy.empty()) return;
+  sample.load = std::max(busy("render"), busy("compute"));
+  sample.video = std::max(busy("video"), busy("video-enhance"));
+  sample.ownPrograms = !all && ::geteuid() != 0;
+}
+
 void Sampler::setHelper(std::shared_ptr<lhw::priv::HelperClient> helper) {
   std::lock_guard<std::mutex> lock(helperMutex_);
   helper_ = std::move(helper);
@@ -601,6 +641,7 @@ void Sampler::tick() {
       std::optional<lhw::GpuSample> nv;
       if (g.driver == "nvidia") nv = nvml_.sample(g.slot);
       lastGpus_[i] = nv ? *nv : gpuSamplers_[i].sample(fs_, g, now);
+      if (g.driver == "i915" || g.driver == "xe") readDrmLoad(i, lastGpus_[i], now);
       gpuSleep_[i].seen(lastGpus_[i], now);
     } else if (plan[i] == Read::Asleep) {
       lastGpus_[i] = lhw::GpuSample();

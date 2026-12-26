@@ -51,10 +51,14 @@ struct GpuSample {
   double fanRpm = kNaN;
   double fanPercent = kNaN;
   double encoder = kNaN, decoder = kNaN;  // video engines, %
-  uint64_t vramUsed = 0, vramTotal = 0;   // bytes, 0 unknown
-  PcieLink link;                          // current: drops while idle to save power
-  int pstate = -1;                        // NVIDIA performance state, P0 (fastest) .. P15
-  uint64_t throttle = 0;                  // NVIDIA clock limit reasons (bit set), see throttleReasons()
+  double video = kNaN;                    // %, one engine for both (Intel)
+  // The load is what the user's own programs take, the others not being
+  // readable (DrmUsage.h).
+  bool ownPrograms = false;
+  uint64_t vramUsed = 0, vramTotal = 0;  // bytes, 0 unknown
+  PcieLink link;                         // current: drops while idle to save power
+  int pstate = -1;                       // NVIDIA performance state, P0 (fastest) .. P15
+  uint64_t throttle = 0;                 // NVIDIA clock limit reasons (bit set), see throttleReasons()
   bool hasThrottle = false;
   bool asleep = false;  // powered off by the kernel: nothing was read (GpuSleep.h)
 };

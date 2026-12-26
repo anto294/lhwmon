@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 
+#include "DrmUsage.h"
 #include "SysFs.h"
 
 // Privileged operations: everything lhwmon needs root for goes through one
@@ -40,7 +41,11 @@
 //   disk-read <disk> <test> <ms> <start>
 //                                    -> ok <sample>       (one chunk of a read test of DiskBench.h on
 //                                                          /dev/<disk>, opened read-only; ms 10..2000)
-//   bg <request>                     -> ok <id>           (one of the three drive requests above, run in
+//   gpu-clients <pci address>        -> ok <ms> <client>...
+//                                                         (what every program has had of a graphics card's
+//                                                          engines, as formatDrmClients() of DrmUsage.h, and
+//                                                          when: milliseconds since the start)
+//   bg <request>                     -> ok <id>           (one of the four requests above, run in
 //                                                          the background; "err busy" past kMaxJobs, or
 //                                                          while the same one is still waiting)
 //   result <id>                      -> ok wait, or ok done <answer>
@@ -127,6 +132,13 @@ class Executor {
   std::string setFan(const std::string& hwmon, int channel, bool mode, int value);
   std::string readRapl() const;
   std::string readMsr(int cpu, uint32_t reg) const;
+  // The requests that may take long: a drive that does not answer, every
+  // file of every process.
+  struct Cards {
+    std::mutex mutex;
+    DrmClients clients;
+  };
+  static std::string slowAnswer(const SysFs& fs, Cards& cards, const std::vector<std::string>& w);
   std::string startJob(const std::string& request);
   std::string jobResult(uint64_t id);
 
@@ -142,6 +154,7 @@ class Executor {
   SysFs fs_;
   std::vector<Saved> saved_;
   std::array<Rescue, 64> rescue_;
+  std::shared_ptr<Cards> cards_ = std::make_shared<Cards>();  // shared with the jobs, which may outlive this
   std::map<uint64_t, std::shared_ptr<Job>> jobs_;
   uint64_t nextJob_ = 1;
   bool quit_ = false;
