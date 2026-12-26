@@ -14,7 +14,7 @@ snapshot="${2:-}"
 suse=""
 if command -v zypper >/dev/null; then
   suse=1
-  zypper --non-interactive --gpg-auto-import-keys refresh
+  ci/zypper-refresh.sh
   # Tumbleweed images lag behind the repository: move to one snapshot.
   [ "$suffix" = tumbleweed ] && zypper --non-interactive dist-upgrade
   zypper --non-interactive install rpm-build rpmlint git tar gzip findutils

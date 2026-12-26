@@ -101,19 +101,13 @@ jobs:
           restore-keys: |
             ccache-linux-${{ matrix.arch }}-
 
-      - name: Get ISO week
-        id: week
-        run: echo "value=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-
-      # linuxdeploy ships from a rolling "continuous" release: the key
-      # rotates weekly instead of going stale forever.
-      - name: Cache linuxdeploy tools
+      # Checked against their sums (ci/appimage-tools.sh), also when they
+      # come from here.
+      - name: Cache the tools of the AppImage
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.LINUXDEPLOY_CACHE_DIR }}
-          key: linuxdeploy-${{ matrix.appimage_arch }}-${{ steps.week.outputs.value }}
-          restore-keys: |
-            linuxdeploy-${{ matrix.appimage_arch }}-
+          key: appimage-tools-${{ matrix.appimage_arch }}-${{ hashFiles('ci/appimage-tools.sh') }}
 
       - name: Validate desktop entry and AppStream metadata
         run: |

@@ -69,6 +69,25 @@ jobs:
           name: coverage
           path: coverage/
 
+  # Dependabot does not follow the tools of the AppImage, which are always
+  # the same (ci/appimage-tools.sh): this tells when there are newer ones.
+  tools:
+    name: Tools of the AppImage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Newer versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          newer=$(ci/appimage-tools.sh newer)
+          {
+            echo '### Tools of the AppImage'
+            if [ -n "$newer" ]; then printf 'Newer versions:\n```\n%s\n```\n' "$newer"; else echo 'The newest.'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   tidy:
     name: clang-tidy, wider checks
     runs-on: ubuntu-24.04

@@ -412,10 +412,10 @@ tests, without Qt.
 ci/package-appimage.sh build/lhwmon x86_64 lhwmon-linux-x86_64
 ```
 
-writes `dist/lhwmon-linux-x86_64.AppImage` (downloads linuxdeploy on first
-use; set `LINUXDEPLOY_CACHE_DIR` to keep it). For an AppImage meant for
-other machines, build on the oldest distribution you want to support, as
-the CI does.
+writes `dist/lhwmon-linux-x86_64.AppImage` (downloads the tools it
+needs and checks them; set `LINUXDEPLOY_CACHE_DIR` to keep them). For an
+AppImage meant for other machines, build on the oldest distribution you want to
+support, as the CI does.
 
 ### Flatpak build
 

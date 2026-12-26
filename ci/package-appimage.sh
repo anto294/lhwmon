@@ -53,13 +53,11 @@ for name in pci.ids usb.ids; do
   done
 done
 
-tools_dir="${LINUXDEPLOY_CACHE_DIR:-$workdir/tools}"
-mkdir -p "$tools_dir"
-[ -x "$tools_dir/linuxdeploy" ] || curl -fL -o "$tools_dir/linuxdeploy" \
-  "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-${arch}.AppImage"
-[ -x "$tools_dir/linuxdeploy-plugin-qt" ] || curl -fL -o "$tools_dir/linuxdeploy-plugin-qt" \
-  "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-${arch}.AppImage"
-chmod +x "$tools_dir"/linuxdeploy*
+tools_dir="$(realpath -m "${LINUXDEPLOY_CACHE_DIR:-$workdir/tools}")"
+ci/appimage-tools.sh get "$arch" "$tools_dir"
+# What the AppImage starts with. Not named, the newest there is would be
+# downloaded for it.
+export LDAI_RUNTIME_FILE="$tools_dir/runtime"
 
 # linuxdeploy-plugin-qt bundles only the xcb platform plugin by default: on
 # a Wayland session Qt would then fall back to XWayland. Bundle the Wayland

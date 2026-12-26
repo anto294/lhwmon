@@ -14,7 +14,7 @@ case "$pkg" in
     apt-get install -y "./$pkg" ;;
   *.rpm)
     if command -v zypper >/dev/null; then
-      zypper --non-interactive --gpg-auto-import-keys refresh
+      ci/zypper-refresh.sh
       [[ "$pkg" == *.tumbleweed.* ]] && zypper --non-interactive dist-upgrade
       zypper --non-interactive install --allow-unsigned-rpm --recommends "./$pkg"
     else
