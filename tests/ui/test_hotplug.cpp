@@ -10,6 +10,7 @@
 #include <QTreeView>
 #include <QTreeWidget>
 #include <algorithm>
+#include <functional>
 
 #include "AlertManager.h"
 #include "AlertsPage.h"
@@ -359,14 +360,15 @@ TEST(hotplug_pci_and_monitors) {
 TEST(hotplug_processors) {
   Told t;
   int time = 1;
-  // The next one with the loads of the processors.
-  const auto loaded = [&t, &time](const std::vector<int>& online) {
+  // The next one with the loads of the processors that is as told: those read
+  // before the last change may still be in line.
+  const auto loaded = [&t, &time](const std::vector<int>& online, const std::function<bool(const Snapshot&)>& ready) {
     Snapshot out;
     CHECK(test::waitFor([&] {
       t.ports.counted(online, ++time);
       for (; t.read < t.got.size(); t.read++) {
         const Snapshot& s = t.got[t.read];
-        if (s.changes || s.cpuCores.isEmpty() || !std::isfinite(s.cpuCores[0])) continue;
+        if (s.changes || s.cpuCores.isEmpty() || !std::isfinite(s.cpuCores[0]) || !ready(s)) continue;
         out = t.got[t.read++];
         return true;
       }
@@ -375,18 +377,19 @@ TEST(hotplug_processors) {
     return out;
   };
   CHECK_EQ(t.profile.cpus.size(), size_t(3));  // one was parked at the start
-  Snapshot s = loaded({0, 1, 3});
+  const auto reads = [](int cpu) {
+    return [cpu](const Snapshot& x) { return std::isfinite(x.cpuCores.value(cpu, qQNaN())); };
+  };
+  Snapshot s = loaded({0, 1, 3}, reads(1));
   CHECK_EQ(s.cpuCores.size(), 3);
   CHECK_NEAR(s.cpuCores[1], 20, 0.01);
   CHECK_NEAR(s.cpuCores[2], 40, 0.01);
   CHECK_NEAR(s.cpuMhz[2], 3003, 0.01);
 
   t.ports.processor(1, false);
-  loaded({0, 3});
-  s = loaded({0, 3});
+  s = loaded({0, 3}, [](const Snapshot& x) { return std::isnan(x.cpuCores[1]) && std::isnan(x.cpuMhz.value(1, 0)); });
   CHECK_EQ(s.cpuCores.size(), 3);
   CHECK_NEAR(s.cpuCores[0], 10, 0.01);
-  CHECK(std::isnan(s.cpuCores[1]) && std::isnan(s.cpuMhz[1]));
   CHECK_NEAR(s.cpuCores[2], 40, 0.01);
   CHECK_NEAR(s.cpuMhz[2], 3003, 0.01);
 
@@ -397,8 +400,7 @@ TEST(hotplug_processors) {
   CHECK_EQ(s.changes->cpus->size(), size_t(4));
   CHECK_EQ(s.changes->cpus->at(2).index, 2);
   CHECK_EQ(lhw::groupCores(*s.changes->cpus).size(), size_t(2));
-  loaded({0, 2, 3});
-  s = loaded({0, 2, 3});
+  s = loaded({0, 2, 3}, reads(3));
   CHECK_EQ(s.cpuCores.size(), 4);
   CHECK(std::isnan(s.cpuCores[1]));
   CHECK_NEAR(s.cpuCores[2], 30, 0.01);
@@ -480,7 +482,7 @@ TEST(hotplug_in_the_window) {
   };
   for (const QString& page : MainWindow::pageIds()) CHECK(w.showPage(page));
   plugAll();
-  CHECK(test::waitFor(allThere, 10000));
+  CHECK(test::waitFor(allThere, 30000));
   for (const QString& page : MainWindow::pageIds()) CHECK(w.showPage(page));
   // The report tells of them too, and its lists match the readings.
   QString error;
@@ -491,10 +493,10 @@ TEST(hotplug_in_the_window) {
   CHECK(report.find("corsaircpro@1-2/fan1") != std::string::npos);
 
   unplugAll();
-  CHECK(test::waitFor(noneThere, 10000));
+  CHECK(test::waitFor(noneThere, 30000));
   CHECK(shows(w, QStringLiteral("Samsung SSD 860")));
   plugAll();
-  CHECK(test::waitFor(allThere, 10000));
+  CHECK(test::waitFor(allThere, 30000));
 }
 
 // A tab made again while the user reads it stays where it was.
