@@ -126,6 +126,7 @@ add_library(lhwui STATIC
     src/ui/NetworkPage.cpp
     src/ui/DevicesPage.cpp
     src/ui/PowerPage.cpp
+    src/ui/ChargeDialog.cpp
     src/ui/OsPage.cpp
     src/ui/Privileges.cpp
     src/ui/FanManager.cpp

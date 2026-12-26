@@ -41,19 +41,25 @@
 //   disk-read <disk> <test> <ms> <start>
 //                                    -> ok <sample>       (one chunk of a read test of DiskBench.h on
 //                                                          /dev/<disk>, opened read-only; ms 10..2000)
+//   charge <battery> <type> <start> <end>
+//                                    -> ok <type> <start> <end>
+//                                                         (how a battery is charged, as formatChargePlan()
+//                                                          of Power.h: what to change, then what its driver
+//                                                          made of it. Unlike the fans it is meant to last,
+//                                                          and stays when the helper goes)
 //   gpu-clients <pci address>        -> ok <ms> <client>...
 //                                                         (what every program has had of a graphics card's
 //                                                          engines, as formatDrmClients() of DrmUsage.h, and
 //                                                          when: milliseconds since the start)
-//   bg <request>                     -> ok <id>           (one of the four requests above, run in
+//   bg <request>                     -> ok <id>           (one of the five requests above, run in
 //                                                          the background; "err busy" past kMaxJobs, or
 //                                                          while the same one is still waiting)
 //   result <id>                      -> ok wait, or ok done <answer>
 //   quit                             -> ok, then exit
 //
-// A drive can take seconds to answer, a failing one much longer: the app
-// always asks drives through "bg", so that fans, pings and the watchdog
-// never wait for one.
+// A drive can take seconds to answer, a failing one much longer, and some
+// laptops one second for a charge limit: the app always asks for these through
+// "bg", so that fans, pings and the watchdog never wait for one.
 //
 // Errors come back as "err <message>". Fans fail safe: the first time a
 // channel is touched its pwmN_enable and pwmN are saved, and every channel
@@ -137,6 +143,7 @@ class Executor {
   struct Cards {
     std::mutex mutex;
     DrmClients clients;
+    std::mutex battery;  // one change of its charge at a time
   };
   static std::string slowAnswer(const SysFs& fs, Cards& cards, const std::vector<std::string>& w);
   std::string startJob(const std::string& request);

@@ -204,7 +204,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   devices_ = new DevicesPage(profile_);
   addPage({QStringLiteral("devices"), tr("Devices"), tr("PCI and USB devices, drivers and links"),
            QStringLiteral("plug"), tr("Hardware"), devices_});
-  power_ = new PowerPage(profile_);
+  power_ = new PowerPage(profile_, privileges_);
   addPage({QStringLiteral("power"), tr("Power"), tr("Battery, power draw and power saving"), QStringLiteral("bolt"),
            tr("Hardware"), power_});
   os_ = new OsPage(profile_);

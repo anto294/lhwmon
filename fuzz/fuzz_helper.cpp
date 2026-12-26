@@ -1,9 +1,9 @@
 // The root helper's request lines, as a compromised app could send them.
 // The executor runs against a synthetic tree in a temp dir (two hwmon fan
-// channels, one without an automatic mode, one RAPL zone), so nothing on the
-// machine is touched; every line must come back as exactly one answer line
-// starting with "ok" or "err", and at the end both fans must be as they were,
-// whatever was asked.
+// channels, one without an automatic mode, one RAPL zone, a battery), so
+// nothing on the machine is touched; every line must come back as exactly one
+// answer line starting with "ok" or "err", and at the end both fans must be as
+// they were, whatever was asked, and the battery's limits must make sense.
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -36,6 +36,10 @@ extern "C" int LLVMFuzzerInitialize(int*, char***) {
   put("/sys/class/hwmon/hwmon0/pwm1_enable", "5\n");
   put("/sys/class/hwmon/hwmon0/pwm2", "100\n");
   put("/sys/class/powercap/intel-rapl:0/energy_uj", "123456\n");
+  put("/sys/class/power_supply/BAT0/type", "Battery\n");
+  put("/sys/class/power_supply/BAT0/charge_types", "[Standard] Custom\n");
+  put("/sys/class/power_supply/BAT0/charge_control_start_threshold", "0\n");
+  put("/sys/class/power_supply/BAT0/charge_control_end_threshold", "100\n");
   return 0;
 }
 
@@ -60,5 +64,14 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   if (!asFound()) std::abort();
   executor.restoreAll();
   if (executor.controlling() || !asFound()) std::abort();
+  const auto limit = [&fs](const char* which) {
+    return fs.readInt(std::string("/sys/class/power_supply/BAT0/charge_control_") + which + "_threshold").value_or(-1);
+  };
+  // A request in the background, of this input or of one before, may be at it
+  // right now: these are plain files, empty for a moment while written.
+  for (int tries = 0; limit("start") < 0 || limit("start") >= limit("end") || limit("end") > 100; tries++) {
+    if (tries == 200) std::abort();
+    ::usleep(1000);
+  }
   return 0;
 }

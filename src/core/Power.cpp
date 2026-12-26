@@ -1,6 +1,7 @@
 #include "Power.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <sstream>
 
@@ -39,6 +40,18 @@ int order(const PowerSupply& p) {
 }
 
 }  // namespace
+
+bool PowerSupply::offersChargeType(const std::string& type) const {
+  return std::find(chargeTypes.options.begin(), chargeTypes.options.end(), type) != chargeTypes.options.end();
+}
+
+bool PowerSupply::chargeLimited() const {
+  return chargeEnd > 0 && chargeEnd < 100 && (!offersChargeType("Custom") || chargeTypes.selected == "Custom");
+}
+
+bool PowerSupply::chargeSettable() const {
+  return isBattery() && !isPeripheral() && (chargeEnd >= 0 || chargeTypes.options.size() > 1);
+}
 
 double PowerSupply::wearPercent() const {
   if (!std::isfinite(energyFull) || !std::isfinite(energyDesign) || energyDesign <= 0) return kNaN;
@@ -112,6 +125,59 @@ Choices parseChoices(const std::string& s) {
   return c;
 }
 
+std::string formatChargePlan(const ChargePlan& plan) {
+  const auto limit = [](int percent) { return percent < 0 ? std::string("-") : std::to_string(percent); };
+  return (plan.type.empty() ? "-" : plan.type) + " " + limit(plan.start) + " " + limit(plan.end);
+}
+
+std::optional<ChargePlan> parseChargePlan(const std::string& s) {
+  const auto w = words(s);
+  if (w.size() != 3) return std::nullopt;
+  ChargePlan plan;
+  if (w[0] != "-") {
+    if (w[0].size() > 20 ||
+        !std::all_of(w[0].begin(), w[0].end(), [](unsigned char c) { return std::isalnum(c) || c == '_'; }))
+      return std::nullopt;
+    plan.type = w[0];
+  }
+  const auto limit = [](const std::string& word, int* out) {
+    if (word == "-") return true;
+    if (word.empty() || word.size() > 3 ||
+        !std::all_of(word.begin(), word.end(), [](char c) { return c >= '0' && c <= '9'; }))
+      return false;
+    *out = std::stoi(word);
+    return *out <= 100;
+  };
+  if (!limit(w[1], &plan.start) || !limit(w[2], &plan.end)) return std::nullopt;
+  if (plan.end == 0 || (plan.start >= 0 && plan.end >= 0 && plan.start >= plan.end)) return std::nullopt;
+  return plan;
+}
+
+bool validSupplyName(const std::string& name) {
+  if (name.empty() || name.size() > 64 || !std::isalnum(static_cast<unsigned char>(name[0]))) return false;
+  return std::all_of(name.begin(), name.end(),
+                     [](unsigned char c) { return std::isalnum(c) || c == '-' || c == '_' || c == '.' || c == ':'; });
+}
+
+bool setChargeLimits(const ChargeLimitFiles& files, int start, int end, std::string* error) {
+  const int oldStart = files.read(false), oldEnd = files.read(true);
+  // Twice: what the first round could not, the second does, now that the
+  // other limit is out of the way. The end goes last, and so is the one that
+  // counts where the two depend on each other.
+  const auto put = [&files](int from, int to, std::string* e) {
+    bool ok = false;
+    for (int round = 0; round < 2; round++) {
+      ok = from < 0 || files.write(false, from, e);
+      ok = (to < 0 || files.write(true, to, e)) && ok;
+      if (ok && (from < 0 || files.read(false) == from) && (to < 0 || files.read(true) == to)) break;
+    }
+    return ok;
+  };
+  if (put(start, end, error)) return true;
+  put(start < 0 ? -1 : oldStart, end < 0 ? -1 : oldEnd, nullptr);
+  return false;
+}
+
 PowerSupply readPowerSupply(const SysFs& fs, const std::string& name) {
   const std::string dir = kSupplies + name + "/";
   PowerSupply p;
@@ -163,6 +229,7 @@ PowerSupply readPowerSupply(const SysFs& fs, const std::string& name) {
   if (p.chargeStart < 0) p.chargeStart = integer(fs, dir + "charge_start_threshold");
   p.chargeEnd = integer(fs, dir + "charge_control_end_threshold");
   if (p.chargeEnd < 0) p.chargeEnd = integer(fs, dir + "charge_stop_threshold");
+  p.chargeTypes = parseChoices(text(fs, dir + "charge_types"));
   p.chargeBehaviour = parseChoices(text(fs, dir + "charge_behaviour")).selected;
   p.health = text(fs, dir + "health");
   if (auto v = fs.readInt(dir + "temp")) p.temperature = static_cast<double>(*v) / 10.0;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -14,6 +15,13 @@
 // mode, PCIe, USB and audio power saving. Everything here is readable
 // without root.
 namespace lhw {
+
+// "s2idle [deep]" -> selected "deep", options {"s2idle", "deep"}.
+struct Choices {
+  std::string selected;
+  std::vector<std::string> options;
+};
+Choices parseChoices(const std::string& text);
 
 struct PowerSupply {
   std::string name;   // "BAT0", "AC", "ucsi-source-psy-USBC000:001", "hidpp_battery_0"
@@ -33,17 +41,25 @@ struct PowerSupply {
   int cycles = -1;                               // charge cycles, -1 unknown
   double timeToEmpty = kNaN, timeToFull = kNaN;  // seconds, as the kernel reports them
   int chargeStart = -1, chargeEnd = -1;          // charge limits, %
-  std::string chargeBehaviour;                   // "auto", "inhibit-charge", "force-discharge"
-  std::string health;                            // "Good", "Overheat", "Dead", ...
-  double temperature = kNaN;                     // °C
-  std::string usbType;                           // USB adapters: "C", "PD", "PD_PPS", ...
-  double maxPowerW = kNaN;                       // adapters: voltage_max × current_max
+  // How it is charged, where that can be chosen: "Standard", "Long_Life", ...
+  // Where one of them is "Custom" (Dell), the limits count with that alone.
+  Choices chargeTypes;
+  std::string chargeBehaviour;  // "auto", "inhibit-charge", "force-discharge"
+  std::string health;           // "Good", "Overheat", "Dead", ...
+  double temperature = kNaN;    // °C
+  std::string usbType;          // USB adapters: "C", "PD", "PD_PPS", ...
+  double maxPowerW = kNaN;      // adapters: voltage_max × current_max
 
   bool isBattery() const { return type == "Battery"; }
   bool isUps() const { return type == "UPS"; }
   bool isAdapter() const { return type == "Mains" || type == "USB" || type == "Wireless"; }
   // A mouse, keyboard, headset or game pad battery rather than the computer's.
   bool isPeripheral() const { return scope == "Device"; }
+  bool offersChargeType(const std::string& type) const;
+  // The battery is kept below full: its limits are in use, and say so.
+  bool chargeLimited() const;
+  // There is something to choose about its charge: see ChargePlan.
+  bool chargeSettable() const;
   // The battery's own wear: how much of its design capacity it has lost, %.
   double wearPercent() const;
   bool charging() const { return status == "Charging"; }
@@ -64,12 +80,30 @@ std::vector<PowerSupply> readPowerSupplies(const SysFs& fs);
 // their sum; nullopt when there is none.
 std::optional<PowerSupply> computerBattery(const std::vector<PowerSupply>& supplies);
 
-// "s2idle [deep]" -> selected "deep", options {"s2idle", "deep"}.
-struct Choices {
-  std::string selected;
-  std::vector<std::string> options;
+// How a battery is to be charged. What is left out stays as it is.
+struct ChargePlan {
+  std::string type;          // one of its chargeTypes; "" left out
+  int start = -1, end = -1;  // %, -1 left out
+  bool operator==(const ChargePlan& o) const { return type == o.type && start == o.start && end == o.end; }
 };
-Choices parseChoices(const std::string& text);
+// "Custom 75 80", "- - 80": "-" for what is left out. Parsing takes nothing
+// but the name of a type, a start below its end, and percentages.
+std::string formatChargePlan(const ChargePlan& plan);
+std::optional<ChargePlan> parseChargePlan(const std::string& text);
+
+// "BAT0", "macsmc-battery": what the kernel may call a battery; never a path.
+bool validSupplyName(const std::string& name);
+
+// The limits of a battery, as its driver takes them.
+struct ChargeLimitFiles {
+  std::function<int(bool end)> read;  // %, -1 none
+  std::function<bool(bool end, int percent, std::string* error)> write;
+};
+// Sets the limits asked for. Every driver has rules of its own: each limit is
+// checked against the other as it is at that moment (ThinkPad), moved away
+// from it (Dell), or both are one (MSI); some round, or take two values only.
+// False, with all as it was, where one is refused.
+bool setChargeLimits(const ChargeLimitFiles& files, int start, int end, std::string* error);
 
 struct PowerSettings {
   Choices platformProfile;               // "low-power", "balanced", "performance": the firmware's power mode
