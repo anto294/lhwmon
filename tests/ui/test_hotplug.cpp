@@ -23,6 +23,7 @@
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "SensorsPage.h"
+#include "SummaryPage.h"
 #include "SystemProfile.h"
 #include "UiTestSupport.h"
 #include "Widgets.h"
@@ -33,11 +34,18 @@ namespace {
 
 double now() { return static_cast<double>(lhw::bootClockMs()) / 1000.0; }
 
-// What the kernel shows of a few devices, to plug into a machine.
+// What the kernel shows of a few devices, to plug into a machine. The
+// sampler may look at any moment: a device is made aside and linked last, and
+// goes with its link, so that it is there whole or not at all.
 struct Ports {
   const test::FakeRoot& root;
 
   void remove(const std::string& path) const { std::filesystem::remove(root.root() + path); }
+  // In place of what the link pointed to, if it was there.
+  void relink(const std::string& path, const std::string& target) const {
+    root.link("/new-link", target);
+    std::filesystem::rename(root.root() + "/new-link", root.root() + path);
+  }
 
   // A fan controller on USB, with a temperature of its own.
   void plugController(const char* number = "hwmon7") const {
@@ -67,36 +75,41 @@ struct Ports {
     root.link("/sys/block/sdb", disk);
   }
   void udevKnowsStick() const {
-    root.put("/run/udev/data/b8:16", "E:ID_SERIAL_SHORT=4C530001");
     root.put("/run/udev/data/b8:17", "E:ID_FS_TYPE=vfat\nE:ID_FS_LABEL=HOLIDAYS");
+    root.put("/run/udev/data/b8:16", "E:ID_SERIAL_SHORT=4C530001");  // the one lhwmon waits for
   }
   void mountStick() const {
     root.mkdir("/run/media/me/HOLIDAYS");
     root.put("/proc/self/mounts", "/dev/sdb1 /run/media/me/HOLIDAYS vfat rw 0 0");
   }
+  void unmountStick() const { root.put("/proc/self/mounts", "tmpfs /tmp tmpfs rw 0 0"); }
+  // Pulled out as it is: the desktop unmounts it when it is gone.
   void unplugStick() const {
-    root.put("/proc/self/mounts", "tmpfs /tmp tmpfs rw 0 0");
     remove("/sys/block/sdb");
+    unmountStick();
     remove("/run/udev/data/b8:16");
     remove("/run/udev/data/b8:17");
   }
 
-  void plugAdapter(const char* ifindex = "7") const {
-    const std::string net = "/sys/class/net/enx001122334455";
+  void plugAdapter(const std::string& ifindex = "7") const {
+    const std::string net = "/sys/devices/usb1/1-4/" + ifindex + "/net/enx001122334455";
     root.put(net + "/ifindex", ifindex);
     root.put(net + "/operstate", "up");
     root.put(net + "/statistics/rx_bytes", "1000");
     root.put(net + "/statistics/tx_bytes", "2000");
     root.mkdir(net + "/device");
+    relink("/sys/class/net/enx001122334455", net);
   }
-  void unplugAdapter() const { std::filesystem::remove_all(root.root() + "/sys/class/net/enx001122334455"); }
+  void unplugAdapter() const { remove("/sys/class/net/enx001122334455"); }
 
   void plugPci() const {
-    root.put("/sys/bus/pci/devices/0000:05:00.0/vendor", "0x8086");
-    root.put("/sys/bus/pci/devices/0000:05:00.0/device", "0x15f3");
-    root.put("/sys/bus/pci/devices/0000:05:00.0/class", "0x020000");
+    const std::string device = "/sys/devices/pci0000:00/0000:05:00.0";
+    root.put(device + "/vendor", "0x8086");
+    root.put(device + "/device", "0x15f3");
+    root.put(device + "/class", "0x020000");
+    relink("/sys/bus/pci/devices/0000:05:00.0", device);
   }
-  void unplugPci() const { std::filesystem::remove_all(root.root() + "/sys/bus/pci/devices/0000:05:00.0"); }
+  void unplugPci() const { remove("/sys/bus/pci/devices/0000:05:00.0"); }
 
   void plugMonitor() const {
     std::string edid("\x00\xff\xff\xff\xff\xff\xff\x00\x1e\x6d\x01\x02", 12);
@@ -253,7 +266,6 @@ TEST(hotplug_drives_and_adapters) {
   const Snapshot stick = t.until([](const Snapshot& s) { return s.changes != nullptr; });
   CHECK(stick.changes->storage.has_value());
   CHECK_EQ(stick.changes->storage->drives.size(), size_t(2));
-  CHECK_EQ(stick.changes->storage->disks.size(), size_t(2));
   CHECK_EQ(stick.changes->storage->drives[1].serial, std::string("4C530001"));
   CHECK_EQ(stick.changes->storage->drives[1].volumes[0].fsLabel, std::string("HOLIDAYS"));
   CHECK_EQ(stick.drives.size(), size_t(2));
@@ -274,6 +286,19 @@ TEST(hotplug_drives_and_adapters) {
   CHECK_EQ(out.changes->storage->drives.size(), size_t(1));
   CHECK_EQ(out.drives.size(), size_t(1));
   CHECK(out.filesystems.empty());
+
+  // Unmounted first, as it should be: the volume goes, then the drive.
+  t.ports.plugStick();
+  t.ports.udevKnowsStick();
+  t.ports.mountStick();
+  t.until([](const Snapshot& s) { return s.filesystems.size() == 1; });
+  t.ports.unmountStick();
+  const Snapshot unmounted = t.until([](const Snapshot& s) { return s.changes != nullptr; });
+  CHECK_EQ(unmounted.changes->storage->drives.size(), size_t(2));
+  CHECK(unmounted.changes->storage->filesystems.empty());
+  CHECK_EQ(unmounted.drives.size(), size_t(2));
+  t.ports.unplugStick();
+  CHECK_EQ(t.until([](const Snapshot& s) { return s.changes != nullptr; }).drives.size(), size_t(1));
 
   t.ports.plugAdapter();
   const Snapshot net = t.until([](const Snapshot& s) { return s.changes != nullptr; });
@@ -318,6 +343,7 @@ TEST(hotplug_in_the_window) {
   CHECK(test::waitFor([&] { return shows(w, QStringLiteral("Samsung SSD 860")) && !chipsShown(w).isEmpty(); }));
   const QStringList atStart = chipsShown(w);
   auto* catalog = w.findChild<ChannelCatalog*>();
+  const auto* summary = w.findChild<SummaryPage*>();
   const auto offered = [catalog](const char* id) {
     const int i = catalog->indexOf(QLatin1String(id));
     return i >= 0 && catalog->channels()[static_cast<size_t>(i)].offered();
@@ -343,13 +369,13 @@ TEST(hotplug_in_the_window) {
   const auto allThere = [&] {
     return chipsShown(w).size() == atStart.size() + 1 && offered("corsaircpro@1-2/fan1") &&
            offered("net:enx001122334455:rx") && shows(w, QStringLiteral("HOLIDAYS")) &&
-           shows(w, QStringLiteral("SanDisk Ultra")) && shows(w, QStringLiteral("enx001122334455")) &&
-           shows(w, QStringLiteral("DP-1"));
+           shows(w, QStringLiteral("SanDisk Ultra")) && shows(*summary, QStringLiteral("Ultra")) &&
+           shows(w, QStringLiteral("enx001122334455")) && shows(w, QStringLiteral("DP-1"));
   };
   const auto noneThere = [&] {
     return chipsShown(w) == atStart && !offered("corsaircpro@1-2/fan1") && !offered("net:enx001122334455:rx") &&
-           !shows(w, QStringLiteral("HOLIDAYS")) && !shows(w, QStringLiteral("enx001122334455")) &&
-           !shows(w, QStringLiteral("DP-1"));
+           !shows(w, QStringLiteral("HOLIDAYS")) && !shows(*summary, QStringLiteral("Ultra")) &&
+           !shows(w, QStringLiteral("enx001122334455")) && !shows(w, QStringLiteral("DP-1"));
   };
   for (const QString& page : MainWindow::pageIds()) CHECK(w.showPage(page));
   plugAll();

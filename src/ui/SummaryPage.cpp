@@ -121,9 +121,9 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
   out << gfx;
 
   InfoSection st{tr("Storage"), QStringLiteral("disk"), {}};
-  for (const auto& d : p.disks) {
+  for (const auto& d : p.drives) {
     QString v = d.model.empty() ? tr("Unknown model") : q(d.model);
-    v += QStringLiteral(" · %1").arg(fmt::bytesDecimal(d.sizeBytes));
+    v += QStringLiteral(" · %1").arg(fmt::bytesDecimal(d.size));
     if (!d.transport.empty()) v += QStringLiteral(" · %1").arg(q(d.transport));
     if (d.rotational) v += QStringLiteral(" · %1").arg(tr("HDD"));
     addRow(st, q(d.name), v);

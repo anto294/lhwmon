@@ -5,6 +5,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Summary: of two drives unplugged together, one could stay in the list until
+  something else was plugged in or out.
+
 ## [v0.9.0] - 2026-12-26
 
 ### Added

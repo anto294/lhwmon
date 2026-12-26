@@ -23,7 +23,6 @@
 
 // The parts of the profile that follow what is plugged in.
 struct StorageLists {
-  std::vector<lhw::DiskInfo> disks;
   std::vector<lhw::Drive> drives;           // with partitions and file systems
   std::vector<lhw::MountedFs> filesystems;  // mounted, indexes into drives
 };
@@ -67,7 +66,6 @@ struct SystemProfile {
   std::vector<lhw::GpuDetails> gpuDetails;  // same order as gpus
   lhw::Nvml::Status nvmlStatus = lhw::Nvml::Status::NotTried;
   std::vector<lhw::Monitor> monitors;
-  std::vector<lhw::DiskInfo> disks;
   std::vector<lhw::Drive> drives;           // with partitions and file systems
   std::vector<lhw::MountedFs> filesystems;  // mounted, indexes into drives
   std::vector<lhw::NetInterface> nics;      // physical

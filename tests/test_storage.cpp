@@ -293,7 +293,6 @@ TEST(storage_nvme_with_several_paths) {
   CHECK_EQ(drives[0].model, std::string("SAMSUNG MZVL21T0HCLR"));
   CHECK_EQ(drives[0].pci.slot, std::string("0000:03:00.0"));
   CHECK_NEAR(readDriveTemperature(fs, drives[0]), 41.85, 1e-9);
-  CHECK_EQ(readDisks(fs).size(), size_t(1));
 }
 
 // The lists are read again when something is plugged in: the same must read as

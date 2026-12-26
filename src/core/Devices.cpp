@@ -137,23 +137,4 @@ std::string diskTransport(const SysFs& fs, const std::string& name) {
   return {};
 }
 
-std::vector<DiskInfo> readDisks(const SysFs& fs) {
-  std::vector<DiskInfo> out;
-  for (const std::string& name : fs.list("/sys/block")) {
-    if (isVirtualBlockDevice(name) || isHiddenBlockDevice(fs, name)) continue;
-    const std::string b = "/sys/block/" + name;
-    DiskInfo d;
-    d.name = name;
-    d.sizeBytes = static_cast<uint64_t>(fs.readInt(b + "/size").value_or(0)) * 512;  // always 512-byte units
-    if (d.sizeBytes == 0 && !startsWith(name, "sr")) continue;                       // empty card reader slot
-    d.model = trim(fs.readText(b + "/device/model").value_or(""));
-    if (d.model.empty()) d.model = trim(fs.readText(b + "/device/name").value_or(""));  // MMC
-    d.removable = fs.readInt(b + "/removable").value_or(0) == 1;
-    d.rotational = fs.readInt(b + "/queue/rotational").value_or(0) == 1;
-    d.transport = diskTransport(fs, name);
-    out.push_back(std::move(d));
-  }
-  return out;
-}
-
 }  // namespace lhw
