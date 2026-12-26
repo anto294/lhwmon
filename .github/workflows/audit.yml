@@ -85,7 +85,8 @@ jobs:
           newer=$(ci/appimage-tools.sh newer)
           {
             echo '### Tools of the AppImage'
-            if [ -n "$newer" ]; then printf 'Newer versions:\n```\n%s\n```\n' "$newer"; else echo 'The newest.'; fi
+            if [ -z "$newer" ]; then echo 'The newest.'; fi
+            while read -r tool; do if [ -n "$tool" ]; then echo "- newer: $tool"; fi; done <<< "$newer"
           } >> "$GITHUB_STEP_SUMMARY"
 
   tidy:
