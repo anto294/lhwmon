@@ -49,16 +49,6 @@ std::vector<GpuInfo> readGpus(const SysFs& fs, const IdDatabase& pciIds);
 // Short vendor tag used in the UI: "AMD", "NVIDIA", "Intel", ... from a PCI vendor id.
 std::string shortVendor(uint16_t pciVendor);
 
-struct DiskInfo {
-  std::string name;   // "nvme0n1", "sda"
-  std::string model;  // "CT500P2SSD8"
-  uint64_t sizeBytes = 0;
-  bool removable = false;
-  bool rotational = false;
-  std::string transport;  // "NVMe", "SATA", "USB", "MMC", "Virtual", ""
-};
-// Whole disks only (no partitions); loop/ram/zram/device-mapper skipped.
-std::vector<DiskInfo> readDisks(const SysFs& fs);
 // True for /sys/block entries that are not drives: loop, ram, zram,
 // device-mapper, md RAID and network block devices.
 bool isVirtualBlockDevice(const std::string& name);

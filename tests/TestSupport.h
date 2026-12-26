@@ -4,6 +4,7 @@
 // build anywhere lhwcore does) plus FakeRoot, a synthetic /sys + /proc tree
 // that SysFs can be pointed at.
 
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <filesystem>
@@ -93,11 +94,15 @@ class FakeRoot {
 
   std::string root() const { return path_.string(); }
 
-  // Writes `text` (plus a newline, like sysfs) at absolute path `p` inside the root.
+  // Writes `text` (plus a newline, like sysfs) at absolute path `p` inside the root. In one step: a thread
+  // of the code under test may be reading there, and the kernel's files are never found half written.
   void put(const std::string& p, const std::string& text, bool newline = true) const {
+    static std::atomic<int> counter{0};
     const std::filesystem::path full = path_.string() + p;
+    const std::filesystem::path fresh = path_.string() + "/.put-" + std::to_string(counter++);
     std::filesystem::create_directories(full.parent_path());
-    std::ofstream(full, std::ios::binary) << text << (newline ? "\n" : "");
+    std::ofstream(fresh, std::ios::binary) << text << (newline ? "\n" : "");
+    std::filesystem::rename(fresh, full);
   }
   void mkdir(const std::string& p) const { std::filesystem::create_directories(path_.string() + p); }
   // Symlink at `p` pointing to `target` (relative, as sysfs does, or absolute inside the root).

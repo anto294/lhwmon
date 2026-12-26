@@ -26,7 +26,6 @@ bool samePciFunction(const lhw::PciAddress& a, const lhw::PciAddress& b) {
 
 StorageLists readStorage(const lhw::SysFs& fs, const PciNames& names, const std::vector<lhw::Drive>& known) {
   StorageLists out;
-  out.disks = lhw::readDisks(fs);
   out.drives = lhw::readDrives(fs);
   for (auto& d : out.drives) {
     if (d.pci.vendor == 0) continue;
@@ -73,7 +72,6 @@ NetworkLists readNetworks(const lhw::SysFs& fs, const PciNames& names, const std
 void SystemProfile::apply(const DeviceChanges& changes) {
   if (changes.superIo) superIo = *changes.superIo;
   if (changes.storage) {
-    disks = changes.storage->disks;
     drives = changes.storage->drives;
     filesystems = changes.storage->filesystems;
   }

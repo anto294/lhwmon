@@ -1,6 +1,7 @@
 #include "Devices.h"
 #include "Network.h"
 #include "PciIds.h"
+#include "Storage.h"
 #include "TestSupport.h"
 
 using namespace lhw;
@@ -83,11 +84,11 @@ TEST(disks_filtered_and_classified) {
   disk("sdb", "/sys/devices/pci0000:00/usb2/2-1/host1/block/sdb", "0");  // empty card reader
   disk("loop0", "/sys/devices/virtual/block/loop0", "100");
   disk("zram0", "/sys/devices/virtual/block/zram0", "100");
-  auto disks = readDisks(SysFs(r.root()));
+  const auto disks = readDrives(SysFs(r.root()));
   CHECK_EQ(disks.size(), size_t(2));
   CHECK_EQ(disks[0].name, std::string("nvme0n1"));
   CHECK_EQ(disks[0].model, std::string("CT500P2SSD8"));
-  CHECK_EQ(disks[0].sizeBytes, uint64_t(976773168ULL) * 512);
+  CHECK_EQ(disks[0].size, uint64_t(976773168ULL) * 512);
   CHECK_EQ(disks[0].transport, std::string("NVMe"));
   CHECK_EQ(disks[1].transport, std::string("SATA"));
   CHECK(disks[1].rotational);
