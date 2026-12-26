@@ -32,6 +32,8 @@ struct Sensor {
   double factor = 1.0, shift = 0.0;
   bool ignoredByProfile = false;  // not wired on this board: shown like an unused channel
   bool hasEnable = false;         // Pwm: an automatic / manual switch of its own (pwmN_enable)
+  bool readOnly = false;          // Pwm: the driver shows it and takes no other value
+  bool cardCurve = false;         // Pwm: a graphics card that takes a fan curve (CardCurve of FanControl.h)
   bool hasFault = false;          // Temperature, Humidity: the chip tells when the probe is broken (tempN_fault)
 };
 

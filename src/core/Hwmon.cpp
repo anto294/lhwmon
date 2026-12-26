@@ -6,6 +6,7 @@
 #include <map>
 
 #include "BoardProfiles.h"
+#include "FanControl.h"
 #include "SystemInfo.h"
 
 namespace lhw {
@@ -341,6 +342,8 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
       }
       if (kind == SensorKind::Pwm) {
         s.hasEnable = std::find(files.begin(), files.end(), attr + "_enable") != files.end();
+        s.readOnly = !fs.writable(s.inputPath);
+        s.cardCurve = number == 1 && fs.exists(dir + fan::kCardCurveFile);
       } else {
         if (kind == SensorKind::Temperature || kind == SensorKind::Humidity)
           s.hasFault = std::find(files.begin(), files.end(), attr + "_fault") != files.end();

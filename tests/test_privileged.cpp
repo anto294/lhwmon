@@ -399,9 +399,9 @@ TEST(privileged_charge_of_a_battery) {
   r.put(supplies + "mouse/charge_control_end_threshold", "100");
   for (const char* bad :
        {"charge", "charge BAT0", "charge BAT0 - 75", "charge BAT0 - 75 80 1", "charge BAT0 - 80 75",
-        "charge BAT0 - 75 101", "charge BAT0 - 75 0", "charge BAT0 - 95 -", "charge BAT0 - - 70", "charge BAT0 - -5 80", "charge BAT0 Custom - -",
-        "charge BAT9 - - 80", "charge AC - - 80", "charge mouse - - 80", "charge CMB0 - - 80", "charge CMB0 Fast - -",
-        "charge ../power_supply/BAT0 - - 80", "charge BAT0/ - - 80", "charge . - - 80"})
+        "charge BAT0 - 75 101", "charge BAT0 - 75 0", "charge BAT0 - 95 -", "charge BAT0 - - 70", "charge BAT0 - -5 80",
+        "charge BAT0 Custom - -", "charge BAT9 - - 80", "charge AC - - 80", "charge mouse - - 80", "charge CMB0 - - 80",
+        "charge CMB0 Fast - -", "charge ../power_supply/BAT0 - - 80", "charge BAT0/ - - 80", "charge . - - 80"})
     CHECK(ex.handle(bad).rfind("err ", 0) == 0);
   CHECK_EQ(text(bat + "charge_control_end_threshold"), std::string("90"));
   CHECK_EQ(text(supplies + "AC/charge_control_end_threshold"), std::string("100"));
@@ -418,6 +418,68 @@ TEST(privileged_charge_of_a_battery) {
   CHECK(ex.handle("charge BAT3 - 75 80").rfind("err ", 0) == 0);
   CHECK_EQ(text(supplies + "BAT3/charge_control_start_threshold"), std::string("40"));
   CHECK_EQ(text(supplies + "BAT3/charge_control_end_threshold"), std::string("60"));
+}
+
+TEST(privileged_fan_curve_of_a_card) {
+  test::FakeRoot r;
+  const SysFs fs(r.root());
+  const std::string hw = "/sys/class/hwmon/hwmon5/", curve = hw + "device/gpu_od/fan_ctrl/fan_curve";
+  const auto text = [&] { return trim(fs.readText(curve).value_or("")); };
+  const std::string range = "OD_RANGE:\nFAN_CURVE(hotspot temp): 25C 100C\nFAN_CURVE(fan speed): 15% 100%";
+  r.put(hw + "pwm1", "60");
+  r.put(curve, "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n2: 0C 0%\n3: 0C 0%\n4: 0C 0%\n" + range);
+  {
+    Executor ex{SysFs(r.root())};
+    for (const char* bad :
+         {"fan-curve", "fan-curve hwmon5", "fan-curve hwmon5 50", "fan-curve hwmon5 50:", "fan-curve hwmon5 :50",
+          "fan-curve hwmon5 50:101", "fan-curve hwmon5 151:50", "fan-curve hwmon5 -5:50", "fan-curve ../hwmon5 50:50",
+          "fan-curve hwmon6 50:50",
+          "fan-curve hwmon5 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 10:1 11:1 12:1 13:1 14:1 15:1 16:1 17:1"})
+      CHECK(ex.handle(bad).rfind("err ", 0) == 0);
+    CHECK(!ex.controlling());
+    CHECK_EQ(ex.handle("fan-curve hwmon5 40:20 80:70"), std::string("ok"));
+    CHECK_EQ(text(), std::string("c"));  // the last of its lines
+    CHECK(ex.controlling());
+    // Again: what it takes is known by now.
+    CHECK_EQ(ex.handle("fan-curve hwmon5 40:30"), std::string("ok"));
+    CHECK_EQ(ex.handle("restore hwmon5 1"), std::string("ok"));
+    CHECK_EQ(text(), std::string("r"));
+    CHECK(!ex.controlling());
+    // Taken again, then lhwmon goes away.
+    r.put(curve, "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n" + range);
+    CHECK_EQ(ex.handle("fan-curve hwmon5 40:20"), std::string("ok"));
+  }
+  CHECK_EQ(text(), std::string("r"));
+  // As after a crash.
+  r.put(curve, "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n" + range);
+  Executor ex{SysFs(r.root())};
+  CHECK_EQ(ex.handle("fan-curve hwmon5 40:20"), std::string("ok"));
+  ex.rescue();
+  CHECK_EQ(text(), std::string("r"));
+  CHECK_EQ(ex.handle("restore-all"), std::string("ok"));
+  // One that was there before lhwmon: back it goes, points and all.
+  r.put(curve, "OD_FAN_CURVE:\n0: 40C 30%\n1: 90C 80%\n" + range);
+  CHECK_EQ(ex.handle("fan-curve hwmon5 40:20"), std::string("ok"));
+  r.put(curve, "");
+  ex.rescue();
+  CHECK_EQ(text(), std::string("c"));
+  r.put(curve, "");
+  CHECK_EQ(ex.restoreAll(), 1);
+  CHECK_EQ(text(), std::string("c"));
+  // Not a curve: nothing is touched.
+  r.put(curve, "what is this");
+  CHECK(ex.handle("fan-curve hwmon5 40:20").rfind("err ", 0) == 0);
+  CHECK_EQ(text(), std::string("what is this"));
+  // The card is gone, or another has its number.
+  r.put(curve, "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n" + range);
+  CHECK_EQ(ex.handle("fan-curve hwmon5 40:20"), std::string("ok"));
+  std::filesystem::remove_all(r.root() + hw);
+  CHECK_EQ(ex.restoreAll(), 1);
+  if (root()) return;
+  // Refused: the card has its own back, and nothing is left to give.
+  r.put(curve, "OD_FAN_CURVE:\n0: 0C 0%\n1: 0C 0%\n" + range);
+  CHECK_EQ(::chmod((r.root() + curve).c_str(), 0444), 0);
+  CHECK(ex.handle("fan-curve hwmon5 40:20").rfind("err ", 0) == 0);
 }
 
 TEST(privileged_client_stop_ends_a_waiting_start) {

@@ -73,6 +73,28 @@ std::vector<CurvePoint> presetCurve(Preset preset);
 // duty, 0 if unknown) raises the floor so the fan does not stall.
 ChannelConfig presetConfig(Preset preset, double stopDuty = 0);
 
+// The fan curve of a graphics card that drives its fan by itself: Radeon RX
+// 7000 and 9000, the latter with no other way to set the fan. A few points,
+// of the temperature of the chip's hottest spot; all of them zero while nobody
+// has set any.
+struct CardCurve {
+  std::vector<CurvePoint> points;
+  double tempMin = 0, tempMax = 0, dutyMin = 0, dutyMax = 0;  // what a point may be
+  bool set() const;
+};
+// Its file, from the card's hwmon folder.
+constexpr const char* kCardCurveFile = "/device/gpu_od/fan_ctrl/fan_curve";
+std::optional<CardCurve> parseCardCurve(const std::string& text);
+// `wanted` with as many points as the card has, within what it takes: never
+// falling as it gets hotter, and at the top at full speed whatever was asked.
+// Empty: the card's ranges have no room for that.
+std::vector<CurvePoint> fitCardCurve(const CardCurve& card, std::vector<CurvePoint> wanted);
+// What to write to the file, one line at a time; without points, to have the
+// card's own curve back.
+std::vector<std::string> cardCurveLines(const std::vector<CurvePoint>& points);
+// The points that `config` asks for: a fixed duty is one up to kEmergencyTemp.
+std::vector<CurvePoint> cardPoints(const ChannelConfig& config);
+
 // What a calibration found.
 struct CalibrationResult {
   bool ok = false;

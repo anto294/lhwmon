@@ -17,13 +17,15 @@
 //  - SATA drives are present but drivetemp is not loaded;
 //  - the CPU energy counters (RAPL) are root-only;
 //  - an NVIDIA card has no NVML, the driver was updated and needs a
-//    reboot, or it runs on nouveau.
+//    reboot, or it runs on nouveau;
+//  - the fan of a recent Radeon can only be set along a curve, which its
+//    driver takes with the overdrive option alone.
 //
 // The UI turns the codes into sentences; commands are shell lines the user
 // can copy, never run by lhwmon.
 namespace lhw {
 
-enum class DiagArea { CpuTemperature, Motherboard, Drives, CpuPower, Nvidia };
+enum class DiagArea { CpuTemperature, Motherboard, Drives, CpuPower, Nvidia, AmdFan };
 enum class DiagState {
   NotApplicable,  // nothing of this kind in the machine
   Ok,
@@ -39,12 +41,14 @@ struct Diagnosis {
   //  superio-no-driver, superio-not-found, superio-unknown,
   //  drivetemp-not-loaded, drivetemp-no-sensor, drivetemp-unavailable,
   //  rapl-root-only, rapl-helper, rapl-graphics,
-  //  nvidia-no-library, nvidia-reboot, nvidia-no-driver, nvidia-permission, nvidia-failed, nvidia-nouveau
+  //  nvidia-no-library, nvidia-reboot, nvidia-no-driver, nvidia-permission, nvidia-failed, nvidia-nouveau,
+  //  amd-overdrive-off, amd-no-curve
   std::string code = "ok";
   std::string module;                 // the driver it is about: "k10temp", "nct6775", "it87", ...
   std::vector<std::string> subjects;  // what it applies to: drives ("sda Samsung SSD 870"), drivers in use
   std::vector<std::string> commands;  // shell lines that fix it, to copy
   bool acpiLax = false;               // acpi_enforce_resources=lax is already on the command line
+  std::string option;                 // what to add to the kernel command line
 };
 
 struct DiagnosticsInput {

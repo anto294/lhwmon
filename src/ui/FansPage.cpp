@@ -488,6 +488,8 @@ QWidget* FansPage::buildTuning() {
   fr->addWidget(fixed_, 1);
   fr->addWidget(fixedLabel_);
   fixedCard->body()->addLayout(fr);
+  cardFixed_ = muted();
+  fixedCard->body()->addWidget(cardFixed_);
   auto* fixedPage = new QWidget;
   auto* fpl = new QVBoxLayout(fixedPage);
   fpl->setContentsMargins(0, 0, 0, 0);
@@ -500,10 +502,17 @@ QWidget* FansPage::buildTuning() {
   curveCard->setNote(tr("double-click adds a point · right-click removes"));
   source_ = new QComboBox;
   source_->addItem(tr("CPU package (automatic)"), QString());
-  auto* sr = new QHBoxLayout;
+  follows_ = new QWidget;
+  auto* sr = new QHBoxLayout(follows_);
+  sr->setContentsMargins(0, 0, 0, 0);
   sr->addWidget(muted(tr("Follows")));
   sr->addWidget(source_, 1);
-  curveCard->body()->addLayout(sr);
+  curveCard->body()->addWidget(follows_);
+  cardCurve_ =
+      muted(tr("This graphics card drives its fan by itself, along this curve and by its hottest spot, also "
+               "when lhwmon is busy. It has a few points only, and always ends at full speed; while the card "
+               "is cool it may stop the fan, as it does on its own."));
+  curveCard->body()->addWidget(cardCurve_);
   curve_ = new CurveEditor;
   curveCard->body()->addWidget(curve_, 1);
   auto* presetRow = new FlowLayout;
@@ -525,6 +534,7 @@ QWidget* FansPage::buildTuning() {
   curvePage->addWidget(curveCard, 3);
 
   auto* adv = new SectionCard(QStringLiteral("layers"), tr("Behaviour"));
+  behaviour_ = adv;
   auto* form = new QFormLayout;
   form->setLabelAlignment(Qt::AlignLeft);
   form->setHorizontalSpacing(14);
@@ -558,6 +568,7 @@ QWidget* FansPage::buildTuning() {
   for (QWidget* w : modePages_) v->addWidget(w);
   // Calibration.
   auto* cal = new SectionCard(QStringLiteral("gauge"), tr("Calibration"));
+  calibration_ = cal;
   cal->setNote(tr("about 1½ minutes"));
   calibrationNote_ = muted(QString());
   cal->body()->addWidget(calibrationNote_);
@@ -613,6 +624,10 @@ void FansPage::updateTemperatureUnit() {
          "which speed reading belongs to this output, the lowest duty it still turns at and the duty it "
          "needs to start. Stops by itself if the processor, or what this fan cools, reaches %1.")
           .arg(fmt::temperature(lhw::fan::kCalibrationAbortTemp, 0)));
+  cardFixed_->setText(
+      tr("This graphics card drives its fan by itself. It keeps this duty up to %1 at its hottest spot, then goes up "
+         "to full speed; while it is cool it may stop the fan, as it does on its own.")
+          .arg(fmt::temperature(lhw::fan::kEmergencyTemp, 0)));
   const bool wasLoading = loading_;
   loading_ = true;
   hysteresis_->setSuffix(QStringLiteral(" ") + fmt::temperatureSymbol());
@@ -660,6 +675,19 @@ void FansPage::loadEditor() {
     calibrationText_->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().muted.name()));
   }
   loading_ = false;
+}
+
+void FansPage::showDrive(const FanChannel& ch) {
+  using Drive = FanChannel::Drive;
+  const bool duty = ch.drive == Drive::Duty, card = ch.drive == Drive::CardCurve;
+  behaviour_->setVisible(duty);
+  calibration_->setVisible(duty);
+  follows_->setVisible(duty);
+  cardFixed_->setVisible(card);
+  cardCurve_->setVisible(card);
+  curve_->setMinDuty(duty ? ch.config.minDuty : 0);
+  for (const Mode m : {Mode::Fixed, Mode::Curve})
+    mode_->button(static_cast<int>(m))->setEnabled(ch.drive != Drive::Nothing || ch.config.mode == m);
 }
 
 void FansPage::showMode(int mode) {
@@ -721,8 +749,11 @@ void FansPage::refresh() {
   if (sel >= 0 && sel < chans.size()) {
     const FanChannel& ch = chans[sel];
     curve_->setLive(ch.temp, ch.controlled ? ch.duty : qQNaN());
-    QString status;
-    if (!elevated)
+    showDrive(ch);
+    QString status = FanManager::whyNot(ch);
+    if (!status.isEmpty()) {
+      // Nothing to wait for.
+    } else if (!elevated)
       status = tr("Changes are saved and applied once administrator access is granted.");
     else
       status = ch.problem;

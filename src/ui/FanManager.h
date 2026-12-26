@@ -18,6 +18,12 @@ class QTimer;
 
 // One PWM output (fan header) and everything the UI shows about it.
 struct FanChannel {
+  // How its driver lets it be set.
+  enum class Drive {
+    Duty,       // to a duty, as often as it takes: lhwmon follows the temperature
+    CardCurve,  // a graphics card that follows a curve by itself, once it has it
+    Nothing,    // it only shows the fan
+  };
   QString id;      // pwm sensor id, stable across reboots
   QString name;    // "Fan control 2"
   QString chip;    // "Nuvoton NCT6798"
@@ -26,7 +32,11 @@ struct FanChannel {
   QString hwmon;   // "hwmon8": the helper's name for the chip, now; "" when it is gone
   int number = 0;  // N in pwmN
   bool motherboard = false;
-  bool sharedSwitch = false;    // the chip takes all its fans back from the firmware, or none
+  bool sharedSwitch = false;  // the chip takes all its fans back from the firmware, or none
+  Drive drive = Drive::Duty;
+  bool amdgpu = false;          // a Radeon: Nothing until its driver's overdrive is on
+  bool hasCardCurve = false;    // the card takes a curve, should it refuse a duty
+  int ownTempIndex = -1;        // the temperature that curve goes by: the card's hottest spot
   int pwmIndex = -1;            // flat Snapshot::sensors index of pwmN
   int fanIndex = -1;            // paired tachometer (fanN, or what calibration found)
   QVector<int> candidateFans;   // tachometers on the same chip
@@ -43,6 +53,7 @@ struct FanChannel {
   bool controlled = false;  // lhwmon drives it right now
   bool retake = false;      // the firmware may have it again (a sleep): set manual mode once more
   double holdOff = 0;       // seconds the firmware keeps it after a refused request
+  QString sentCurve;        // CardCurve: what the card has
   QString problem;          // last error, shown on the card
 };
 
@@ -76,6 +87,8 @@ class FanManager : public QObject {
   const QVector<FanChannel>& channels() const { return channels_; }
   const QVector<TemperatureSource>& temperatureSources() const { return sources_; }
   Profile profile() const { return profile_; }
+  // Why a fan with Drive::Nothing cannot be set; "" for the others.
+  static QString whyNot(const FanChannel& ch);
   bool canControl() const;
   // A fan is being driven by a graphics card's temperature, or is one of
   // its own: the card must then be read every time.
@@ -104,10 +117,12 @@ class FanManager : public QObject {
 
  private:
   void control(FanChannel& ch, double dt, const Snapshot& s);
+  void controlCard(FanChannel& ch);
   void runCalibration(FanChannel& ch, double dt, const Snapshot& s);
   void endCalibration(bool ok, const QString& message);
   bool send(FanChannel& ch, const QString& request);
-  // Sets manual mode, where it is not already. False if refused.
+  // Sets manual mode, where it is not already. False if refused; a card that
+  // has a curve of its own is driven along that from then on.
   bool take(FanChannel& ch);
   // Back to the firmware. False if the helper could not: the channel is
   // still controlled, and must be released again.

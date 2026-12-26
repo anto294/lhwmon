@@ -88,6 +88,8 @@ void furnish(const test::FakeRoot& r) {
   r.put(pci + "/unique_id", "secret-unique");
   r.put(pci + "/current_link_speed", "16.0 GT/s PCIe");
   r.put(pci + "/power/runtime_status", "active");
+  r.put(pci + "/gpu_od/fan_ctrl/fan_curve", "OD_FAN_CURVE:\n0: 0C 0%");
+  r.put("/sys/module/amdgpu/parameters/ppfeaturemask", "0xfff7bfff");
   r.link("/sys/bus/pci/devices/0000:00:01.0", pci);
   r.mkdir(pci + "/drm/card1");
   r.link("/sys/class/drm/card1", pci + "/drm/card1");
@@ -147,7 +149,8 @@ TEST(debugfile_holds_the_hardware_and_no_secrets) {
     CHECK(text.find(id) == std::string::npos);
   for (const char* useful :
        {"lhwmon 1.2.3", "B550-A PRO", "|SYSTIN", "|WD_BLACK SN770 1TB", "acpi_enforce_resources=lax",
-        "amdgpu.ppfeaturemask=0xffffffff", "Machine check exceptions", "nct6775 45056", "AMD Ryzen 5 5600X", "|05ac"})
+        "amdgpu.ppfeaturemask=0xffffffff", "|0xfff7bfff", "|OD_FAN_CURVE:", "Machine check exceptions", "nct6775 45056",
+        "AMD Ryzen 5 5600X", "|05ac"})
     CHECK(text.find(useful) != std::string::npos);
 }
 

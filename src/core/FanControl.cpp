@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <limits>
+#include <sstream>
 
 namespace lhw::fan {
 
@@ -129,6 +131,92 @@ ChannelConfig presetConfig(Preset preset, double stopDuty) {
 const std::vector<double>& calibrationSteps() {
   static const std::vector<double> steps = {100, 80, 60, 50, 40, 30, 25, 20, 15, 10, 5, 0};
   return steps;
+}
+
+bool CardCurve::set() const {
+  return std::any_of(points.begin(), points.end(), [](const CurvePoint& p) { return p.temp != 0 || p.duty != 0; });
+}
+
+std::optional<CardCurve> parseCardCurve(const std::string& text) {
+  CardCurve card;
+  std::istringstream in(text);
+  for (std::string line; std::getline(in, line);) {
+    int i = 0, a = 0, b = 0;
+    if (std::sscanf(line.c_str(), "%d: %dC %d%%", &i, &a, &b) == 3) {
+      if (i != static_cast<int>(card.points.size()) || i >= 16) return std::nullopt;
+      card.points.push_back({static_cast<double>(a), static_cast<double>(b)});
+    } else if (std::sscanf(line.c_str(), "FAN_CURVE(hotspot temp): %dC %dC", &a, &b) == 2) {
+      card.tempMin = a;
+      card.tempMax = b;
+    } else if (std::sscanf(line.c_str(), "FAN_CURVE(fan speed): %d%% %d%%", &a, &b) == 2) {
+      card.dutyMin = a;
+      card.dutyMax = b;
+    }
+  }
+  if (card.points.size() < 2 || !(card.tempMin < card.tempMax) || !(card.dutyMin < card.dutyMax)) return std::nullopt;
+  return card;
+}
+
+std::vector<CurvePoint> fitCardCurve(const CardCurve& card, std::vector<CurvePoint> wanted) {
+  const size_t before = card.points.size() - 1;  // the last one is the top
+  const double low = std::ceil(card.tempMin), top = std::floor(card.tempMax);
+  if (card.points.size() < 2 || top - low < static_cast<double>(before)) return {};
+  std::sort(wanted.begin(), wanted.end(), [](const CurvePoint& a, const CurvePoint& b) { return a.temp < b.temp; });
+  std::vector<double> at;
+  for (const CurvePoint& p : wanted) {
+    const double t = std::round(p.temp);
+    if (t >= low && t < top && (at.empty() || t > at.back())) at.push_back(t);
+  }
+  const auto duty = [&](double t) { return t >= top ? card.dutyMax : evaluateCurve(wanted, t); };
+  // Too many: out with the one whose neighbours come closest to it.
+  while (at.size() > before) {
+    size_t least = 0;
+    double error = std::numeric_limits<double>::infinity();
+    for (size_t i = 0; i < at.size(); i++) {
+      const double next = i + 1 < at.size() ? at[i + 1] : top, prev = i > 0 ? at[i - 1] : next;
+      const double without =
+          i > 0 ? duty(prev) + (duty(next) - duty(prev)) * (at[i] - prev) / (next - prev) : duty(next);
+      if (std::abs(duty(at[i]) - without) >= error) continue;
+      error = std::abs(duty(at[i]) - without);
+      least = i;
+    }
+    at.erase(at.begin() + static_cast<std::ptrdiff_t>(least));
+  }
+  // Too few: more of them in the widest gaps, which changes nothing.
+  while (at.size() < before) {
+    std::vector<double> ends{low - 1};
+    ends.insert(ends.end(), at.begin(), at.end());
+    ends.push_back(top);
+    size_t widest = 1;
+    for (size_t i = 2; i < ends.size(); i++)
+      if (ends[i] - ends[i - 1] > ends[widest] - ends[widest - 1]) widest = i;
+    at.insert(at.begin() + static_cast<std::ptrdiff_t>(widest - 1),
+              std::max(low, std::floor((ends[widest] + ends[widest - 1]) / 2)));
+  }
+  std::vector<CurvePoint> out;
+  double most = card.dutyMin;
+  for (const double t : at) {
+    most = std::max(most, std::clamp(std::ceil(duty(t)), card.dutyMin, card.dutyMax));
+    out.push_back({t, most});
+  }
+  out.push_back({top, card.dutyMax});
+  return out;
+}
+
+std::vector<std::string> cardCurveLines(const std::vector<CurvePoint>& points) {
+  if (points.empty()) return {"r"};
+  std::vector<std::string> lines;
+  lines.reserve(points.size() + 1);
+  for (size_t i = 0; i < points.size(); i++)
+    lines.push_back(std::to_string(i) + " " + std::to_string(std::lround(points[i].temp)) + " " +
+                    std::to_string(std::lround(points[i].duty)));
+  lines.push_back("c");
+  return lines;
+}
+
+std::vector<CurvePoint> cardPoints(const ChannelConfig& config) {
+  if (config.mode == Mode::Curve) return config.points;
+  return {{0, config.fixedDuty}, {kEmergencyTemp, config.fixedDuty}};
 }
 
 Calibrator::Calibrator(int fanCount, double holdSeconds, double abortTemp)

@@ -1,3 +1,5 @@
+#include <sys/stat.h>
+
 #include "Diagnostics.h"
 #include "TestSupport.h"
 
@@ -32,7 +34,7 @@ const Diagnosis& area(const std::vector<Diagnosis>& all, DiagArea a) {
 TEST(diagnostics_report_every_area_and_nothing_on_an_empty_machine) {
   test::FakeRoot r;
   const auto all = diagnose(SysFs(r.root()), {});
-  CHECK_EQ(all.size(), size_t{5});
+  CHECK_EQ(all.size(), size_t{6});
   for (const auto& d : all) CHECK(d.state == DiagState::NotApplicable);
 }
 
@@ -230,4 +232,30 @@ TEST(diagnostics_module_lists) {
   r.mkdir("/sys/module/it87");
   CHECK(moduleLoaded(fs, "it87"));
   CHECK(moduleAvailable(fs, "it87"));
+}
+
+TEST(diagnostics_radeon_whose_fan_takes_a_curve_alone) {
+  test::FakeRoot r;
+  const SysFs fs(r.root());
+  const std::string hw = "/sys/class/hwmon/hwmon3/";
+  const auto fan = [&fs] { return area(diagnose(fs, {}), DiagArea::AmdFan); };
+  r.put(hw + "name", "amdgpu");
+  CHECK(fan().state == DiagState::NotApplicable);  // built into the processor: no fan of its own
+  r.put(hw + "pwm1", "77");
+  CHECK(fan().state == DiagState::Ok);
+  // RX 9000: to be read only.
+  CHECK_EQ(::chmod((r.root() + hw + "pwm1").c_str(), 0444), 0);
+  r.put("/sys/module/amdgpu/parameters/ppfeaturemask", "0xfff7bfff");
+  CHECK(fan().state == DiagState::Info);
+  CHECK_EQ(fan().code, std::string("amd-overdrive-off"));
+  CHECK_EQ(fan().option, std::string("amdgpu.ppfeaturemask=0xfff7ffff"));
+  r.put("/sys/module/amdgpu/parameters/ppfeaturemask", "0xffffffff");
+  CHECK_EQ(fan().code, std::string("amd-no-curve"));
+  r.put(hw + "device/gpu_od/fan_ctrl/fan_curve", "OD_FAN_CURVE:");
+  CHECK(fan().state == DiagState::Ok);
+  // Next to one that can be set, one that cannot is what matters.
+  std::filesystem::remove_all(r.root() + hw + "device");
+  r.put("/sys/class/hwmon/hwmon9/name", "amdgpu");
+  r.put("/sys/class/hwmon/hwmon9/pwm1", "0");
+  CHECK_EQ(fan().code, std::string("amd-no-curve"));
 }

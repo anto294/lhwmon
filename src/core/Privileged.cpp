@@ -189,7 +189,7 @@ bool copyText(const std::string& text, std::array<char, N>& out) {
 Executor::Saved* Executor::save(const std::string& hwmon, int channel, std::string* error) {
   const std::string device = deviceOf(hwmon);
   for (size_t i = 0; i < saved_.size(); i++) {
-    if (saved_[i].hwmon != hwmon || saved_[i].channel != channel) continue;
+    if (saved_[i].hwmon != hwmon || saved_[i].channel != channel || saved_[i].card) continue;
     if (saved_[i].device == device) return &saved_[i];
     forget(saved_.begin() + static_cast<std::ptrdiff_t>(i));  // another chip has the number now
     break;
@@ -215,7 +215,7 @@ Executor::Saved* Executor::save(const std::string& hwmon, int channel, std::stri
   for (size_t i = 0; i < rescue_.size(); i++) {
     Rescue& r = rescue_[i];
     if (r.armed.load()) continue;
-    r.duty[0] = r.enable[0] = '\0';
+    r.duty[0] = r.enable[0] = r.curve[0] = '\0';
     bool fits = copyText(fs_.resolve(duty), r.dutyPath) && copyText(fs_.resolve(enable), r.enablePath);
     if (s.duty && (!s.enable || *s.enable == kManual)) fits = copyText(std::to_string(*s.duty), r.duty) && fits;
     if (s.enable) fits = copyText(std::to_string(*s.enable), r.enable) && fits;
@@ -233,7 +233,81 @@ void Executor::forget(std::vector<Saved>::iterator it) {
   saved_.erase(it);
 }
 
+std::string Executor::curvePath(const std::string& hwmon) { return "/sys/class/hwmon/" + hwmon + fan::kCardCurveFile; }
+
+Executor::Saved* Executor::saveCurve(const std::string& hwmon, std::string* error) {
+  const std::string device = deviceOf(hwmon), path = curvePath(hwmon);
+  for (size_t i = 0; i < saved_.size(); i++) {
+    if (saved_[i].hwmon != hwmon || !saved_[i].card) continue;
+    if (saved_[i].device == device) return &saved_[i];
+    forget(saved_.begin() + static_cast<std::ptrdiff_t>(i));  // another card has the number now
+    break;
+  }
+  Saved s;
+  s.hwmon = hwmon;
+  s.device = device;
+  s.channel = 1;
+  s.card = fan::parseCardCurve(fs_.readText(path).value_or(""));
+  if (!s.card) {
+    *error = "cannot read the card's curve";
+    return nullptr;
+  }
+  s.back = fan::cardCurveLines({});
+  if (s.card->set()) {
+    // A curve of the user's, or one that the card came with? Its own is what
+    // is there after giving it back.
+    if (!writeAttribute(fs_, path, s.back.front(), error)) return nullptr;
+    const auto own = fan::parseCardCurve(fs_.readText(path).value_or(""));
+    const auto same = [](const fan::CurvePoint& a, const fan::CurvePoint& b) {
+      return a.temp == b.temp && a.duty == b.duty;
+    };
+    if (!own || !std::equal(s.card->points.begin(), s.card->points.end(), own->points.begin(), own->points.end(), same))
+      s.back = fan::cardCurveLines(s.card->points);
+  }
+  std::string lines;
+  for (const std::string& line : s.back) lines += line + "\n";
+  for (size_t i = 0; i < rescue_.size(); i++) {
+    Rescue& r = rescue_[i];
+    if (r.armed.load()) continue;
+    r.duty[0] = r.enable[0] = '\0';
+    if (!copyText(fs_.resolve(path), r.curvePath) || !copyText(lines, r.curve)) break;
+    r.armed.store(true);
+    s.rescue = static_cast<int>(i);
+    break;
+  }
+  saved_.push_back(std::move(s));
+  return &saved_.back();
+}
+
+std::string Executor::setCurve(const std::string& hwmon, const std::vector<fan::CurvePoint>& wanted) {
+  const std::string path = curvePath(hwmon);
+  if (!fs_.exists(path)) return err("no such curve");
+  std::string e;
+  const Saved* saved = saveCurve(hwmon, &e);
+  if (!saved) return err(e);
+  const auto points = fan::fitCardCurve(saved->card.value_or(fan::CardCurve{}), wanted);
+  if (points.empty()) {
+    e = "no room for a curve";
+  } else {
+    const auto lines = fan::cardCurveLines(points);
+    if (std::all_of(lines.begin(), lines.end(),
+                    [&](const std::string& line) { return writeAttribute(fs_, path, line, &e); }))
+      return "ok";
+  }
+  // Half a curve must not stay, not even one that was never applied.
+  const auto it = saved_.begin() + (saved - saved_.data());
+  if (restore(*it)) forget(it);
+  return err(e);
+}
+
 bool Executor::restore(const Saved& s) const {
+  if (s.card) {
+    const std::string path = curvePath(s.hwmon);
+    if (deviceOf(s.hwmon) != s.device || !fs_.exists(path)) return true;
+    for (const std::string& line : s.back)
+      if (!writeAttribute(fs_, path, line, nullptr)) return false;
+    return true;
+  }
   const std::string enable = pwmPath(s.hwmon, s.channel, true), duty = pwmPath(s.hwmon, s.channel, false);
   // The chip is gone (a USB controller unplugged, its driver unloaded), and
   // its number may already be another's.
@@ -290,6 +364,17 @@ void Executor::rescue() const noexcept {
   };
   for (const Rescue& r : rescue_) {
     if (!r.armed.load()) continue;
+    // Its lines go one by one: the driver takes each write as a command.
+    for (const char* line = r.curve.data(); *line != '\0';) {
+      const char* end = line;
+      while (*end != '\n') end++;
+      const int fd = ::open(r.curvePath.data(), O_WRONLY | O_CLOEXEC | O_NOFOLLOW);
+      if (fd < 0) break;
+      [[maybe_unused]] const int truncated = ::ftruncate(fd, 0);
+      [[maybe_unused]] const ssize_t written = ::write(fd, line, static_cast<size_t>(end - line) + 1);
+      ::close(fd);
+      line = end + 1;
+    }
     if (r.duty[0] != '\0') put(r.dutyPath.data(), r.duty.data());
     if (r.enable[0] != '\0' && !put(r.enablePath.data(), r.enable.data())) put(r.dutyPath.data(), "255");
   }
@@ -650,17 +735,30 @@ std::string Executor::handle(const std::string& line) {
     if (!value || *value > (mode ? 7u : 255u)) return err(mode ? "bad mode" : "bad duty");
     return setFan(hwmon, channel, mode, static_cast<int>(*value));
   }
+  if (op == "fan-curve" && w.size() > 2) {
+    if (!validHwmonName(w[1])) return err("bad hwmon name");
+    std::vector<fan::CurvePoint> points;
+    for (size_t i = 2; i < w.size(); i++) {
+      const size_t colon = w[i].find(':');
+      if (colon == std::string::npos) return err("bad curve");
+      const auto temp = number(w[i].substr(0, colon)), duty = number(w[i].substr(colon + 1));
+      if (!temp || *temp > 150 || !duty || *duty > 100 || points.size() >= 16) return err("bad curve");
+      points.push_back({static_cast<double>(*temp), static_cast<double>(*duty)});
+    }
+    return setCurve(w[1], points);
+  }
   if (op == "restore" && w.size() == 3) {
     const auto ch = number(w[2]);
     if (!validHwmonName(w[1]) || !ch) return err("bad channel");
-    for (auto it = saved_.begin(); it != saved_.end(); ++it) {
-      if (it->hwmon == w[1] && it->channel == static_cast<int>(*ch)) {
-        if (!restore(*it)) return err("restore failed");
-        forget(it);
-        return "ok";
+    for (size_t i = 0; i < saved_.size();) {
+      if (saved_[i].hwmon != w[1] || saved_[i].channel != static_cast<int>(*ch)) {
+        i++;
+        continue;
       }
+      if (!restore(saved_[i])) return err("restore failed");
+      forget(saved_.begin() + static_cast<std::ptrdiff_t>(i));
     }
-    return "ok";  // never touched: nothing to restore
+    return "ok";  // or never touched: nothing to restore
   }
   return err("unknown request");
 }

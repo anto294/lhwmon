@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "DrmUsage.h"
+#include "FanControl.h"
 #include "SysFs.h"
 
 // Privileged operations: everything lhwmon needs root for goes through one
@@ -30,6 +31,11 @@
 //                                                          fine for an output that has no pwmCH_enable)
 //   pwm <hwmonN> <ch> <duty>         -> ok                (pwmCH = duty, 0..255; the mode goes back to
 //                                                          manual first if something else changed it)
+//   fan-curve <hwmonN> <temp>:<duty> ...
+//                                    -> ok                (a graphics card that drives its fan by itself: along
+//                                                          this curve, as near as the card allows; see
+//                                                          fitCardCurve() of FanControl.h. Degrees and %, up to
+//                                                          16 points)
 //   restore <hwmonN> <ch>            -> ok                (back to the saved state; on "err restore failed"
 //                                                          the channel is still ours, to be asked again)
 //   restore-all                      -> ok
@@ -119,13 +125,18 @@ class Executor {
     std::optional<int64_t> duty;
     bool enableKnown = true;  // false: write-only, or not readable then: taken for automatic
     bool manual = false;      // set to manual since
-    int rescue = -1;          // its place in rescue_, -1 none
+    // The curve of a graphics card instead, and the lines that put it back.
+    std::optional<fan::CardCurve> card;
+    std::vector<std::string> back;
+    int rescue = -1;  // its place in rescue_, -1 none
   };
   // What puts it back, ready for rescue().
   struct Rescue {
     std::atomic<bool> armed{false};
     std::array<char, 192> dutyPath{}, enablePath{};
     std::array<char, 24> duty{}, enable{};
+    std::array<char, 192> curvePath{};
+    std::array<char, 256> curve{};  // its lines, each to be written by itself
   };
   std::string pwmPath(const std::string& hwmon, int channel, bool enable) const;
   std::string deviceOf(const std::string& hwmon) const;
@@ -136,6 +147,9 @@ class Executor {
   // The channel is still (or again) as it was found.
   bool asFound(const Saved& s) const;
   std::string setFan(const std::string& hwmon, int channel, bool mode, int value);
+  static std::string curvePath(const std::string& hwmon);
+  Saved* saveCurve(const std::string& hwmon, std::string* error);
+  std::string setCurve(const std::string& hwmon, const std::vector<fan::CurvePoint>& wanted);
   std::string readRapl() const;
   std::string readMsr(int cpu, uint32_t reg) const;
   // The requests that may take long: a drive that does not answer, every

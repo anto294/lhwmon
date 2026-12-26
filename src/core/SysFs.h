@@ -51,6 +51,9 @@ class SysFs {
   std::optional<std::vector<uint8_t>> readBytesAt(const std::string& path, size_t offset, size_t count) const;
 
   bool exists(const std::string& path) const;
+  // Somebody may write to it, root at least: a file of the kernel without any
+  // write permission takes nothing from anyone.
+  bool writable(const std::string& path) const;
   bool isDir(const std::string& path) const;
   // Entry names of a directory (no "." / ".."), sorted naturally (hwmon2 < hwmon10).
   std::vector<std::string> list(const std::string& path) const;
