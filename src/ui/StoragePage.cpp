@@ -416,8 +416,7 @@ QWidget* StoragePage::buildOverview() {
     for (size_t i = 0; i < profile_.filesystems.size(); i++) {
       const lhw::MountedFs& f = profile_.filesystems[i];
       if (f.drive != g.index) continue;
-      auto* where = new QLabel(q(f.mountpoints.front()));
-      where->setTextFormat(Qt::PlainText);
+      auto* where = new ElidedLabel(q(f.mountpoints.front()), Qt::ElideMiddle);
       where->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.text.name()));
       where->setTextInteractionFlags(Qt::TextSelectableByMouse);
       QStringList tip;
@@ -429,7 +428,9 @@ QWidget* StoragePage::buildOverview() {
       auto* name = new QVBoxLayout;
       name->setSpacing(0);
       name->addWidget(where);
-      name->addWidget(label(kind, c.faint, false));
+      auto* what = new ElidedLabel(kind);
+      what->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
+      name->addWidget(what);
       auto* meter = new Meter;
       meter->setMinimumWidth(160);
       auto* free = label({}, c.muted, false);
@@ -491,8 +492,7 @@ QWidget* StoragePage::buildDrives() {
   for (auto& view : views_) {
     DriveView& g = *view;
     const lhw::Drive& d = profile_.drives[g.index];
-    auto* heading = new QLabel(driveTitle(d));
-    heading->setTextFormat(Qt::PlainText);
+    auto* heading = new ElidedLabel(driveTitle(d));
     heading->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 13pt;").arg(c.text.name()));
     v->addWidget(heading);
     auto* grid = new ResponsiveGrid(380, 2);
@@ -582,7 +582,10 @@ QWidget* StoragePage::buildDrives() {
         if (vol.readOnly && !vol.mountpoints.empty()) mounted += QStringLiteral(" ") + tr("(read-only)");
         const QStringList cells = {name, fmt::bytes(vol.size, 1), type, fsText, q(vol.fsLabel), mounted};
         for (int col = 0; col < cells.size(); col++) {
-          auto* l = label(cells[col], col == 0 ? c.text : c.muted, false);
+          // Only the size is always short: names of encrypted volumes, labels
+          // and folders can be of any length.
+          auto* l = new ElidedLabel(cells[col], col == 0 || col == 5 ? Qt::ElideMiddle : Qt::ElideRight);
+          l->setStyleSheet(QStringLiteral("color: %1;").arg((col == 0 ? c.text : c.muted).name()));
           l->setTextInteractionFlags(Qt::TextSelectableByMouse);
           if (col == 5 && vol.mountpoints.size() > 1) {
             QStringList all;

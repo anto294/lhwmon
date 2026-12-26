@@ -47,7 +47,7 @@
 <context>
     <name>DevicesPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/DevicesPage.cpp" line="683"/>
+        <location filename="../src/ui/DevicesPage.cpp" line="697"/>
         <source>%n device(s)</source>
         <translation>
             <numerusform>%n device</numerusform>
@@ -162,7 +162,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="423"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="420"/>
         <source>%n minute(s)</source>
         <translation>
             <numerusform>%n minute</numerusform>
@@ -170,7 +170,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="423"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="420"/>
         <source>%n hour(s)</source>
         <translation>
             <numerusform>%n hour</numerusform>
@@ -178,7 +178,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/StabilityPage.cpp" line="452"/>
+        <location filename="../src/ui/StabilityPage.cpp" line="454"/>
         <source>Threads for the processor, cache and memory loads (this machine has %n).</source>
         <translation>
             <numerusform>Threads for the processor, cache and memory loads (this machine has %n).</numerusform>

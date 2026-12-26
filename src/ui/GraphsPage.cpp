@@ -511,8 +511,7 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
   // Charts.
   auto* right = new QVBoxLayout;
   right->setSpacing(12);
-  auto* bar = new QHBoxLayout;
-  bar->setSpacing(6);
+  auto* bar = new FlowLayout;
   spans_ = new QButtonGroup(this);
   spans_->setExclusive(false);
   const std::pair<int, QString> spans[] = {
@@ -523,11 +522,10 @@ GraphsPage::GraphsPage(ChannelCatalog* catalog, SensorPrefs* prefs, QString mach
     spans_->addButton(b, seconds);
     bar->addWidget(b);
   }
-  bar->addSpacing(8);
   live_ = flatButton(tr("Live"), tr("Follow the newest readings (double-click a chart)"));
   live_->setCheckable(true);
   bar->addWidget(live_);
-  bar->addStretch(1);
+  bar->addSpring();
   range_ = new QLabel;
   range_->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
   range_->setToolTip(tr("Wheel over a chart to zoom, drag to move back in time, double-click to follow live again"));
@@ -619,8 +617,9 @@ void GraphsPage::addChart(const std::vector<size_t>& channels) {
   QFont tf = title->font();
   tf.setBold(true);
   title->setFont(tf);
-  head->addWidget(title);
-  head->addStretch(1);
+  title->setMinimumWidth(80);  // in a narrow window it goes on below, next to the buttons
+  title->setWordWrap(true);
+  head->addWidget(title, 1);
   auto* png = flatButton(tr("PNG"), tr("Save this chart as an image"));
   auto* csv = flatButton(tr("CSV"), tr("Save the samples on screen as a CSV file"));
   auto* close = flatButton(QStringLiteral("×"), tr("Remove this chart"));

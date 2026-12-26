@@ -121,9 +121,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   hl->setContentsMargins(28, 22, 28, 14);
   auto* titles = new QVBoxLayout;
   titles->setSpacing(2);
-  title_ = new QLabel;
+  title_ = new ElidedLabel;
   title_->setObjectName(QStringLiteral("PageTitle"));
-  subtitle_ = new QLabel;
+  subtitle_ = new ElidedLabel;
   subtitle_->setObjectName(QStringLiteral("PageSubtitle"));
   titles->addWidget(title_);
   titles->addWidget(subtitle_);

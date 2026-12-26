@@ -1,0 +1,215 @@
+// Every page at the smallest size of the window: nothing may scroll sideways,
+// lie on its neighbour or be cut short, in English and in Italian (whose
+// texts are longer), in both modes.
+//
+// It depends on the font, so it runs only where LHWMON_LAYOUT_TEST is set: in
+// the project's own checks, with a wide one (DejaVu Sans).
+
+#include <QAbstractButton>
+#include <QAbstractScrollArea>
+#include <QApplication>
+#include <QLabel>
+#include <QLayout>
+#include <QScrollBar>
+#include <QStackedWidget>
+#include <QToolButton>
+#include <QTranslator>
+#include <functional>
+
+#include "MainWindow.h"
+#include "Sampler.h"
+#include "SystemProfile.h"
+#include "Theme.h"
+#include "UiTestSupport.h"
+#include "Widgets.h"
+
+namespace {
+
+// A computer where everything has a long name.
+struct Wordy {
+  test::Machine m;
+  SystemProfile profile;
+  std::unique_ptr<Sampler> sampler;
+
+  Wordy() {
+    const auto put = [this](const std::string& path, const std::string& text) { m.root.put(path, text); };
+    for (int n = 0; n < 8; n++) {
+      const std::string cpu = "/sys/devices/system/cpu/cpu" + std::to_string(n);
+      put(cpu + "/topology/physical_package_id", "0");
+      put(cpu + "/topology/core_id", std::to_string(n / 2));
+      put(cpu + "/topology/core_cpus_list", std::to_string(n / 2 * 2) + "," + std::to_string(n / 2 * 2 + 1));
+      put(cpu + "/cpufreq/scaling_cur_freq", "4762528");
+      put(cpu + "/cpufreq/cpuinfo_max_freq", "4762528");
+    }
+    const std::string freq = "/sys/devices/system/cpu/cpu0/cpufreq/";
+    put(freq + "scaling_governor", "powersave");
+    put(freq + "scaling_available_governors", "performance powersave");
+    put(freq + "energy_performance_preference", "balance_performance");
+    put(freq + "energy_performance_available_preferences",
+        "default performance balance_performance balance_power power");
+    for (const char* flaw : {"spectre_v1", "spectre_v2", "spec_store_bypass", "reg_file_data_sampling", "meltdown",
+                             "indirect_target_selection", "tsa", "gather_data_sampling"})
+      put(std::string("/sys/devices/system/cpu/vulnerabilities/") + flaw,
+          "Mitigation: Retpolines; IBPB: conditional; STIBP: disabled; RSB filling; PBRSB-eIBRS: Not affected");
+    put("/proc/cpuinfo",
+        "processor : 0\nvendor_id : AuthenticAMD\ncpu family : 25\nmodel : 97\n"
+        "model name : AMD Ryzen Threadripper PRO 7995WX 96-Cores Processor\nflags : fpu sse sse2 avx avx2 fma aes\n");
+    put("/proc/meminfo", "MemTotal: 1056784124 kB\nMemAvailable: 12345678 kB\nSwapTotal: 8388604 kB\nSwapFree: 1 kB");
+    put("/proc/uptime", "31536000.50 1000.00");
+    put("/proc/loadavg", "128.50 96.25 64.12 12/3456 7890");
+    put("/etc/os-release", "NAME=\"openSUSE Tumbleweed-Slowroll\"\nPRETTY_NAME=\"openSUSE Tumbleweed-Slowroll\"\n");
+    put("/proc/sys/kernel/osrelease", "7.3.9-200.fc45.x86_64+debug");
+    put("/proc/sys/kernel/hostname", "a-computer-with-a-long-host-name");
+    put("/proc/cmdline", "BOOT_IMAGE=/vmlinuz-linux root=UUID=0a1b2c3d-0000-1111-2222-333344445555 rw quiet splash");
+    put("/proc/modules",
+        "snd_hda_codec_realtek_a_long_name 212992 1 snd_hda_intel,snd_hda_codec,snd_hda_core,snd_pcm, Live 0x0\n"
+        "nvidia_modeset 1589248 12 nvidia_drm,nvidia_uvm, Live 0x0 (POE)\n");
+    put("/sys/module/nvidia_modeset/version", "610.42.01-release-candidate");
+    put("/sys/class/dmi/id/board_vendor", "Micro-Star International Co., Ltd.");
+    put("/sys/class/dmi/id/board_name", "MPG X670E CARBON WIFI (MS-7D70) SPECIAL EDITION");
+    const std::string disk = "/sys/devices/pci0000:00/ata1/host0/target0:0:0/0:0:0:0/block/sda";
+    put(disk + "/size", "39063650304");
+    put(disk + "/dev", "8:0");
+    put(disk + "/device/model", "WDC WUH722020BLE6L4 ULTRASTAR");
+    put(disk + "/device/vendor", "ATA");
+    put(disk + "/queue/rotational", "1");
+    put(disk + "/stat", "100 0 800 10 0 0 0 0 0 10 10");
+    put(disk + "/sda1/partition", "1");
+    put(disk + "/sda1/dev", "8:1");
+    put(disk + "/sda1/size", "39063648256");
+    m.root.link("/sys/block/sda", disk);
+    put("/run/udev/data/b8:0", "E:ID_SERIAL_SHORT=2TG0AAAAAAAAAAAAAAAA\nE:ID_PART_TABLE_TYPE=gpt");
+    put("/run/udev/data/b8:1", "E:ID_FS_TYPE=ext4\nE:ID_FS_LABEL=Everything I ever photographed");
+    m.root.mkdir("/run/media/somebody/Everything I ever photographed");
+    put("/proc/self/mounts", "/dev/sda1 /run/media/somebody/Everything\\040I\\040ever\\040photographed ext4 rw 0 0");
+    for (const char* name : {"enp5s0f1np1", "wlp0s20f3"}) {
+      const std::string net = std::string("/sys/class/net/") + name;
+      put(net + "/ifindex", "2");
+      put(net + "/operstate", "up");
+      put(net + "/speed", "2500");
+      put(net + "/address", "02:00:00:00:00:01");
+      put(net + "/statistics/rx_bytes", "123456789012");
+      put(net + "/statistics/tx_bytes", "12345678901");
+      m.root.mkdir(net + "/device");
+    }
+    m.root.mkdir("/sys/class/net/wlp0s20f3/wireless");
+    const std::string battery = "/sys/class/power_supply/BAT0/";
+    for (const auto& [file, text] :
+         std::initializer_list<std::pair<const char*, const char*>>{{"type", "Battery"},
+                                                                    {"status", "Discharging"},
+                                                                    {"capacity", "73"},
+                                                                    {"manufacturer", "SMP-SANYO"},
+                                                                    {"energy_now", "41230000"},
+                                                                    {"energy_full", "56480000"},
+                                                                    {"energy_full_design", "57000000"},
+                                                                    {"power_now", "12340000"},
+                                                                    {"cycle_count", "312"},
+                                                                    {"technology", "Li-poly"}})
+      put(battery + file, text);
+
+    const lhw::IdDatabase none;
+    profile = SystemProfile::read(m.fs, none, none);
+    sampler = std::make_unique<Sampler>(m.fs, m.chips);
+    sampler->attachGpus(profile.gpuDetails);
+    sampler->attachDrives(profile.drives, profile.filesystems);
+    sampler->attachNetworks(profile.networks);
+    std::vector<std::string> pciSlots;
+    for (const auto& d : profile.pciDevices) pciSlots.push_back(d.addr.slot);
+    sampler->attachDevices(pciSlots, {}, nullptr);
+  }
+};
+
+QString nameOf(const QWidget* w) {
+  const QString text = w->property("text").toString().simplified().left(40);
+  return QString::fromLatin1(w->metaObject()->className()) + (text.isEmpty() ? QString() : " \"" + text + '"');
+}
+
+bool holds(const QLayout* layout, const QWidget* w) {
+  for (int i = 0; layout && i < layout->count(); i++) {
+    QLayoutItem* item = layout->itemAt(i);
+    if (item->widget() == w || holds(item->layout(), w)) return true;
+  }
+  return false;
+}
+
+// What is wrong on what can be seen of `window` now.
+QStringList faults(const QWidget& window) {
+  QStringList out;
+  for (const auto* w : window.findChildren<QWidget*>()) {
+    if (!w->isVisible()) continue;
+    if (const auto* area = qobject_cast<const QAbstractScrollArea*>(w);
+        area && area->horizontalScrollBar()->maximum() > 0)
+      out << QStringLiteral("%1 scrolls sideways by %2").arg(nameOf(w)).arg(area->horizontalScrollBar()->maximum());
+    const QWidget* parent = w->parentWidget();
+    if (!parent || !holds(parent->layout(), w)) continue;
+    const QString text = w->property("text").toString();
+    if (qobject_cast<const QAbstractButton*>(w) && !qobject_cast<const WrapCheckBox*>(w) && !text.isEmpty() &&
+        w->width() < w->sizeHint().width())
+      out << QStringLiteral("%1 has %2 of the %3 it needs").arg(nameOf(w)).arg(w->width()).arg(w->sizeHint().width());
+    if (const auto* l = qobject_cast<const QLabel*>(w); l && !text.isEmpty() && !qobject_cast<const ElidedLabel*>(w)) {
+      if (!l->wordWrap() && l->width() + 1 < l->minimumSizeHint().width()) out << nameOf(w) + QStringLiteral(" is cut");
+      if (l->wordWrap() && l->height() + 2 < l->heightForWidth(l->width()))
+        out << nameOf(w) + QStringLiteral(" lacks its last lines");
+    }
+    for (const auto* next : parent->findChildren<QWidget*>(Qt::FindDirectChildrenOnly)) {
+      if (next <= w || !next->isVisible() || !holds(parent->layout(), next)) continue;
+      const QRect both = w->geometry().intersected(next->geometry());
+      if (both.width() > 1 && both.height() > 1) out << QStringLiteral("%1 lies on %2").arg(nameOf(w), nameOf(next));
+    }
+  }
+  return out;
+}
+
+int faultsOfEveryPage(const char* language) {
+  Wordy f;
+  Sampler* sampler = f.sampler.get();
+  MainWindow w(f.profile, std::move(f.sampler));
+  w.resize(w.minimumSize());
+  w.show();
+  sampler->start(100);
+  test::waitFor([] { return false; }, 600);
+  const auto* stack = w.findChild<QStackedWidget*>();
+  int found = 0;
+  for (const bool expert : {false, true}) {
+    w.setExpert(expert);
+    for (const QString& id : MainWindow::pageIds()) {
+      CHECK(w.showPage(id));
+      auto* page = qobject_cast<TabbedPage*>(stack->currentWidget());
+      QList<QToolButton*> tabs;
+      if (page) {
+        for (auto* b : page->findChildren<QToolButton*>(QStringLiteral("PageTab")))
+          if (b->isVisible() && b->parentWidget()->parentWidget() == page) tabs << b;
+      }
+      for (int t = 0; t < std::max<int>(1, static_cast<int>(tabs.size())); t++) {
+        if (!tabs.isEmpty()) tabs[t]->click();
+        test::waitFor([] { return false; }, 30);
+        QStringList wrong = faults(w);
+        if (!wrong.isEmpty()) {  // or not settled yet: a page may take a few rounds to find its height
+          test::waitFor([] { return false; }, 300);
+          wrong = faults(w);
+        }
+        for (const QString& fault : wrong) {
+          found++;
+          std::cout << "  " << language << (expert ? ", expert, " : ", basic, ") << id.toStdString()
+                    << (tabs.isEmpty() ? std::string() : "/" + tabs[t]->text().toStdString()) << ": "
+                    << fault.toStdString() << "\n";
+        }
+      }
+    }
+  }
+  return found;
+}
+
+}  // namespace
+
+TEST(layout_of_every_page_at_the_smallest_size) {
+  if (qEnvironmentVariableIsEmpty("LHWMON_LAYOUT_TEST")) return;
+  theme::apply(*qApp, lhw::ThemeChoice::Dark);
+  CHECK_EQ(faultsOfEveryPage("English"), 0);
+  QTranslator italian;
+  CHECK(italian.load(QStringLiteral(LHWMON_ITALIAN)));
+  QCoreApplication::installTranslator(&italian);
+  const int found = faultsOfEveryPage("Italian");
+  QCoreApplication::removeTranslator(&italian);
+  CHECK_EQ(found, 0);
+}

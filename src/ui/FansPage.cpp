@@ -38,7 +38,7 @@ QLabel* muted(const QString& text = {}) {
   return l;
 }
 
-QToolButton* segment(const QString& text, QButtonGroup* group, int id, QHBoxLayout* row) {
+QToolButton* segment(const QString& text, QButtonGroup* group, int id, QLayout* row) {
   auto* b = new QToolButton;
   b->setObjectName(QStringLiteral("PageTab"));
   b->setText(text);
@@ -421,8 +421,7 @@ QWidget* FansPage::buildOverview() {
 
   // Profiles.
   auto* profileCard = new SectionCard(QStringLiteral("gauge"), tr("Profile"));
-  auto* row = new QHBoxLayout;
-  row->setSpacing(6);
+  auto* row = new FlowLayout;
   profiles_ = new QButtonGroup(this);
   profiles_->setExclusive(true);
   segment(tr("Firmware"), profiles_, static_cast<int>(FanManager::Profile::Firmware), row)
@@ -438,7 +437,6 @@ QWidget* FansPage::buildOverview() {
   auto* custom = segment(tr("Custom"), profiles_, static_cast<int>(FanManager::Profile::Custom), row);
   custom->setToolTip(tr("Set per fan in the Tuning tab"));
   custom->setEnabled(false);
-  row->addStretch(1);
   profileCard->body()->addLayout(row);
   profileNote_ = muted();
   profileCard->body()->addWidget(profileNote_);
@@ -462,16 +460,14 @@ QWidget* FansPage::buildTuning() {
   v->setContentsMargins(0, 0, 0, 0);
   v->setSpacing(16);
 
-  auto* top = new QHBoxLayout;
+  auto* top = new FlowLayout;
   channel_ = new QComboBox;
   channel_->setMinimumWidth(280);
   top->addWidget(channel_);
-  top->addSpacing(12);
   mode_ = new QButtonGroup(this);
   segment(tr("Firmware"), mode_, static_cast<int>(Mode::Firmware), top);
   segment(tr("Fixed"), mode_, static_cast<int>(Mode::Fixed), top);
   segment(tr("Curve"), mode_, static_cast<int>(Mode::Curve), top);
-  top->addStretch(1);
   v->addLayout(top);
   tuningStatus_ = new QLabel;
   tuningStatus_->setWordWrap(true);
@@ -499,10 +495,7 @@ QWidget* FansPage::buildTuning() {
   fpl->addStretch(1);
   modePages_.push_back(fixedPage);
   // Curve.
-  auto* curvePage = new QWidget;
-  auto* cl = new QHBoxLayout(curvePage);
-  cl->setContentsMargins(0, 0, 0, 0);
-  cl->setSpacing(16);
+  auto* curvePage = new SideBySide(860);
   auto* curveCard = new SectionCard(QStringLiteral("thermometer"), tr("Curve"));
   curveCard->setNote(tr("double-click adds a point · right-click removes"));
   source_ = new QComboBox;
@@ -513,8 +506,10 @@ QWidget* FansPage::buildTuning() {
   curveCard->body()->addLayout(sr);
   curve_ = new CurveEditor;
   curveCard->body()->addWidget(curve_, 1);
-  auto* presetRow = new QHBoxLayout;
-  presetRow->addWidget(muted(tr("Start from")));
+  auto* presetRow = new FlowLayout;
+  auto* from = muted(tr("Start from"));
+  from->setWordWrap(false);
+  presetRow->addWidget(from);
   for (auto [name, preset] :
        {std::pair{tr("Silent"), lhw::fan::Preset::Silent}, std::pair{tr("Balanced"), lhw::fan::Preset::Balanced},
         std::pair{tr("Performance"), lhw::fan::Preset::Performance}}) {
@@ -526,9 +521,8 @@ QWidget* FansPage::buildTuning() {
     });
     presetRow->addWidget(b);
   }
-  presetRow->addStretch(1);
   curveCard->body()->addLayout(presetRow);
-  cl->addWidget(curveCard, 3);
+  curvePage->addWidget(curveCard, 3);
 
   auto* adv = new SectionCard(QStringLiteral("layers"), tr("Behaviour"));
   auto* form = new QFormLayout;
@@ -540,7 +534,7 @@ QWidget* FansPage::buildTuning() {
          "hunting up and down around a point."));
   minDuty_ = spin(0, 60, 1, QStringLiteral(" %"));
   minDuty_->setToolTip(tr("Lowest duty while the fan runs. Below its stall point a fan stops, or buzzes."));
-  allowStop_ = new QCheckBox(tr("Stop the fan where the curve reaches 0 %"));
+  allowStop_ = new WrapCheckBox(tr("Stop the fan where the curve reaches 0 %"));
   spinUpDuty_ = spin(0, 100, 5, QStringLiteral(" %"));
   spinUpDuty_->setToolTip(tr("A stopped fan gets this duty for a moment, so it actually starts."));
   spinUpSeconds_ = spin(0, 10, 0.5, QStringLiteral(" s"));
@@ -559,7 +553,7 @@ QWidget* FansPage::buildTuning() {
   emergency_ = muted(QString());
   adv->body()->addWidget(emergency_);
   adv->body()->addStretch(1);
-  cl->addWidget(adv, 2);
+  curvePage->addWidget(adv, 2);
   modePages_.push_back(curvePage);
   for (QWidget* w : modePages_) v->addWidget(w);
   // Calibration.

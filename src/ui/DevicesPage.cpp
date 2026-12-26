@@ -60,8 +60,20 @@ QString groupIcon(DevicesPage::Group g) {
 }
 
 // The tree views scroll by themselves, next to a details panel.
+// The names are what matters in it: in a narrow window the kind and the last
+// column go, which the details next to it tell as well.
+class DeviceList : public QTreeWidget {
+ protected:
+  void resizeEvent(QResizeEvent* e) override {
+    QTreeWidget::resizeEvent(e);
+    const bool narrow = viewport()->width() < 520;
+    for (const int column : {1, 3})
+      if (isColumnHidden(column) != narrow) setColumnHidden(column, narrow);
+  }
+};
+
 QTreeWidget* makeTree(const QStringList& headers) {
-  auto* t = new QTreeWidget;
+  auto* t = new DeviceList;
   t->setColumnCount(static_cast<int>(headers.size()));
   t->setHeaderLabels(headers);
   t->setUniformRowHeights(true);
@@ -525,11 +537,12 @@ QWidget* DevicesPage::buildPci() {
   h->addWidget(pciTree_, 1);
 
   auto* side = new QWidget;
-  side->setMinimumWidth(340);
+  side->setMinimumWidth(280);
   side->setMaximumWidth(480);
   pciSide_ = new QVBoxLayout(side);
   pciSide_->setContentsMargins(0, 0, 0, 0);
   pciSide_->addStretch(1);
+  prefersWidth(pciSide_, 360);
   h->addWidget(side, 0);
 
   if (boot) first = boot;
@@ -636,11 +649,12 @@ QWidget* DevicesPage::buildUsb() {
   });
   h->addWidget(usbTree_, 1);
   auto* side = new QWidget;
-  side->setMinimumWidth(340);
+  side->setMinimumWidth(280);
   side->setMaximumWidth(480);
   usbSide_ = new QVBoxLayout(side);
   usbSide_->setContentsMargins(0, 0, 0, 0);
   usbSide_->addStretch(1);
+  prefersWidth(usbSide_, 360);
   h->addWidget(side, 0);
   return page;
 }

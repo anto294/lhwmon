@@ -1,8 +1,11 @@
 #pragma once
 
+#include <QCheckBox>
 #include <QColor>
 #include <QFrame>
 #include <QHash>
+#include <QLabel>
+#include <QLayout>
 #include <QList>
 #include <QPair>
 #include <QPointer>
@@ -12,7 +15,6 @@
 
 #include "Series.h"
 
-class QLabel;
 class QGridLayout;
 class QHBoxLayout;
 class QVBoxLayout;
@@ -53,6 +55,106 @@ class ResponsiveGrid : public QWidget {
   QGridLayout* grid_;
   QList<QWidget*> items_;
   QList<QWidget*> hidden_;  // isHidden() is true for every child until the window shows
+};
+
+// A row whose items go on below where they do not fit, each at the size it
+// likes: a page must never scroll sideways, whatever the language and font.
+class FlowLayout : public QLayout {
+  Q_OBJECT
+ public:
+  explicit FlowLayout(int horizontalSpacing = 6, int verticalSpacing = 6, QWidget* parent = nullptr);
+  ~FlowLayout() override;
+  // The items added from here on go to the right end of the line they share
+  // with some of those before.
+  void addSpring() { spring_ = static_cast<int>(items_.size()); }
+
+  void addItem(QLayoutItem* item) override { items_.push_back(item); }
+  int count() const override { return static_cast<int>(items_.size()); }
+  QLayoutItem* itemAt(int index) const override { return items_.value(index); }
+  QLayoutItem* takeAt(int index) override;
+  Qt::Orientations expandingDirections() const override { return {}; }
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int width) const override { return place({0, 0, width, 0}, false); }
+  void setGeometry(const QRect& rect) override;
+  QSize sizeHint() const override;     // all of them in one line
+  QSize minimumSize() const override;  // the widest
+
+ private:
+  // Returns the height taken; moves the items only when told to.
+  int place(const QRect& rect, bool move) const;
+
+  int horizontal_, vertical_, spring_ = -1;
+  QList<QLayoutItem*> items_;
+};
+
+// Parts side by side, or one below the other where they do not fit.
+class SideBySide : public QWidget {
+  Q_OBJECT
+ public:
+  // `from`: the width from which there is room for them in one line.
+  explicit SideBySide(int from, QWidget* parent = nullptr);
+  // Its share of the line.
+  void addWidget(QWidget* w, int stretch);
+
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int width) const override;
+  QSize sizeHint() const override;
+  QSize minimumSizeHint() const override;
+
+ protected:
+  void resizeEvent(QResizeEvent* e) override;
+
+ private:
+  int from_;
+  QBoxLayout* box_;
+  QList<QPair<QWidget*, int>> parts_;
+};
+
+// One line of text that ends in "…" where there is no room for all of it;
+// the tooltip then says the rest.
+class ElidedLabel : public QLabel {
+  Q_OBJECT
+ public:
+  explicit ElidedLabel(const QString& text = {}, Qt::TextElideMode mode = Qt::ElideRight, QWidget* parent = nullptr);
+  QSize minimumSizeHint() const override;
+
+ protected:
+  bool event(QEvent* e) override;
+  void paintEvent(QPaintEvent* e) override;
+
+ private:
+  bool fits() const;
+  Qt::TextElideMode mode_;
+};
+
+// Text that takes one line where it can and more where it must; a QLabel
+// that wraps likes a block of short lines better, whatever room there is.
+class WrapLabel : public QLabel {
+  Q_OBJECT
+ public:
+  explicit WrapLabel(const QString& text = {}, QWidget* parent = nullptr);
+  QSize sizeHint() const override;
+};
+
+// Makes what `box` lays out like to be that wide, without needing to.
+void prefersWidth(QBoxLayout* box, int width);
+
+// A check box whose text goes on more lines where it does not fit.
+class WrapCheckBox : public QCheckBox {
+  Q_OBJECT
+ public:
+  explicit WrapCheckBox(const QString& text, QWidget* parent = nullptr);
+  int heightForWidth(int width) const override;
+  QSize sizeHint() const override;         // on one line
+  QSize minimumSizeHint() const override;  // the longest word
+
+ protected:
+  void paintEvent(QPaintEvent* e) override;
+  bool hitButton(const QPoint& pos) const override { return rect().contains(pos); }
+
+ private:
+  QSize indicator() const;
+  int textLeft() const;  // after the box
 };
 
 // A page split into tabs: a row of pill buttons that stays put at the top

@@ -173,6 +173,9 @@ class SensorsPage : public QWidget {
  private:
   void expandAll();
   void updateCount();
+  bool eventFilter(QObject* watched, QEvent* e) override;
+  // So that no column is beyond the edge at the start; the user can widen them.
+  void fitColumns();
   void showMenu(const QPoint& pos);
   void customise(size_t chip, size_t sensor);
   void renameChip(size_t chip);

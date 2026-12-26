@@ -21,7 +21,6 @@ class ChannelPicker : public QWidget {
   // come last, and are not on the list until it is.
   QStringList chosen() const { return chosen_; }
   void setChosen(const QStringList& ids);
-  void setListMinimumHeight(int height);
 
  signals:
   void chosenChanged(const QStringList& ids);  // by the user

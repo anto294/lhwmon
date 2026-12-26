@@ -173,8 +173,7 @@ SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Ch
   v->setContentsMargins(0, 0, 0, 0);
   v->setSpacing(16);
 
-  auto* tiles = new QGridLayout;
-  tiles->setSpacing(14);
+  auto* tiles = new ResponsiveGrid(165, 4);
 
   cpuCard_ = new StatCard(QStringLiteral("cpu"), c.accent, tr("CPU load"));
   cpuChart_ = new LiveChart;
@@ -211,12 +210,8 @@ SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Ch
   sysCard_->body()->addWidget(loadLabel_);
   sysCard_->body()->addWidget(loadMeter_);
 
-  tiles->addWidget(cpuCard_, 0, 0);
-  tiles->addWidget(tempCard_, 0, 1);
-  tiles->addWidget(memCard_, 0, 2);
-  tiles->addWidget(sysCard_, 0, 3);
-  for (int i = 0; i < 4; i++) tiles->setColumnStretch(i, 1);
-  v->addLayout(tiles);
+  for (StatCard* tile : {cpuCard_, tempCard_, memCard_, sysCard_}) tiles->addWidget(tile);
+  v->addWidget(tiles);
 
   cards_ = buildCards();
   v->addWidget(cards_);

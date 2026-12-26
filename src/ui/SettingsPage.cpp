@@ -67,9 +67,8 @@ void openFolder(const QString& path) {
 SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateChecker* updates, QWidget* parent)
     : QWidget(parent), prefs_(prefs), logger_(logger) {
   const auto& c = theme::colors();
-  auto* h = new QHBoxLayout(this);
-  h->setContentsMargins(0, 0, 0, 0);
-  h->setSpacing(16);
+  auto* all = new QVBoxLayout(this);
+  all->setContentsMargins(0, 0, 0, 0);
   auto* left = new QVBoxLayout;
   left->setSpacing(16);
   auto* right = new QVBoxLayout;
@@ -134,7 +133,7 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
 
   // Start.
   auto* startCard = new SectionCard(QStringLiteral("power"), tr("Start"));
-  autostart_ = new QCheckBox(tr("Start lhwmon when I log in"));
+  autostart_ = new WrapCheckBox(tr("Start lhwmon when I log in"));
   startCard->body()->addWidget(autostart_);
   autostartNote_ = faintLabel();
   startCard->body()->addWidget(autostartNote_);
@@ -144,7 +143,7 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
 
   // Updates.
   auto* updateCard = new SectionCard(QStringLiteral("bell"), tr("Updates"));
-  auto* daily = new QCheckBox(tr("Check for a new version once a day"));
+  auto* daily = new WrapCheckBox(tr("Check for a new version once a day"));
   daily->setChecked(updates->automatic());
   connect(daily, &QCheckBox::toggled, updates, &UpdateChecker::setAutomatic);
   updateCard->body()->addWidget(daily);
@@ -186,8 +185,8 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
       tr("Puts lhwmon back as it was on its first start: theme, mode, language, sensor names and corrections, "
          "graphs, alerts, recording, tray and panel, fan profiles and the choices of every test. Fans go back to "
          "how the firmware runs them. Recorded files are never touched.")));
-  resetResults_ = new QCheckBox(tr("Also delete the saved benchmark and disk benchmark results"));
-  resetToken_ = new QCheckBox(tr("Also delete the remote monitoring token"));
+  resetResults_ = new WrapCheckBox(tr("Also delete the saved benchmark and disk benchmark results"));
+  resetToken_ = new WrapCheckBox(tr("Also delete the remote monitoring token"));
   resetToken_->setToolTip(tr("Prometheus and anything else reading lhwmon --serve will need the new one"));
   resetCard->body()->addWidget(resetResults_);
   resetCard->body()->addWidget(resetToken_);
@@ -208,8 +207,11 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
   auto* rightBox = new QWidget;
   rightBox->setLayout(right);
   right->setContentsMargins(0, 0, 0, 0);
-  h->addWidget(leftBox, 1);
-  h->addWidget(rightBox, 1);
+  // Side by side, or one below the other in a narrow window.
+  auto* columns = new ResponsiveGrid(400, 2);
+  columns->addWidget(leftBox);
+  columns->addWidget(rightBox);
+  all->addWidget(columns);
 
   // Current values, then follow changes made elsewhere (the sidebar).
   const auto syncTheme = [this] { theme_->setCurrentIndex(theme_->findData(static_cast<int>(theme::choice()))); };

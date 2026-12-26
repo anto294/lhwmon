@@ -25,6 +25,10 @@ Notable changes to lhwmon, release by release. Format loosely follows
   until it was closed.
 - Summary: of two drives unplugged together, one could stay in the list until
   something else was plugged in or out.
+- Narrow windows: whatever the language and the font, no page scrolls sideways
+  any more, no button loses its text and nothing lies on something else. The
+  settings, the stability test, the sensors, the devices and the fans did.
+- The strip of colour to the left of the chosen page is gone (Debian 13).
 - Drive health: USB sticks and cards are no longer asked for data they do not
   have; some get stuck on the question.
 - Fans, on Dell laptops: a fan given back to the firmware because lhwmon did

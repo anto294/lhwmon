@@ -1,7 +1,6 @@
 #include "Widgets.h"
 
 #include <QApplication>
-#include <QCheckBox>
 #include <QFocusEvent>
 #include <QGraphicsOpacityEffect>
 #include <QGridLayout>
@@ -17,6 +16,8 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStackedWidget>
+#include <QStyle>
+#include <QStyleOptionButton>
 #include <QTimer>
 #include <QToolButton>
 #include <QToolTip>
@@ -336,18 +337,17 @@ SectionCard::SectionCard(const QString& icon, const QString& title, QWidget* par
   v->setContentsMargins(18, 14, 18, 16);
   v->setSpacing(12);
 
-  auto* head = new QHBoxLayout;
-  head->setSpacing(8);
+  // The note at the right end, or below the title where both do not fit.
+  auto* head = new FlowLayout(8, 4);
   if (!icon.isEmpty()) {
     auto* ic = new QLabel;
     icons::setLabelIcon(ic, icon, c.accent, 18);
     head->addWidget(ic);
   }
-  auto* t = new QLabel(title);
-  t->setTextFormat(Qt::PlainText);
+  auto* t = new ElidedLabel(title);
   t->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 11.5pt;").arg(c.text.name()));
   head->addWidget(t);
-  head->addStretch(1);
+  head->addSpring();
   note_ = new QLabel;
   note_->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
   note_->setTextFormat(Qt::RichText);
@@ -652,6 +652,236 @@ void ResponsiveGrid::resizeEvent(QResizeEvent* e) {
     relayout(cols);
     setMinimumHeight(heightForWidth(width()));
   }
+}
+
+// ---- FlowLayout --------------------------------------------------------
+
+FlowLayout::FlowLayout(int horizontalSpacing, int verticalSpacing, QWidget* parent)
+    : QLayout(parent), horizontal_(horizontalSpacing), vertical_(verticalSpacing) {
+  setContentsMargins(0, 0, 0, 0);
+}
+
+FlowLayout::~FlowLayout() { qDeleteAll(items_); }
+
+QLayoutItem* FlowLayout::takeAt(int index) {
+  if (index < 0 || index >= items_.size()) return nullptr;
+  if (index < spring_) spring_--;
+  return items_.takeAt(index);
+}
+
+void FlowLayout::setGeometry(const QRect& rect) {
+  QLayout::setGeometry(rect);
+  place(rect, true);
+}
+
+QSize FlowLayout::sizeHint() const {
+  int width = 0, height = 0;
+  for (const QLayoutItem* item : items_) {
+    if (item->isEmpty()) continue;
+    width += item->sizeHint().width() + (width > 0 ? horizontal_ : 0);
+    height = qMax(height, item->sizeHint().height());
+  }
+  return {width, height};
+}
+
+QSize FlowLayout::minimumSize() const {
+  QSize least;
+  for (const QLayoutItem* item : items_)
+    if (!item->isEmpty()) least = least.expandedTo(item->minimumSize());
+  return least;
+}
+
+int FlowLayout::place(const QRect& rect, bool move) const {
+  struct Placed {
+    QLayoutItem* item;
+    int index, x;
+    QSize size;
+  };
+  QList<Placed> line;
+  int x = 0, y = 0, height = 0;
+  const auto direction = parentWidget() ? parentWidget()->layoutDirection() : Qt::LeftToRight;
+  const auto endLine = [&] {
+    if (move) {
+      const bool shared = !line.isEmpty() && line.first().index < spring_;
+      const int free = rect.width() - (x - horizontal_);
+      for (const Placed& p : line) {
+        const int left = rect.x() + p.x + (shared && p.index >= spring_ ? qMax(0, free) : 0);
+        const QRect at(QPoint(left, rect.y() + y + (height - p.size.height()) / 2), p.size);
+        p.item->setGeometry(QStyle::visualRect(direction, rect, at));
+      }
+    }
+    line.clear();
+    y += height;
+    x = height = 0;
+  };
+  for (int i = 0; i < items_.size(); i++) {
+    QLayoutItem* item = items_[i];
+    if (item->isEmpty()) continue;
+    QSize size = item->sizeHint();
+    size.setWidth(qMin(size.width(), qMax(rect.width(), item->minimumSize().width())));
+    if (!line.isEmpty() && x + size.width() > rect.width()) {
+      endLine();
+      y += vertical_;
+    }
+    line.push_back({item, i, x, size});
+    x += size.width() + horizontal_;
+    height = qMax(height, size.height());
+  }
+  endLine();
+  return y;
+}
+
+// ---- SideBySide --------------------------------------------------------
+
+SideBySide::SideBySide(int from, QWidget* parent) : QWidget(parent), from_(from) {
+  box_ = new QBoxLayout(QBoxLayout::LeftToRight, this);
+  box_->setContentsMargins(0, 0, 0, 0);
+  box_->setSpacing(16);
+  // Its own minimum, that of the line, would keep it from ever getting narrower.
+  box_->setSizeConstraint(QLayout::SetNoConstraint);
+  QSizePolicy sp(QSizePolicy::Preferred, QSizePolicy::Preferred);
+  sp.setHeightForWidth(true);
+  setSizePolicy(sp);
+}
+
+void SideBySide::addWidget(QWidget* w, int stretch) {
+  parts_.push_back({w, stretch});
+  box_->addWidget(w, stretch);
+}
+
+int SideBySide::heightForWidth(int width) const {
+  int shares = 0, height = 0;
+  for (const auto& [w, stretch] : parts_) shares += stretch;
+  const bool line = width >= from_;
+  const int room = width - box_->spacing() * static_cast<int>(parts_.size() - 1);
+  for (const auto& [w, stretch] : parts_) {
+    const int its = line ? room * stretch / qMax(1, shares) : width;
+    const int h =
+        qMax(w->hasHeightForWidth() ? w->heightForWidth(its) : w->sizeHint().height(), w->minimumSizeHint().height());
+    height = line ? qMax(height, h) : height + h + (height > 0 ? box_->spacing() : 0);
+  }
+  return height;
+}
+
+QSize SideBySide::sizeHint() const { return {from_, heightForWidth(from_)}; }
+
+QSize SideBySide::minimumSizeHint() const {
+  int least = 0;
+  for (const auto& [w, stretch] : parts_) least = qMax(least, w->minimumSizeHint().width());
+  return {least, heightForWidth(qMax(width(), least))};
+}
+
+void SideBySide::resizeEvent(QResizeEvent* e) {
+  QWidget::resizeEvent(e);
+  const auto direction = width() >= from_ ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom;
+  if (box_->direction() == direction) return;
+  box_->setDirection(direction);
+  updateGeometry();
+}
+
+// ---- ElidedLabel -------------------------------------------------------
+
+ElidedLabel::ElidedLabel(const QString& text, Qt::TextElideMode mode, QWidget* parent)
+    : QLabel(text, parent), mode_(mode) {
+  setTextFormat(Qt::PlainText);
+}
+
+QSize ElidedLabel::minimumSizeHint() const {
+  const QSize all = QLabel::minimumSizeHint();
+  return {qMin(all.width(), fontMetrics().averageCharWidth() * 8), all.height()};
+}
+
+bool ElidedLabel::fits() const { return fontMetrics().horizontalAdvance(text()) <= contentsRect().width(); }
+
+bool ElidedLabel::event(QEvent* e) {
+  if (e->type() == QEvent::ToolTip && toolTip().isEmpty() && !fits()) {
+    QToolTip::showText(static_cast<QHelpEvent*>(e)->globalPos(), Qt::convertFromPlainText(text()), this);
+    return true;
+  }
+  return QLabel::event(e);
+}
+
+void ElidedLabel::paintEvent(QPaintEvent* e) {
+  if (fits()) {
+    QLabel::paintEvent(e);
+    return;
+  }
+  QPainter p(this);
+  p.setPen(palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::WindowText));
+  p.drawText(contentsRect(), static_cast<int>(alignment()) | Qt::TextSingleLine,
+             fontMetrics().elidedText(text(), mode_, contentsRect().width()));
+}
+
+// ---- WrapLabel ---------------------------------------------------------
+
+WrapLabel::WrapLabel(const QString& text, QWidget* parent) : QLabel(text, parent) { setWordWrap(true); }
+
+QSize WrapLabel::sizeHint() const {
+  ensurePolished();
+  const int line = fontMetrics().horizontalAdvance(text()) + 2 * margin() + 2;
+  return {line, qMax(heightForWidth(line), fontMetrics().height())};
+}
+
+void prefersWidth(QBoxLayout* box, int width) {
+  box->addItem(new QSpacerItem(width, 0, QSizePolicy::Preferred, QSizePolicy::Fixed));
+}
+
+// ---- WrapCheckBox ------------------------------------------------------
+
+WrapCheckBox::WrapCheckBox(const QString& text, QWidget* parent) : QCheckBox(text, parent) {
+  QSizePolicy sp(QSizePolicy::Preferred, QSizePolicy::Preferred, QSizePolicy::CheckBox);
+  sp.setHeightForWidth(true);
+  setSizePolicy(sp);
+}
+
+QSize WrapCheckBox::indicator() const {
+  QStyleOptionButton o;
+  initStyleOption(&o);
+  return {style()->pixelMetric(QStyle::PM_IndicatorWidth, &o, this),
+          style()->pixelMetric(QStyle::PM_IndicatorHeight, &o, this)};
+}
+
+int WrapCheckBox::textLeft() const {
+  QStyleOptionButton o;
+  initStyleOption(&o);
+  return indicator().width() + style()->pixelMetric(QStyle::PM_CheckBoxLabelSpacing, &o, this);
+}
+
+int WrapCheckBox::heightForWidth(int width) const {
+  ensurePolished();
+  const QRect room(0, 0, qMax(1, width - textLeft()), 10000);
+  return qMax(fontMetrics().boundingRect(room, Qt::TextWordWrap, text()).height(), indicator().height()) + 4;
+}
+
+QSize WrapCheckBox::sizeHint() const {
+  ensurePolished();
+  return {textLeft() + fontMetrics().horizontalAdvance(text()) + 4,
+          qMax(fontMetrics().height(), indicator().height()) + 4};
+}
+
+QSize WrapCheckBox::minimumSizeHint() const {
+  ensurePolished();
+  int longest = 0;
+  for (const QString& word : text().split(QLatin1Char(' ')))
+    longest = qMax(longest, fontMetrics().horizontalAdvance(word));
+  return {textLeft() + longest + 4, sizeHint().height()};
+}
+
+void WrapCheckBox::paintEvent(QPaintEvent*) {
+  QPainter p(this);
+  QStyleOptionButton o;
+  initStyleOption(&o);
+  const QSize box = indicator();
+  // Both as high as the first line, or the box where it is the higher.
+  const int first = qMax(fontMetrics().height(), box.height());
+  o.rect = QStyle::visualRect(layoutDirection(), rect(), QRect(QPoint(0, 2 + (first - box.height()) / 2), box));
+  style()->drawPrimitive(QStyle::PE_IndicatorCheckBox, &o, &p, this);
+  const QRect words(textLeft(), 2 + (first - fontMetrics().height()) / 2, width() - textLeft(), height());
+  p.setPen(palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::WindowText));
+  p.drawText(
+      QStyle::visualRect(layoutDirection(), rect(), words),
+      static_cast<int>(QStyle::visualAlignment(layoutDirection(), Qt::AlignLeft | Qt::AlignTop)) | Qt::TextWordWrap,
+      text());
 }
 
 // ---- TabbedPage --------------------------------------------------------
