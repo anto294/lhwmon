@@ -141,7 +141,7 @@
 <context>
     <name>OsPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/OsPage.cpp" line="537"/>
+        <location filename="../src/ui/OsPage.cpp" line="541"/>
         <source>The last %n boot(s).</source>
         <translation>
             <numerusform>The last boot.</numerusform>
@@ -149,7 +149,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/OsPage.cpp" line="611"/>
+        <location filename="../src/ui/OsPage.cpp" line="615"/>
         <source>%n time(s) since it started</source>
         <translation>
             <numerusform>Once since it started</numerusform>
