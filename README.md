@@ -22,7 +22,8 @@ packages**, and the same AppImage runs on any recent distribution.
 <sub>If lhwmon is useful to you, a ⭐ on the repository helps others find it. Thank you!</sub>
 
 What does need root (CPU package power on most distributions, drive health,
-fan control, reading a whole drive for the disk benchmark) goes through
+fan control, the charge limit of a laptop's battery, reading a whole drive for
+the disk benchmark) goes through
 `lhwmon-helper`, a small program started with pkexec when you click
 **Standard access** in the top-right corner, or directly when lhwmon already
 runs as root. The helper accepts only a fixed list of validated requests (no
@@ -36,7 +37,7 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
 <table>
   <tr>
     <td width="50%"><img src="img/screenshots/sensors.png" alt="The Sensors page: temperatures and fans of the processor, the motherboard and the memory, each with its current, minimum and maximum value and its history"><br><sub><b>Sensors</b>: every channel, live, with its history.</sub></td>
-    <td width="50%"><img src="img/screenshots/graphs.png" alt="The Graphs page: the temperatures of the processor and of the graphics card on one chart, their load on another"><br><sub><b>Graphs</b>: the readings you choose, up to an hour back.</sub></td>
+    <td width="50%"><img src="img/screenshots/graphs.png" alt="The Graphs page: the temperatures of the processor and of the graphics card on one chart, their load on another"><br><sub><b>Graphs</b>: the readings you choose, up to a week back.</sub></td>
   </tr>
   <tr>
     <td><img src="img/screenshots/fans.png" alt="The Tuning tab of the Fans page: a temperature curve with five points, the current temperature on it, and how the fan follows it"><br><sub><b>Fans</b>: a curve for each fan, from any temperature.</sub></td>
@@ -64,13 +65,17 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   and offset) and set its decimals; saved per machine. Temperatures in °C
   or °F, chosen in Settings.
 - **Graphs**: drag any sensor, or CPU load and power, memory, GPU and
-  network traffic, onto charts; windows from 1 minute to 1 hour, wheel to
+  network traffic, onto charts; windows from 1 minute to 1 week, wheel to
   zoom, drag to go back in time, values under the cursor; save a chart as
-  PNG or its samples as CSV. The layout is kept per machine.
+  PNG or its samples as CSV. The layout is kept per machine. The last hour is
+  there reading by reading, the week before it a minute at a time (lowest,
+  mean and highest), also from before lhwmon was last started. It is kept on
+  your computer alone, in about 10 MB, and can be turned off in Settings.
 - **Logging**: record any sensors to CSV or JSON Lines files, one row every
   1 to 3600 seconds, with markers you add while recording. A new file per
   session, optionally every day or past a size; the oldest can be deleted
-  automatically. Recording can start when lhwmon opens.
+  automatically. Recording can start when lhwmon opens. A recording opens in
+  the graphs, several files of a long one together, with its markers.
 - **Alerts**: when a sensor goes above or below a threshold for long
   enough, show a desktop notification, play the warning sound or run a
   command (with the reading in its environment). Hysteresis and a quiet
@@ -98,7 +103,9 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   the NVIDIA management library), and the connected monitors. Expert mode
   adds driver and firmware versions, PCIe link, what limits the clocks, and
   every monitor's EDID. A second card that the system has powered off, as
-  laptops do, is left asleep.
+  laptops do, is left asleep. The load of Intel cards is put together from
+  what each program had of them: with administrator access of all programs,
+  without it of yours.
 - **Storage**: per drive read and write speed, busy time, temperature,
   a health verdict with wear, hours in use and data written, and the
   space left on its file systems. Expert mode adds the full NVMe health log
@@ -120,7 +127,9 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   power state, Resizable BAR, IOMMU group; USB version, power, sleep state,
   functions and drivers). No administrator access needed.
 - **Power**: where the power comes from (mains, battery, UPS), the
-  battery's charge, rate, time left, health and charge limit, what the
+  battery's charge, rate, time left, health and charge limit (which can be
+  set, on laptops whose driver takes one, with administrator access, and stays
+  when lhwmon closes), what the
   processor and graphics card draw with history, the batteries of wireless
   mice, keyboards and headsets, and the power-saving mode. Expert mode
   adds every figure of each battery and adapter, and the power settings in
@@ -149,13 +158,16 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   fan runs flat out, fixed speed included, and fans go back to firmware
   control when lhwmon closes, or when the readings stop coming. Works with
   motherboards and with the laptops whose controller Linux can drive
-  (ThinkPad, Dell, HP, Framework, ...).
+  (ThinkPad, Dell, HP, Framework, ...), and with graphics cards. Radeon RX
+  9000 cards take no speed, only a curve that they then follow by themselves,
+  and that with their driver's overdrive option on: Diagnostics says how.
 - **Diagnostics**: why a sensor is missing, and how to fix it. Checks the
   processor temperature driver, the motherboard's Super I/O chip (driver
   not loaded, or blocked by an ACPI resource conflict), drive temperatures
   (`drivetemp`), the processor's energy counters and NVIDIA readings
-  (management library missing, reboot after a driver update, nouveau),
-  and gives the commands to copy. The Sensors page links to it.
+  (management library missing, reboot after a driver update, nouveau), what
+  the driver of a Radeon needs before its fan can be set, and gives the
+  commands to copy. The Sensors page links to it.
 - **Report**: everything the pages show in one file, as a web page (HTML),
   plain text or JSON, saved or copied to paste into a forum post. Serial
   numbers, MAC addresses, UUIDs, network addresses and the names of people,
@@ -229,7 +241,9 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   with a click on their name, and stay as you left them. Ctrl+Tab goes to
   the next page, Ctrl+Shift+Tab to the one before.
 - **Settings** in one page: theme, mode, language, temperature unit, how
-  often readings refresh, starting at login, where lhwmon keeps its data,
+  often readings refresh and whether the graphs keep them, starting at login,
+  being in the applications menu (for the AppImage, which has no package to
+  put it there), where lhwmon keeps its data,
   and **Reset app**, which puts everything back as on the first start
   (optionally deleting saved results and the remote token too; recorded
   files are never touched) and starts lhwmon again.
@@ -258,7 +272,7 @@ feature, nothing to install, and it updates itself.
 | [**AppImage**](#appimage) (recommended) | any recent distribution | every feature; updates itself from the bell |
 | [Distribution packages](#distribution-packages) | Debian, Ubuntu, Fedora, openSUSE, Arch Linux | ready-built `.deb`, `.rpm` and Arch packages; every feature; a new version is installed by hand |
 | [Package repository](#package-repository) (experimental) | Debian, Ubuntu, Fedora, openSUSE, Arch Linux | the same packages through `apt`, `dnf`, `zypper` and `pacman`, updated with the system |
-| [Flatpak](#flatpak) (not recommended) | any distribution with Flatpak | no fan control, drive health, root-only sensors, disk space or disk benchmark |
+| [Flatpak](#flatpak) (not recommended) | any distribution with Flatpak | no fan control, charge limit, drive health, root-only sensors, disk space or disk benchmark |
 
 ### AppImage
 

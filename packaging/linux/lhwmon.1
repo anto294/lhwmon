@@ -216,6 +216,11 @@ The remote monitoring token (owner only).
 .I ~/.local/share/lhwmon/lhwmon/
 Saved benchmark and disk benchmark results.
 .TP
+.I ~/.local/state/lhwmon/lhwmon/history/
+The readings of the last seven days for the graphs, a minute at a time: a
+folder per machine, a text file per day. None while that is turned off in
+Settings.
+.TP
 .I ~/.cache/lhwmon/lhwmon/spd.cache
 Memory module data read at an earlier start (owner only), so later starts
 are quicker.
