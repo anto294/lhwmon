@@ -34,6 +34,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Fans, on Dell laptops: a fan given back to the firmware because lhwmon did
   not answer for a while is taken again as soon as it does.
 - An update of the AppImage does not restart lhwmon while a dialog is open.
+- Starting lhwmon again while the first copy is frozen says so (exit code 1);
+  it used to say that the window was shown. `--sysroot` with a folder that is
+  not there is an error, and a wrong `--interval` is told.
 
 ## [v0.9.0] - 2026-12-26
 

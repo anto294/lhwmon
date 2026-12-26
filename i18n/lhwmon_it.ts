@@ -13929,47 +13929,52 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>È disponibile lhwmon %1.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="297"/>
+        <location filename="../src/main.cpp" line="286"/>
+        <source>no such file or folder</source>
+        <translation>nessun file o cartella con questo nome</translation>
+    </message>
+    <message>
+        <location filename="../src/main.cpp" line="302"/>
         <source>Written to %1. Read it before sharing it: it is plain text.</source>
         <translation>Scritto in %1. Leggilo prima di condividerlo: è testo semplice.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="310"/>
+        <location filename="../src/main.cpp" line="315"/>
         <source>lhwmon is already running: close it first.</source>
         <translation>lhwmon è già aperto: chiudilo prima.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="318"/>
+        <location filename="../src/main.cpp" line="323"/>
         <source>lhwmon is already running: its window is shown.</source>
         <translation>lhwmon è già aperto: ne viene mostrata la finestra.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="322"/>
+        <location filename="../src/main.cpp" line="327"/>
         <source>lhwmon is already running, but does not answer.</source>
         <translation>lhwmon è già aperto, ma non risponde.</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="410"/>
+        <location filename="../src/main.cpp" line="417"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="453"/>
+        <location filename="../src/main.cpp" line="460"/>
         <source>Invalid --stability-test duration</source>
         <translation>Durata di --stability-test non valida</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="457"/>
+        <location filename="../src/main.cpp" line="464"/>
         <source>Unknown stability test</source>
         <translation>Prova di stabilità sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="500"/>
+        <location filename="../src/main.cpp" line="507"/>
         <source>Unknown monitor test pattern</source>
         <translation>Schermata di test del monitor sconosciuta</translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="530"/>
+        <location filename="../src/main.cpp" line="537"/>
         <source>lhwmon could not start again: start it yourself.</source>
         <translation>lhwmon non è riuscito a ripartire: avvialo tu.</translation>
     </message>

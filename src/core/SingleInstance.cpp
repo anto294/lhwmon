@@ -97,6 +97,10 @@ bool SingleInstance::send(const std::string& message, int timeoutMs) const {
   sockaddr_un addr;
   if (!fillAddress(socketPath_, addr)) return false;
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+  const auto left = [deadline] {
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
+    return static_cast<int>(std::max<int64_t>(0, ms.count()));
+  };
   for (;;) {
     const int fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd < 0) return false;
@@ -108,8 +112,16 @@ bool SingleInstance::send(const std::string& message, int timeoutMs) const {
         if (n <= 0) break;
         done += static_cast<size_t>(n);
       }
+      // The other copy closes its end once it has read ours: that tells one
+      // that runs from one that is frozen, with the message left in the queue.
+      ::shutdown(fd, SHUT_WR);
+      pollfd p{fd, POLLIN, 0};
+      int ready = -1;
+      do {
+        ready = ::poll(&p, 1, left());
+      } while (ready < 0 && errno == EINTR);
       ::close(fd);
-      return done == message.size();
+      return done == message.size() && ready > 0;
     }
     const int err = errno;
     ::close(fd);

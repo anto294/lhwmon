@@ -68,5 +68,5 @@ jobs:
       # wide one, and not where people build the packages.
       - name: Run tests
         env:
-          LHWMON_LAYOUT_TEST: 1
+          LHWMON_LAYOUT_TEST: 10  # points: about as wide as GNOME's own font
         run: ctest --test-dir build -R lhwui_tests --output-on-failure

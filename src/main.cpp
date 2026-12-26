@@ -281,6 +281,11 @@ int main(int argc, char* argv[]) {
       return 2;
     }
   }
+  if (!sysroot.empty() && !QFileInfo(QString::fromStdString(sysroot)).isDir()) {
+    std::fprintf(stderr, "%s: %s\n", sysroot.c_str(),
+                 qPrintable(QApplication::translate("main", "no such file or folder")));
+    return 2;
+  }
   if (cli.isSet(debugOpt)) {
     const std::string text = lhw::formatDebugFile(lhw::collectDebugFile(lhw::SysFs(sysroot)), LHWMON_VERSION);
     const QString file = cli.value(debugOpt);
@@ -313,7 +318,7 @@ int main(int argc, char* argv[]) {
       lhw::InstanceRequest request;
       request.page = cli.value(pageOpt).toStdString();
       request.activationToken = activationToken;
-      if (instance->send(lhw::encodeInstanceRequest(request), 3000)) {
+      if (instance->send(lhw::encodeInstanceRequest(request), 5000)) {
         std::fprintf(stderr, "%s\n",
                      qPrintable(QApplication::translate("main", "lhwmon is already running: its window is shown.")));
         return 0;
@@ -373,7 +378,9 @@ int main(int argc, char* argv[]) {
   // The window's fan curves and safety stops follow it too: 5 s at most
   // there, as in Settings.
   int interval = qBound(250, cli.value(intervalOpt).toInt(&okInterval), headless ? 60000 : 5000);
-  if (!cli.isSet(intervalOpt) || !okInterval) {
+  if (cli.isSet(intervalOpt) && !okInterval)
+    qWarning("Invalid --interval '%s', expected milliseconds", qPrintable(cli.value(intervalOpt)));
+  if (!okInterval) {
     interval = app::refreshInterval();
     okInterval = true;
   }

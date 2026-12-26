@@ -39,7 +39,8 @@ class SingleInstance {
   // copy just runs.
   Role start();
   // Other: passes `message` to the running copy, waiting up to
-  // `timeoutMs` for it to listen (it may be starting up as well).
+  // `timeoutMs` for it to listen (it may be starting up as well) and then to
+  // read it. False when it did not: it is still busy starting, or frozen.
   bool send(const std::string& message, int timeoutMs) const;
   // First: the listening socket (non-blocking), to watch for connections.
   int listenFd() const { return listenFd_; }
