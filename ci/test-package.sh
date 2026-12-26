@@ -34,13 +34,18 @@ lhwmon --help >/dev/null
 
 # The check for updates reaches GitHub over https (any answer from it will
 # do: shared runners are often over its limit of requests, and it has its
-# own bad moments).
-answer=$(lhwmon --check-update 2>&1) || true
-echo "$answer"
-case "$answer" in
-  *"up to date"* | *"is available"* | *"HTTP 403"* | *"HTTP 429"* | *"HTTP 5"??*) ;;
-  *) echo "the check for updates does not work" >&2; exit 1 ;;
-esac
+# own bad moments). Asked again when nothing comes back: the network has them
+# too.
+reached=
+for pause in 15 30 0; do
+  answer=$(lhwmon --check-update 2>&1) || true
+  echo "$answer"
+  case "$answer" in
+    *"up to date"* | *"is available"* | *"HTTP 403"* | *"HTTP 429"* | *"HTTP 5"??*) reached=1; break ;;
+  esac
+  sleep "$pause"
+done
+[ -n "$reached" ] || { echo "the check for updates does not work" >&2; exit 1; }
 
 # The manual page is in the package (container images may skip
 # installing /usr/share/man, so the package itself is read). Not grep -q:

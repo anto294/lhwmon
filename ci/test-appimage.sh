@@ -25,11 +25,17 @@ cd "$(mktemp -d)"
 "$appimage" --version
 
 # The check for updates works with the system's certificates and the OpenSSL
-# in the AppImage (any answer of GitHub will do, as in ci/test-package.sh)...
-LD_DEBUG=files LD_DEBUG_OUTPUT="$PWD/loaded" "$appimage" --check-update >answer 2>&1 || true
-cat answer
-grep -qE 'up to date|is available|HTTP (403|429|5[0-9][0-9])' answer ||
-  { echo "the check for updates does not work" >&2; exit 1; }
+# in the AppImage (any answer of GitHub will do, and is asked for again, as in
+# ci/test-package.sh)...
+reached=
+for pause in 15 30 0; do
+  rm -f loaded.*
+  LD_DEBUG=files LD_DEBUG_OUTPUT="$PWD/loaded" "$appimage" --check-update >answer 2>&1 || true
+  cat answer
+  if grep -qE 'up to date|is available|HTTP (403|429|5[0-9][0-9])' answer; then reached=1; break; fi
+  sleep "$pause"
+done
+[ -n "$reached" ] || { echo "the check for updates does not work" >&2; exit 1; }
 # ...and with no other: two in one process do not go together.
 used=$(cat loaded.* | sed -nE 's/.*calling init: (.*\/lib(ssl|crypto)\.so[^ ]*).*/\1/p' | sort -u)
 echo "$used"
