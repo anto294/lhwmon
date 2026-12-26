@@ -28,5 +28,6 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
   const std::vector<uint8_t> bytes(data, data + size);
   (void)lhw::debugfile::scrubEdid(bytes);
   (void)lhw::debugfile::scrubSpd(bytes);
+  (void)lhw::debugfile::scrubBos(bytes);
   return 0;
 }

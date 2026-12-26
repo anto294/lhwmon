@@ -377,7 +377,8 @@ void apply(QApplication& app, std::optional<lhw::ThemeChoice> chosen) {
 
 QColor temperatureColor(double celsius, double crit) {
   const Colors& c = colors();
-  const double hot = crit > 30 ? crit : 95.0;
+  // 125 °C is what a board's chip starts with, not a limit of what it measures.
+  const double hot = crit > 30 && crit < 120 ? crit : 95.0;
   const double t = celsius / hot;  // 0..1
   if (t < 0.55) return c.accent;
   if (t < 0.75) return mix(c.accent, c.warn, (t - 0.55) / 0.2);

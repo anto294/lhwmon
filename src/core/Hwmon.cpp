@@ -76,6 +76,9 @@ ChipClass classify(const std::string& name) {
       {"zenpower", ChipClass::Cpu},
       {"coretemp", ChipClass::Cpu},
       {"cpu_thermal", ChipClass::Cpu},
+      {"k8temp", ChipClass::Cpu},
+      {"fam15h_power", ChipClass::Cpu},
+      {"via_cputemp", ChipClass::Cpu},
       {"amdgpu", ChipClass::Gpu},
       {"radeon", ChipClass::Gpu},
       {"nouveau", ChipClass::Gpu},
@@ -129,8 +132,9 @@ std::string upperFirst(std::string s) {
 }
 
 std::string displayNameFor(const SysFs& fs, const std::string& name, const std::string& devicePath) {
-  if (name == "k10temp" || name == "zenpower") return "AMD CPU";
+  if (name == "k10temp" || name == "zenpower" || name == "k8temp" || name == "fam15h_power") return "AMD CPU";
   if (name == "coretemp") return "Intel CPU";
+  if (name == "via_cputemp") return "VIA CPU";
   if (name == "nvme") {
     const std::string m = devicePath.empty() ? std::string() : readModel(fs, devicePath);
     return m.empty() ? "NVMe SSD" : "NVMe " + m;
@@ -177,11 +181,17 @@ std::string displayNameFor(const SysFs& fs, const std::string& name, const std::
   return upperFirst(name);
 }
 
+// Drivers give what the chip holds, and a limit nobody has set is 0 or the
+// end of its scale (65261 °C for the second sensor of an NVMe drive): none.
 std::optional<double> readLimit(const SysFs& fs, const std::string& base, const char* which, SensorKind kind) {
-  auto v = fs.readInt(base + "_" + which);
-  if (!v) return std::nullopt;
-  return scaleRaw(kind, *v);
+  const auto raw = fs.readInt(base + "_" + which);
+  if (!raw || *raw == 0) return std::nullopt;
+  const double v = scaleRaw(kind, *raw);
+  if (kind == SensorKind::Temperature && (v <= -127.0 || v >= 127.0)) return std::nullopt;
+  return v;
 }
+
+const std::string kInput = "_input";
 
 }  // namespace
 
@@ -280,10 +290,10 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
     std::string dir = hw;
     std::vector<std::string> files = fs.list(dir);
     if (std::none_of(files.begin(), files.end(),
-                     [](const std::string& f) { return f.find("_input") != std::string::npos; })) {
+                     [](const std::string& f) { return f.find(kInput) != std::string::npos; })) {
       std::vector<std::string> devFiles = fs.list(hw + "/device");
       if (std::any_of(devFiles.begin(), devFiles.end(),
-                      [](const std::string& f) { return f.find("_input") != std::string::npos; })) {
+                      [](const std::string& f) { return f.find(kInput) != std::string::npos; })) {
         dir = hw + "/device";
         files = std::move(devFiles);
       }
@@ -295,7 +305,7 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
       SensorKind kind{};
       const char* generated = nullptr;
       std::string attr;
-      if (parseChannel(f, "_input", prefix, number)) {
+      if (parseChannel(f, kInput.c_str(), prefix, number)) {
         const auto* p = std::find_if(std::begin(kPrefixes), std::end(kPrefixes),
                                      [&](const Prefix& x) { return prefix == x.prefix; });
         if (p == std::end(kPrefixes)) continue;
@@ -303,7 +313,7 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
         generated = p->generatedLabel;
         attr = prefix + std::to_string(number);
       } else if (parseChannel(f, "_average", prefix, number) && prefix == "power" &&
-                 std::find(files.begin(), files.end(), prefix + std::to_string(number) + "_input") == files.end()) {
+                 std::find(files.begin(), files.end(), prefix + std::to_string(number) + kInput) == files.end()) {
         // Some meters only give an average (AMD graphics cards).
         kind = SensorKind::Power;
         generated = "Power";
@@ -332,6 +342,8 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
       if (kind == SensorKind::Pwm) {
         s.hasEnable = std::find(files.begin(), files.end(), attr + "_enable") != files.end();
       } else {
+        if (kind == SensorKind::Temperature || kind == SensorKind::Humidity)
+          s.hasFault = std::find(files.begin(), files.end(), attr + "_fault") != files.end();
         s.min = readLimit(fs, base, "min", kind);
         s.max = readLimit(fs, base, "max", kind);
         s.crit = readLimit(fs, base, "crit", kind);
@@ -378,6 +390,10 @@ std::vector<Chip> discoverHwmon(const SysFs& fs) {
 }
 
 std::optional<double> readSensor(const SysFs& fs, const Sensor& sensor) {
+  if (sensor.hasFault) {
+    const std::string base = sensor.inputPath.substr(0, sensor.inputPath.size() - kInput.size());
+    if (fs.readInt(base + "_fault").value_or(0) == 1) return std::nullopt;
+  }
   auto raw = fs.readInt(sensor.inputPath);
   if (!raw) return std::nullopt;
   return scaleRaw(sensor.kind, *raw) * sensor.factor + sensor.shift;

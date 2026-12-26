@@ -55,6 +55,8 @@ std::string scrub(const std::string& text);
 std::vector<uint8_t> scrubEdid(std::vector<uint8_t> edid);
 // The module's serial number, place and date of manufacture.
 std::vector<uint8_t> scrubSpd(std::vector<uint8_t> spd);
+// The number a USB device gives itself among its capabilities (container id).
+std::vector<uint8_t> scrubBos(std::vector<uint8_t> bos);
 // Kernel parameters that bear on the hardware; the rest may name disks,
 // addresses, users.
 std::string scrubCommandLine(const std::string& text);

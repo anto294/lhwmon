@@ -133,6 +133,7 @@ const char* const kReasons[][2] = {
     {"reliability", QT_TRANSLATE_NOOP("StoragePage", "reliability degraded by errors")},
     {"read only", QT_TRANSLATE_NOOP("StoragePage", "switched to read-only")},
     {"backup failed", QT_TRANSLATE_NOOP("StoragePage", "power-loss backup failed")},
+    {"persistent memory", QT_TRANSLATE_NOOP("StoragePage", "persistent memory no longer reliable")},
     {"media errors", QT_TRANSLATE_NOOP("StoragePage", "data errors on the flash")},
     {"endurance used", QT_TRANSLATE_NOOP("StoragePage", "rated endurance used up")},
     {"failing attribute", QT_TRANSLATE_NOOP("StoragePage", "an attribute is below its limit")},

@@ -273,6 +273,26 @@ TEST(fans_lost_temperature_goes_back_to_the_firmware) {
   CHECK_EQ(f.board("pwm1_enable"), int64_t(1));
 }
 
+// What a probe reads once it has come loose would keep the fan at its slowest.
+TEST(fans_loose_probe_goes_back_to_the_firmware) {
+  if (root()) return;
+  Fans f;
+  f.unlock();
+  f.fans.applyProfile(Profile::Balanced);
+  f.run(5);
+  const int i = f.channel("/pwm1");
+  for (const double loose : {-62.0, 0.0}) {
+    f.m.cpuTemp(loose);
+    f.run(1);
+    CHECK(!f.fans.channels()[i].controlled);
+    CHECK(!f.fans.channels()[i].problem.isEmpty());
+    CHECK_EQ(f.board("pwm1_enable"), int64_t(5));
+    f.m.cpuTemp(50);
+    f.run(1);
+    CHECK(f.fans.channels()[i].controlled);
+  }
+}
+
 // A drive or a sensor hangs the sampler: no more snapshots, while the
 // helper is kept happy by the pings.
 TEST(fans_without_readings_go_back_to_the_firmware) {

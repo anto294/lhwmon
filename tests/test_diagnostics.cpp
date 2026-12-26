@@ -158,6 +158,10 @@ TEST(diagnostics_rapl_counters_that_only_root_reads) {
   DiagnosticsInput in;
   in.elevated = true;
   CHECK_EQ(area(diagnose(fs, in), DiagArea::CpuPower).code, std::string("rapl-helper"));
+  // An AMD processor with graphics tells its power another way.
+  r.put("/sys/class/hwmon/hwmon3/name", "amdgpu");
+  r.put("/sys/class/hwmon/hwmon3/in1_label", "vddnb");
+  CHECK_EQ(area(diagnose(fs, {}), DiagArea::CpuPower).code, std::string("rapl-graphics"));
   r.put("/sys/class/powercap/intel-rapl:0/energy_uj", "123456");
   CHECK(area(diagnose(fs, {}), DiagArea::CpuPower).state == DiagState::Ok);
 }

@@ -6,6 +6,7 @@
 #include <functional>
 #include <optional>
 
+#include "BoardPage.h"
 #include "Channels.h"
 #include "DevicesPage.h"
 #include "Format.h"
@@ -191,7 +192,7 @@ lhw::ReportSection ReportBuilder::summary() const {
   Sec s("summary", tr("Summary"));
   s.add("hostname", tr("Host name"), p_.kernel.hostname, true);
   s.add("computer", tr("Computer"), computerName(p_.dmi));
-  s.add("chassis", tr("Chassis"), q(lhw::chassisTypeName(p_.dmi.chassisType)));
+  s.add("chassis", tr("Chassis"), BoardPage::chassisName(p_.dmi.chassisType));
   s.add("board", tr("Motherboard"), boardName(p_.dmi));
   s.add("os", tr("Operating system"), p_.os.prettyName);
   s.add("kernel", tr("Kernel"), p_.kernel.release);
@@ -473,7 +474,11 @@ lhw::ReportSection ReportBuilder::graphics() const {
       if (known(l.load)) card.add("load", tr("Load"), QStringLiteral("%1 %").arg(fmt::number(l.load, 0)));
       if (known(l.coreMhz)) card.add("core_clock", tr("Core clock"), fmt::mhz(l.coreMhz));
       if (known(l.memMhz)) card.add("memory_clock", tr("Memory clock"), fmt::mhz(l.memMhz));
-      if (known(l.power)) card.add("power", tr("Power"), QStringLiteral("%1 W").arg(fmt::number(l.power, 1)));
+      if (known(l.power)) {
+        const bool chip = i < p_.gpuDetails.size() && p_.gpuDetails[i].chipPower;
+        const QString watts = QStringLiteral("%1 W").arg(fmt::number(l.power, 1));
+        card.add("power", tr("Power"), chip ? tr("%1, processor included").arg(watts) : watts);
+      }
       if (l.vramTotal > 0)
         card.add("memory_used", tr("Video memory in use"),
                  tr("%1 of %2").arg(fmt::bytes(l.vramUsed), fmt::bytes(l.vramTotal)));
@@ -641,7 +646,10 @@ lhw::ReportSection ReportBuilder::network() const {
       const auto& w = *live->wifi;
       wifi.add("network", tr("Network name"), w.ssid, true);
       wifi.add("access_point", tr("Access point"), w.bssid, true);
-      wifi.add("band", tr("Band"), QStringLiteral("%1 (%2 MHz)").arg(q(lhw::wifiBand(w.freqMHz))).arg(w.freqMHz));
+      QStringList bands;
+      for (const auto& radio : w.channels)
+        bands << QStringLiteral("%1 (%2 MHz)").arg(q(lhw::wifiBand(radio.freqMHz))).arg(radio.freqMHz);
+      wifi.add("band", tr("Band"), bands.join(QStringLiteral(" + ")));
       if (known(w.signalDbm))
         wifi.add("signal", tr("Signal"), QStringLiteral("%1 dBm").arg(fmt::number(w.signalDbm, 0)));
       if (known(w.tx.mbps)) wifi.add("tx_rate", tr("Send rate"), tr("%1 Mbit/s").arg(fmt::number(w.tx.mbps, 0)));

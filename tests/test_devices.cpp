@@ -84,6 +84,8 @@ TEST(disks_filtered_and_classified) {
   disk("sdb", "/sys/devices/pci0000:00/usb2/2-1/host1/block/sdb", "0");  // empty card reader
   disk("loop0", "/sys/devices/virtual/block/loop0", "100");
   disk("zram0", "/sys/devices/virtual/block/zram0", "100");
+  disk("zd0", "/sys/devices/virtual/block/zd0", "100");          // a ZFS volume
+  disk("bcache0", "/sys/devices/virtual/block/bcache0", "100");  // a cached disk, next to the real one
   const auto disks = readDrives(SysFs(r.root()));
   CHECK_EQ(disks.size(), size_t(2));
   CHECK_EQ(disks[0].name, std::string("nvme0n1"));

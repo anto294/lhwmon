@@ -208,6 +208,11 @@ Diagnosis cpuPower(const SysFs& fs, const DiagnosticsInput& input) {
   } else if (input.elevated) {
     d.state = DiagState::Ok;
     d.code = "rapl-helper";
+  } else if (const auto chips = fs.list("/sys/class/hwmon"); std::any_of(chips.begin(), chips.end(), [&](auto& chip) {
+               return measuresWholeChip(fs, "/sys/class/hwmon/" + chip);
+             })) {
+    d.state = DiagState::Ok;
+    d.code = "rapl-graphics";
   } else {
     d.state = DiagState::Info;
     d.code = "rapl-root-only";

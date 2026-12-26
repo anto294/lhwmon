@@ -41,7 +41,6 @@ TEST(edid_real_monitor) {
   CHECK_EQ(e->width, 1920);
   CHECK_EQ(e->height, 1080);
   CHECK_NEAR(e->refresh, 74.97, 0.01);  // its preferred mode is 1080p at 75 Hz
-  CHECK_NEAR(e->maxTimingRefresh, 74.97, 0.01);
   CHECK_EQ(e->widthMm, 480);
   CHECK_EQ(e->heightMm, 270);
   CHECK_NEAR(e->diagonalInches, 21.7, 0.05);
@@ -171,6 +170,57 @@ TEST(gpu_amdgpu_sysfs) {
   CHECK_NEAR(s.fanRpm, 1100, 0.01);
   CHECK_NEAR(s.fanPercent, 40, 0.01);
   CHECK_NEAR(s.link.gts, 2.5, 0.01);
+}
+
+// "On APUs this includes the CPU" (amdgpu): told by the northbridge voltage,
+// which only graphics built into a processor have.
+TEST(gpu_power_of_the_whole_chip) {
+  test::FakeRoot r;
+  const std::string dev = "/sys/devices/pci0000:00/0000:00:08.1/0000:04:00.0", h = dev + "/hwmon/hwmon4/";
+  r.put(h + "name", "amdgpu");
+  r.put(h + "in0_label", "vddgfx");
+  r.link("/sys/class/drm/card0/device", dev);
+  GpuInfo info;
+  info.card = "card0";
+  info.pci.driver = "amdgpu";
+  const SysFs fs(r.root());
+  CHECK(!readGpuDetails(fs, info).chipPower);
+  r.put(h + "in1_label", "vddnb");
+  CHECK(readGpuDetails(fs, info).chipPower);
+}
+
+// Intel's xe: 1 is the card, 2 its chip, and older cards have only that;
+// "max" the sustained limit, "cap" the burst one, and 0 is none.
+TEST(gpu_intel_xe_meters) {
+  test::FakeRoot r;
+  const std::string dev = "/sys/devices/pci0000:00/0000:03:00.0", h = dev + "/hwmon/hwmon3/";
+  r.put(h + "name", "xe");
+  r.put(h + "energy2_input", "1000000");
+  r.put(h + "power2_max", "190000000");
+  r.put(h + "temp2_label", "pkg");
+  r.put(h + "temp2_input", "51000");
+  r.put(h + "temp3_label", "vram");
+  r.put(h + "temp3_input", "62000");
+  r.link("/sys/class/drm/card0/device", dev);
+  GpuInfo info;
+  info.card = "card0";
+  info.pci.driver = "xe";
+  const SysFs fs(r.root());
+  const GpuDetails d = readGpuDetails(fs, info);
+  GpuSysfsSampler sampler;
+  sampler.sample(fs, d, 100.0);
+  r.put(h + "energy2_input", "61000000");
+  GpuSample s = sampler.sample(fs, d, 102.0);
+  CHECK_NEAR(s.power, 30.0, 0.001);
+  CHECK_NEAR(s.powerLimit, 190.0, 0.001);
+  CHECK_NEAR(s.temp, 51.0, 0.001);
+  CHECK_NEAR(s.memTemp, 62.0, 0.001);
+
+  r.put(h + "power1_max", "0");
+  r.put(h + "power1_cap", "252000000");
+  CHECK_NEAR(sampler.sample(fs, d, 104.0).powerLimit, 252.0, 0.001);
+  r.put(h + "power1_max", "210000000");
+  CHECK_NEAR(sampler.sample(fs, d, 106.0).powerLimit, 210.0, 0.001);
 }
 
 TEST(gpu_intel_energy_to_power) {

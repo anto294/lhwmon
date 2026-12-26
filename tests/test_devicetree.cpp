@@ -290,6 +290,45 @@ TEST(usb_tree) {
   CHECK(readUsbDevices(SysFs(empty.root()), ids).empty());
 }
 
+// What a USB 3 device is worth on a USB 2 port, where it calls itself USB
+// 2.1: only its BOS descriptors tell. These are a real hub's.
+TEST(usb_3_at_usb_2_speed) {
+  const std::vector<uint8_t> bos = {0x05, 0x0f, 0x2a, 0x00, 0x03, 0x07, 0x10, 0x02, 0x1e, 0xf4, 0x00, 0x00, 0x0a, 0x10,
+                                    0x03, 0x00, 0x0e, 0x00, 0x01, 0x0a, 0xff, 0x03, 0x14, 0x10, 0x04, 0x00, 0xe5, 0xcd,
+                                    0xb9, 0x20, 0x39, 0x70, 0x11, 0xe0, 0xa9, 0x35, 0x00, 0x02, 0xa5, 0xd5, 0xc5, 0x1b};
+  CHECK(canSuperSpeed(bos));
+  CHECK(!canSuperSpeed({}));
+  CHECK(!canSuperSpeed({0x05, 0x0f, 0x0c, 0x00, 0x01, 0x07, 0x10, 0x02, 0x1e, 0xf4, 0x00, 0x00}));  // USB 2.1 alone
+  CHECK(!canSuperSpeed(std::vector<uint8_t>(bos.begin(), bos.begin() + 15)));                       // cut short
+  std::vector<uint8_t> endless = bos;
+  endless[5] = 0;
+  CHECK(!canSuperSpeed(endless));
+
+  test::FakeRoot r;
+  const std::string bus = "/sys/devices/pci0000:00/0000:00:14.0", text(bos.begin(), bos.end());
+  usbDevice(r, bus + "/usb1", "1d6b", "0002", "09", "480", " 2.00");
+  usbDevice(r, bus + "/usb1/1-1", "05e3", "0610", "09", "480", " 2.10");
+  r.put(bus + "/usb1/1-1/bos_descriptors", text, false);
+  usbDevice(r, bus + "/usb1/1-1/1-1.2", "0781", "5581", "00", "480", " 2.10");
+  r.put(bus + "/usb1/1-1/1-1.2/bos_descriptors", text, false);
+  usbDevice(r, bus + "/usb1/1-3", "1050", "0407", "00", "12", " 2.10");  // no descriptors kept: nothing known
+  const SysFs fs(r.root());
+  const IdDatabase none;
+  auto devs = readUsbDevices(fs, none);
+  CHECK_EQ(devs.size(), size_t(4));
+  CHECK(!devs[0].slowerThanCapable());
+  CHECK(devs[1].slowerThanCapable());  // the hub, through a USB 2 cable
+  CHECK(devs[2].slowerThanCapable());
+  CHECK(!devs[3].slowerThanCapable());
+
+  // The hub on a fast port: its other half is there as well.
+  usbDevice(r, bus + "/usb2", "1d6b", "0003", "09", "10000", " 3.10");
+  usbDevice(r, bus + "/usb2/2-1", "05e3", "0626", "09", "5000", " 3.20");
+  devs = readUsbDevices(fs, none);
+  CHECK_EQ(devs.size(), size_t(6));
+  for (const auto& d : devs) CHECK_EQ(d.slowerThanCapable(), d.id == "1-1.2");
+}
+
 TEST(vendor_short_names) {
   CHECK_EQ(vendorShortName("Realtek Semiconductor Corp."), std::string("Realtek"));
   CHECK_EQ(vendorShortName("Genesys Logic, Inc."), std::string("Genesys Logic"));

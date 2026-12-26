@@ -63,13 +63,10 @@ std::vector<int> parseCpuList(const std::string& text) {
 
 std::vector<LogicalCpu> readLogicalCpus(const SysFs& fs) {
   // Hybrid Intel parts register one PMU per core type with its CPU list.
-  std::set<int> pCores, eCores;
-  if (auto t = fs.readText("/sys/devices/cpu_core/cpus")) {
-    for (int i : parseCpuList(*t)) pCores.insert(i);
-  }
-  if (auto t = fs.readText("/sys/devices/cpu_atom/cpus")) {
-    for (int i : parseCpuList(*t)) eCores.insert(i);
-  }
+  std::map<int, const char*> types;
+  for (const auto& [pmu, type] : {std::pair{"cpu_core", "P"}, {"cpu_atom", "E"}, {"cpu_lowpower", "LP"}})
+    for (const int i : parseCpuList(fs.readText(std::string("/sys/devices/") + pmu + "/cpus").value_or("")))
+      types.emplace(i, type);
 
   std::vector<LogicalCpu> out;
   for (const std::string& e : fs.list(kCpuDir)) {
@@ -92,10 +89,7 @@ std::vector<LogicalCpu> readLogicalCpus(const SysFs& fs) {
     auto rank = fs.readInt(dir + "/cpufreq/amd_pstate_prefcore_ranking");
     if (!rank) rank = fs.readInt(dir + "/acpi_cppc/highest_perf");
     if (rank && *rank > 0 && *rank < 100000) c.perfRank = static_cast<int>(*rank);
-    if (pCores.count(c.index))
-      c.coreType = "P";
-    else if (eCores.count(c.index))
-      c.coreType = "E";
+    if (const auto type = types.find(c.index); type != types.end()) c.coreType = type->second;
     out.push_back(c);
   }
   std::sort(out.begin(), out.end(), [](const LogicalCpu& a, const LogicalCpu& b) { return a.index < b.index; });
@@ -119,14 +113,17 @@ std::vector<PhysicalCore> groupCores(const std::vector<LogicalCpu>& cpus) {
     out.push_back(std::move(kv.second));
   }
 
-  // Preferred cores: highest firmware rank, only meaningful when ranks differ.
-  int lo = -1, hi = -1;
+  // Preferred cores: highest firmware rank, only meaningful when ranks
+  // differ, and not for the kinds of a hybrid CPU: those have a name already.
+  int hi = -1;
+  std::string best;
   for (const LogicalCpu& c : cpus) {
-    if (c.perfRank < 0) continue;
-    lo = lo < 0 ? c.perfRank : std::min(lo, c.perfRank);
-    hi = std::max(hi, c.perfRank);
+    if (c.perfRank <= hi) continue;
+    hi = c.perfRank;
+    best = c.coreType;
   }
-  if (hi > lo && lo >= 0) {
+  if (std::any_of(cpus.begin(), cpus.end(),
+                  [&](const LogicalCpu& c) { return c.perfRank >= 0 && c.perfRank < hi && c.coreType == best; })) {
     for (PhysicalCore& pc : out) {
       for (size_t t : pc.threads) {
         if (cpus[t].perfRank == hi) pc.preferred = true;

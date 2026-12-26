@@ -138,7 +138,8 @@ void CoreGrid::paintEvent(QPaintEvent*) {
     }
     if (!pc.coreType.empty()) {
       p.setFont(small);
-      const QRectF badge(x, head.top() + 2, 18, kHeadH - 4);
+      const qreal badgeWidth = QFontMetricsF(small).horizontalAdvance(q(pc.coreType)) + 10;
+      const QRectF badge(x, head.top() + 2, badgeWidth, kHeadH - 4);
       QColor bg = pc.coreType == "P" ? c.blue : c.violet;
       p.setPen(Qt::NoPen);
       p.setBrush(QColor(bg.red(), bg.green(), bg.blue(), 40));
@@ -214,6 +215,7 @@ bool CoreGrid::event(QEvent* e) {
       tip += QStringLiteral("<br>") + tr("Preferred core: the scheduler favours it for single-thread work");
     if (pc.coreType == "P") tip += QStringLiteral("<br>") + tr("Performance core");
     if (pc.coreType == "E") tip += QStringLiteral("<br>") + tr("Efficiency core");
+    if (pc.coreType == "LP") tip += QStringLiteral("<br>") + tr("Low-power efficiency core");
     QToolTip::showText(he->globalPos(), tip, this);
     return true;
   }
@@ -249,12 +251,17 @@ QList<InfoSection> ProcessorPage::sections(const SystemProfile& p) {
     if (cpu.packages > 1) topo = tr("%1 sockets, ").arg(cpu.packages) + topo;
     addRow(id, tr("Topology"), topo);
   }
-  int pCores = 0, eCores = 0;
+  int pCores = 0, eCores = 0, lowPower = 0;
   for (const auto& c : lhw::groupCores(p.cpus)) {
     pCores += c.coreType == "P";
     eCores += c.coreType == "E";
+    lowPower += c.coreType == "LP";
   }
-  if (pCores + eCores > 0) addRow(id, tr("Core types"), tr("%1 performance + %2 efficiency").arg(pCores).arg(eCores));
+  if (pCores + eCores + lowPower > 0) {
+    QString types = tr("%1 performance + %2 efficiency").arg(pCores).arg(eCores);
+    if (lowPower > 0) types = tr("%1 + %2 low-power").arg(types).arg(lowPower);
+    addRow(id, tr("Core types"), types);
+  }
   if (!pw.smtControl.empty()) {
     QString smt;
     if (pw.smtControl == "on")

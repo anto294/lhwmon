@@ -82,6 +82,27 @@ TEST(logical_cpus_equal_ranks_and_hybrid) {
   CHECK(groupCores({}).empty());
 }
 
+// The low-power cores of some laptops have a list of their own, and the best
+// of the performance cores are told from the others of their kind alone.
+TEST(logical_cpus_three_kinds_of_core) {
+  test::FakeRoot r;
+  const int ranks[] = {64, 66, 64, 40, 40, 20};
+  for (int i = 0; i < 6; i++) addCpu(r, i, i, ranks[i]);
+  r.put("/sys/devices/cpu_core/cpus", "0-2");
+  r.put("/sys/devices/cpu_atom/cpus", "3-4");
+  r.put("/sys/devices/cpu_lowpower/cpus", "5");
+  auto cores = groupCores(readLogicalCpus(SysFs(r.root())));
+  const char* const kinds[] = {"P", "P", "P", "E", "E", "LP"};
+  for (size_t i = 0; i < 6; i++) {
+    CHECK_EQ(cores[i].coreType, std::string(kinds[i]));
+    CHECK_EQ(cores[i].preferred, i == 1);
+  }
+  // Performance cores all alike: none of them is a preferred one.
+  r.put(kCpu + "/cpu1/acpi_cppc/highest_perf", "64");
+  cores = groupCores(readLogicalCpus(SysFs(r.root())));
+  for (const auto& c : cores) CHECK(!c.preferred);
+}
+
 // ARM boards: core_id starts again in each cluster, so that only the list of
 // a core's threads tells cpu0 from cpu4 (here an RK3588: 4 small, 4 big).
 TEST(logical_cpus_same_core_ids_in_two_clusters) {

@@ -123,7 +123,8 @@ PowerSupply readPowerSupply(const SysFs& fs, const std::string& name) {
   p.serial = text(fs, dir + "serial_number");
   p.technology = text(fs, dir + "technology");
   p.present = integer(fs, dir + "present", 1) != 0;
-  p.online = integer(fs, dir + "online");
+  // 2 is plugged in as well: a USB-C supply whose voltage is being adjusted.
+  p.online = std::min(integer(fs, dir + "online"), 1);
   p.status = text(fs, dir + "status");
   p.capacityLevel = text(fs, dir + "capacity_level");
   if (auto v = fs.readInt(dir + "capacity")) p.capacity = static_cast<double>(*v);
@@ -155,6 +156,7 @@ PowerSupply readPowerSupply(const SysFs& fs, const std::string& name) {
   if (p.isBattery() && !p.charging() && !p.discharging() && std::isfinite(p.powerW) && p.powerW < 0.05) p.powerW = kNaN;
 
   p.cycles = integer(fs, dir + "cycle_count");
+  if (p.cycles == 0) p.cycles = -1;  // how the kernel says "not counted"
   if (auto v = fs.readInt(dir + "time_to_empty_now")) p.timeToEmpty = static_cast<double>(*v);
   if (auto v = fs.readInt(dir + "time_to_full_now")) p.timeToFull = static_cast<double>(*v);
   p.chargeStart = integer(fs, dir + "charge_control_start_threshold");

@@ -202,6 +202,8 @@ QString NetworkPage::signalWord(double dbm) {
 
 QString NetworkPage::wifiStandard(int generation, bool sixGHz) {
   switch (generation) {
+    case 8:
+      return QStringLiteral("Wi-Fi 8 (802.11bn)");
     case 7:
       return QStringLiteral("Wi-Fi 7 (802.11be)");
     case 6:
@@ -390,10 +392,13 @@ void NetworkPage::updateOverview(View& g, const NetSample& x, const Snapshot& s)
   sub << kindName(n.kind);
   if (n.wireless && x.wifi && x.wifi->connected) {
     if (!x.wifi->ssid.empty()) sub << QStringLiteral("“%1”").arg(q(x.wifi->ssid));
-    const int ch = lhw::wifiChannel(x.wifi->freqMHz);
-    if (x.wifi->freqMHz > 0)
-      sub << (ch > 0 ? tr("%1, channel %2").arg(q(lhw::wifiBand(x.wifi->freqMHz))).arg(ch)
-                     : QStringLiteral("%1 MHz").arg(x.wifi->freqMHz));
+    QStringList channels;
+    for (const auto& radio : x.wifi->channels) {
+      const int ch = lhw::wifiChannel(radio.freqMHz);
+      channels << (ch > 0 ? tr("%1, channel %2").arg(q(lhw::wifiBand(radio.freqMHz))).arg(ch)
+                          : QStringLiteral("%1 MHz").arg(radio.freqMHz));
+    }
+    if (!channels.isEmpty()) sub << channels.join(QStringLiteral(" + "));
   } else if (!n.wireless && up && x.link.speedMbps > 0) {
     sub << (x.link.duplex == "half" ? tr("%1, half duplex").arg(linkSpeed(x.link.speedMbps))
                                     : linkSpeed(x.link.speedMbps));
@@ -486,19 +491,26 @@ void NetworkPage::updateDetails(View& g, const NetSample& x) {
           l->setRow(QStringLiteral("txp"), tr("Transmit power"),
                     QStringLiteral("%1 dBm").arg(fmt::number(x.wifi->txPowerDbm, 0)));
       } else {
-        const bool six = lhw::wifiBand(w->freqMHz) == "6 GHz";
+        const bool six = std::any_of(w->channels.begin(), w->channels.end(), [](const lhw::WifiChannelUse& radio) {
+          return lhw::wifiBand(radio.freqMHz) == "6 GHz";
+        });
         l->setRow(QStringLiteral("ssid"), tr("Network"), q(w->ssid));
         l->setRow(QStringLiteral("bssid"), tr("Access point"), q(w->bssid),
                   tr("The radio's own address: with several access points (mesh, repeaters) it tells which one "
                      "you are on."));
-        if (w->freqMHz > 0) {
-          const int ch = lhw::wifiChannel(w->freqMHz);
-          QString band = QStringLiteral("%1 · %2 MHz").arg(q(lhw::wifiBand(w->freqMHz))).arg(w->freqMHz);
+        // Wi-Fi 7 can use several at once, each on its own band.
+        const bool several = w->channels.size() > 1;
+        for (size_t i = 0; i < w->channels.size(); i++) {
+          const lhw::WifiChannelUse& radio = w->channels[i];
+          const int ch = lhw::wifiChannel(radio.freqMHz);
+          QString band = QStringLiteral("%1 · %2 MHz").arg(q(lhw::wifiBand(radio.freqMHz))).arg(radio.freqMHz);
           if (ch > 0) band = tr("%1, channel %2").arg(band).arg(ch);
-          l->setRow(QStringLiteral("band"), tr("Band"), band);
+          l->setRow(QStringLiteral("band%1").arg(i), several ? tr("Band %1").arg(i + 1) : tr("Band"), band);
+          if (radio.widthMHz > 0)
+            l->setRow(QStringLiteral("width%1").arg(i),
+                      several ? tr("Channel width %1").arg(i + 1) : tr("Channel width"),
+                      QStringLiteral("%1 MHz").arg(radio.widthMHz));
         }
-        if (w->widthMHz > 0)
-          l->setRow(QStringLiteral("width"), tr("Channel width"), QStringLiteral("%1 MHz").arg(w->widthMHz));
         if (has(w->signalDbm)) {
           QString sig = QStringLiteral("%1 · %2 dBm").arg(signalWord(w->signalDbm), fmt::number(w->signalDbm, 0));
           if (has(w->signalAvgDbm))

@@ -383,6 +383,11 @@ TEST(smart_nvme_health) {
   d = summarize(*parseNvmeHealth(p));
   CHECK(d.level == DriveHealth::Level::Bad);
   CHECK_EQ(d.reasons[0], std::string("spare low"));
+  p[0] = 0x20;  // the persistent memory region
+  putLe(p, 160, 0, 8);
+  d = summarize(*parseNvmeHealth(p));
+  CHECK(d.level == DriveHealth::Level::Warning);
+  CHECK_EQ(d.reasons.size(), size_t(1));
   CHECK(!parseNvmeHealth(std::vector<uint8_t>(100, 0)).has_value());
 
   // The helper protocol carries the page as hex.

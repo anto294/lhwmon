@@ -28,11 +28,15 @@ struct GpuDetails {
   std::string hwmonPath;      // the driver's hwmon dir, "" if none
   PcieLink linkMax;
   bool bootVga = false;    // the card the firmware showed its screens on
+  bool chipPower = false;  // its power is the whole chip's, processor included (AMD processors with graphics)
   std::string vramVendor;  // memory chip maker (amdgpu), "samsung"
   uint64_t vramTotal = 0;  // bytes, 0 unknown
   double maxCoreMhz = 0, maxMemMhz = 0;
 };
 GpuDetails readGpuDetails(const SysFs& fs, const GpuInfo& gpu);
+// Whether an hwmon chip is that of graphics built into an AMD processor.
+// What they give as their power is the whole chip's, and anyone may read it.
+bool measuresWholeChip(const SysFs& fs, const std::string& hwmonPath);
 
 // One round of live readings; NaN / 0 / -1 where the driver does not say.
 struct GpuSample {

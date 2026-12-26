@@ -46,6 +46,9 @@ TEST(os_taint) {
   auto bits = taintBits(12800);  // W, O, E: a warning and an unsigned out-of-tree module
   CHECK_EQ(bits.size(), size_t(3));
   CHECK_EQ(taintLetter(bits[0]), 'W');
+  CHECK_EQ(taintLetter(19), 'J');
+  CHECK_EQ(taintLetter(20), 'Z');
+  CHECK_EQ(taintLetter(21), '?');
   CHECK_EQ(taintLetter(bits[1]), 'O');
   CHECK_EQ(taintLetter(bits[2]), 'E');
   CHECK_EQ(taintLetter(0), 'P');

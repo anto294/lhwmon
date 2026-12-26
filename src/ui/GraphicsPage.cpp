@@ -441,8 +441,9 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
     g.tiles->setItemVisible(g.powerCard, has(x.power));
     if (has(x.power)) {
       g.powerCard->setValue(fmt::number(x.power, x.power < 10 ? 1 : 0), QStringLiteral("W"));
+      if (d.chipPower) g.powerCard->setDetail(tr("The whole chip, processor included"));
       if (has(x.powerLimit) && x.powerLimit > 0) {
-        g.powerCard->setDetail(tr("Limit %1 W").arg(fmt::number(x.powerLimit, 0)));
+        if (!d.chipPower) g.powerCard->setDetail(tr("Limit %1 W").arg(fmt::number(x.powerLimit, 0)));
         g.powerMeter->setValue(x.power / x.powerLimit, c.pink);
       }
       g.powerMeter->setVisible(has(x.powerLimit) && x.powerLimit > 0);

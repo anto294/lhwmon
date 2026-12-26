@@ -62,7 +62,7 @@ struct DriveHealth {
   enum class Level { Unknown, Good, Warning, Bad };
   Level level = Level::Unknown;
   // English keys: "spare low", "temperature", "reliability", "read only",
-  // "backup failed", "media errors", "endurance used", "failing attribute",
+  // "backup failed", "persistent memory", "media errors", "endurance used", "failing attribute",
   // "failed in the past", "reallocated sectors", "pending sectors",
   // "uncorrectable sectors", "self-test failed".
   std::vector<std::string> reasons;

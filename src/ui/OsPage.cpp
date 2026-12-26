@@ -136,6 +136,8 @@ QString OsPage::taintText(int bit) {
       return tr("A test module is loaded");
     case 19:
       return tr("A device was changed through a firmware control interface");
+    case 20:
+      return tr("A driver was forced onto a device it is not made for");
     default:
       return tr("Unknown flag %1").arg(bit);
   }

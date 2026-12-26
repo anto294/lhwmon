@@ -1,3 +1,6 @@
+#include <QApplication>
+#include <QHeaderView>
+#include <QKeyEvent>
 #include <QTreeView>
 
 #include "SensorPrefs.h"
@@ -122,4 +125,35 @@ TEST(sensors_of_chips_that_come_and_go) {
   CHECK_EQ(rows.rowCount(), 4);
   CHECK(view->isExpanded(row(added)));
   CHECK(cell(added, 0, SensorModel::Max).startsWith(QStringLiteral("1")));
+}
+
+// The columns follow the window until someone sizes one, and the table is
+// gone through with the arrows alone.
+TEST(sensors_table_widths_and_keyboard) {
+  Machine m;
+  SensorPrefs prefs(QStringLiteral("test"));
+  SensorsPage page(m.chips, &prefs);
+  page.resize(1100, 500);
+  page.show();
+  page.onSnapshot(m.snapshot());
+  QCoreApplication::processEvents();
+  auto* view = page.findChild<QTreeView*>();
+  QHeaderView* header = view->header();
+  const auto name = [header] { return header->sectionSize(SensorModel::Name); };
+  const int wide = name();
+  page.resize(700, 500);
+  QCoreApplication::processEvents();
+  CHECK(name() < wide);
+  header->resizeSection(SensorModel::Name, 240);  // by hand
+  page.resize(1100, 500);
+  QCoreApplication::processEvents();
+  CHECK_EQ(name(), 240);
+
+  page.setFocus(Qt::OtherFocusReason);
+  CHECK(QApplication::focusWidget() == view);
+  view->setCurrentIndex(view->model()->index(0, 0));
+  const QModelIndex before = view->currentIndex();
+  QKeyEvent down(QEvent::KeyPress, Qt::Key_Down, Qt::NoModifier);
+  QApplication::sendEvent(view, &down);
+  CHECK(view->currentIndex().isValid() && view->currentIndex() != before);
 }

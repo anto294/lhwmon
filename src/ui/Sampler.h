@@ -86,8 +86,9 @@ struct Snapshot {
   std::optional<lhw::ZswapInfo> zswap;
   std::optional<lhw::LoadAvg> load;
   double uptime = qQNaN();
-  // CPU package power from RAPL; NaN when unknown. powerLocked: the
-  // counters exist but need administrator access to read.
+  // CPU package power from RAPL, or from the graphics built into an AMD
+  // processor; NaN when unknown. powerLocked: the counters exist but need
+  // administrator access to read.
   double cpuPowerW = qQNaN();
   bool cpuPowerLocked = false;
   // With the user's corrections (offset and scale) applied, for display;

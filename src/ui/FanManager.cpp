@@ -323,6 +323,9 @@ void FanManager::onSnapshot(const Snapshot& s) {
     ch.duty = at(ch.pwmIndex);
     ch.rpm = at(ch.fanIndex);
     ch.temp = at(ch.sourceIndex);
+    // What a probe reads once it has come loose (0, -62 °C) would keep the
+    // fan at its slowest: no temperature at all, then.
+    if (ch.temp == 0 || ch.temp <= -40) ch.temp = qQNaN();
     if (static_cast<size_t>(ch.chipIndex) < s.hwmon.size()) {
       const QString now = q(s.hwmon[static_cast<size_t>(ch.chipIndex)]);
       if (now != ch.hwmon) {

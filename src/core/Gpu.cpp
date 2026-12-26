@@ -76,6 +76,11 @@ std::vector<std::string> throttleReasons(uint64_t mask) {
   return out;
 }
 
+bool measuresWholeChip(const SysFs& fs, const std::string& hwmonPath) {
+  // The voltage of a northbridge: only they have one.
+  return readTrim(fs, hwmonPath + "/name") == "amdgpu" && readTrim(fs, hwmonPath + "/in1_label") == "vddnb";
+}
+
 GpuDetails readGpuDetails(const SysFs& fs, const GpuInfo& gpu) {
   GpuDetails d;
   d.drmPath = "/sys/class/drm/" + gpu.card;
@@ -93,6 +98,7 @@ GpuDetails readGpuDetails(const SysFs& fs, const GpuInfo& gpu) {
       break;
     }
   }
+  d.chipPower = !d.hwmonPath.empty() && measuresWholeChip(fs, d.hwmonPath);
   d.linkMax = readPcieLink(fs, dev, true);
   d.bootVga = fs.readInt(dev + "/boot_vga").value_or(0) == 1;
   d.vramVendor = readTrim(fs, dev + "/mem_info_vram_vendor");
@@ -138,10 +144,17 @@ GpuSample GpuSysfsSampler::sample(const SysFs& fs, const GpuDetails& gpu, double
     }
     s.power = readNumber(fs, h + "power1_average", 1e-6);
     if (std::isnan(s.power)) s.power = readNumber(fs, h + "power1_input", 1e-6);
-    s.powerLimit = readNumber(fs, h + "power1_cap", 1e-6);
-    if (std::isnan(s.powerLimit)) s.powerLimit = readNumber(fs, h + "power1_max", 1e-6);
+    // Sustained before burst (what "cap" is for Intel's xe), the card before
+    // its chip (their number 2, all that the older cards have). 0: no limit.
+    for (const char* limit : {"power1_max", "power1_cap", "power2_max"}) {
+      const double w = readNumber(fs, h + limit, 1e-6);
+      if (!(w > 0)) continue;
+      s.powerLimit = w;
+      break;
+    }
     if (std::isnan(s.power)) {
-      const double joules = readNumber(fs, h + "energy1_input", 1e-6);
+      const char* meter = fs.exists(h + "energy1_input") ? "energy1_input" : "energy2_input";
+      const double joules = readNumber(fs, h + meter, 1e-6);
       if (!std::isnan(joules)) {
         if (lastEnergyJ_ >= 0 && now > lastTime_ && joules >= lastEnergyJ_)
           s.power = (joules - lastEnergyJ_) / (now - lastTime_);

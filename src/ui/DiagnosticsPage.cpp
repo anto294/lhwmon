@@ -303,6 +303,10 @@ QString DiagnosticsPage::explanation(const lhw::Diagnosis& d) {
             "a security measure of the kernel. Unlock administrator access to see the power draw; the lhwmon "
             "window itself never runs as root.");
       if (code == "rapl-helper") return tr("The energy counters are read through administrator access.");
+      if (code == "rapl-graphics")
+        return tr(
+            "The processor's energy counters can be read only by the administrator, but the graphics built into it "
+            "measure the whole chip: that is the power shown.");
       return tr("The processor's energy counters are readable, so its power draw is shown.");
 
     case lhw::DiagArea::Nvidia:

@@ -287,6 +287,8 @@ void PowerPage::updateTiles(const Snapshot& s) {
   for (size_t i = 0; i < s.gpus.size(); i++) {
     const auto& g = s.gpus[i];
     if (!has(g.power)) continue;
+    // Built into an AMD processor: the whole chip's, which is the tile before.
+    if (i < profile_.gpuDetails.size() && profile_.gpuDetails[i].chipPower) continue;
     gpuTotal += g.power;
     measured++;
     if (has(g.powerLimit) && g.powerLimit > 0)

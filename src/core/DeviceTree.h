@@ -92,6 +92,8 @@ struct UsbDevice {
   std::string version;        // USB version the device supports: "2.00", "3.20"
   std::string deviceVersion;  // bcdDevice: "1.00"
   int lanes = 1;              // rx/tx lanes (2 for Gen 2x2)
+  bool superSpeed = false;    // can do 5 Gbit/s or more, whatever it does now
+  bool fastHalf = false;      // a hub whose USB 3 half is there as well, as a device of its own
   int maxPowerMa = 0;         // what the device may draw from the bus
   bool selfPowered = false;
   bool remoteWakeup = false;
@@ -114,6 +116,11 @@ struct UsbDevice {
 
 // "500mA" -> 500.
 int parseMilliamps(const std::string& text);
+
+// Whether a device can do 5 Gbit/s or more, from its BOS (Binary Object
+// Store) descriptors: on a USB 2 port it calls itself USB 2.1, and only
+// these tell.
+bool canSuperSpeed(const std::vector<uint8_t>& bos);
 
 // Every USB device, in tree order (root hub, then what is plugged into it,
 // depth first by port). Names from `usbIds` (may be empty).

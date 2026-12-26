@@ -686,10 +686,8 @@ void DevicesPage::rebuildUsb() {
     parts.removeAll(QString());
     rl->addWidget(label(parts.join(QStringLiteral(" · ")), c.muted));
     if (d.slowerThanCapable()) {
-      rl->addWidget(label(tr("A USB %1 device working at USB 2 speed: a faster port, cable or hub would make it "
-                             "quicker.")
-                              .arg(usbVersion(d.version)),
-                          c.warn));
+      rl->addWidget(label(
+          tr("A USB 3 device working at USB 2 speed: a faster port, cable or hub would make it quicker."), c.warn));
     }
     usbList_->addWidget(row);
   }
@@ -800,11 +798,13 @@ void DevicesPage::fillUsb(LiveInfoCard* card, const lhw::UsbDevice& d) {
   QString speed = fmt::usbSpeed(d.speedMbps);
   if (d.lanes > 1 && !speed.isEmpty()) speed += QStringLiteral(" · ") + tr("%1 lanes").arg(d.lanes);
   row("speed", tr("Speed"), speed);
-  if (!d.version.empty()) row("version", tr("Made for"), QStringLiteral("USB %1").arg(usbVersion(d.version)));
+  // On a USB 2 port a USB 3 device calls itself USB 2.1.
+  if (!d.version.empty())
+    row("version", tr("Made for"),
+        QStringLiteral("USB %1").arg(d.slowerThanCapable() ? QStringLiteral("3") : usbVersion(d.version)));
   if (d.slowerThanCapable())
     row("slow", tr("Note"),
-        tr("This USB %1 device works at USB 2 speed: it is on a USB 2 port, or a USB 2 cable or hub is in between.")
-            .arg(usbVersion(d.version)));
+        tr("This USB 3 device works at USB 2 speed: it is on a USB 2 port, or a USB 2 cable or hub is in between."));
   if (!d.rootHub) {
     QString parent;
     for (const lhw::UsbDevice& p : usb_) {

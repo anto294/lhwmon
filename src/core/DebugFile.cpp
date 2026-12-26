@@ -205,6 +205,7 @@ void processor(Collector& c) {
   c.files(base + "/amd_pstate", {"status", "prefcore"});
   c.file("/sys/devices/cpu_core/cpus");
   c.file("/sys/devices/cpu_atom/cpus");
+  c.file("/sys/devices/cpu_lowpower/cpus");
   for (const std::string& name : c.fs().list(base)) {
     if (!matches(name, {"cpu[0-9]*"})) continue;
     const std::string cpu = base + "/" + name;
@@ -287,6 +288,7 @@ void devices(Collector& c) {
     c.files(dev, {"idVendor", "idProduct", "bcdDevice", "bDevice*", "bInterface*", "bNum*", "bMaxPower",
                   "bConfigurationValue", "version", "speed", "busnum", "devnum", "maxchild", "removable", "rx_lanes",
                   "tx_lanes"});
+    c.binary(dev + "/bos_descriptors", debugfile::scrubBos, 4096);
     c.files(dev + "/power", {"control", "runtime_status"});
     c.links(dev, {"driver", "subsystem"});
   }
@@ -478,6 +480,15 @@ std::vector<uint8_t> scrubSpd(std::vector<uint8_t> spd) {
   }
   for (size_t i = from; i < from + count && i < spd.size(); i++) spd[i] = 0;
   return spd;
+}
+
+std::vector<uint8_t> scrubBos(std::vector<uint8_t> bos) {
+  constexpr uint8_t kCapability = 0x10, kContainer = 0x04;
+  for (size_t at = 5; at + 3 <= bos.size() && bos[at] >= 3; at += bos[at]) {
+    if (bos[at + 1] != kCapability || bos[at + 2] != kContainer) continue;
+    for (size_t i = at + 3; i < at + bos[at] && i < bos.size(); i++) bos[i] = 0;
+  }
+  return bos;
 }
 
 std::string scrubCommandLine(const std::string& text) {

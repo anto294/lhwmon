@@ -606,6 +606,10 @@ void Sampler::tick() {
     }
     s.gpus.push_back(lastGpus_[i]);
   }
+  // The graphics of an AMD processor measure the whole chip, and anyone may
+  // read them, while the processor's own meter takes administrator access.
+  for (size_t i = 0; i < gpus_.size() && std::isnan(s.cpuPowerW); i++)
+    if (gpus_[i].chipPower) s.cpuPowerW = s.gpus[i].power;
 
   s.drives.reserve(drives_.size());
   for (size_t i = 0; i < drives_.size(); i++) {
