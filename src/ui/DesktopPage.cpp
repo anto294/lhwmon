@@ -222,6 +222,7 @@ void DesktopPage::updatePanelButton() {
   panelButton_->setObjectName(shown ? QString() : QStringLiteral("Primary"));
   panelButton_->style()->unpolish(panelButton_);
   panelButton_->style()->polish(panelButton_);
+  panelButton_->updateGeometry();  // bold takes more room
 }
 
 void DesktopPage::onSnapshot() {

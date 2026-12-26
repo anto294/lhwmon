@@ -36,6 +36,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - A fan that its driver only shows says so, instead of offering settings that
   are then refused.
 
+### Fixed
+
+- Logging, in a narrow window: the buttons no longer push the page wider than
+  the window while recording, and "Start recording" is no longer cut after it.
+
 ## [v0.9.1] - 2026-12-26
 
 ### Added

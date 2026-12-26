@@ -73,7 +73,18 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   texts->addWidget(state_);
   texts->addWidget(detail_);
   texts->addWidget(error_);
-  sl->addLayout(texts, 1);
+  // The buttons next to them, or below where the line is too short.
+  auto* parts = new SideBySide(900);
+  auto* said = new QWidget;
+  said->setLayout(texts);
+  texts->setContentsMargins(0, 0, 0, 0);
+  parts->addWidget(said, 4);
+  auto* buttons = new QWidget;
+  auto* bl = new FlowLayout(8, 8, buttons);
+  bl->setContentsMargins(0, 0, 0, 0);
+  bl->addSpring();
+  parts->addWidget(buttons, 5);
+  sl->addWidget(parts, 1);
   marker_ = new QPushButton(tr("Add marker…"));
   marker_->setToolTip(tr("Write a note in the log at this moment, e.g. \"game started\""));
   show_ = new QPushButton(tr("Show in graphs"));
@@ -83,7 +94,7 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   startStop_->setMinimumWidth(150);
   for (auto* b : {marker_, show_, openFolder_, startStop_}) {
     b->setCursor(Qt::PointingHandCursor);
-    sl->addWidget(b, 0, Qt::AlignVCenter);
+    bl->addWidget(b);
   }
   v->addWidget(status);
 
@@ -250,6 +261,7 @@ void LoggingPage::updateState() {
   startStop_->setObjectName(on ? QString() : QStringLiteral("Primary"));
   startStop_->style()->unpolish(startStop_);
   startStop_->style()->polish(startStop_);
+  startStop_->updateGeometry();  // bold takes more room
   marker_->setVisible(on);
   show_->setVisible(!on && !logger_->path().isEmpty());
   settingsBox_->setEnabled(!on);
