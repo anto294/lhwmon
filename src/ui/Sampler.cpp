@@ -501,6 +501,7 @@ void Sampler::readDrmLoad(size_t gpu, lhw::GpuSample& sample, double now) {
     helper = helper_;
   }
   const bool all = helper && helper->running();
+  if (!all && wholeLoads_ && ::geteuid() != 0) return;
   if (all) {
     // Asked for at one tick, taken at the next: it goes through every
     // process, and must not hold up the other readings.

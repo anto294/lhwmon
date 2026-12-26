@@ -471,7 +471,9 @@ lhw::ReportSection ReportBuilder::graphics() const {
       const auto& l = s_->gpus[i];
       if (l.asleep) card.add("power_state", tr("Power state"), tr("Asleep, to save energy"));
       if (known(l.temp)) card.add("temperature", tr("Temperature"), fmt::temperature(l.temp));
-      if (known(l.load)) card.add("load", tr("Load"), QStringLiteral("%1 %").arg(fmt::number(l.load, 0)));
+      if (known(l.load))
+        card.add("load", tr("Load"),
+                 (l.ownPrograms ? tr("%1 % by your programs") : QStringLiteral("%1 %")).arg(fmt::number(l.load, 0)));
       if (known(l.coreMhz)) card.add("core_clock", tr("Core clock"), fmt::mhz(l.coreMhz));
       if (known(l.memMhz)) card.add("memory_clock", tr("Memory clock"), fmt::mhz(l.memMhz));
       if (known(l.power)) {

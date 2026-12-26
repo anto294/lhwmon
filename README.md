@@ -105,7 +105,7 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   every monitor's EDID. A second card that the system has powered off, as
   laptops do, is left asleep. The load of Intel cards is put together from
   what each program had of them: with administrator access of all programs,
-  without it of yours.
+  without it of yours (`--serve` gives it only when it runs as root).
 - **Storage**: per drive read and write speed, busy time, temperature,
   a health verdict with wear, hours in use and data written, and the
   space left on its file systems. Expert mode adds the full NVMe health log

@@ -77,7 +77,7 @@
 <context>
     <name>GraphsPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/GraphsPage.cpp" line="758"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="761"/>
         <source>%1 and %n more</source>
         <translation>
             <numerusform>%1 and %n more</numerusform>

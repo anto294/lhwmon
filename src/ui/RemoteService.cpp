@@ -420,6 +420,7 @@ int runRemoteServer(const SystemProfile& profile, std::unique_ptr<Sampler> sampl
   }
   SensorPrefs prefs(profile.machineKey());
   sampler->setCorrections(prefs.settings());
+  sampler->onlyWholeLoads();
   RemoteService service(profile, sampler.get(), &prefs);
   if (!service.start(address, token, &error)) {
     std::fprintf(stderr, "%s %s: %s\n", qPrintable(QCoreApplication::translate("RemoteService", "Cannot listen on")),

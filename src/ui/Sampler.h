@@ -196,6 +196,9 @@ class Sampler : public QObject {
 
   // Thread-safe: the helper used for root-only readings (RAPL, SMART), or null.
   void setHelper(std::shared_ptr<lhw::priv::HelperClient> helper);
+  // Before start(): a card's load is that of all programs, or none is given.
+  // For who reads it elsewhere, without a word on whose programs they are.
+  void onlyWholeLoads() { wholeLoads_ = true; }
 
  signals:
   void sampled(const Snapshot& snapshot);
@@ -251,6 +254,7 @@ class Sampler : public QObject {
     std::optional<uint64_t> job;
   };
   std::vector<DrmReading> drm_;
+  bool wholeLoads_ = false;
   lhw::DrmClients drmClients_;
   std::vector<lhw::GpuSleep> gpuSleep_;
   std::vector<int> chipGpu_;                // per chip: gpuOf()
