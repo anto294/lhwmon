@@ -453,6 +453,9 @@ QWidget* OsPage::buildModules() {
   modules_ = table({tr("Module"), tr("Size"), tr("Users"), tr("Used by"), tr("Version"), tr("Flags")});
   modules_->setSortingEnabled(true);
   modules_->sortByColumn(0, Qt::AscendingOrder);
+  // Who uses it can be a long list: it gets what the others leave.
+  modules_->header()->setStretchLastSection(false);
+  modules_->header()->setSectionResizeMode(3, QHeaderView::Stretch);
   v->addWidget(modules_, 1);
   v->addWidget(
       label(tr("Flags: P proprietary, O from outside the kernel source, E unsigned, C staging driver."), c.faint));
@@ -478,16 +481,16 @@ void OsPage::fillModules(const std::vector<lhw::KernelModule>& mods) {
     item->setData(2, Qt::UserRole, m.useCount);
     item->setTextAlignment(1, Qt::AlignRight | Qt::AlignVCenter);
     item->setTextAlignment(2, Qt::AlignRight | Qt::AlignVCenter);
-    item->setToolTip(3, item->text(3));
+    for (const int col : {0, 3, 4}) item->setToolTip(col, item->text(col));
     if (!m.taint.empty()) item->setForeground(5, c.warn);
     if (m.state != "Live") item->setForeground(0, c.muted);
     if (item->text(0) == selected) modules_->setCurrentItem(item);
   }
   modules_->setSortingEnabled(true);
   if (modules_->columnWidth(0) < 60 || selected.isEmpty()) {
-    for (int col : {0, 1, 2}) modules_->resizeColumnToContents(col);
-    modules_->setColumnWidth(3, 260);
-    modules_->setColumnWidth(4, 140);
+    for (int col : {0, 1, 2, 5}) modules_->resizeColumnToContents(col);
+    modules_->setColumnWidth(0, std::min(modules_->columnWidth(0), 200));
+    modules_->setColumnWidth(4, 80);
   }
   applyFilter();
 }

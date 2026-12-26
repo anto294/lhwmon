@@ -77,7 +77,7 @@ ReportPage::ReportPage(Maker make, DebugMaker debugFile, QWidget* parent)
   format_->setToolTip(tr("HTML opens in any browser; plain text suits a forum post or an email; JSON is for programs"));
   g->addWidget(formatLabel, 0, 0);
   g->addWidget(format_, 0, 1, Qt::AlignLeft);
-  privacy_ = new QCheckBox(tr("Leave out serial numbers, MAC addresses and other identifiers"));
+  privacy_ = new WrapCheckBox(tr("Leave out serial numbers, MAC addresses and other identifiers"));
   privacy_->setToolTip(
       tr("Hides serial numbers, MAC addresses, UUIDs, the host name, network addresses and the Wi-Fi network name. "
          "Turn it off only for a report you keep for yourself."));

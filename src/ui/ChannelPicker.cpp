@@ -29,7 +29,7 @@ ChannelPicker::ChannelPicker(ChannelCatalog* catalog, QWidget* parent) : QWidget
   list_->setIndentation(14);
   list_->setIconSize(QSize(15, 15));
   list_->setSelectionMode(QAbstractItemView::NoSelection);
-  list_->setMinimumHeight(320);
+  list_->setMinimumHeight(180);  // it grows with the window
   v->addWidget(list_, 1);
   auto* countRow = new QHBoxLayout;
   count_ = new QLabel;
@@ -80,8 +80,6 @@ void ChannelPicker::setChosenFromSet(const QSet<QString>& ids) {
   later.sort();
   chosen_ << later;
 }
-
-void ChannelPicker::setListMinimumHeight(int height) { list_->setMinimumHeight(height); }
 
 void ChannelPicker::fill() {
   const auto& c = theme::colors();

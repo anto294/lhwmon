@@ -53,7 +53,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools
+          sudo apt-get install -y --no-install-recommends ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools fonts-dejavu-core
 
       - name: Configure
         run: >-
@@ -64,5 +64,9 @@ jobs:
       - name: Build
         run: cmake --build build --target lhwui_tests
 
+      # The layout of every page depends on the font: checked here, with a
+      # wide one, and not where people build the packages.
       - name: Run tests
+        env:
+          LHWMON_LAYOUT_TEST: 1
         run: ctest --test-dir build -R lhwui_tests --output-on-failure

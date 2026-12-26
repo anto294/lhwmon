@@ -62,13 +62,15 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   auto* trayCard = new SectionCard(QStringLiteral("tray"), tr("Tray"));
   auto* tg = grid();
   int row = 0;
-  tray_ = new QCheckBox(tr("Show an icon in the tray"));
+  tray_ = new WrapCheckBox(tr("Show an icon in the tray"));
   tg->addWidget(tray_, row++, 0, 1, 2);
   auto* iconRow = new QWidget;
   auto* il = new QHBoxLayout(iconRow);
   il->setContentsMargins(0, 0, 0, 0);
   il->setSpacing(8);
   trayChannel_ = new QComboBox;
+  trayChannel_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);  // names can be long
+  trayChannel_->setMinimumContentsLength(10);
   trayChannel_->setToolTip(tr("The tray icon shows this reading, and turns red while an alert is raised"));
   trayPreview_ = new QLabel;
   trayPreview_->setFixedSize(24, 24);
@@ -76,10 +78,10 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   il->addWidget(trayPreview_);
   tg->addWidget(label(tr("Icon shows")), row, 0);
   tg->addWidget(iconRow, row++, 1);
-  closeToTray_ = new QCheckBox(tr("Closing the window keeps lhwmon in the tray"));
+  closeToTray_ = new WrapCheckBox(tr("Closing the window keeps lhwmon in the tray"));
   closeToTray_->setToolTip(tr("Alerts, recording and the panel go on; quit from the tray menu"));
   tg->addWidget(closeToTray_, row++, 0, 1, 2);
-  startInTray_ = new QCheckBox(tr("Start in the tray, without the window"));
+  startInTray_ = new WrapCheckBox(tr("Start in the tray, without the window"));
   tg->addWidget(startInTray_, row++, 0, 1, 2);
   trayCard->body()->addLayout(tg);
   noTray_ = faintLabel(tr("This desktop shows no tray. On GNOME the AppIndicator extension adds one."));
@@ -99,7 +101,7 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   panelCard->body()->addLayout(buttonRow);
   auto* pg = grid();
   row = 0;
-  onTop_ = new QCheckBox(tr("Always on top of other windows"));
+  onTop_ = new WrapCheckBox(tr("Always on top of other windows"));
   pg->addWidget(onTop_, row++, 0, 1, 2);
   const auto addRow = [&](const QString& text, QWidget* field) {
     auto* l = label(text);
@@ -122,7 +124,7 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   opacity_->setSuffix(tr(" %"));
   opacity_->setToolTip(tr("How solid the panel's background is; the readings stay sharp"));
   addRow(tr("Background"), opacity_);
-  panelAtStart_ = new QCheckBox(tr("Show the panel when lhwmon starts"));
+  panelAtStart_ = new WrapCheckBox(tr("Show the panel when lhwmon starts"));
   pg->addWidget(panelAtStart_, row++, 0, 1, 2);
   panelCard->body()->addLayout(pg);
   if (QGuiApplication::platformName() == QLatin1String("wayland")) {
@@ -132,10 +134,11 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   }
   right->addWidget(panelCard);
   right->addStretch(1);
+  prefersWidth(right, 440);
   right->setContentsMargins(0, 0, 0, 0);
   auto* rightBox = new QWidget;
   rightBox->setLayout(right);
-  rightBox->setFixedWidth(440);
+  rightBox->setMaximumWidth(440);
   h->addWidget(rightBox, 0);
 
   connect(picker_, &ChannelPicker::chosenChanged, this, &DesktopPage::save);

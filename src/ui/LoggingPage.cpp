@@ -150,7 +150,7 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   keep_->setSpecialValueText(tr("All"));
   keep_->setToolTip(tr("Delete the oldest log files beyond this many. Only files lhwmon named are touched."));
   addRow(tr("Keep"), keep_, true);
-  autoStart_ = new QCheckBox(tr("Start recording when lhwmon opens"));
+  autoStart_ = new WrapCheckBox(tr("Start recording when lhwmon opens"));
   g->addWidget(autoStart_, row++, 0, 1, 2);
   opts->body()->addWidget(settingsBox_);
   lockedNote_ = faintLabel(tr("Stop recording to change these."));

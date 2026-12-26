@@ -279,7 +279,7 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
   list_->header()->setStretchLastSection(false);
   list_->header()->setSectionResizeMode(0, QHeaderView::Stretch);
   for (int col = 1; col < 4; col++) list_->header()->setSectionResizeMode(col, QHeaderView::ResizeToContents);
-  list_->setMinimumHeight(220);
+  list_->setMinimumHeight(110);  // in a low window; it grows with it
   rules->body()->addWidget(list_, 1);
   auto* buttons = new QHBoxLayout;
   auto* add = new QPushButton(tr("Add alert…"));
@@ -290,7 +290,9 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
   buttons->addWidget(edit_);
   buttons->addWidget(remove_);
   buttons->addStretch(1);
-  buttons->addWidget(faint(tr("Alerts work while lhwmon is open.")));
+  auto* open = new WrapLabel(tr("Alerts work while lhwmon is open."));
+  open->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().faint.name()));
+  buttons->addWidget(open);
   rules->body()->addLayout(buttons);
   v->addWidget(rules, 3);
 
@@ -303,6 +305,7 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
   history_->header()->setSectionResizeMode(1, QHeaderView::Stretch);
   history_->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
   history_->setSelectionMode(QAbstractItemView::NoSelection);
+  history_->setMinimumHeight(80);
   recent->body()->addWidget(history_, 1);
   auto* hb = new QHBoxLayout;
   hb->addStretch(1);

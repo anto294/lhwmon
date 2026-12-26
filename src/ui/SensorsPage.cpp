@@ -705,14 +705,12 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   v->setContentsMargins(0, 0, 0, 0);
   v->setSpacing(12);
 
-  auto* bar = new QHBoxLayout;
-  bar->setSpacing(10);
+  auto* bar = new FlowLayout(10, 8);
   search_ = new QLineEdit;
   search_->setPlaceholderText(tr("Filter sensors…"));
   search_->setClearButtonEnabled(true);
   search_->addAction(icons::icon(QStringLiteral("search"), theme::colors().faint), QLineEdit::LeadingPosition);
-  search_->setMaximumWidth(320);
-  search_->setMinimumWidth(180);
+  search_->setFixedWidth(260);
   showUnused_ = new QCheckBox(tr("Unused channels"));
   showUnused_->setToolTip(
       tr("Channels that read 0, an impossible temperature or a stopped fan at startup are\n"
@@ -722,10 +720,10 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   auto* reset = new QPushButton(tr("Reset min/max"));
   count_ = new QLabel;
   count_->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().faint.name()));
-  bar->addWidget(search_, 1);
+  bar->addWidget(search_);
   bar->addWidget(showUnused_);
   bar->addWidget(showHidden_);
-  bar->addStretch(1);
+  bar->addSpring();
   bar->addWidget(count_);
   missing_ = new QPushButton;
   missing_->setFlat(true);
@@ -758,10 +756,8 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   auto* h = view_->header();
   h->setStretchLastSection(true);
   h->setSectionResizeMode(SensorModel::Name, QHeaderView::Interactive);
-  h->resizeSection(SensorModel::Name, 300);
-  for (int col : {SensorModel::Current, SensorModel::Min, SensorModel::Max, SensorModel::Average})
-    h->resizeSection(col, 110);
   h->setMinimumSectionSize(80);
+  view_->viewport()->installEventFilter(this);  // see fitColumns()
   v->addWidget(view_, 1);
 
   connect(search_, &QLineEdit::textChanged, this, [this](const QString& t) {
@@ -803,6 +799,22 @@ SensorsPage::SensorsPage(const std::vector<lhw::Chip>& chips, SensorPrefs* prefs
   });
   updateHiddenToggle();
   expandAll();
+}
+
+bool SensorsPage::eventFilter(QObject* watched, QEvent* e) {
+  if (watched == view_->viewport() && e->type() == QEvent::Resize) fitColumns();
+  return QWidget::eventFilter(watched, e);
+}
+
+void SensorsPage::fitColumns() {
+  // The names get what the readings leave them, up to 300; the history the rest.
+  const int width = view_->viewport()->width();
+  const QList<int> readings = {SensorModel::Current, SensorModel::Min, SensorModel::Max, SensorModel::Average};
+  const auto shown =
+      std::count_if(readings.begin(), readings.end(), [this](int c) { return !view_->isColumnHidden(c); });
+  const int each = width < 760 ? 92 : 110;
+  for (const int column : readings) view_->header()->resizeSection(column, each);
+  view_->header()->resizeSection(SensorModel::Name, std::clamp(width - static_cast<int>(shown) * each - 100, 160, 300));
 }
 
 void SensorsPage::updateHiddenToggle() {
@@ -931,6 +943,7 @@ void SensorsPage::setExpert(bool expert) {
   showUnused_->setVisible(expert);
   if (!expert) showUnused_->setChecked(false);
   view_->setColumnHidden(SensorModel::Average, !expert);
+  fitColumns();
   filter_->setEssentialOnly(!expert);
   expandAll();
 }

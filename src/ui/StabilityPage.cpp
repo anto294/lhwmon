@@ -385,9 +385,7 @@ QWidget* StabilityPage::buildTest() {
   card->body()->addWidget(presetInfo_);
 
   customLoads_ = new QWidget;
-  auto* choices = new QHBoxLayout(customLoads_);
-  choices->setContentsMargins(0, 0, 0, 0);
-  choices->setSpacing(18);
+  auto* choices = new FlowLayout(18, 8, customLoads_);
   const QStringList names = {tr("Processor"), tr("Floating point"), tr("Cache"),
                              tr("Memory"),    tr("Graphics card"),  tr("Graphics memory")};
   const QStringList tips = {
@@ -411,7 +409,6 @@ QWidget* StabilityPage::buildTest() {
     loads_.append(box);
     choices->addWidget(box);
   }
-  choices->addStretch(1);
   card->body()->addWidget(customLoads_);
 
   auto* row = new QHBoxLayout;
@@ -440,6 +437,11 @@ QWidget* StabilityPage::buildTest() {
   card->body()->addLayout(row);
 
   // Expert: threads, memory share, temperature limit, stop on error.
+  const auto caption = [&c](const QString& text) {
+    auto* l = new WrapLabel(text);
+    l->setStyleSheet(QStringLiteral("color: %1;").arg(c.muted.name()));
+    return l;
+  };
   settings_ = new QWidget;
   auto* g = new QGridLayout(settings_);
   g->setContentsMargins(0, 4, 0, 0);
@@ -495,7 +497,7 @@ QWidget* StabilityPage::buildTest() {
   connect(patternBox_, &QComboBox::currentIndexChanged, this, [this] { saveSettings(); });
   g->addWidget(label(tr("Threads"), c.muted, false), 0, 0);
   g->addWidget(threads_, 0, 1);
-  g->addWidget(label(tr("Memory to test"), c.muted, false), 0, 2);
+  g->addWidget(caption(tr("Memory to test")), 0, 2);
   g->addWidget(memoryPct_, 0, 3);
   patternLabel_ = label(tr("Load"), c.muted, false);
   g->addWidget(patternLabel_, 0, 4);
@@ -524,20 +526,18 @@ QWidget* StabilityPage::buildTest() {
     saveSettings();
     applyPreset();
   });
-  coreSecondsLabel_ = label(tr("Time per core"), c.muted, false);
-  g->addWidget(label(tr("Instructions"), c.muted, false), 1, 0);
+  coreSecondsLabel_ = caption(tr("Time per core"));
+  g->addWidget(caption(tr("Instructions")), 1, 0);
   g->addWidget(isaBox_, 1, 1, 1, 3);
   g->addWidget(coreSecondsLabel_, 1, 4);
   g->addWidget(coreSeconds_, 1, 5);
-  g->addWidget(label(tr("Stop the processor above"), c.muted, false), 2, 0);
+  g->addWidget(caption(tr("Stop the processor above")), 2, 0);
   g->addWidget(limit_, 2, 1);
-  g->addWidget(label(tr("Graphics card above"), c.muted, false), 2, 2);
+  g->addWidget(caption(tr("Graphics card above")), 2, 2);
   g->addWidget(gpuLimit_, 2, 3);
-  auto* ticks = new QHBoxLayout;
-  ticks->setSpacing(18);
+  auto* ticks = new FlowLayout(18, 8);
   ticks->addWidget(stopOnError_);
   ticks->addWidget(responsive_);
-  ticks->addStretch(1);
   g->addLayout(ticks, 3, 0, 1, 7);
   g->setColumnStretch(6, 1);
   for (QSpinBox* s : {threads_, memoryPct_, limit_, gpuLimit_})

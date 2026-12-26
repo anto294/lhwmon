@@ -558,6 +558,7 @@ QWidget* ProcessorPage::buildVulnerabilityCard() {
     auto* title = new QLabel(
         QStringLiteral("<span style=\"color:%1\">●</span>&nbsp;&nbsp;%2").arg(col.name(), q(vu.title).toHtmlEscaped()));
     title->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
+    title->setWordWrap(true);
     auto* state = new QLabel(nameOf(vu.state));
     state->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(col.name()));
     top->addWidget(title, 1);
