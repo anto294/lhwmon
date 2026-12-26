@@ -145,6 +145,11 @@ add_library(lhwui STATIC
     src/ui/MainWindow.cpp
 )
 target_include_directories(lhwui PUBLIC src src/ui)
+# The entry in the desktop's menu, for an AppImage to put itself there.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS packaging/linux/io.github.anto294.lhwmon.desktop)
+file(READ packaging/linux/io.github.anto294.lhwmon.desktop LHWMON_DESKTOP_ENTRY)
+configure_file(src/ui/DesktopEntry.h.in generated/DesktopEntry.h @ONLY)
+target_include_directories(lhwui PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_link_libraries(lhwui PUBLIC lhwcore Qt6::Widgets Qt6::Svg Qt6::DBus Qt6::Network)
 # Single source of the version number (project() above).
 target_compile_definitions(lhwui PUBLIC LHWMON_VERSION="${PROJECT_VERSION}")

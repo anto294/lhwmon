@@ -52,6 +52,27 @@ TEST(app_autostart_entry) {
   CHECK(odd.find("\nTerminal=true") == std::string::npos);
 }
 
+TEST(app_menu_entry) {
+  const std::string packaged =
+      "[Desktop Entry]\nType=Application\nName=lhwmon\nComment[it]=Sensori\nExec=lhwmon\n"
+      "Icon=io.github.anto294.lhwmon\nCategories=System;Monitor;\n";
+  const std::string file = "/home/u/my \\ apps/lhwmon 100%.AppImage";
+  const std::string e = menuEntry(packaged, {file}, "/home/u/.local/share/icons/x.png");
+  CHECK(e.rfind("[Desktop Entry]\nType=Application\nName=lhwmon\nComment[it]=Sensori\n", 0) == 0);
+  CHECK(e.find("\nExec=\"/home/u/my \\\\\\\\ apps/lhwmon 100%%.AppImage\"\n") != std::string::npos);
+  CHECK(e.find("\nTryExec=/home/u/my \\\\ apps/lhwmon 100%.AppImage\n") != std::string::npos);
+  CHECK(e.find("\nIcon=/home/u/.local/share/icons/x.png\nCategories=System;Monitor;\n") != std::string::npos);
+  CHECK(e.find("Exec=lhwmon") == std::string::npos);
+  CHECK(ownMenuEntry(e));
+  CHECK(!ownMenuEntry(packaged));
+  // Back to the file, whatever is in its name.
+  CHECK_EQ(entryProgram(e), file);
+  CHECK_EQ(entryProgram(packaged), std::string("lhwmon"));
+  CHECK_EQ(entryProgram("[Desktop Entry]\nExec=/x/lhwmon.AppImage --page fans\n"), std::string("/x/lhwmon.AppImage"));
+  CHECK_EQ(entryProgram(autostartEntry({"/a/$b\"c`.AppImage"}, "lhwmon", "", "i")), std::string("/a/$b\"c`.AppImage"));
+  CHECK_EQ(entryProgram(""), std::string());
+}
+
 TEST(app_relaunch_command) {
   LaunchContext native{"", "", "/usr/bin/lhwmon"};
   CHECK(relaunchCommand(native) == std::vector<std::string>{"/usr/bin/lhwmon"});

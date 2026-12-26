@@ -4,6 +4,8 @@
 #include <cstdlib>
 #include <system_error>
 
+#include "SysFs.h"
+
 namespace lhw {
 
 const char* uiLanguageId(UiLanguage language) {
@@ -128,6 +130,63 @@ std::string autostartEntry(const std::vector<std::string>& command, const std::s
          "\n"
          "Terminal=false\n"
          "X-GNOME-Autostart-enabled=true\n";
+}
+
+namespace {
+const std::string kOwnEntry = "X-lhwmon-AppImage=true";
+}
+
+std::string menuEntry(const std::string& packaged, const std::vector<std::string>& command, const std::string& icon) {
+  std::string exec;
+  for (const auto& arg : command) {
+    if (!exec.empty()) exec += ' ';
+    exec += quoteExecArg(arg);
+  }
+  std::string out;
+  for (const std::string& line : splitLines(packaged)) {
+    if (startsWith(line, "Exec=")) {
+      out += "Exec=" + escapeString(exec) + '\n';
+      if (!command.empty()) out += "TryExec=" + escapeString(command.front()) + '\n';
+    } else if (startsWith(line, "Icon=")) {
+      out += "Icon=" + escapeString(icon) + '\n';
+    } else if (!line.empty()) {
+      out += line + '\n';
+    }
+  }
+  return out + kOwnEntry + '\n';
+}
+
+bool ownMenuEntry(const std::string& entry) {
+  const auto lines = splitLines(entry);
+  return std::find(lines.begin(), lines.end(), kOwnEntry) != lines.end();
+}
+
+std::string entryProgram(const std::string& entry) {
+  for (const std::string& line : splitLines(entry)) {
+    if (!startsWith(line, "Exec=")) continue;
+    // Both escapes undone: the entry's own, then those of a quoted argument.
+    std::string text;
+    for (size_t i = 5; i < line.size(); i++) {
+      if (line[i] == '\\' && i + 1 < line.size()) {
+        const char c = line[++i];
+        text += c == 'n' ? '\n' : c == 't' ? '\t' : c == 'r' ? '\r' : c;
+      } else {
+        text += line[i];
+      }
+    }
+    std::string program;
+    const bool quoted = !text.empty() && text[0] == '"';
+    for (size_t i = quoted ? 1 : 0; i < text.size(); i++) {
+      if (quoted ? text[i] == '"' : text[i] == ' ') break;
+      if (quoted && text[i] == '\\' && i + 1 < text.size())
+        i++;
+      else if (text[i] == '%' && i + 1 < text.size() && text[i + 1] == '%')
+        i++;
+      program += text[i];
+    }
+    return program;
+  }
+  return {};
 }
 
 std::vector<std::string> relaunchCommand(const LaunchContext& context) {

@@ -332,6 +332,8 @@ int main(int argc, char* argv[]) {
     }
   }
 
+  if (instance) app::followAppImage();
+
   if (!headless) {
     std::optional<lhw::ThemeChoice> themeChoice;
     if (cli.isSet(themeOpt)) {

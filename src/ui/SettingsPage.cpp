@@ -135,6 +135,8 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
   auto* startCard = new SectionCard(QStringLiteral("power"), tr("Start"));
   autostart_ = new WrapCheckBox(tr("Start lhwmon when I log in"));
   startCard->body()->addWidget(autostart_);
+  inMenu_ = new WrapCheckBox(tr("Show lhwmon in the applications menu"));
+  startCard->body()->addWidget(inMenu_);
   autostartNote_ = faintLabel();
   startCard->body()->addWidget(autostartNote_);
   startCard->body()->addWidget(
@@ -252,7 +254,8 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
     autostart_->setChecked(app::autostartEnabled());
     autostartNote_->setVisible(false);
     if (!app::launchContext().appImage.empty()) {
-      autostartNote_->setText(tr("It starts this AppImage: if you move or rename the file, turn this on again."));
+      autostartNote_->setText(
+          tr("Both start this AppImage. If you move or rename the file, start it once by hand: they follow it."));
       autostartNote_->setVisible(true);
     }
   } else {
@@ -265,6 +268,17 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, UpdateCheck
       QMessageBox::warning(this, tr("Start at login"), error);
       const QSignalBlocker block(autostart_);
       autostart_->setChecked(app::autostartEnabled());
+    }
+  });
+  // Only an AppImage needs it: the packages have theirs.
+  inMenu_->setVisible(app::menuEntryAvailable());
+  inMenu_->setChecked(app::menuEntryEnabled());
+  connect(inMenu_, &QCheckBox::toggled, this, [this](bool on) {
+    QString error;
+    if (!app::setMenuEntry(on, &error)) {
+      QMessageBox::warning(this, tr("Applications menu"), error);
+      const QSignalBlocker block(inMenu_);
+      inMenu_->setChecked(app::menuEntryEnabled());
     }
   });
   connect(resetButton, &QPushButton::clicked, this, &SettingsPage::confirmReset);

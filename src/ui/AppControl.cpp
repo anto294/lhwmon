@@ -6,6 +6,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIcon>
+#include <QPixmap>
 #include <QProcess>
 #include <QSaveFile>
 #include <QSettings>
@@ -13,6 +15,7 @@
 #include <cstdio>
 #include <optional>
 
+#include "DesktopEntry.h"
 #include "RemoteService.h"
 
 namespace app {
@@ -45,6 +48,31 @@ void keepFilesFromChildren() {
     const int fd = name.toInt(&ok);
     if (ok && fd > 2) ::fcntl(fd, F_SETFD, FD_CLOEXEC);
   }
+}
+
+bool write(const QString& file, const std::string& text, QString* error) {
+  QDir().mkpath(QFileInfo(file).absolutePath());
+  QSaveFile out(file);
+  const auto size = static_cast<qint64>(text.size());
+  if (out.open(QIODevice::WriteOnly) && out.write(text.data(), size) == size && out.commit()) return true;
+  if (error) *error = QStringLiteral("%1: %2").arg(file, out.errorString());
+  return false;
+}
+
+std::string read(const QString& file) {
+  QFile in(file);
+  return in.open(QIODevice::ReadOnly) ? in.read(qint64{64} * 1024).toStdString() : std::string();
+}
+
+// Whether `entry`, of ours, starts an AppImage that is no longer there.
+bool leftBehind(const std::string& entry) {
+  const QString program = QString::fromStdString(lhw::entryProgram(entry));
+  return QDir::isAbsolutePath(program) && !QFileInfo::exists(program);
+}
+
+QString menuIconFile() {
+  return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+      .filePath(QStringLiteral("icons/hicolor/256x256/apps/%1.png").arg(QLatin1String(kAppId)));
 }
 
 std::string env(const char* name) {
@@ -108,17 +136,49 @@ bool setAutostart(bool enabled, QString* error) {
     if (error) *error = QCoreApplication::translate("AppControl", "Not available in this installation.");
     return false;
   }
-  const std::string entry = lhw::autostartEntry(
-      command, "lhwmon", QCoreApplication::translate("AppControl", "Linux hardware monitor").toStdString(), kAppId);
-  QDir().mkpath(QFileInfo(file).absolutePath());
-  QSaveFile out(file);
-  if (!out.open(QIODevice::WriteOnly) ||
-      out.write(entry.data(), static_cast<qint64>(entry.size())) != static_cast<qint64>(entry.size()) ||
-      !out.commit()) {
-    if (error) *error = QStringLiteral("%1: %2").arg(file, out.errorString());
+  return write(
+      file,
+      lhw::autostartEntry(command, "lhwmon",
+                          QCoreApplication::translate("AppControl", "Linux hardware monitor").toStdString(), kAppId),
+      error);
+}
+
+QString menuEntryFile() {
+  return QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation))
+      .filePath(QStringLiteral("applications/%1.desktop").arg(QLatin1String(kAppId)));
+}
+
+bool menuEntryAvailable() {
+  return !launchContext().appImage.empty() &&
+         (!QFileInfo::exists(menuEntryFile()) || lhw::ownMenuEntry(read(menuEntryFile())));
+}
+
+bool menuEntryEnabled() { return lhw::ownMenuEntry(read(menuEntryFile())); }
+
+bool setMenuEntry(bool enabled, QString* error) {
+  const QString file = menuEntryFile(), icon = menuIconFile();
+  if (!enabled) {
+    if (!menuEntryEnabled()) return true;
+    QFile::remove(icon);
+    if (QFile::remove(file)) return true;
+    if (error) *error = QCoreApplication::translate("AppControl", "Cannot remove %1.").arg(file);
     return false;
   }
-  return true;
+  if (!menuEntryAvailable()) {
+    if (error) *error = QCoreApplication::translate("AppControl", "Not available in this installation.");
+    return false;
+  }
+  // By its path: a desktop can take long to notice a new icon by its name.
+  QDir().mkpath(QFileInfo(icon).absolutePath());
+  const QPixmap picture = QIcon(QStringLiteral(":/icons/app.svg")).pixmap(QSize(256, 256), 1.0);
+  const std::string shown = !picture.isNull() && picture.save(icon) ? icon.toStdString() : std::string(kAppId);
+  return write(file, lhw::menuEntry(kDesktopEntry, {launchContext().appImage}, shown), error);
+}
+
+void followAppImage() {
+  if (launchContext().appImage.empty()) return;
+  if (menuEntryEnabled() && leftBehind(read(menuEntryFile()))) setMenuEntry(true, nullptr);
+  if (autostartEnabled() && leftBehind(read(autostartFile()))) setAutostart(true, nullptr);
 }
 
 QString settingsFile() { return QSettings().fileName(); }
@@ -130,6 +190,7 @@ QString cacheFolder() { return QStandardPaths::writableLocation(QStandardPaths::
 QStringList resetPaths(const ResetOptions& options) {
   QStringList paths{settingsFile(), cacheFolder()};
   if (QFileInfo::exists(autostartFile())) paths << autostartFile();
+  if (menuEntryEnabled()) paths << menuEntryFile() << menuIconFile();
   if (options.results) paths << resultsFolder();
   if (options.token) paths << RemoteService::tokenFile();
   return paths;

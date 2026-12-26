@@ -1,0 +1,5 @@
+#pragma once
+
+// Made by CMake from packaging/linux/io.github.anto294.lhwmon.desktop: the
+// entry in the desktop's menu that the packages install.
+constexpr const char* kDesktopEntry = R"entry(@LHWMON_DESKTOP_ENTRY@)entry";

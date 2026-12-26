@@ -1,7 +1,7 @@
 #pragma once
 
 // App-wide settings that are not about one page (interface language,
-// refresh interval, starting at login) and the two ways the app ends to
+// refresh interval, starting at login, being in the desktop's menu) and the two ways the app ends to
 // start again: a restart (a new language) and "Reset app", which removes
 // everything lhwmon stored first. Both run after the window is gone, from
 // main(), so nothing writes its settings back afterwards.
@@ -34,6 +34,20 @@ QString autostartFile();
 bool autostartAvailable();
 bool autostartEnabled();
 bool setAutostart(bool enabled, QString* error);
+
+// The AppImage in the desktop's menu, with its icon:
+// ~/.local/share/applications/io.github.anto294.lhwmon.desktop. The
+// packages have an entry of their own.
+QString menuEntryFile();
+// False unless this is an AppImage, or when the file is not lhwmon's own
+// (some tools put AppImages in the menu by themselves).
+bool menuEntryAvailable();
+bool menuEntryEnabled();
+bool setMenuEntry(bool enabled, QString* error);
+// At start: the entry in the menu and the one that starts lhwmon at login
+// follow an AppImage that was moved or renamed, once the file they start is
+// gone.
+void followAppImage();
 
 // Where lhwmon keeps what it stores.
 QString settingsFile();   // every setting, per machine where it matters
