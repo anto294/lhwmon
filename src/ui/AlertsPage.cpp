@@ -13,6 +13,7 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTimer>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <cmath>
@@ -47,12 +48,17 @@ Entry entryFor(const Channel& ch) {
     e.scale = 1.0 / (1024 * 1024);
     e.suffix = QStringLiteral(" MiB/s");
     e.decimals = 2;
-  } else {
+  } else if (!ch.unit.isEmpty()) {
     e.suffix = QStringLiteral(" ") + ch.unit;
     e.decimals = std::clamp(ch.decimals, 0, 3);
+  } else {
+    e.max = 1e12;  // a sensor that is not there: nobody knows its unit
   }
   return e;
 }
+
+// In the list of sensors, the one of an alert whose device is not there.
+constexpr int kNotThere = -1;
 
 QLabel* faint(const QString& text) {
   auto* l = new QLabel(text);
@@ -91,9 +97,13 @@ AlertDialog::AlertDialog(AlertManager* manager, ChannelCatalog* catalog, const A
   channel_ = new QComboBox;
   channel_->setMaxVisibleItems(20);
   const auto& all = catalog_->channels();
+  // Of a device that is not plugged in: it keeps its place until the user
+  // chooses another.
+  const QString id = QString::fromStdString(alert.rule.channel);
+  if (!id.isEmpty() && catalog_->indexOf(id) < 0) channel_->addItem(id, kNotThere);
   for (size_t i = 0; i < all.size(); i++) {
     const Channel& ch = all[i];
-    const bool current = ch.id == QString::fromStdString(alert.rule.channel);
+    const bool current = ch.id == id;
     if (!current && !ch.offered()) continue;
     channel_->addItem(icons::icon(ch.icon, c.muted), QStringLiteral("%1 · %2").arg(ch.group, ch.name),
                       static_cast<int>(i));
@@ -191,21 +201,27 @@ AlertDialog::AlertDialog(AlertManager* manager, ChannelCatalog* catalog, const A
   nameFields(this);
 }
 
+const Channel& AlertDialog::shown(int index) const {
+  static const Channel kNone{};
+  return index < 0 ? kNone : catalog_->channels()[static_cast<size_t>(index)];
+}
+
 void AlertDialog::channelChanged() {
   const int index = channel_->currentData().toInt();
   if (channel_->count() == 0) return;
-  const Channel& ch = catalog_->channels()[static_cast<size_t>(index)];
+  const Channel& ch = shown(index);
   const Entry e = entryFor(ch);
   // Typed values are kept in the channel's own unit; a new channel keeps
   // the numbers only when its unit is the same.
   double threshold = alert_.rule.threshold, hysteresis = alert_.rule.hysteresis;
-  if (shownUnit_ >= 0) {
-    const Entry old = entryFor(catalog_->channels()[static_cast<size_t>(shownUnit_)]);
+  const double now = index < 0 ? qQNaN() : catalog_->values()[static_cast<size_t>(index)];
+  if (shownUnit_ && index != kNotThere) {
+    const Channel& before = shown(*shownUnit_);
+    const Entry old = entryFor(before);
     threshold = (threshold_->value() - old.offset) / old.scale;
     hysteresis = hysteresis_->value() / old.scale;
-    if (catalog_->channels()[static_cast<size_t>(shownUnit_)].unit != ch.unit) {
-      threshold = catalog_->values()[static_cast<size_t>(index)];
-      if (!std::isfinite(threshold)) threshold = 0;
+    if (before.unit != ch.unit) {
+      threshold = std::isfinite(now) ? now : 0;
       hysteresis = 0;
     }
   }
@@ -215,6 +231,7 @@ void AlertDialog::channelChanged() {
     spin->setDecimals(e.decimals);
     spin->setSuffix(e.suffix);
     spin->setSingleStep(e.decimals > 0 ? 1.0 : 10.0);
+    spin->setEnabled(index != kNotThere);
   }
   {
     const QSignalBlocker block(threshold_);
@@ -226,21 +243,23 @@ void AlertDialog::channelChanged() {
     hysteresis_->setRange(0, e.max);
     hysteresis_->setValue(hysteresis * e.scale);
   }
-  const double now = catalog_->values()[static_cast<size_t>(index)];
-  now_->setText(tr("Now: %1").arg(channelValueText(ch, now)));
+  now_->setText(index == kNotThere
+                    ? tr("This sensor is not on this machine at the moment: its threshold stays as it is.")
+                    : tr("Now: %1").arg(channelValueText(ch, now)));
   updateSummary();
 }
 
 Alert AlertDialog::alert() const {
   Alert a = alert_;
   if (channel_->count() == 0) return a;
-  const int index = channel_->currentData().toInt();
-  const Channel& ch = catalog_->channels()[static_cast<size_t>(index)];
-  const Entry e = entryFor(ch);
-  a.rule.channel = ch.id.toStdString();
+  if (const int index = channel_->currentData().toInt(); index != kNotThere) {
+    const Channel& ch = shown(index);
+    const Entry e = entryFor(ch);
+    a.rule.channel = ch.id.toStdString();
+    a.rule.threshold = (threshold_->value() - e.offset) / e.scale;
+    a.rule.hysteresis = hysteresis_->value() / e.scale;
+  }
   a.rule.condition = condition_->currentIndex() == 0 ? lhw::AlertCondition::Above : lhw::AlertCondition::Below;
-  a.rule.threshold = (threshold_->value() - e.offset) / e.scale;
-  a.rule.hysteresis = hysteresis_->value() / e.scale;
   a.rule.duration = duration_->value();
   a.rule.cooldown = cooldown_->value() * 60.0;
   a.notify = notify_->isChecked();
@@ -335,7 +354,9 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
   connect(list_, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem* item, int column) {
     if (filling_ || column != 0) return;
     const int i = item->data(0, Qt::UserRole).toInt();
-    if (i >= 0) manager_->setEnabled(i, item->checkState(0) == Qt::Checked);
+    const bool on = item->checkState(0) == Qt::Checked;
+    // The list is filled again: not while it is still busy with this item.
+    if (i >= 0) QTimer::singleShot(0, this, [this, i, on] { manager_->setEnabled(i, on); });
   });
   connect(manager_, &AlertManager::alertsChanged, this, &AlertsPage::fillAlerts);
   connect(manager_, &AlertManager::stateChanged, this, [this] {
@@ -379,6 +400,7 @@ void AlertsPage::edit(int index) {
 void AlertsPage::fillAlerts() {
   const auto& c = theme::colors();
   const int keep = selected();
+  const KeepScroll scroll(list_);
   filling_ = true;
   list_->clear();
   const auto& alerts = manager_->alerts();
@@ -399,7 +421,7 @@ void AlertsPage::fillAlerts() {
     if (!a.command.isEmpty()) then << tr("command");
     item->setText(3, then.isEmpty() ? tr("list only") : then.join(QStringLiteral(", ")));
     if (!a.command.isEmpty()) item->setToolTip(3, a.command);
-    if (i == keep) item->setSelected(true);
+    if (i == keep) list_->setCurrentItem(item);
   }
   if (alerts.isEmpty()) {
     auto* none = new QTreeWidgetItem(list_, {tr("No alerts yet. Add one, for example the processor above 90 °C.")});
@@ -453,6 +475,7 @@ void AlertsPage::updateStates() {
 
 void AlertsPage::fillHistory() {
   const auto& c = theme::colors();
+  const KeepScroll scroll(history_);
   history_->clear();
   for (const AlertRecord& r : manager_->history()) {
     const QDateTime when = QDateTime::fromMSecsSinceEpoch(r.msecs);
