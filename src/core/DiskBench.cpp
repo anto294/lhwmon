@@ -323,7 +323,8 @@ DiskSample runDiskTest(const DiskTarget& target, const DiskTestSpec& spec, doubl
     uint64_t rng = start ^ (0x2545f4914f6cdd1dULL * static_cast<uint64_t>(lane + 1));
     while (!failed.load(std::memory_order_relaxed) && !(cancel && cancel->load(std::memory_order_relaxed))) {
       const Clock::time_point t0 = Clock::now();
-      if (t0 >= deadline) break;
+      // One each at least, however late a busy computer let this thread start.
+      if (me.ops > 0 && t0 >= deadline) break;
       const uint64_t index =
           spec.sequential ? (first + counter.fetch_add(1, std::memory_order_relaxed)) % blocks : splitmix(rng) % blocks;
       const uint64_t offset = index * block;

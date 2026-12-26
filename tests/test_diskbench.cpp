@@ -185,6 +185,11 @@ TEST(diskbench_reads_on_a_file) {
       CHECK(s.next < t.span);  // wrapped around the 8 MiB
     }
   }
+  // Out of time before it begins (a computer so busy that the threads start
+  // late): one operation each all the same, never a result out of nothing.
+  const DiskSample late = runDiskTest(t, *diskSpec("read.rand.q32"), 0, 1);
+  CHECK(late.ok);
+  CHECK_EQ(late.ops, uint64_t(32));
   closeDiskTarget(t);
   CHECK_EQ(t.fd, -1);
   // Refused: nothing there, a directory, too small.
