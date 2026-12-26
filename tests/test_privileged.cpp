@@ -355,6 +355,71 @@ TEST(privileged_background_requests) {
   }
 }
 
+TEST(privileged_charge_of_a_battery) {
+  test::FakeRoot r;
+  const SysFs fs(r.root());
+  const std::string supplies = "/sys/class/power_supply/", bat = supplies + "BAT0/";
+  const auto text = [&fs](const std::string& path) { return trim(fs.readText(path).value_or("")); };
+  r.put(bat + "type", "Battery");
+  r.put(bat + "charge_control_start_threshold", "0");
+  r.put(bat + "charge_control_end_threshold", "100");
+  Executor ex{SysFs(r.root())};
+  CHECK_EQ(ex.handle("charge BAT0 - 75 80"), std::string("ok - 75 80"));
+  CHECK_EQ(text(bat + "charge_control_start_threshold"), std::string("75"));
+  CHECK_EQ(text(bat + "charge_control_end_threshold"), std::string("80"));
+  CHECK_EQ(ex.handle("charge BAT0 - - 90"), std::string("ok - 75 90"));
+  // Meant to last: it is not given back like a fan.
+  CHECK(!ex.controlling());
+  CHECK_EQ(ex.handle("restore-all"), std::string("ok"));
+  CHECK_EQ(text(bat + "charge_control_end_threshold"), std::string("90"));
+
+  // Dell: the limits count with one of its profiles.
+  r.put(supplies + "BAT1/type", "Battery");
+  r.put(supplies + "BAT1/charge_types", "Fast [Standard] Custom");
+  r.put(supplies + "BAT1/charge_control_start_threshold", "50");
+  r.put(supplies + "BAT1/charge_control_end_threshold", "90");
+  CHECK_EQ(ex.handle("charge BAT1 Custom 75 80"), std::string("ok - 75 80"));
+  CHECK_EQ(text(supplies + "BAT1/charge_types"), std::string("Custom"));
+  // IdeaPad: a profile and no limits.
+  r.put(supplies + "CMB0/type", "Battery");
+  r.put(supplies + "CMB0/charge_types", "[Standard] Long_Life");
+  CHECK(ex.handle("charge CMB0 Long_Life - -").rfind("ok ", 0) == 0);
+  CHECK_EQ(text(supplies + "CMB0/charge_types"), std::string("Long_Life"));
+  // The names of before Linux 5.9.
+  r.put(supplies + "BAT2/type", "Battery");
+  r.put(supplies + "BAT2/charge_start_threshold", "0");
+  r.put(supplies + "BAT2/charge_stop_threshold", "100");
+  CHECK_EQ(ex.handle("charge BAT2 - 75 80"), std::string("ok - 75 80"));
+
+  r.put(supplies + "CMB0/charge_types", "[Standard] Long_Life");
+  r.put(supplies + "AC/type", "Mains");
+  r.put(supplies + "AC/charge_control_end_threshold", "100");
+  r.put(supplies + "mouse/type", "Battery");
+  r.put(supplies + "mouse/scope", "Device");
+  r.put(supplies + "mouse/charge_control_end_threshold", "100");
+  for (const char* bad :
+       {"charge", "charge BAT0", "charge BAT0 - 75", "charge BAT0 - 75 80 1", "charge BAT0 - 80 75",
+        "charge BAT0 - 75 101", "charge BAT0 - 75 0", "charge BAT0 - 95 -", "charge BAT0 - - 70", "charge BAT0 - -5 80", "charge BAT0 Custom - -",
+        "charge BAT9 - - 80", "charge AC - - 80", "charge mouse - - 80", "charge CMB0 - - 80", "charge CMB0 Fast - -",
+        "charge ../power_supply/BAT0 - - 80", "charge BAT0/ - - 80", "charge . - - 80"})
+    CHECK(ex.handle(bad).rfind("err ", 0) == 0);
+  CHECK_EQ(text(bat + "charge_control_end_threshold"), std::string("90"));
+  CHECK_EQ(text(supplies + "AC/charge_control_end_threshold"), std::string("100"));
+
+  // Some laptops take a second for it: the fans do not wait.
+  CHECK(ex.handle("bg charge BAT0 - 40 60").rfind("ok ", 0) == 0);
+
+  if (root()) return;
+  // The start taken and the end refused: both as they were.
+  r.put(supplies + "BAT3/type", "Battery");
+  r.put(supplies + "BAT3/charge_control_start_threshold", "40");
+  r.put(supplies + "BAT3/charge_control_end_threshold", "60");
+  CHECK_EQ(::chmod((r.root() + supplies + "BAT3/charge_control_end_threshold").c_str(), 0444), 0);
+  CHECK(ex.handle("charge BAT3 - 75 80").rfind("err ", 0) == 0);
+  CHECK_EQ(text(supplies + "BAT3/charge_control_start_threshold"), std::string("40"));
+  CHECK_EQ(text(supplies + "BAT3/charge_control_end_threshold"), std::string("60"));
+}
+
 TEST(privileged_client_stop_ends_a_waiting_start) {
   // Like pkexec while its password prompt is open: alive, and silent.
   HelperClient client;

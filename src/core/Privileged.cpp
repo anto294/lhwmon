@@ -23,6 +23,7 @@
 
 #include "Clock.h"
 #include "DiskBench.h"
+#include "Power.h"
 #include "Smart.h"
 
 extern char** environ;
@@ -474,12 +475,42 @@ std::string diskRead(const SysFs& fs, const std::string& disk, const std::string
   return "ok " + formatDiskSample(s);
 }
 
-bool slowRequest(const std::string& op) {
-  return op == "nvme-health" || op == "ata-smart" || op == "disk-read" || op == "gpu-clients";
+std::string setCharge(const SysFs& fs, const std::string& battery, const ChargePlan& plan) {
+  const PowerSupply before = readPowerSupply(fs, battery);
+  if (!before.isBattery() || before.isPeripheral()) return err("no such battery");
+  const std::string dir = "/sys/class/power_supply/" + battery + "/";
+  // The names of before Linux 5.9 second.
+  const auto file = [&fs, &dir](bool end) {
+    const std::string now = dir + (end ? "charge_control_end_threshold" : "charge_control_start_threshold");
+    return fs.exists(now) ? now : dir + (end ? "charge_stop_threshold" : "charge_start_threshold");
+  };
+  if ((plan.start >= 0 && !fs.exists(file(false))) || (plan.end >= 0 && !fs.exists(file(true))))
+    return err("this battery has no such limit");
+  if (!plan.type.empty() && !before.offersChargeType(plan.type)) return err("this battery is not charged that way");
+  const bool limits = plan.start >= 0 || plan.end >= 0;
+  // One alone has to go with the other as it is.
+  const int start = plan.start >= 0 ? plan.start : before.chargeStart,
+            end = plan.end >= 0 ? plan.end : before.chargeEnd;
+  if (limits && end >= 0 && start >= end) return err("bad charge limit");
+
+  std::string e;
+  const ChargeLimitFiles files{[&](bool end) { return static_cast<int>(fs.readInt(file(end)).value_or(-1)); },
+                               [&](bool end, int percent, std::string* error) {
+                                 return writeAttribute(fs, file(end), std::to_string(percent), error);
+                               }};
+  if (limits && !setChargeLimits(files, plan.start, plan.end, &e)) return err(e);
+  // After the limits it is to use.
+  if (!plan.type.empty() && !writeAttribute(fs, dir + "charge_types", plan.type, &e)) return err(e);
+  const PowerSupply now = readPowerSupply(fs, battery);
+  return "ok " + formatChargePlan({now.chargeTypes.selected, now.chargeStart, now.chargeEnd});
 }
 
-// The requests that wait for a drive.
-std::string askDrive(const SysFs& fs, const std::vector<std::string>& w) {
+bool slowRequest(const std::string& op) {
+  return op == "nvme-health" || op == "ata-smart" || op == "disk-read" || op == "gpu-clients" || op == "charge";
+}
+
+// The requests that wait for a drive, or for a laptop's firmware.
+std::string askDevice(const SysFs& fs, const std::vector<std::string>& w) {
   const std::string& op = w[0];
   if (op == "nvme-health" && w.size() == 2) {
     if (!validNvmeName(w[1])) return err("bad controller name");
@@ -500,13 +531,24 @@ std::string askDrive(const SysFs& fs, const std::vector<std::string>& w) {
     if (!start) return err("bad start");
     return diskRead(fs, w[1], w[2], static_cast<int>(*ms), *start);
   }
+
+  if (op == "charge" && w.size() == 5) {
+    if (!validSupplyName(w[1])) return err("bad battery name");
+    const auto plan = parseChargePlan(w[2] + " " + w[3] + " " + w[4]);
+    if (!plan) return err("bad charge limit");
+    return setCharge(fs, w[1], *plan);
+  }
   return err("unknown request");
 }
 
 }  // namespace
 
 std::string Executor::slowAnswer(const SysFs& fs, Cards& cards, const std::vector<std::string>& w) {
-  if (w[0] != "gpu-clients") return askDrive(fs, w);
+  if (w[0] == "charge") {
+    const std::lock_guard<std::mutex> lock(cards.battery);
+    return askDevice(fs, w);
+  }
+  if (w[0] != "gpu-clients") return askDevice(fs, w);
   if (w.size() != 2 || !validPciSlot(w[1])) return err("bad PCI address");
   const std::lock_guard<std::mutex> lock(cards.mutex);
   const int64_t ms = bootClockMs();

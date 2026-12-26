@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <functional>
+
 #include "Power.h"
 #include "TestSupport.h"
 
@@ -123,6 +126,156 @@ TEST(power_energy_battery) {
   CHECK(std::isnan(m.capacity));
   CHECK_EQ(m.capacityLevel, std::string("Normal"));
   CHECK_EQ(m.model, std::string("MX Master 3"));
+}
+
+TEST(power_charge_plan) {
+  CHECK_EQ(formatChargePlan({"Custom", 75, 80}), std::string("Custom 75 80"));
+  CHECK_EQ(formatChargePlan({"", -1, 80}), std::string("- - 80"));
+  CHECK_EQ(formatChargePlan({"Long_Life", -1, -1}), std::string("Long_Life - -"));
+  for (const char* text : {"Custom 75 80", "- - 80", "Long_Life - -", "- 0 100", "- - -"}) {
+    const auto plan = parseChargePlan(text);
+    CHECK(plan.has_value());
+    CHECK_EQ(formatChargePlan(*plan), std::string(text));
+  }
+  for (const char* bad :
+       {"", "- 80", "- 75 80 85", "- 80 75", "- 80 80", "- - 0", "- - 101", "- - 1000", "- -1 80", "- +5 80",
+        "- 0x5 80", "../type - -", "Long Life - -", "[Custom] - -", "ABCDEFGHIJKLMNOPQRSTU - -"})
+    CHECK(!parseChargePlan(bad).has_value());
+
+  for (const char* good :
+       {"BAT0", "macsmc-battery", "qcom-battmgr-bat", "sbs-5-000b", "hid-0018:04F3:2A1C.0001-battery"})
+    CHECK(validSupplyName(good));
+  for (const char* bad : {"", ".", "..", "../BAT0", "BAT0/device", "-BAT0", "BAT 0", "BAT0\n"})
+    CHECK(!validSupplyName(bad));
+  CHECK(!validSupplyName(std::string(65, 'a')));
+}
+
+namespace {
+
+// The two limits of a battery behind the rules of one maker's driver.
+struct Limits {
+  int start, end;
+  std::function<bool(Limits&, bool end, int percent)> rule;
+  std::string error;
+  bool set(int newStart, int newEnd) {
+    const ChargeLimitFiles files{[this](bool e) { return e ? end : start; },
+                                 [this](bool e, int percent, std::string* why) {
+                                   if (rule(*this, e, percent)) return true;
+                                   if (why) *why = "refused";
+                                   return false;
+                                 }};
+    return setChargeLimits(files, newStart, newEnd, &error);
+  }
+  bool are(int s, int e) const { return start == s && end == e; }
+};
+
+}  // namespace
+
+TEST(power_charge_limits_by_every_rule) {
+  // Refuses a start above the end, and an end below the start (ThinkPad).
+  const auto thinkpad = [](Limits& l, bool end, int percent) {
+    if (end ? percent < 1 || percent > 100 || percent < l.start : percent > 99 || percent > l.end) return false;
+    (end ? l.end : l.start) = percent;
+    return true;
+  };
+  // Moves one five points away from the other, whatever was asked (Dell).
+  const auto dell = [](Limits& l, bool end, int percent) {
+    if (end)
+      l.end = std::max(std::clamp(percent, 55, 100), l.start + 5);
+    else
+      l.start = std::min(std::clamp(percent, 50, 95), l.end - 5);
+    return true;
+  };
+  for (const auto& [from, to] :
+       std::vector<std::pair<std::pair<int, int>, std::pair<int, int>>>{{{0, 100}, {75, 80}},
+                                                                        {{75, 80}, {0, 100}},
+                                                                        {{40, 50}, {75, 80}},
+                                                                        {{75, 80}, {40, 50}},
+                                                                        {{60, 80}, {78, 85}},
+                                                                        {{79, 80}, {76, 78}},
+                                                                        {{75, 80}, {75, 80}},
+                                                                        {{95, 100}, {55, 60}},
+                                                                        {{55, 60}, {95, 100}}}) {
+    Limits l{from.first, from.second, thinkpad, {}};
+    CHECK(l.set(to.first, to.second));
+    CHECK(l.are(to.first, to.second));
+    if (from.first < 50 || to.first < 50 || from.second - from.first < 5 || to.second - to.first < 5) continue;
+    l = {from.first, from.second, dell, {}};
+    CHECK(l.set(to.first, to.second));
+    CHECK(l.are(to.first, to.second));
+  }
+  // One limit, the other ten points below (MSI): the end is what was asked.
+  const auto msi = [](Limits& l, bool end, int percent) {
+    l.end = end ? percent : percent + 10;
+    l.start = l.end - 10;
+    return true;
+  };
+  Limits l{90, 100, msi, {}};
+  CHECK(l.set(75, 80));
+  CHECK(l.are(70, 80));
+  CHECK(l.set(85, 90));
+  CHECK(l.are(80, 90));
+  CHECK(l.set(0, 100));
+  CHECK(l.are(90, 100));
+  // Two values only and no start (LG), or rounded to them (Toshiba).
+  const auto lg = [](Limits& l, bool, int percent) {
+    if (percent != 80 && percent != 100) return false;
+    l.end = percent;
+    return true;
+  };
+  l = {-1, 100, lg, {}};
+  CHECK(!l.set(-1, 85));
+  CHECK_EQ(l.error, std::string("refused"));
+  CHECK(l.are(-1, 100));
+  CHECK(l.set(-1, 80));
+  CHECK(l.are(-1, 80));
+  l = {-1,
+       100,
+       [](Limits& t, bool, int percent) {
+         t.end = percent < 90 ? 80 : 100;
+         return true;
+       },
+       {}};
+  CHECK(l.set(-1, 85));
+  CHECK(l.are(-1, 80));
+  // The end refused: the start goes back to where it was.
+  l = {40,
+       100,
+       [&](Limits& t, bool end, int percent) { return !(end && percent == 85) && thinkpad(t, end, percent); },
+       {}};
+  CHECK(!l.set(75, 85));
+  CHECK(l.are(40, 100));
+}
+
+TEST(power_charge_profiles) {
+  test::FakeRoot r;
+  const std::string d = "/sys/class/power_supply/BAT0/";
+  r.put(d + "type", "Battery");
+  r.put(d + "charge_types", "Trickle Fast Standard [Adaptive] Custom");
+  r.put(d + "charge_control_start_threshold", "75");
+  r.put(d + "charge_control_end_threshold", "80");
+  const SysFs fs(r.root());
+  PowerSupply b = readPowerSupply(fs, "BAT0");
+  CHECK_EQ(b.chargeTypes.selected, std::string("Adaptive"));
+  CHECK_EQ(b.chargeTypes.options.size(), size_t(5));
+  CHECK(b.offersChargeType("Custom") && !b.offersChargeType("Long_Life"));
+  // Its limits count with "Custom" alone.
+  CHECK(!b.chargeLimited());
+  CHECK(b.chargeSettable());
+  r.put(d + "charge_types", "Trickle Fast Standard Adaptive [Custom]");
+  CHECK(readPowerSupply(fs, "BAT0").chargeLimited());
+  // Limits without any type; types without any limit; neither.
+  std::filesystem::remove(r.root() + d + "charge_types");
+  b = readPowerSupply(fs, "BAT0");
+  CHECK(b.chargeLimited() && b.chargeSettable());
+  b.chargeEnd = 100;
+  CHECK(!b.chargeLimited() && b.chargeSettable());
+  b.chargeEnd = -1;
+  CHECK(!b.chargeLimited() && !b.chargeSettable());
+  b.chargeTypes = parseChoices("[Standard] Long_Life");
+  CHECK(!b.chargeLimited() && b.chargeSettable());
+  b.scope = "Device";
+  CHECK(!b.chargeSettable());
 }
 
 TEST(power_charge_battery) {

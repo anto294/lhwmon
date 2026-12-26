@@ -1,13 +1,18 @@
 #include "PowerPage.h"
 
 #include <QLabel>
+#include <QPushButton>
 #include <QSet>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
 
+#include "ChargeDialog.h"
 #include "Format.h"
 #include "GraphicsPage.h"
+#include "Privileged.h"
+#include "Privileges.h"
 #include "Sampler.h"
 #include "Theme.h"
 
@@ -84,7 +89,18 @@ QString supplyIcon(const lhw::PowerSupply& p) {
 
 }  // namespace
 
-PowerPage::PowerPage(const SystemProfile& profile, QWidget* parent) : TabbedPage(parent), profile_(profile) {
+PowerPage::PowerPage(const SystemProfile& profile, Privileges* privileges, QWidget* parent)
+    : TabbedPage(parent), profile_(profile), privileges_(privileges), poll_(new QTimer(this)) {
+  poll_->setInterval(100);
+  connect(poll_, &QTimer::timeout, this, &PowerPage::pollCharge);
+  if (privileges_)
+    connect(privileges_, &Privileges::stateChanged, this, [this](Privileges::State state) {
+      if (!change_) return;
+      if (state == Privileges::State::Elevated)
+        sendCharge();
+      else if (state == Privileges::State::Standard)
+        endCharge({});  // not granted, or gone: the window says which
+    });
   addTab(QStringLiteral("overview"), tr("Overview"), buildOverview());
   batteriesTab_ = addTab(QStringLiteral("batteries"), tr("Batteries"), buildBatteries());
   settingsTab_ = addTab(QStringLiteral("settings"), tr("Settings"), buildSettings());
@@ -352,13 +368,90 @@ void PowerPage::fillSummary(LiveInfoCard* card, const lhw::PowerSupply& p) {
                  tr("%1 % of its original capacity").arg(fmt::number(100 - wear, 0)),
                  tr("Holds %1 when full, %2 when new").arg(wh(p.energyFull), wh(p.energyDesign)));
   if (p.cycles > 0) card->setRow(QStringLiteral("cycles"), tr("Charge cycles"), QString::number(p.cycles));
-  if (p.chargeEnd > 0 && p.chargeEnd < 100) {
+  if (p.chargeTypes.options.size() > 1 && !p.chargeTypes.selected.empty())
+    card->setRow(QStringLiteral("profile"), tr("Charging profile"), ChargeDialog::typeName(p.chargeTypes.selected));
+  if (p.chargeLimited()) {
     const QString limit = p.chargeStart > 0 ? tr("charges from %1 % to %2 %").arg(p.chargeStart).arg(p.chargeEnd)
                                             : tr("stops at %1 %").arg(p.chargeEnd);
     card->setRow(QStringLiteral("limit"), tr("Charge limit"), limit,
                  tr("Keeps the battery below full to slow its wear"));
   }
   card->hideUnmarked();
+}
+
+void PowerPage::addChargeButton(LiveInfoCard* card, const QString& battery) {
+  Settable& s = settable_[battery];
+  s.note = label({}, theme::colors().muted);
+  s.note->setVisible(false);
+  card->body()->addWidget(s.note);
+  s.button = new QPushButton(tr("Charge limit…"));
+  s.button->setCursor(Qt::PointingHandCursor);
+  connect(s.button, &QPushButton::clicked, this, [this, battery] { askForCharge(battery); });
+  card->body()->addWidget(s.button, 0, Qt::AlignLeft);
+}
+
+void PowerPage::askForCharge(const QString& battery) {
+  const lhw::PowerSupply now = settable_[battery].now;  // a copy: readings go on while the dialog is open
+  ChargeDialog dialog(now, privileges_->state() == Privileges::State::Elevated, this);
+  if (dialog.exec() == QDialog::Accepted) setCharge(battery, dialog.plan());
+}
+
+void PowerPage::setCharge(const QString& battery, const lhw::ChargePlan& plan) {
+  if (change_ || !privileges_ || !settable_.contains(battery)) return;
+  change_ = Change{battery, plan, std::nullopt, {}};
+  settable_[battery].button->setEnabled(false);
+  settable_[battery].note->setVisible(false);
+  if (privileges_->state() == Privileges::State::Elevated) {
+    sendCharge();
+    return;
+  }
+  privileges_->unlock();
+  // Nothing to ask with (no polkit, no helper): the window says so.
+  if (privileges_->state() == Privileges::State::Standard) endCharge({});
+}
+
+void PowerPage::sendCharge() {
+  if (!change_ || change_->job) return;
+  std::string error;
+  change_->job = privileges_->client()->submit(
+      "charge " + change_->battery.toStdString() + " " + lhw::formatChargePlan(change_->plan), &error);
+  if (!change_->job) {
+    endCharge(tr("The helper refused: %1").arg(q(error)));
+    return;
+  }
+  change_->since.start();
+  poll_->start();
+}
+
+void PowerPage::pollCharge() {
+  if (!change_ || !change_->job) return;
+  const auto answer = privileges_->client()->poll(*change_->job);
+  if (!answer.done) {
+    if (change_->since.elapsed() > 30000) endCharge(tr("The laptop does not answer."));
+    return;
+  }
+  if (!answer.payload) {
+    const bool limits = change_->plan.end >= 0;
+    endCharge(
+        tr("The laptop did not take it (%1).").arg(q(answer.error)) +
+        (limits ? QStringLiteral(" ") + tr("Some take only certain limits, such as 80 or 100\u00a0%.") : QString()));
+    return;
+  }
+  // The limits themselves are among the rows from the next reading on; what
+  // needs saying is that they are not those asked for.
+  const auto made = lhw::parseChargePlan(*answer.payload);
+  const bool other = made && change_->plan.end >= 0 && made->end != change_->plan.end;
+  endCharge(other ? tr("The laptop has limits of its own: it now stops at %1 %.").arg(made->end) : QString());
+}
+
+void PowerPage::endCharge(const QString& note) {
+  poll_->stop();
+  if (!change_) return;
+  Settable& s = settable_[change_->battery];
+  change_.reset();
+  s.button->setEnabled(true);
+  s.note->setText(note);
+  s.note->setVisible(!note.isEmpty());
 }
 
 void PowerPage::updateSupplyCards(const Snapshot& s) {
@@ -401,6 +494,10 @@ void PowerPage::updateSupplyCards(const Snapshot& s) {
     supplyGrid_->setItemVisible(card, shown);
     if (shown) anySystem = true;
     fillSummary(card, p);
+    if (p.chargeSettable() && privileges_ && Privileges::available()) {
+      if (!settable_.contains(name)) addChargeButton(card, name);
+      settable_[name].now = p;
+    }
   }
   peripherals_->hideUnmarked();
   peripherals_->setVisible(anyPeripheral);
@@ -478,8 +575,12 @@ void PowerPage::fillDetails(LiveInfoCard* card, const lhw::PowerSupply& p) {
   if (p.voltageDesign > 0) row("vdesign", tr("Rated voltage"), volts(p.voltageDesign));
   if (has(p.temperature)) row("temp", tr("Temperature"), fmt::temperature(p.temperature, 1));
   if (!p.health.empty() && p.health != "Unknown") row("khealth", tr("Condition"), q(p.health));
-  if (p.chargeStart > 0) row("start", tr("Starts charging below"), QStringLiteral("%1 %").arg(p.chargeStart));
-  if (p.chargeEnd > 0) row("end", tr("Stops charging at"), QStringLiteral("%1 %").arg(p.chargeEnd));
+  if (p.chargeTypes.options.size() > 1 && !p.chargeTypes.selected.empty())
+    row("profile", tr("Charging profile"), ChargeDialog::typeName(p.chargeTypes.selected));
+  if (!p.offersChargeType("Custom") || p.chargeTypes.selected == "Custom") {
+    if (p.chargeStart > 0) row("start", tr("Starts charging below"), QStringLiteral("%1 %").arg(p.chargeStart));
+    if (p.chargeEnd > 0) row("end", tr("Stops charging at"), QStringLiteral("%1 %").arg(p.chargeEnd));
+  }
   if (!p.chargeBehaviour.empty()) {
     QString b = q(p.chargeBehaviour);
     if (p.chargeBehaviour == "auto")
