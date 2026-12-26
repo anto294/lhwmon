@@ -37,6 +37,15 @@ std::string quoteExecArg(const std::string& arg);
 std::string autostartEntry(const std::vector<std::string>& command, const std::string& name, const std::string& comment,
                            const std::string& icon);
 
+// The app's entry in the desktop's menu for a copy no package installed:
+// the one the packages install (`packaged`), with what starts this copy and
+// its icon. Where the program is gone (TryExec) the desktop leaves it out.
+std::string menuEntry(const std::string& packaged, const std::vector<std::string>& command, const std::string& icon);
+// Whether a desktop entry is one of menuEntry()'s, and not made by others.
+bool ownMenuEntry(const std::string& entry);
+// The program an entry of ours starts; "" when it cannot be told.
+std::string entryProgram(const std::string& entry);
+
 // Where the running copy came from, to start it again.
 struct LaunchContext {
   std::string appImage;    // $APPIMAGE: the AppImage file itself

@@ -8,6 +8,7 @@ add_executable(lhwui_tests
     test_alertmanager.cpp
     test_sampler.cpp
     test_appimageupdater.cpp
+    test_appcontrol.cpp
     test_reportbuilder.cpp
     test_remoteservice.cpp
     test_stabilitypage.cpp

@@ -11,7 +11,7 @@ class QPushButton;
 class UpdateChecker;
 
 // The app's own settings in one place: theme, mode, language and units;
-// how often readings refresh; starting at login; checking for updates; where lhwmon keeps its
+// how often readings refresh; starting at login, being in the menu; checking for updates; where lhwmon keeps its
 // data; and resetting it to how it was on its first start.
 class SettingsPage : public QWidget {
   Q_OBJECT
@@ -45,6 +45,7 @@ class SettingsPage : public QWidget {
   QComboBox* unit_;
   QComboBox* interval_;
   QCheckBox* autostart_;
+  QCheckBox* inMenu_;
   QLabel* autostartNote_;
   QWidget* dataCard_;
   QLabel* settingsPath_;
