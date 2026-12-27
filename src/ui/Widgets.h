@@ -278,6 +278,9 @@ class KeyboardFocus : public QObject {
 
   QPointer<QWidget> on_;
   QPointer<QWidget> outline_;  // next to it: scrolled, clipped and hidden like it
+  // What was used last to go somewhere, the Tab key or the mouse: Qt says Tab
+  // also when a click opened the dialog.
+  enum class Last { Neither, Keys, Mouse } last_ = Last::Neither;
 };
 
 // Live line chart: one or more series sharing one scale, fixed (0..100 %) or

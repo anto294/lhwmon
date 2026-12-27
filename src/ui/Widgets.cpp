@@ -1367,6 +1367,7 @@ namespace {
 class FocusOutline : public QWidget {
  public:
   FocusOutline(QWidget* parent, qreal radius, const QColor& color) : QWidget(parent), radius_(radius), color_(color) {
+    setObjectName(QStringLiteral("FocusOutline"));
     setAttribute(Qt::WA_TransparentForMouseEvents);
     setFocusPolicy(Qt::NoFocus);
   }
@@ -1413,13 +1414,24 @@ bool KeyboardFocus::eventFilter(QObject* watched, QEvent* e) {
     if (e->type() == QEvent::Hide || e->type() == QEvent::ParentAboutToChange) show(nullptr);
   }
   if (e->type() == QEvent::MouseButtonPress) {
+    last_ = Last::Mouse;
     if (on_) show(nullptr);
+  } else if (e->type() == QEvent::KeyPress) {
+    // Only what moves it: Esc and Enter are for whoever uses a mouse, too.
+    const auto* key = static_cast<QKeyEvent*>(e);
+    if ((key->key() == Qt::Key_Tab || key->key() == Qt::Key_Backtab) &&
+        !(key->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)))
+      last_ = Last::Keys;
   } else if (e->type() == QEvent::FocusIn) {
     const auto reason = static_cast<QFocusEvent*>(e)->reason();
     auto* w = qobject_cast<QWidget*>(watched);
-    // A window that comes forward gives it back to what had it.
-    if (w && reason != Qt::ActiveWindowFocusReason && reason != Qt::PopupFocusReason) {
-      const bool keyboard = reason == Qt::TabFocusReason || reason == Qt::BacktabFocusReason;
+    // A window that comes forward gives it back to what had it. A dialog that
+    // opens is itself told of it, before what is inside: there is nothing to
+    // outline yet.
+    const bool back = reason == Qt::ActiveWindowFocusReason;
+    if (w && !w->isWindow() && reason != Qt::PopupFocusReason && (!back || last_ == Last::Keys)) {
+      const bool keyboard =
+          back || ((reason == Qt::TabFocusReason || reason == Qt::BacktabFocusReason) && last_ != Last::Mouse);
       // These show it themselves; a whole page would be too much.
       const bool own = qobject_cast<QLineEdit*>(w) || qobject_cast<QCheckBox*>(w) || qobject_cast<TabbedPage*>(w) ||
                        w->objectName() == QLatin1String("NavTree");

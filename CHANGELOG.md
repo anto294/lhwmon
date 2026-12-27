@@ -5,6 +5,12 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A dialog no longer leaves a coloured rectangle on the window behind it. It was
+  the outline of what has the keyboard, which now also shows only to whoever
+  uses it: a dialog opened with a click has none.
+
 ## [v0.11.0] - 2026-12-27
 
 ### Added
