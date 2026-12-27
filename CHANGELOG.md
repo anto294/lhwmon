@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.10.0] - 2026-12-27
+
 ### Added
 
 - Graphs go back a week instead of an hour, and to before lhwmon was started:
@@ -55,16 +57,6 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
-- Graphs: a line reaches the newest reading; it ended at the one before. A
-  sensor keeps its colour when another is taken off the chart. In the light
-  theme, two of the colours could hardly be seen.
-- A change of theme is over in a moment, where it could take a second or more. It
-  also made some pages save their settings again, once for each row of their
-  lists.
-- Memory, in a small window: long names of the modules no longer make the page
-  scroll sideways, and the free part shows in the light theme.
-- Logging, in a narrow window: the buttons no longer push the page wider than
-  the window while recording, and "Start recording" is no longer cut after it.
 - Alerts: one that comes back within its quiet time, and is still on when that
   is over, is given out then. It was not, until it had ended once. The time the
   computer sleeps no longer counts towards "for at least".
@@ -72,12 +64,22 @@ Notable changes to lhwmon, release by release. Format loosely follows
   about it, another setting of a fan that follows its temperature, or of the
   tray that shows it, moved the choice to another sensor; moving the chips of
   the Sensors page sent it to the end of the list.
+- Graphs: a line reaches the newest reading; it ended at the one before. A
+  sensor keeps its colour when another is taken off the chart. In the light
+  theme, two of the colours could hardly be seen.
+- Memory, in a small window: long names of the modules no longer make the page
+  scroll sideways, and the free part shows in the light theme.
+- A change of theme is over in a moment, where it could take a second or more.
+  It also made some pages save their settings again, once for each row of their
+  lists.
 - Lists that are filled again while people look at them (the peaks of the
   stability test, the kernel modules, the alerts) stay where they were scrolled
   to.
-- Benchmarks: a rename, a deletion or an import that cannot be saved says so.
 - Report: with two Wi-Fi adapters connected, each has its own part. In JSON they
   had the same names, and one hid the other.
+- Benchmarks: a rename, a deletion or an import that cannot be saved says so.
+- Logging, in a narrow window: the buttons no longer push the page wider than
+  the window while recording, and "Start recording" is no longer cut after it.
 - Stability test: billions of memory errors are no longer shown as a negative
   number.
 
