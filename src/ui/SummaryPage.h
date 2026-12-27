@@ -2,6 +2,7 @@
 
 #include <QList>
 #include <QWidget>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -17,9 +18,9 @@ class Meter;
 class LiveChart;
 class QLabel;
 
-// Dashboard: four live tiles (CPU load, CPU temperature, memory, system)
-// above the machine's identity cards (computer, board, CPU, graphics,
-// storage, network).
+// Dashboard: live tiles (load and temperature of the processor and of the
+// graphics card, memory, system) above the machine's identity cards (computer,
+// board, CPU, graphics, storage, network).
 class SummaryPage : public QWidget {
   Q_OBJECT
  public:
@@ -27,6 +28,9 @@ class SummaryPage : public QWidget {
   void onSnapshot(const Snapshot& s);
   // The profile or the chips are not the ones of before.
   void devicesChanged(const std::vector<lhw::Chip>& chips);
+  // "GeForce RTX 3060" from "NVIDIA GeForce RTX 3060 Lite Hash Rate": what
+  // fits in a tile.
+  static QString shortGpuName(const QString& name);
 
  private:
   // What does not change by itself while the page is open.
@@ -34,6 +38,7 @@ class SummaryPage : public QWidget {
   // `live`: the readings of the interfaces; null before the first.
   static InfoSection networkSection(const SystemProfile& p, const std::vector<NetSample>* live);
   QWidget* buildCards();
+  void showGpu(const Snapshot& s);
   void showNetwork(const InfoSection& network);
 
   const SystemProfile& profile_;
@@ -43,6 +48,19 @@ class SummaryPage : public QWidget {
   StatCard* tempCard_;
   StatCard* memCard_;
   StatCard* sysCard_;
+  // The tiles are about one card: of those awake that tell something, the one
+  // with the most memory, which is the one that games and the like run on.
+  struct GpuHistory {
+    lhw::Series load{90}, temp{90};
+  };
+  std::vector<std::unique_ptr<GpuHistory>> gpus_;  // in the order of the profile
+  std::vector<size_t> gpuOrder_;                   // which to look at first
+  int gpuShown_ = -1;
+  StatCard* gpuLoadCard_;
+  StatCard* gpuTempCard_;
+  LiveChart* gpuLoadChart_;
+  LiveChart* gpuTempChart_;
+  ResponsiveGrid* tiles_;
   LiveChart* cpuChart_;
   LiveChart* tempChart_;
   LiveChart* memChart_;

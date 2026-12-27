@@ -293,6 +293,8 @@ class LiveChart : public QWidget {
   // values, see theme::loadColor() and theme::temperatureColor().
   void addLoad(const lhw::Series* series);
   void addTemperature(const lhw::Series* series, double crit = 0);
+  // Takes them all off, for others.
+  void clear();
   void setRange(double lo, double hi);  // fixed scale
   void setAutoRange(double minSpan);    // scale follows the data
   // Scale from 0 up to the highest value seen (at least `minTop`): rates
