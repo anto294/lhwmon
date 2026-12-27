@@ -51,11 +51,7 @@ jobs:
       - name: Install flatpak-builder
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          # Microsoft's repository, there by default, is not needed and
-          # sometimes refuses requests, which fails the update.
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
-          sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder
+          ci/apt-install.sh flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
       - name: Build

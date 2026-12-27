@@ -25,9 +25,6 @@ on:
 permissions:
   contents: read
 
-env:
-  APT: sudo apt-get -o Acquire::Retries=3
-
 jobs:
   # How much of the code the unit tests run, file by file.
   coverage:
@@ -38,9 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install build dependencies
-        run: |
-          $APT update
-          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools gcovr
+        run: ci/apt-install.sh --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools gcovr
 
       - name: Build and run the tests
         run: |
@@ -97,9 +92,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install build dependencies
-        run: |
-          $APT update
-          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata clang-tidy
+        run: ci/apt-install.sh --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata clang-tidy
 
       - name: Build
         run: |
@@ -137,9 +130,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install cppcheck
-        run: |
-          $APT update
-          $APT install -y --no-install-recommends cppcheck
+        run: ci/apt-install.sh --no-install-recommends cppcheck
 
       - name: cppcheck
         run: |
@@ -168,9 +159,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install build dependencies
-        run: |
-          $APT update
-          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
+        run: ci/apt-install.sh --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
 
       # Warnings the everyday build leaves out: shadowed names, lossy
       # conversions, old casts, suspicious logic.
@@ -210,9 +199,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install build tools
-        run: |
-          $APT update
-          $APT install -y --no-install-recommends ninja-build clang
+        run: ci/apt-install.sh --no-install-recommends ninja-build clang
 
       # TSan's shadow memory does not fit the address layout of kernels
       # with 32 bits of mmap randomness, the runner's default.
@@ -242,9 +229,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install build tools
-        run: |
-          $APT update
-          $APT install -y --no-install-recommends ninja-build clang
+        run: ci/apt-install.sh --no-install-recommends ninja-build clang
 
       - name: Build
         run: |
@@ -307,9 +292,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install build dependencies
-        run: |
-          $APT update
-          $APT install -y --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
+        run: ci/apt-install.sh --no-install-recommends build-essential cmake ninja-build qt6-base-dev qt6-svg-dev qt6-tools-dev qt6-l10n-tools hwdata
 
       - name: Build
         run: |
