@@ -244,6 +244,11 @@ Guiding rules for every step:
     fan curve of Radeon cards that take no speed; the load of Intel graphics
     from what each program uses; the AppImage in the applications menu.
 
+41. **A new look.** A colour for every quantity, the same on every page, with
+    gradients along the line of the app's icon; lines and bars in the colours
+    of their values; movement that follows the readings, only in the window in
+    use; contrast and colour blindness checked.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the
