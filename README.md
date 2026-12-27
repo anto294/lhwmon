@@ -31,7 +31,7 @@ paths, no commands), and every fan it touched goes back to how it was when
 lhwmon exits, crashes, stops answering or can no longer read the sensors.
 
 <p align="center">
-  <img src="img/screenshots/summary.png" alt="The Summary page: processor load and temperature, memory and uptime with their history, then the computer, motherboard, processor and graphics card">
+  <img src="img/screenshots/summary.png" alt="The Summary page: load and temperature of the processor and of the graphics card, memory and uptime with their history, then the computer, motherboard, processor and graphics card">
 </p>
 
 <table>
@@ -45,15 +45,15 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   </tr>
   <tr>
     <td><img src="img/screenshots/stability.png" alt="The Stability test page in Expert mode: the parts to test, threads, memory, instructions and temperature limits, with live charts below"><br><sub><b>Stability test</b>: every result is checked, not only the heat.</sub></td>
-    <td><img src="img/screenshots/memory-light.png" alt="The Memory page in the light theme: memory in use, swap, what fills the RAM, its history and the installed modules"><br><sub><b>Memory</b>, in the light theme.</sub></td>
+    <td><img src="img/screenshots/memory-light.png" alt="The Memory page in the light theme: memory in use, swap, temperature of the modules, what fills the RAM, the programs that take the most of it and its history"><br><sub><b>Memory</b>, in the light theme.</sub></td>
   </tr>
 </table>
 
 ## Features
 
-- **Summary**: CPU load and temperature, memory and uptime at a glance, plus
-  the machine's identity (OS, kernel, motherboard, BIOS, CPU, caches, GPUs,
-  drives, network interfaces).
+- **Summary**: load and temperature of the processor and of the graphics
+  card, memory and uptime at a glance, plus the machine's identity (OS,
+  kernel, motherboard, BIOS, CPU, caches, GPUs, drives, network interfaces).
 - **Sensors**: every hwmon channel (CPU, GPU, motherboard Super I/O, DIMMs,
   NVMe and SATA drives, Wi-Fi/Ethernet chips, batteries) grouped by device
   with readable names, current / min / max / average values and a live
@@ -76,28 +76,31 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   session, optionally every day or past a size; the oldest can be deleted
   automatically. Recording can start when lhwmon opens. A recording opens in
   the graphs, several files of a long one together, with its markers.
-- **Alerts**: when a sensor goes above or below a threshold for long
-  enough, show a desktop notification, play the warning sound or run a
-  command (with the reading in its environment). Hysteresis and a quiet
-  time keep a reading that hovers around the threshold from firing again
-  and again; a list keeps what happened.
+- **Alerts**: when a sensor goes above or below a threshold for long enough,
+  show a desktop notification, play the warning sound or run a command (with
+  the reading in its environment). Hysteresis and a quiet time keep a reading
+  that hovers around the threshold from firing again and again; a list keeps
+  what happened. **Watch the drives** adds one for each file system that is
+  almost full and for each drive whose health gets worse (health needs
+  administrator access).
 - **Tray and panel**: a tray icon that shows a reading of your choice
   (red while an alert is raised) and more readings on hover, with a menu
   to open the window, the panel or start recording; lhwmon can keep
   running there when the window is closed, or start there. A small
   borderless panel with a few readings stays on top of other windows.
   Set up in Settings, on its Tray and panel tab.
-- **Processor**: per-core load and clock, preferred cores, frequency driver,
-  governor, energy preference and boost, idle states, caches, instruction-set
-  extensions and x86-64 level, CPU vulnerabilities and mitigations, package
-  power (its own counters, which most distributions keep for the
-  administrator, or the graphics built into an AMD processor, which measure
-  the whole chip).
+- **Processor**: per-core load and clock, the programs that use it the most,
+  preferred cores, frequency driver, governor, energy preference and boost,
+  idle states, caches, instruction-set extensions and x86-64 level, CPU
+  vulnerabilities and mitigations, package power (its own counters, which
+  most distributions keep for the administrator, or the graphics built into
+  an AMD processor, which measure the whole chip).
 - **Memory**: usage, what fills the RAM (applications, cache, free) and its
-  history, swap, and the installed modules with their temperature. Expert
-  mode adds each module's SPD data (manufacturer, part number, organisation,
-  JEDEC timings and XMP profiles; DDR4 and DDR5), the full `/proc/meminfo`
-  breakdown, swap devices, zram and zswap.
+  history, the programs that take the most of it, swap, and the installed
+  modules with their temperature. Expert mode adds each module's SPD data
+  (manufacturer, part number, organisation, JEDEC timings and XMP profiles;
+  DDR4 and DDR5), the full `/proc/meminfo` breakdown, swap devices, zram and
+  zswap.
 - **Graphics**: per card load, temperatures, power, video memory, clocks and
   fan with history (amdgpu, Intel and nouveau from sysfs; NVIDIA through
   the NVIDIA management library), and the connected monitors. Expert mode
@@ -231,11 +234,13 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   (`/metrics`) and as JSON (`/api/v1/metrics`, `/api/v1/sensors` named as in
   the app, `/api/v1/report` for the whole machine without identifiers).
   Every request needs a token. See [Remote monitoring](#remote-monitoring).
-- **Light and dark themes**, or the one the desktop is set to, followed
-  as it changes (chosen in Settings, or `--theme`). Every quantity has a
-  colour of its own, the same on every page, and lines and bars that of their
-  values. The colours are checked for contrast, and the lines of a graph for
-  colour blindness.
+- **Light and dark themes**, or the one the desktop is set to, followed as it
+  changes (chosen in Settings, or `--theme`). Every quantity has a colour of
+  its own, the same on every page, and lines and bars that of their values.
+  The colours are checked for contrast, and the lines of a graph for colour
+  blindness. With **high contrast**, when the desktop asks for it or chosen
+  in Settings, text and edges are sharper and the backgrounds plain, in both
+  themes.
 - **Movement that costs little**: bars, lines and highlights slide to their new
   place, only in the window in use and never during a test or a benchmark. It
   follows the desktop's setting to reduce movement, or the one in Settings.
@@ -245,13 +250,15 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   top (Ctrl+PgUp / Ctrl+PgDown). The sidebar's sections close and open
   with a click on their name, and stay as you left them. Ctrl+Tab goes to
   the next page, Ctrl+Shift+Tab to the one before.
-- **Settings** in one page: theme, animations, mode, language, temperature
-  unit, how often readings refresh and whether the graphs keep them, starting
-  at login, being in the applications menu (for the AppImage, which has no
-  package to put it there), where lhwmon keeps its data,
-  and **Reset app**, which puts everything back as on the first start
-  (optionally deleting saved results and the remote token too; recorded
-  files are never touched) and starts lhwmon again.
+- **Settings** in one page: theme, contrast, animations, mode, language,
+  temperature unit, how often readings refresh and whether the graphs keep
+  them, starting at login, being in the applications menu (for the AppImage,
+  which has no package to put it there), where lhwmon keeps its data, **a
+  copy of the settings** in a file, to restore after a reinstallation (if its
+  alerts run commands, they are shown first), and **Reset app**, which puts
+  everything back as on the first start (optionally deleting saved results
+  and the remote token too; recorded files are never touched) and starts
+  lhwmon again.
 - **Plug and unplug**: a drive, a fan controller, a network adapter, a
   monitor or any other device with sensors shows up on its pages as soon as
   it is there, with the names, corrections and fan settings it had, and

@@ -5,6 +5,31 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- Processor and Memory: the five programs that use the processor or the memory
+  the most, those of one application counted together. They are looked for only
+  while the page is in sight, and without administrator access.
+- Alerts: "Watch the drives" adds an alert for each file system over 90 % and
+  one for each drive whose health gets worse or that is nearly worn out, which
+  is read with administrator access.
+- Summary: load and temperature of the graphics card. With more than one it is
+  the one with the most memory among those awake; a card that is powered off is
+  left asleep.
+- Settings: a copy of the settings in a file, to restore after a reinstallation
+  or to go back to. It holds everything chosen in lhwmon, but not the token of
+  remote monitoring. What is kept for each computer, such as sensor names and
+  fan profiles, goes back to the computer it was of. If the alerts of a copy run
+  commands, lhwmon shows them and asks whether to keep them.
+- High contrast, in the dark and in the light theme: sharper text and edges on
+  plain backgrounds. lhwmon follows the desktop's setting, and Settings has a
+  choice of its own.
+
+### Fixed
+
+- Reset app: the question before it showed `<br>` between the files to remove.
+- The preview of a report has an edge like the other boxes.
+
 ## [v0.10.0] - 2026-12-27
 
 ### Added
