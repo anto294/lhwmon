@@ -73,17 +73,16 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   texts->addWidget(state_);
   texts->addWidget(detail_);
   texts->addWidget(error_);
-  // The buttons next to them, or below where the line is too short.
-  auto* parts = new SideBySide(900);
+  // The buttons at the end of the line, or below where it is too short.
+  auto* parts = new SideBySide(340);
   auto* said = new QWidget;
   said->setLayout(texts);
   texts->setContentsMargins(0, 0, 0, 0);
-  parts->addWidget(said, 4);
+  parts->addWidget(said, 1);
   auto* buttons = new QWidget;
   auto* bl = new FlowLayout(8, 8, buttons);
   bl->setContentsMargins(0, 0, 0, 0);
-  bl->addSpring();
-  parts->addWidget(buttons, 5);
+  parts->addWidget(buttons, 0);
   sl->addWidget(parts, 1);
   marker_ = new QPushButton(tr("Add marker…"));
   marker_->setToolTip(tr("Write a note in the log at this moment, e.g. \"game started\""));

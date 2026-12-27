@@ -274,6 +274,7 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     QSlider::handle:horizontal:hover { background: {accent}; }
     QProgressBar { background: {trough}; border: none; border-radius: 4px; }
     QProgressBar::chunk { background: {gradient}; border-radius: 4px; }
+    QPushButton, QToolButton, QCheckBox, QComboBox { outline: 0; }
     QPushButton { background: {hover}; border: 1px solid {border}; border-radius: 8px; padding: 6px 14px;
                   color: {text}; }
     QPushButton:hover { border-color: {faint}; }
@@ -286,6 +287,8 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     QMenu { background: {card}; border: 1px solid {border}; border-radius: 8px; padding: 4px; color: {text}; }
     QMenu::item { padding: 6px 18px; border-radius: 6px; }
     QMenu::item:selected { background: {tint}; }
+    QMenu::item:disabled { color: {faint}; background: transparent; }
+    QMenu::separator { height: 1px; background: {border}; margin: 4px 8px; }
     QStatusBar { background: {sidebar}; color: {muted}; border-top: 1px solid {border}; }
     QStatusBar::item { border: none; }
   )");

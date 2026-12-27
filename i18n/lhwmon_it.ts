@@ -5406,194 +5406,194 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
 <context>
     <name>LoggingPage</name>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="88"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="87"/>
         <source>Add marker…</source>
         <translation>Aggiungi segnaposto…</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="89"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="88"/>
         <source>Write a note in the log at this moment, e.g. &quot;game started&quot;</source>
         <translation>Scrive una nota nel registro in questo momento, ad es. &quot;inizio partita&quot;</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="92"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="91"/>
         <source>Open folder</source>
         <translation>Apri cartella</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="105"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="104"/>
         <source>What to record</source>
         <translation>Cosa registrare</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="111"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="110"/>
         <source>How</source>
         <translation>Come</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="130"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="129"/>
         <source> s</source>
         <translation> s</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="131"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="130"/>
         <source>One row of readings every so many seconds</source>
         <translation>Una riga di letture ogni tanti secondi</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="132"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="131"/>
         <source>Every</source>
         <translation>Ogni</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="134"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="133"/>
         <source>CSV (spreadsheets)</source>
         <translation>CSV (fogli di calcolo)</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="135"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="134"/>
         <source>JSON Lines (scripts)</source>
         <translation>JSON Lines (script)</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="136"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="135"/>
         <source>CSV opens in any spreadsheet; JSON Lines has one JSON object per line</source>
         <translation>Il CSV si apre con qualsiasi foglio di calcolo; JSON Lines ha un oggetto JSON per riga</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="137"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="136"/>
         <source>Format</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="145"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="144"/>
         <source>Choose…</source>
         <translation>Scegli…</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="144"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="148"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="143"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="147"/>
         <source>Folder</source>
         <translation>Cartella</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="90"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="89"/>
         <source>Show in graphs</source>
         <translation>Mostra nei grafici</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="91"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="90"/>
         <source>Open what was recorded last on the Graphs page</source>
         <translation>Apri l&apos;ultima registrazione nella pagina Grafici</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="150"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="149"/>
         <source>One per session</source>
         <translation>Uno per sessione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="151"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="150"/>
         <source>A new one every day</source>
         <translation>Uno nuovo ogni giorno</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="152"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="151"/>
         <source>Every start of recording opens a new file; this can also split a long session at midnight</source>
         <translation>Ogni avvio della registrazione apre un nuovo file; così si può anche dividere una sessione lunga a mezzanotte</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="153"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="152"/>
         <source>Files</source>
         <translation>File</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="157"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="156"/>
         <source> MB</source>
         <translation> MB</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="158"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="157"/>
         <source>No limit</source>
         <translation>Nessun limite</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="159"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="158"/>
         <source>Start a new file once the current one reaches this size</source>
         <translation>Inizia un nuovo file quando quello attuale raggiunge questa dimensione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="160"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="159"/>
         <source>New file past</source>
         <translation>Nuovo file oltre</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="163"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="162"/>
         <source> files</source>
         <translation> file</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="164"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="163"/>
         <source>All</source>
         <translation>Tutti</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="165"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="164"/>
         <source>Delete the oldest log files beyond this many. Only files lhwmon named are touched.</source>
         <translation>Elimina i file di registro più vecchi oltre questo numero. Tocca solo i file nominati da lhwmon.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="166"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="165"/>
         <source>Keep</source>
         <translation>Conserva</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="167"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="166"/>
         <source>Start recording when lhwmon opens</source>
         <translation>Avvia la registrazione all&apos;apertura di lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="170"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="169"/>
         <source>Stop recording to change these.</source>
         <translation>Ferma la registrazione per modificarle.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="173"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="172"/>
         <source>Readings are written as the Sensors page shows them: with your names and corrections, temperatures in the unit chosen when recording starts. The file is written as it goes, so it can be opened at any time.</source>
         <translation>Le letture sono scritte come le mostra la pagina Sensori: con i tuoi nomi e le tue correzioni, le temperature nell&apos;unità scelta all&apos;avvio della registrazione. Il file viene scritto man mano, quindi si può aprire in qualsiasi momento.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="193"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="192"/>
         <source>Folder for the log files</source>
         <translation>Cartella per i file di registro</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="263"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="262"/>
         <source>Recording</source>
         <translation>Registrazione in corso</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="263"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="262"/>
         <source>Not recording</source>
         <translation>Registrazione ferma</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="264"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="263"/>
         <source>Stop recording</source>
         <translation>Ferma la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="264"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="263"/>
         <source>Start recording</source>
         <translation>Avvia la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="284"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="283"/>
         <source>Writing to %1</source>
         <translation>Scrittura in %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="285"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="294"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="284"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="293"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n riga</numerusform>
@@ -5601,32 +5601,32 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="287"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="286"/>
         <source>since %1 (%2)</source>
         <translation>dalle %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="290"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="289"/>
         <source>file %1</source>
         <translation>file %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="293"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="292"/>
         <source>Last file: %1</source>
         <translation>Ultimo file: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="296"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="295"/>
         <source>Readings go to %1, one row every %2 s.</source>
         <translation>Le letture vanno in %1, una riga ogni %2 s.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="304"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="303"/>
         <source>Add a marker</source>
         <translation>Aggiungi un segnaposto</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="304"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="303"/>
         <source>Text written in the log at this moment:</source>
         <translation>Testo da scrivere nel registro in questo momento:</translation>
     </message>
@@ -5920,170 +5920,170 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Applicazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="446"/>
+        <location filename="../src/ui/MainWindow.cpp" line="447"/>
         <source>Waiting for authorisation…</source>
         <translation>In attesa di autorizzazione…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="447"/>
+        <location filename="../src/ui/MainWindow.cpp" line="448"/>
         <source>Enter the administrator password in the system dialog.</source>
         <translation>Inserisci la password di amministratore nella finestra di sistema.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="449"/>
+        <location filename="../src/ui/MainWindow.cpp" line="450"/>
         <source>Running as root</source>
         <translation>In esecuzione come root</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="449"/>
+        <location filename="../src/ui/MainWindow.cpp" line="450"/>
         <source>Administrator</source>
         <translation>Amministratore</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="451"/>
+        <location filename="../src/ui/MainWindow.cpp" line="452"/>
         <source>lhwmon runs as root: protected sensors, drive health and fan control are available.</source>
         <translation>lhwmon è in esecuzione come root: sensori protetti, salute delle unità e controllo delle ventole sono disponibili.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="453"/>
+        <location filename="../src/ui/MainWindow.cpp" line="454"/>
         <source>Protected sensors, drive health and fan control are available. Click to drop administrator access; fans go back to how they were.</source>
         <translation>Sensori protetti, salute delle unità e controllo delle ventole sono disponibili. Fai clic per rinunciare ai permessi di amministratore; le ventole tornano com&apos;erano.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="458"/>
+        <location filename="../src/ui/MainWindow.cpp" line="459"/>
         <source>Some readings (CPU package power, drive health) and fan control need administrator access. Click to authorise.</source>
         <translation>Alcune letture (potenza del processore, salute delle unità) e il controllo delle ventole richiedono i permessi di amministratore. Fai clic per autorizzare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="488"/>
+        <location filename="../src/ui/MainWindow.cpp" line="489"/>
         <source>Linux hardware monitor</source>
         <translation>Monitor hardware Linux</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="503"/>
+        <location filename="../src/ui/MainWindow.cpp" line="504"/>
         <source>Pages</source>
         <translation>Pagine</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="587"/>
-        <location filename="../src/ui/MainWindow.cpp" line="697"/>
-        <location filename="../src/ui/MainWindow.cpp" line="725"/>
-        <location filename="../src/ui/MainWindow.cpp" line="731"/>
+        <location filename="../src/ui/MainWindow.cpp" line="588"/>
+        <location filename="../src/ui/MainWindow.cpp" line="698"/>
+        <location filename="../src/ui/MainWindow.cpp" line="726"/>
+        <location filename="../src/ui/MainWindow.cpp" line="732"/>
         <source>Update</source>
         <translation>Aggiornamento</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="588"/>
+        <location filename="../src/ui/MainWindow.cpp" line="589"/>
         <source>lhwmon %1 is still in place, as it was.</source>
         <translation>lhwmon %1 è ancora al suo posto, com&apos;era.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="608"/>
+        <location filename="../src/ui/MainWindow.cpp" line="609"/>
         <source>lhwmon %1 is ready: restart to use it</source>
         <translation>lhwmon %1 è pronto: riavvia per usarlo</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="609"/>
+        <location filename="../src/ui/MainWindow.cpp" line="610"/>
         <source>Downloading lhwmon %1</source>
         <translation>Download di lhwmon %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="610"/>
+        <location filename="../src/ui/MainWindow.cpp" line="611"/>
         <source>Trying lhwmon %1</source>
         <translation>Prova di lhwmon %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="612"/>
+        <location filename="../src/ui/MainWindow.cpp" line="613"/>
         <source>Restart</source>
         <translation>Riavvia</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="636"/>
+        <location filename="../src/ui/MainWindow.cpp" line="637"/>
         <source>Restart to update</source>
         <translation>Riavvia per aggiornare</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="637"/>
+        <location filename="../src/ui/MainWindow.cpp" line="638"/>
         <source>Cancel the update</source>
         <translation>Annulla l&apos;aggiornamento</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="646"/>
+        <location filename="../src/ui/MainWindow.cpp" line="647"/>
         <source>Install it with: %1</source>
         <translation>Si installa con: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="651"/>
+        <location filename="../src/ui/MainWindow.cpp" line="652"/>
         <source>Update and restart…</source>
         <translation>Aggiorna e riavvia…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="653"/>
+        <location filename="../src/ui/MainWindow.cpp" line="654"/>
         <source>Copy the command</source>
         <translation>Copia il comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="686"/>
+        <location filename="../src/ui/MainWindow.cpp" line="687"/>
         <source>A stability test is running.</source>
         <translation>È in corso un test di stabilità.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="687"/>
+        <location filename="../src/ui/MainWindow.cpp" line="688"/>
         <source>A benchmark is running.</source>
         <translation>È in corso un benchmark.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="688"/>
+        <location filename="../src/ui/MainWindow.cpp" line="689"/>
         <source>A fan is being calibrated.</source>
         <translation>È in corso la calibrazione di una ventola.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="689"/>
+        <location filename="../src/ui/MainWindow.cpp" line="690"/>
         <source>Sensors are being recorded.</source>
         <translation>È in corso una registrazione dei sensori.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="690"/>
+        <location filename="../src/ui/MainWindow.cpp" line="691"/>
         <source>A dialog is open.</source>
         <translation>C&apos;è una finestra di dialogo aperta.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="697"/>
+        <location filename="../src/ui/MainWindow.cpp" line="698"/>
         <source>Update to lhwmon %1?</source>
         <translation>Aggiornare a lhwmon %1?</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="699"/>
+        <location filename="../src/ui/MainWindow.cpp" line="700"/>
         <source>The new version is downloaded from GitHub, its signature is checked, then it takes the place of %1 and lhwmon starts again. The current version stays next to it as %2.</source>
         <translation>La nuova versione viene scaricata da GitHub e ne viene controllata la firma; poi prende il posto di %1 e lhwmon si riavvia. La versione attuale resta accanto, come %2.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="704"/>
+        <location filename="../src/ui/MainWindow.cpp" line="705"/>
         <source>Fans go back to how the firmware runs them until you give administrator access again.</source>
         <translation>Le ventole tornano alla gestione del firmware finché non dai di nuovo l&apos;accesso da amministratore.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="707"/>
+        <location filename="../src/ui/MainWindow.cpp" line="708"/>
         <source>Update and restart</source>
         <translation>Aggiorna e riavvia</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="717"/>
+        <location filename="../src/ui/MainWindow.cpp" line="718"/>
         <source>The update is ready: restart from the bell when it is done.</source>
         <translation>L&apos;aggiornamento è pronto: quando ha finito, riavvia dalla campanella.</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="725"/>
+        <location filename="../src/ui/MainWindow.cpp" line="726"/>
         <source>Stop it and restart now?</source>
         <translation>Interrompere e riavviare ora?</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="918"/>
+        <location filename="../src/ui/MainWindow.cpp" line="919"/>
         <source>%1 on %2  ·  updated %3</source>
         <translation>%1 su %2  ·  aggiornato alle %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="919"/>
+        <location filename="../src/ui/MainWindow.cpp" line="920"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensore</numerusform>
@@ -6091,7 +6091,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="919"/>
+        <location filename="../src/ui/MainWindow.cpp" line="920"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
@@ -6099,100 +6099,100 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="456"/>
+        <location filename="../src/ui/MainWindow.cpp" line="457"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="549"/>
+        <location filename="../src/ui/MainWindow.cpp" line="550"/>
         <source>Basic</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="549"/>
+        <location filename="../src/ui/MainWindow.cpp" line="550"/>
         <source>The essentials: live overview, temperatures and fans</source>
         <translation>L&apos;essenziale: panoramica in tempo reale, temperature e ventole</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="550"/>
+        <location filename="../src/ui/MainWindow.cpp" line="551"/>
         <source>Expert</source>
         <translation>Esperto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="550"/>
+        <location filename="../src/ui/MainWindow.cpp" line="551"/>
         <source>Everything: all tabs, every sensor channel, technical details</source>
         <translation>Tutto: ogni scheda, ogni canale dei sensori, i dettagli tecnici</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="568"/>
+        <location filename="../src/ui/MainWindow.cpp" line="569"/>
         <source>About lhwmon: version, links, support</source>
         <translation>Informazioni su lhwmon: versione, link, supporto</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="605"/>
-        <location filename="../src/ui/MainWindow.cpp" line="642"/>
-        <location filename="../src/ui/MainWindow.cpp" line="673"/>
+        <location filename="../src/ui/MainWindow.cpp" line="606"/>
+        <location filename="../src/ui/MainWindow.cpp" line="643"/>
+        <location filename="../src/ui/MainWindow.cpp" line="674"/>
         <source>lhwmon %1 is available</source>
         <translation>È disponibile lhwmon %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="605"/>
+        <location filename="../src/ui/MainWindow.cpp" line="606"/>
         <source>Updates</source>
         <translation>Aggiornamenti</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="655"/>
+        <location filename="../src/ui/MainWindow.cpp" line="656"/>
         <source>Download %1</source>
         <translation>Scarica %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="656"/>
+        <location filename="../src/ui/MainWindow.cpp" line="657"/>
         <source>Release page: what&apos;s new and every download</source>
         <translation>Pagina della versione: novità e tutti i download</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="657"/>
+        <location filename="../src/ui/MainWindow.cpp" line="658"/>
         <source>Skip this version</source>
         <translation>Salta questa versione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="659"/>
-        <location filename="../src/ui/MainWindow.cpp" line="674"/>
+        <location filename="../src/ui/MainWindow.cpp" line="660"/>
+        <location filename="../src/ui/MainWindow.cpp" line="675"/>
         <source>lhwmon is up to date</source>
         <translation>lhwmon è aggiornato</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="660"/>
+        <location filename="../src/ui/MainWindow.cpp" line="661"/>
         <source>Checked: %1</source>
         <translation>Controllato: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="663"/>
+        <location filename="../src/ui/MainWindow.cpp" line="664"/>
         <source>Not checked yet</source>
         <translation>Non ancora controllato</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="666"/>
+        <location filename="../src/ui/MainWindow.cpp" line="667"/>
         <source>Checking…</source>
         <translation>Controllo in corso…</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="666"/>
+        <location filename="../src/ui/MainWindow.cpp" line="667"/>
         <source>Check now</source>
         <translation>Controlla ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="672"/>
+        <location filename="../src/ui/MainWindow.cpp" line="673"/>
         <source>Could not check for updates: %1</source>
         <translation>Impossibile controllare gli aggiornamenti: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="759"/>
+        <location filename="../src/ui/MainWindow.cpp" line="760"/>
         <source>Click to close or open this section</source>
         <translation>Clic per chiudere o aprire questa sezione</translation>
     </message>
     <message>
-        <location filename="../src/ui/MainWindow.cpp" line="787"/>
+        <location filename="../src/ui/MainWindow.cpp" line="788"/>
         <source>Unknown report format: use .html, .txt or .json</source>
         <translation>Formato del report sconosciuto: usa .html, .txt o .json</translation>
     </message>
@@ -11522,104 +11522,104 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
         <translation>Nascosti (%1)</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="856"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="871"/>
         <source>Customise…</source>
         <translation>Personalizza…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="857"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="872"/>
         <source>Show</source>
         <translation>Mostra</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="857"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="872"/>
         <source>Hide</source>
         <translation>Nascondi</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="862"/>
-        <location filename="../src/ui/SensorsPage.cpp" line="885"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="877"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="900"/>
         <source>Move up</source>
         <translation>Sposta su</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="865"/>
-        <location filename="../src/ui/SensorsPage.cpp" line="888"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="880"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="903"/>
         <source>Move down</source>
         <translation>Sposta giù</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="871"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="886"/>
         <source>Reset</source>
         <translation>Ripristina</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="879"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="894"/>
         <source>Rename…</source>
         <translation>Rinomina…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="880"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="895"/>
         <source>Show the whole chip</source>
         <translation>Mostra tutto il chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="880"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="895"/>
         <source>Hide the whole chip</source>
         <translation>Nascondi tutto il chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="895"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="910"/>
         <source>Reset name and order</source>
         <translation>Ripristina nome e ordine</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="904"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="919"/>
         <source>Reset every customisation…</source>
         <translation>Ripristina tutte le personalizzazioni…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="905"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="920"/>
         <source>Reset every customisation</source>
         <translation>Ripristina tutte le personalizzazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="906"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="921"/>
         <source>Every sensor and chip gets back its detected name, order, value and visibility. The temperature unit stays as it is.</source>
         <translation>Ogni sensore e chip torna al nome, all&apos;ordine, al valore e alla visibilità rilevati. L&apos;unità di temperatura resta com&apos;è.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="948"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="963"/>
         <source>Rename chip</source>
         <translation>Rinomina chip</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="949"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="964"/>
         <source>Name for %1 (empty for the detected name):</source>
         <translation>Nome per %1 (vuoto per quello rilevato):</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="993"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="1008"/>
         <source>1 sensor</source>
         <translation>1 sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="993"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="1008"/>
         <source>%1 sensors</source>
         <translation>%1 sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="1010"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="1025"/>
         <source>A fix for missing sensors</source>
         <translation>Una soluzione per sensori mancanti</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="1010"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="1025"/>
         <source>%1 fixes for missing sensors</source>
         <translation>%1 soluzioni per sensori mancanti</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorsPage.cpp" line="1013"/>
+        <location filename="../src/ui/SensorsPage.cpp" line="1028"/>
         <source>Missing a sensor?</source>
         <translation>Manca un sensore?</translation>
     </message>
