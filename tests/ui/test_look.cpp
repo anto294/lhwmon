@@ -3,6 +3,7 @@
 #include <QLabel>
 #include <QTimer>
 #include <QToolButton>
+#include <QTreeWidget>
 #include <QVBoxLayout>
 #include <cmath>
 #include <memory>
@@ -322,6 +323,25 @@ TEST(quantities_have_one_colour) {
     if (ch.id == QLatin1String("mem:used")) CHECK(++known && color == c.violet);
   }
   CHECK(known > 3);
+}
+
+// The rows of a list change colour with the theme. That is not the user ticking
+// one, after which a page saves its settings.
+TEST(theme_change_is_no_choice_in_a_list) {
+  test::clearSettings();
+  theme::apply(*qApp, lhw::ThemeChoice::Dark);
+  QTreeWidget list;
+  auto* item = new QTreeWidgetItem(&list, {QStringLiteral("Load")});
+  item->setForeground(0, theme::colors().muted);
+  item->setCheckState(0, Qt::Checked);
+  int changes = 0;
+  QObject::connect(&list, &QTreeWidget::itemChanged, &list, [&changes] { changes++; });
+  theme::setChoice(lhw::ThemeChoice::Light);
+  CHECK(item->foreground(0).color() == theme::colors().muted);
+  CHECK_EQ(changes, 0);
+  item->setCheckState(0, Qt::Unchecked);
+  CHECK_EQ(changes, 1);
+  theme::setChoice(lhw::ThemeChoice::System);
 }
 
 TEST(legends_follow_the_theme) {
