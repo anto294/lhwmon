@@ -89,6 +89,7 @@ struct GraphicsPage::GpuView {
   StatCard* clockCard = nullptr;
   StatCard* fanCard = nullptr;
   SectionCard* history = nullptr;
+  bool memLoadSeen = false;      // its line is in the history
   LiveInfoCard* live = nullptr;  // Details tab
   SectionCard* asleep = nullptr;
 };
@@ -235,7 +236,6 @@ QWidget* GraphicsPage::buildOverview() {
     hist->addSeries(&g.load, c.accent);
     hist->addSeries(&g.memLoad, c.violet);
     g.history->body()->addWidget(hist);
-    g.history->setNote(legendText({{tr("graphics"), c.accent}, {tr("memory controller"), c.violet}}));
     v->addWidget(g.history);
   }
 
@@ -328,6 +328,7 @@ QWidget* GraphicsPage::buildDetails() {
       const QString problem = nvmlProblem(profile_.nvmlStatus);
       addRow(drv, tr("Management library"), problem.isEmpty() ? tr("NVML, working") : problem);
     }
+    if (drv.rows.isEmpty()) addRow(drv, tr("Driver"), tr("None"));
     grid->addWidget(new InfoCard(drv));
 
     InfoSection caps{tr("Capabilities"), QStringLiteral("gauge"), {}};
@@ -478,6 +479,11 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
     g.tiles->setVisible(has(x.load) || has(x.temp) || has(x.power) || (x.vramUsed > 0 && total > 0) || has(x.coreMhz) ||
                         fan);
     g.history->setVisible(has(x.load));
+    if (has(x.memLoad) && !g.memLoadSeen) {
+      // Only then is there more than one line to tell apart.
+      g.memLoadSeen = true;
+      g.history->setNote(legendText({{tr("graphics"), c.accent}, {tr("memory controller"), c.violet}}));
+    }
 
     // Details: what changes.
     if (!g.live) continue;
@@ -512,6 +518,8 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
       g.live->setRow(QStringLiteral("vid"), tr("Video engine"), tr("%1 %").arg(fmt::number(x.video, 0)));
     if (has(x.memLoad))
       g.live->setRow(QStringLiteral("memload"), tr("Memory controller"), tr("%1 %").arg(fmt::number(x.memLoad, 0)));
+    if (g.live->isEmpty())
+      g.live->setRow(QStringLiteral("none"), tr("Details"), tr("The driver does not report them."));
     g.live->hideUnmarked();
   }
 }

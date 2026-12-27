@@ -12,8 +12,10 @@
 
 #include "Channels.h"
 #include "GraphChart.h"
+#include "GraphicsPage.h"
 #include "Motion.h"
 #include "Palette.h"
+#include "Sampler.h"
 #include "SensorPrefs.h"
 #include "SystemProfile.h"
 #include "Theme.h"
@@ -389,6 +391,52 @@ TEST(contrast_is_the_desktops_or_the_users) {
   theme::setContrastChoice(lhw::ContrastChoice::System);
   CHECK(!theme::highContrast());
   theme::setChoice(lhw::ThemeChoice::System);
+}
+
+// A row without a value is no row, and comes back with one.
+TEST(live_rows_without_a_value) {
+  LiveInfoCard card(QStringLiteral("chip"), QStringLiteral("Card"));
+  const auto shown = [&card] {
+    int n = 0;
+    for (const auto* l : card.findChildren<QLabel*>())
+      if (l->text() == QLatin1String("MAC")) n += l->isHidden() ? 0 : 1;
+    return n;
+  };
+  card.clearMarks();
+  card.setRow(QStringLiteral("mac"), QStringLiteral("MAC"), QString());
+  CHECK(card.isEmpty());
+  CHECK_EQ(shown(), 0);
+  card.setRow(QStringLiteral("mac"), QStringLiteral("MAC"), QStringLiteral("02:00"));
+  CHECK(!card.isEmpty());
+  CHECK_EQ(shown(), 1);
+  card.setRow(QStringLiteral("mac"), QStringLiteral("MAC"), QString());
+  card.hideUnmarked();
+  CHECK_EQ(shown(), 0);
+  card.setRow(QStringLiteral("mac"), QStringLiteral("MAC"), QStringLiteral("02:00"));
+  card.hideUnmarked();
+  CHECK_EQ(shown(), 1);
+}
+
+// Graphics built into a processor have no memory controller of their own.
+TEST(legend_of_the_lines_there_are) {
+  SystemProfile profile;
+  profile.gpus.resize(1);
+  profile.gpuDetails.resize(1);
+  GraphicsPage page(profile);
+  const auto named = [&page] {
+    for (const auto* l : page.findChildren<QLabel*>())
+      if (l->text().contains(QStringLiteral("●")) && l->text().contains(QStringLiteral("memory controller")))
+        return true;
+    return false;
+  };
+  Snapshot s;
+  s.gpus.resize(1);
+  s.gpus[0].load = 5;
+  page.onSnapshot(s);
+  CHECK(!named());
+  s.gpus[0].memLoad = 3;
+  page.onSnapshot(s);
+  CHECK(named());
 }
 
 TEST(legends_follow_the_theme) {

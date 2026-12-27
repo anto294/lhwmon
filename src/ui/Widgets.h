@@ -489,13 +489,15 @@ class LiveInfoCard : public SectionCard {
  public:
   LiveInfoCard(const QString& icon, const QString& title, QWidget* parent = nullptr);
   // The value is shown as it is: names come from devices and networks, and
-  // must not be read as markup.
+  // must not be read as markup. Without one there is no row.
   void setRow(const QString& key, const QString& field, const QString& value, const QString& tooltip = {});
   // The value is HTML, with anything not ours escaped; its links can be clicked.
   void setRichRow(const QString& key, const QString& field, const QString& html, const QString& tooltip = {});
   // Start of a refresh; hideUnmarked() then hides the rows it did not set.
   void clearMarks() { marked_.clear(); }
   void hideUnmarked();
+  // No row was set since clearMarks().
+  bool isEmpty() const { return marked_.isEmpty(); }
 
  private:
   struct Row {

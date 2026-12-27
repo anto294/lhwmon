@@ -268,11 +268,11 @@ QWidget* BoardPage::buildOverview() {
 
   auto* sbCard = new StatCard(QStringLiteral("shield"), c.accent, tr("Secure Boot"));
   if (!fw.uefi) {
-    sbCard->setValue(tr("Unavailable"));
+    sbCard->setValue(QStringLiteral("—"));
     sbCard->setValueColor(c.faint);
     sbCard->setDetail(tr("Legacy BIOS boot: Secure Boot needs UEFI."));
   } else if (!fw.secureBoot) {
-    sbCard->setValue(tr("Unavailable"));
+    sbCard->setValue(QStringLiteral("—"));
     sbCard->setValueColor(c.faint);
     sbCard->setDetail(tr("The firmware does not report it."));
   } else if (*fw.secureBoot) {

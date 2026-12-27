@@ -100,6 +100,7 @@ class PowerPage : public TabbedPage {
   QHash<QString, LiveInfoCard*> detailCards_;
   QLabel* noSupplies_ = nullptr;
 
+  ResponsiveGrid* settingsGrid_ = nullptr;
   LiveInfoCard* processor_ = nullptr;
   LiveInfoCard* firmware_ = nullptr;
   LiveInfoCard* sleep_ = nullptr;

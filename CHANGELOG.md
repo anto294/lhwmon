@@ -18,6 +18,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - The first graphs, the compact panel and the recordings begin with the graphics
   cards that tell their temperature and load. Those that do not, as many Intel
   ones, had lines without a value.
+- What is empty says why, or is not there: the saved benchmarks, the swap, what
+  the driver of a graphics card does not report, the fan profiles of a computer
+  without a fan to control.
 
 ## [v0.11.0] - 2026-12-27
 

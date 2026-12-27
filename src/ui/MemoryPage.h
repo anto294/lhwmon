@@ -3,6 +3,7 @@
 #include <QList>
 #include <QStringList>
 #include <QWidget>
+#include <optional>
 #include <vector>
 
 #include "Hwmon.h"
@@ -65,10 +66,11 @@ class MemoryPage : public TabbedPage {
   QList<QLabel*> moduleTemps_;
 
   // Details.
+  ResponsiveGrid* breakdownGrid_ = nullptr;
   QList<LiveInfoCard*> breakdown_;
   QWidget* swapList_ = nullptr;
   QGridLayout* swapGrid_ = nullptr;
-  QStringList swapPaths_;
+  std::optional<QStringList> swapPaths_;  // unset: nothing is shown yet
   QList<QPair<QLabel*, Meter*>> swapRows_;
   LiveInfoCard* compression_;
 };
