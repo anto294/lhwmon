@@ -1,7 +1,6 @@
 #include <QApplication>
 #include <QDBusVariant>
 #include <QEventLoop>
-#include <QFontMetrics>
 #include <QHelpEvent>
 #include <QLabel>
 #include <QSettings>
@@ -454,7 +453,7 @@ TEST(live_rows_without_a_value) {
 
 // Qt writes a plain tooltip in one line, however long.
 TEST(long_tooltips_have_more_lines) {
-  const WrappedTips wrapped(nullptr);
+  const WrappedTips filter(nullptr);
   const QString text = QStringLiteral("As much of <this> as fits. ").repeated(14).trimmed();
   const auto tip = [](QWidget* over, QPoint at = {5, 5}) -> QWidget* {
     QToolTip::hideText();
@@ -474,14 +473,16 @@ TEST(long_tooltips_have_more_lines) {
   for (const QString& t : {text, QStringLiteral("Short"), QString()})
     (new QTreeWidgetItem(list, {QStringLiteral("row")}))->setToolTip(0, t);
   CHECK(shown(window));
-  const int line = QFontMetrics(QToolTip::font()).height();
-  const auto wraps = [&](const QWidget* w) { return w && w->width() < 900 && w->height() > 3 * line; };
+  // By its lines: how large they are drawn depends on the fonts there are.
+  const auto wrapped = [&text](const QWidget* w) {
+    const QStringList lines = QToolTip::text().split(QLatin1Char('\n'));
+    bool fits = w != nullptr && lines.size() > 3 && lines.join(QLatin1Char(' ')) == text;
+    for (const QString& l : lines) fits = fits && l.size() <= 80 && (l.size() > 60 || &l == &lines.last());
+    return fits;
+  };
 
   label->setToolTip(text);
-  CHECK(wraps(tip(label)));
-  CHECK_EQ(QToolTip::text().replace(QLatin1Char('\n'), QLatin1Char(' ')).toStdString(), text.toStdString());
-  const QStringList lines = QToolTip::text().split(QLatin1Char('\n'));
-  for (const QString& l : lines) CHECK(l.size() <= 80 && (l.size() > 60 || &l == &lines.last()));
+  CHECK(wrapped(tip(label)));
   // Lines of its own stay, and what has no space to be broken at.
   const QString own = QStringLiteral("One: 1\nTwo: 2\n") + QString(100, QLatin1Char('x')) + QStringLiteral("\nand on");
   label->setToolTip(own);
@@ -494,7 +495,7 @@ TEST(long_tooltips_have_more_lines) {
   CHECK(tip(label) == nullptr);
 
   const auto row = [&](int i) { return list->visualItemRect(list->topLevelItem(i)).center(); };
-  CHECK(wraps(tip(list->viewport(), row(0))));
+  CHECK(wrapped(tip(list->viewport(), row(0))));
   CHECK(tip(list->viewport(), row(1)) != nullptr);
   CHECK_EQ(QToolTip::text().toStdString(), std::string("Short"));
   CHECK(tip(list->viewport(), row(2)) == nullptr);
