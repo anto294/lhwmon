@@ -51,7 +51,8 @@ struct Bucket {
   double min = History::nan(), max = History::nan(), mean = History::nan();
 };
 
-// Splits [t0, t1) into n columns and gives each the min/max of one channel,
+// Splits [t0, t1] into n columns and gives each the min/max of one channel (a
+// chart that follows the readings ends with the newest, at t1 itself),
 // so a chart draws an hour of samples in a few hundred pixels without
 // losing short spikes.
 std::vector<Bucket> bucketize(const History& h, size_t channel, double t0, double t1, size_t n);

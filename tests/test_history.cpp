@@ -60,6 +60,9 @@ TEST(history_buckets_and_range) {
   CHECK_NEAR(b[0].min, 0.0, 0);
   CHECK_NEAR(b[0].max, 2.0, 0);
   CHECK_NEAR(b[1].max, 2.0, 0);
+  // The newest one, on the right edge, is in the last column.
+  CHECK_NEAR(lhw::bucketize(h, 0, 2, 8, 6)[5].max, 2.0, 0);  // 1 at 7, 2 at 8
+  CHECK_NEAR(lhw::bucketize(h, 0, 0, 9, 9)[8].min, 0.0, 0);  // 2 at 8, 0 at 9
   // A column with no sample stays empty.
   const auto wide = lhw::bucketize(h, 0, 0, 20, 4);
   CHECK(std::isnan(wide[3].min));

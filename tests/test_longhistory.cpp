@@ -100,6 +100,10 @@ TEST(digest_columns) {
   CHECK_NEAR(b[0].max, 2, 1e-6);
   CHECK_NEAR(b[2].mean, 4.5, 1e-6);
   CHECK(std::isnan(b[3].min) && std::isnan(b[3].mean));
+  // The last row, on the right edge, is drawn: a recording ends there. Not
+  // where there are samples from then on.
+  CHECK_NEAR(bucketize(h, 0, 270, 330, 30)[29].mean, 5, 1e-6);
+  CHECK(std::isnan(bucketize(h, 0, 270, 330, 30, 330)[29].mean));
   CHECK(bucketize(h, 0, 5, 5, 4).size() == 4);
   CHECK(bucketize(h, 0, 0, 5, 0).empty());
   // The newest rows left to the samples.

@@ -196,7 +196,7 @@ std::vector<Bucket> bucketize(const DigestHistory& h, size_t channel, double t0,
   if (n == 0 || !(t1 > t0)) return out;
   const double width = (t1 - t0) / static_cast<double>(n);
   std::vector<unsigned> count(n, 0);
-  for (size_t i = h.lowerBound(t0); i < h.size() && h.time(i) < std::min(t1, until); i++) {
+  for (size_t i = h.lowerBound(t0); i < h.size() && h.time(i) <= t1 && h.time(i) < until; i++) {
     const Digest d = h.at(channel, i);
     if (!d.valid()) continue;
     const auto col = std::min(n - 1, static_cast<size_t>((h.time(i) - t0) / width));
