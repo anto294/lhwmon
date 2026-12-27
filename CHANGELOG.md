@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.11.0] - 2026-12-27
+
 ### Added
 
 - Processor and Memory: the five programs that use the processor or the memory
@@ -13,9 +15,6 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Alerts: "Watch the drives" adds an alert for each file system over 90 % and
   one for each drive whose health gets worse or that is nearly worn out, which
   is read with administrator access.
-- Summary: load and temperature of the graphics card. With more than one it is
-  the one with the most memory among those awake; a card that is powered off is
-  left asleep.
 - Settings: a copy of the settings in a file, to restore after a reinstallation
   or to go back to. It holds everything chosen in lhwmon, but not the token of
   remote monitoring. What is kept for each computer, such as sensor names and
@@ -24,6 +23,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - High contrast, in the dark and in the light theme: sharper text and edges on
   plain backgrounds. lhwmon follows the desktop's setting, and Settings has a
   choice of its own.
+- Summary: load and temperature of the graphics card. With more than one it is
+  the one with the most memory among those awake; a card that is powered off is
+  left asleep.
 
 ### Fixed
 
