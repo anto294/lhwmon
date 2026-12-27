@@ -6,6 +6,7 @@ add_executable(lhwui_tests
     test_ui_main.cpp
     test_fanmanager.cpp
     test_alertmanager.cpp
+    test_drivealerts.cpp
     test_sampler.cpp
     test_appimageupdater.cpp
     test_appcontrol.cpp

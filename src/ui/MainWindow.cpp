@@ -861,7 +861,7 @@ void MainWindow::takeOver(const DeviceChanges& changes) {
     fanManager_->setNames(sensorPrefs_->settings());
     diagnostics_->refresh();  // one of its fixes may be what brought them
   }
-  if (!changes.newChips.empty() || changes.networks) catalog_->devicesAdded(profile_);
+  if (!changes.newChips.empty() || changes.networks || changes.storage) catalog_->devicesAdded(profile_);
   if (!changes.newChips.empty() || changes.storage || changes.networks) summary_->devicesChanged(chips_);
   if (changes.storage) {
     storage_->drivesChanged();

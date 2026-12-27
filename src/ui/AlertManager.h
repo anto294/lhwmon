@@ -52,6 +52,9 @@ class AlertManager : public QObject {
   QString describe(const Alert& alert, bool withDuration = true) const;
   const Channel* channel(const Alert& alert) const;
   double value(const Alert& alert) const;  // latest reading, NaN if none
+  // The alerts that watch the drives and are not there yet: a file system that
+  // is almost full, a drive that wears out or whose health gets worse.
+  QList<Alert> missingForDrives() const;
   // Runs the actions of `alert` now, as if it had been raised.
   void test(const Alert& alert);
 

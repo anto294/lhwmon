@@ -129,22 +129,22 @@
 <context>
     <name>AlertDialog</name>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="78"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="81"/>
         <source>Alert</source>
         <translation>Avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="112"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="115"/>
         <source>Sensor</source>
         <translation>Sensore</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="120"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="252"/>
         <source>goes above</source>
         <translation>supera</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="121"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="252"/>
         <source>goes below</source>
         <translation>scende sotto</translation>
     </message>
@@ -249,42 +249,52 @@
         <translation>Esegui subito le azioni, come se l&apos;avviso fosse scattato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="247"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="251"/>
+        <source>is no longer good</source>
+        <translation>non è più buona</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertsPage.cpp" line="251"/>
+        <source>is failing</source>
+        <translation>è in avaria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertsPage.cpp" line="260"/>
         <source>This sensor is not on this machine at the moment: its threshold stays as it is.</source>
         <translation>Questo sensore al momento non è su questo computer: la sua soglia resta com&apos;è.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="248"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="261"/>
         <source>Now: %1</source>
         <translation>Ora: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="274"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="293"/>
         <source>No sensor has a reading yet.</source>
         <translation>Nessun sensore ha ancora una lettura.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="279"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
         <source>a notification</source>
         <translation>una notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="280"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="299"/>
         <source>a sound</source>
         <translation>un suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="281"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="300"/>
         <source>the command</source>
         <translation>il comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="282"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="301"/>
         <source>%1: recorded in the list below, nothing else.</source>
         <translation>%1: annotato nell&apos;elenco qui sotto, nient&apos;altro.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="283"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="302"/>
         <source>%1: %2.</source>
         <translation>%1: %2.</translation>
     </message>
@@ -292,47 +302,57 @@
 <context>
     <name>AlertManager</name>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="150"/>
+        <location filename="../src/ui/AlertManager.cpp" line="175"/>
+        <source>%1: health no longer good</source>
+        <translation>%1: salute non più buona</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertManager.cpp" line="175"/>
+        <source>%1: failing</source>
+        <translation>%1: in avaria</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertManager.cpp" line="178"/>
         <source>%1 above %2</source>
         <translation>%1 sopra %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="151"/>
+        <location filename="../src/ui/AlertManager.cpp" line="179"/>
         <source>%1 below %2</source>
         <translation>%1 sotto %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="152"/>
+        <location filename="../src/ui/AlertManager.cpp" line="180"/>
         <source>%1 for %2 s</source>
         <translation>%1 per %2 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="185"/>
+        <location filename="../src/ui/AlertManager.cpp" line="213"/>
         <source>alert: %1 (%2)</source>
         <translation>avviso: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="186"/>
+        <location filename="../src/ui/AlertManager.cpp" line="214"/>
         <source>alert cleared: %1 (%2)</source>
         <translation>avviso terminato: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="191"/>
+        <location filename="../src/ui/AlertManager.cpp" line="219"/>
         <source>Reading: %1.</source>
         <translation>Lettura: %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="191"/>
+        <location filename="../src/ui/AlertManager.cpp" line="219"/>
         <source>Back to normal: %1.</source>
         <translation>Tornato normale: %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="202"/>
+        <location filename="../src/ui/AlertManager.cpp" line="230"/>
         <source>Alert: %1</source>
         <translation>Avviso: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertManager.cpp" line="202"/>
+        <location filename="../src/ui/AlertManager.cpp" line="230"/>
         <source>Cleared: %1</source>
         <translation>Terminato: %1</translation>
     </message>
@@ -340,153 +360,168 @@
 <context>
     <name>AlertsPage</name>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="294"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="313"/>
         <source>Alerts</source>
         <translation>Avvisi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="295"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="314"/>
         <source>tick to switch on or off · double-click to edit</source>
         <translation>spunta per attivare o disattivare · doppio clic per modificare</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
-        <location filename="../src/ui/AlertsPage.cpp" line="322"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="317"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="346"/>
         <source>Alert</source>
         <translation>Avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="317"/>
         <source>Now</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="317"/>
         <source>State</source>
         <translation>Stato</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="298"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="317"/>
         <source>Then</source>
         <translation>Poi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="305"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="324"/>
         <source>Add alert…</source>
         <translation>Aggiungi avviso…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="307"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="326"/>
         <source>Edit…</source>
         <translation>Modifica…</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="308"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="327"/>
         <source>Remove</source>
         <translation>Rimuovi</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="313"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="331"/>
+        <source>Watch the drives</source>
+        <translation>Tieni d&apos;occhio i dischi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertsPage.cpp" line="333"/>
+        <source>Adds an alert for each file system over 90 % and one for each drive whose health gets worse, which is read with administrator access</source>
+        <translation>Aggiunge un avviso per ogni file system oltre il 90 % e uno per ogni disco la cui salute peggiora, che si legge con l&apos;accesso da amministratore</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertsPage.cpp" line="337"/>
         <source>Alerts work while lhwmon is open.</source>
         <translation>Gli avvisi funzionano mentre lhwmon è aperto.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="319"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="343"/>
         <source>Recently</source>
         <translation>Di recente</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="322"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="346"/>
         <source>Time</source>
         <translation>Ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="322"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="346"/>
         <source>Reading</source>
         <translation>Lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="332"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="356"/>
         <source>Clear</source>
         <translation>Svuota</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="343"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="370"/>
         <source>Remove alert</source>
         <translation>Rimuovi avviso</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="344"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="371"/>
         <source>Remove the alert &quot;%1&quot;?</source>
         <translation>Rimuovere l&apos;avviso &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="416"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="445"/>
         <source>This sensor is not on this machine at the moment.</source>
         <translation>Questo sensore al momento non è presente su questa macchina.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="419"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="448"/>
         <source>notification</source>
         <translation>notifica</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="420"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="449"/>
         <source>sound</source>
         <translation>suono</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="421"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="450"/>
         <source>command</source>
         <translation>comando</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="422"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="451"/>
         <source>list only</source>
         <translation>solo elenco</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="427"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="456"/>
         <source>No alerts yet. Add one, for example the processor above 90 °C.</source>
         <translation>Ancora nessun avviso. Aggiungine uno, per esempio il processore sopra 90 °C.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="453"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="483"/>
         <source>Off</source>
         <translation>Spento</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="456"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="486"/>
         <source>No reading</source>
         <translation>Nessuna lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="459"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="489"/>
         <source>ALERT since %1</source>
         <translation>AVVISO dalle %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="464"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="494"/>
         <source>Past the threshold for %1 s</source>
         <translation>Oltre la soglia da %1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="467"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="497"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="485"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="502"/>
+        <source>The health of a drive is read with administrator access. Some drives do not tell it, like those in many USB enclosures.</source>
+        <translation>La salute di un disco si legge con l&apos;accesso da amministratore. Alcuni dischi non la dicono, come quelli in molti box USB.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/AlertsPage.cpp" line="519"/>
         <source>%1 (again within the quiet time: no actions)</source>
         <translation>%1 (di nuovo durante la pausa: nessuna azione)</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="486"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="520"/>
         <source>Back to normal: %1</source>
         <translation>Tornato normale: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/AlertsPage.cpp" line="493"/>
+        <location filename="../src/ui/AlertsPage.cpp" line="527"/>
         <source>Nothing yet.</source>
         <translation>Ancora niente.</translation>
     </message>
@@ -1916,90 +1951,105 @@
 <context>
     <name>ChannelCatalog</name>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="152"/>
+        <location filename="../src/ui/Channels.cpp" line="157"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="153"/>
-        <location filename="../src/ui/Channels.cpp" line="186"/>
+        <location filename="../src/ui/Channels.cpp" line="158"/>
+        <location filename="../src/ui/Channels.cpp" line="191"/>
         <source>Load</source>
         <translation>Carico</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="155"/>
+        <location filename="../src/ui/Channels.cpp" line="160"/>
         <source>Fastest core clock</source>
         <translation>Frequenza del core più veloce</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="164"/>
+        <location filename="../src/ui/Channels.cpp" line="169"/>
         <source>Package power</source>
         <translation>Potenza del package</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="166"/>
+        <location filename="../src/ui/Channels.cpp" line="171"/>
         <source>Memory in use</source>
         <translation>Memoria in uso</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="166"/>
+        <location filename="../src/ui/Channels.cpp" line="171"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="180"/>
+        <location filename="../src/ui/Channels.cpp" line="185"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="181"/>
+        <location filename="../src/ui/Channels.cpp" line="186"/>
         <source>Hotspot</source>
         <translation>Hotspot</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="183"/>
+        <location filename="../src/ui/Channels.cpp" line="188"/>
         <source>Memory temperature</source>
         <translation>Temperatura della memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="187"/>
+        <location filename="../src/ui/Channels.cpp" line="192"/>
         <source>Memory controller load</source>
         <translation>Carico del controller di memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="190"/>
+        <location filename="../src/ui/Channels.cpp" line="195"/>
         <source>Power</source>
         <translation>Potenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="191"/>
+        <location filename="../src/ui/Channels.cpp" line="196"/>
         <source>Core clock</source>
         <translation>Frequenza del core</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="193"/>
+        <location filename="../src/ui/Channels.cpp" line="198"/>
         <source>Memory clock</source>
         <translation>Frequenza memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="196"/>
+        <location filename="../src/ui/Channels.cpp" line="201"/>
         <source>Fan</source>
         <translation>Ventola</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="198"/>
+        <location filename="../src/ui/Channels.cpp" line="203"/>
         <source>Fan duty</source>
         <translation>Duty ventola</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="231"/>
+        <location filename="../src/ui/Channels.cpp" line="238"/>
         <source>Download</source>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="233"/>
+        <location filename="../src/ui/Channels.cpp" line="240"/>
         <source>Upload</source>
         <translation>Upload</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Channels.cpp" line="307"/>
+        <source>Space in use</source>
+        <translation>Spazio occupato</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Channels.cpp" line="337"/>
+        <source>Health</source>
+        <translation>Salute</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/Channels.cpp" line="349"/>
+        <source>Rated endurance used</source>
+        <translation>Durata prevista consumata</translation>
     </message>
 </context>
 <context>

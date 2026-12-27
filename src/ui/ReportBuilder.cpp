@@ -752,7 +752,9 @@ lhw::ReportSection ReportBuilder::sensors() const {
   for (size_t i = 0; i < channels.size(); i++) {
     const auto& ch = channels[i];
     const double v = i < values.size() ? values[i] : qQNaN();
-    if (!known(v)) continue;
+    // Drives and file systems have a part of their own, which knows what not
+    // to tell.
+    if (!known(v) || ch.id.startsWith(QLatin1String("fs:")) || ch.id.startsWith(QLatin1String("drive:"))) continue;
     t.row({ch.group, ch.name, channelValueText(ch, v), ch.id});
   }
   s.table(t.done());

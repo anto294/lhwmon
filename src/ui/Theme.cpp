@@ -206,7 +206,8 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     QHeaderView { background: transparent; }
     QHeaderView::section { background: {surface}; color: {muted}; border: none; border-bottom: 1px solid {border};
                            padding: 8px 6px; font-weight: 600; }
-    QHeaderView::section:first { border-top-left-radius: 12px; }
+    QHeaderView::section:first, QHeaderView::section:only-one { border-top-left-radius: 12px; }
+    QHeaderView::section:last, QHeaderView::section:only-one { border-top-right-radius: 12px; }
 
     QListWidget { background: {surface}; border: 1px solid {border}; border-radius: 10px; padding: 4px;
                   color: {text}; outline: 0; }
