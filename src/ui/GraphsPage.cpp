@@ -328,7 +328,10 @@ void GraphWorkspace::build() {
     fillList();
     for (auto& box : charts_) box.chart->setChannels(box.chart->channels());
   });
-  connect(catalog_, &ChannelCatalog::appeared, this, &GraphWorkspace::fillList);
+  connect(catalog_, &ChannelCatalog::appeared, this, [this] {
+    fillList();
+    if (usual_) usualCharts();
+  });
   connect(catalog_, &ChannelCatalog::grew, this, &GraphWorkspace::channelsAdded);
   connect(prefs_, &SensorPrefs::temperatureUnitChanged, this, [this] {
     updateTitles();
@@ -424,7 +427,7 @@ void GraphWorkspace::addChart(const std::vector<size_t>& channels) {
       return;
     }
     chart->setChannels(list);
-    save();
+    chartsChosen();
   });
   connect(close, &QToolButton::clicked, this, [this, chart] { removeChart(chart); });
   // A copy: while a file is being chosen more charts may come.
@@ -444,7 +447,7 @@ void GraphWorkspace::removeChart(GraphChart* chart) {
     break;
   }
   updateTitles();
-  save();
+  chartsChosen();
 }
 
 void GraphWorkspace::place(const QStringList& ids, GraphChart* target, bool newChart) {
@@ -491,7 +494,7 @@ void GraphWorkspace::place(const QStringList& ids, GraphChart* target, bool newC
     }
   }
   updateTitles();
-  save();
+  chartsChosen();
   for (const auto& box : charts_) {
     if (box.chart == last)
       QTimer::singleShot(0, this, [this, card = QPointer<QWidget>(box.card)] {
@@ -689,25 +692,12 @@ void GraphWorkspace::load() {
   const QJsonObject root =
       QJsonDocument::fromJson(QSettings().value(QStringLiteral("graphs/") + machineKey_).toByteArray()).object();
   view_.span = std::clamp(root.value(QStringLiteral("span")).toDouble(300), kMinSpan, keeper_ ? kWeek : 3600.0);
-  const QJsonArray charts = root.value(QStringLiteral("charts")).toArray();
-  if (root.isEmpty()) {
-    // First visit: the processor and graphics temperatures, and their load.
-    QStringList temps, loads;
-    if (const int cpu = catalog_->cpuTemperature(); cpu >= 0) temps << channels_[static_cast<size_t>(cpu)].id;
-    loads << QStringLiteral("cpu:load");
-    for (const auto& ch : channels_) {
-      if (ch.id.startsWith(QLatin1String("gpu:")) && ch.id.endsWith(QLatin1String(":temp"))) temps << ch.id;
-      if (ch.id.startsWith(QLatin1String("gpu:")) && ch.id.endsWith(QLatin1String(":load"))) loads << ch.id;
-    }
-    for (const QStringList& ids : {temps, loads}) {
-      std::vector<size_t> list;
-      for (const QString& id : ids) {
-        if (const int i = catalog_->indexOf(id); i >= 0) list.push_back(static_cast<size_t>(i));
-      }
-      if (!list.empty()) addChart(list);
-    }
+  if (!root.contains(QStringLiteral("charts"))) {
+    usual_ = true;
+    usualCharts();
     return;
   }
+  const QJsonArray charts = root.value(QStringLiteral("charts")).toArray();
   for (const auto& chartValue : charts) {
     QStringList ids;
     for (const auto& id : chartValue.toArray()) ids << id.toString();
@@ -715,11 +705,43 @@ void GraphWorkspace::load() {
   }
 }
 
+void GraphWorkspace::usualCharts() {
+  std::vector<size_t> temps, loads;
+  for (const QString& id : catalog_->defaultChannels()) {
+    const auto i = static_cast<size_t>(catalog_->indexOf(id));
+    (channels_[i].unit == QLatin1String("temp") ? temps : loads).push_back(i);
+  }
+  std::vector<std::vector<size_t>> wanted, there;
+  for (const auto& list : {temps, loads})
+    if (!list.empty()) wanted.push_back(list);
+  for (const auto& box : charts_) there.push_back(box.chart->channels());
+  if (wanted == there) return;
+  while (charts_.size() > wanted.size()) {
+    charts_.back().card->deleteLater();
+    charts_.pop_back();
+  }
+  for (size_t i = 0; i < wanted.size(); i++) {
+    if (i < charts_.size())
+      charts_[i].chart->setChannels(wanted[i]);
+    else
+      addChart(wanted[i]);
+  }
+  updateTitles();
+}
+
+void GraphWorkspace::chartsChosen() {
+  usual_ = false;
+  save();
+}
+
 void GraphWorkspace::save() const {
   if (recording_) return;
-  QJsonArray charts;
-  for (const QStringList& ids : layout()) charts.append(QJsonArray::fromStringList(ids));
-  const QJsonObject root{{QStringLiteral("span"), view_.span}, {QStringLiteral("charts"), charts}};
+  QJsonObject root{{QStringLiteral("span"), view_.span}};
+  if (!usual_) {
+    QJsonArray charts;
+    for (const QStringList& ids : layout()) charts.append(QJsonArray::fromStringList(ids));
+    root[QStringLiteral("charts")] = charts;
+  }
   QSettings().setValue(QStringLiteral("graphs/") + machineKey_, QJsonDocument(root).toJson(QJsonDocument::Compact));
 }
 

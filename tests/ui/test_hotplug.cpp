@@ -6,10 +6,12 @@
 #include <QPointer>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QSpinBox>
 #include <QTcpSocket>
 #include <QTreeView>
 #include <QTreeWidget>
 #include <algorithm>
+#include <cmath>
 #include <functional>
 
 #include "AlertManager.h"
@@ -17,7 +19,10 @@
 #include "ChannelPicker.h"
 #include "Channels.h"
 #include "Clock.h"
+#include "Desktop.h"
+#include "DesktopPage.h"
 #include "GraphsPage.h"
+#include "LoggingPage.h"
 #include "MainWindow.h"
 #include "ProcessorPage.h"
 #include "Remote.h"
@@ -571,6 +576,146 @@ TEST(hotplug_choices_wait_for_their_device) {
   catalog.update(m.snapshot());
   graphs.onSnapshot();
   CHECK_NEAR(catalog.values()[static_cast<size_t>(catalog.indexOf(fan))], 1234, 0.1);
+}
+
+// The sensors that are there before anybody chooses any: those of a graphics
+// card only once it has told them. Some have no temperature; one of a laptop
+// sleeps until it is needed.
+namespace {
+
+struct FirstVisit {
+  const QString cpu = QStringLiteral("k10temp/temp1"), load = QStringLiteral("cpu:load"),
+                own = QStringLiteral("gpu:0000:00:02.0:load"), other = QStringLiteral("gpu:0000:01:00.0:load"),
+                hot = QStringLiteral("gpu:0000:01:00.0:temp");
+  Machine m;
+  SystemProfile profile = cards();
+  SensorPrefs prefs{QStringLiteral("test")};
+  ChannelCatalog catalog{profile, m.chips, &prefs};
+  SensorLogger logger{&catalog, QStringLiteral("test")};
+  AlertManager alerts{&catalog, &logger, QStringLiteral("test")};
+  QWidget window;
+  DesktopManager desktop{&catalog, &alerts, &logger, QStringLiteral("test"), &window};
+  GraphsPage graphs{&catalog, &prefs, QStringLiteral("test")};
+  LoggingPage loggingPage{&catalog, &logger};
+  DesktopPage desktopPage{&catalog, &desktop};
+
+  static SystemProfile cards() {
+    SystemProfile p;
+    p.gpus.resize(2);
+    p.gpus[0].name = "UHD Graphics 770";
+    p.gpus[0].pci.slot = "0000:00:02.0";
+    p.gpus[1].name = "GeForce RTX 4070";
+    p.gpus[1].pci.slot = "0000:01:00.0";
+    return p;
+  }
+  void read(bool awake) {
+    Snapshot s = m.snapshot();
+    s.cpuTotal = 10;
+    s.gpus.resize(2);
+    s.gpus[0].load = 5;
+    s.gpus[1].asleep = !awake;
+    if (awake) s.gpus[1].load = 60, s.gpus[1].temp = 50;
+    catalog.update(s);
+    graphs.onSnapshot();
+    logger.onSnapshot();
+    desktop.onSnapshot();
+  }
+  QStringList chosenOn(const QWidget& page) const { return sorted(page.findChild<ChannelPicker*>()->chosen()); }
+  static QStringList sorted(QStringList ids) {
+    ids.sort();
+    return ids;
+  }
+  bool all(const QStringList& ids) const {
+    return desktop.settings().panelChannels == ids && logger.settings().channels == ids &&
+           chosenOn(desktopPage) == sorted(ids) && chosenOn(loggingPage) == sorted(ids);
+  }
+};
+
+void untick(const QWidget& page, const QString& id) {
+  auto* list = page.findChild<ChannelPicker*>()->findChild<QTreeWidget*>();
+  for (int g = 0; g < list->topLevelItemCount(); g++)
+    for (int i = 0; i < list->topLevelItem(g)->childCount(); i++)
+      if (auto* row = list->topLevelItem(g)->child(i); row->data(0, Qt::UserRole).toString() == id) {
+        row->setCheckState(0, Qt::Unchecked);
+        return;
+      }
+  throw test::Failure{"not on the list: " + id.toStdString()};
+}
+
+}  // namespace
+
+TEST(first_choice_follows_the_graphics_cards) {
+  using Charts = QList<QStringList>;
+  {
+    FirstVisit f;
+    CHECK_EQ(f.catalog.channels()[static_cast<size_t>(f.catalog.cpuTemperature())].id.toStdString(),
+             f.cpu.toStdString());
+    CHECK(f.all({f.cpu, f.load}));
+    CHECK(f.graphs.layout() == Charts({{f.cpu}, {f.load}}));
+    f.read(false);
+    CHECK(f.all({f.cpu, f.load, f.own}));
+    CHECK(f.graphs.layout() == Charts({{f.cpu}, {f.load, f.own}}));
+    // To change something else is no choice of sensors.
+    f.desktopPage.findChild<QSpinBox*>()->setValue(50);
+    CHECK_EQ(f.desktop.settings().panelOpacity, 50);
+    f.loggingPage.findChild<QSpinBox*>()->setValue(7);
+    CHECK_EQ(f.logger.settings().interval, 7);
+    CHECK(f.all({f.cpu, f.load, f.own}));
+  }
+  {
+    // The next day.
+    FirstVisit f;
+    CHECK_EQ(f.desktop.settings().panelOpacity, 50);
+    CHECK_EQ(f.logger.settings().interval, 7);
+    CHECK(f.all({f.cpu, f.load}));
+    f.read(true);
+    CHECK(f.all({f.cpu, f.load, f.own, f.hot, f.other}));
+    CHECK(f.graphs.layout() == Charts({{f.cpu, f.hot}, {f.load, f.own, f.other}}));
+  }
+}
+
+TEST(first_choice_until_there_is_another) {
+  using Charts = QList<QStringList>;
+  const auto still = [](const FirstVisit& f) {
+    return f.desktop.settings().panelChannels == QStringList({f.load, f.cpu}) &&
+           f.logger.settings().channels == QStringList({f.cpu}) && f.graphs.layout() == Charts({{f.cpu}});
+  };
+  {
+    FirstVisit f;
+    f.read(false);
+    untick(f.desktopPage, f.own);
+    untick(f.loggingPage, f.own);
+    untick(f.loggingPage, f.load);
+    const auto charts = f.graphs.findChildren<GraphChart*>();
+    CHECK_EQ(charts.size(), 2);
+    emit charts[1]->removeRequested(charts[1]->channels()[1]);
+    CHECK(f.graphs.layout() == Charts({{f.cpu}, {f.load}}));
+    emit charts[1]->removeRequested(charts[1]->channels()[0]);
+    f.read(true);
+    CHECK(still(f));
+  }
+  FirstVisit f;
+  f.read(true);
+  CHECK(still(f));
+}
+
+// A recording under way has the columns it has; the next one follows.
+TEST(first_choice_and_a_recording_under_way) {
+  const test::FakeRoot files;
+  FirstVisit f;
+  f.read(false);
+  LogSettings s = f.logger.settings();
+  s.directory = QString::fromStdString(files.root());
+  f.logger.setSettings(s);
+  CHECK(f.logger.start());
+  f.read(true);
+  CHECK(f.logger.settings().channels == QStringList({f.cpu, f.load, f.own}));
+  CHECK_EQ(f.desktop.settings().panelChannels.size(), 5);
+  f.logger.stop();
+  CHECK(f.logger.start());
+  CHECK_EQ(f.logger.settings().channels.size(), 5);
+  CHECK(f.chosenOn(f.loggingPage) == FirstVisit::sorted(f.logger.settings().channels));
+  f.logger.stop();
 }
 
 TEST(hotplug_over_the_network) {

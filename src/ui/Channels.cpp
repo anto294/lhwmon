@@ -94,8 +94,9 @@ int ChannelCatalog::indexOf(const QString& id) const {
 QStringList ChannelCatalog::defaultChannels() const {
   QStringList ids;
   for (const auto& ch : channels_) {
+    // Not every card has a temperature, and one that sleeps has told nothing yet.
     if (ch.id == QLatin1String("cpu:load") ||
-        (ch.id.startsWith(QLatin1String("gpu:")) &&
+        (ch.seen && ch.id.startsWith(QLatin1String("gpu:")) &&
          (ch.id.endsWith(QLatin1String(":temp")) || ch.id.endsWith(QLatin1String(":load")))))
       ids << ch.id;
   }

@@ -50,6 +50,7 @@ QByteArray DesktopSettings::toJson() const {
   o[QStringLiteral("closeToTray")] = closeToTray;
   o[QStringLiteral("startInTray")] = startInTray;
   o[QStringLiteral("panelChannels")] = QJsonArray::fromStringList(panelChannels);
+  o[QStringLiteral("panelUsual")] = panelUsual;
   o[QStringLiteral("panelAtStart")] = panelAtStart;
   o[QStringLiteral("panelOnTop")] = panelOnTop;
   o[QStringLiteral("panelRow")] = panelRow;
@@ -68,6 +69,7 @@ DesktopSettings DesktopSettings::fromJson(const QByteArray& json) {
   s.closeToTray = o.value(QStringLiteral("closeToTray")).toBool(false);
   s.startInTray = o.value(QStringLiteral("startInTray")).toBool(false);
   for (const auto& v : o.value(QStringLiteral("panelChannels")).toArray()) s.panelChannels << v.toString();
+  s.panelUsual = o.value(QStringLiteral("panelUsual")).toBool(false);
   s.panelAtStart = o.value(QStringLiteral("panelAtStart")).toBool(false);
   s.panelOnTop = o.value(QStringLiteral("panelOnTop")).toBool(true);
   s.panelRow = o.value(QStringLiteral("panelRow")).toBool(false);
@@ -120,10 +122,11 @@ DesktopManager::DesktopManager(ChannelCatalog* catalog, AlertManager* alerts, Se
     // First visit: the processor temperature in the tray, the usual figures on the panel.
     if (const int cpu = catalog_->cpuTemperature(); cpu >= 0)
       settings_.trayChannel = catalog_->channels()[static_cast<size_t>(cpu)].id;
-    settings_.panelChannels = catalog_->defaultChannels();
+    settings_.panelUsual = true;
   } else {
     settings_ = DesktopSettings::fromJson(json);
   }
+  if (settings_.panelUsual) settings_.panelChannels = catalog_->defaultChannels();
 
   panel_ = new CompactPanel(catalog_);
   connect(panel_, &CompactPanel::openRequested, this, &DesktopManager::showWindow);
@@ -136,6 +139,7 @@ DesktopManager::DesktopManager(ChannelCatalog* catalog, AlertManager* alerts, Se
     setSettings(s);
   });
   connect(catalog_, &ChannelCatalog::namesChanged, this, [this] { updateTray(true); });
+  connect(catalog_, &ChannelCatalog::appeared, this, &DesktopManager::followUsual);
   connect(alerts_, &AlertManager::stateChanged, this, [this] { updateTray(); });
   connect(logger_, &SensorLogger::stateChanged, this, [this] {
     if (recordAction_) recordAction_->setText(logger_->running() ? tr("Stop recording") : tr("Start recording"));
@@ -216,6 +220,16 @@ void DesktopManager::setSettings(const DesktopSettings& settings) {
   applyTray();
   applyPanel();
   if (panelChanged) updateTray(true);
+  emit settingsChanged();
+}
+
+void DesktopManager::followUsual() {
+  if (!settings_.panelUsual) return;
+  const QStringList ids = catalog_->defaultChannels();
+  if (ids == settings_.panelChannels) return;
+  settings_.panelChannels = ids;
+  applyPanel();
+  updateTray(true);
   emit settingsChanged();
 }
 

@@ -12,6 +12,7 @@ class ChannelCatalog;
 // What to record and where, saved per machine.
 struct LogSettings {
   QStringList channels;  // channel ids, in catalog order
+  bool usual = false;    // nobody chose them: ChannelCatalog::defaultChannels()
   int interval = 5;      // seconds between rows
   lhw::LogFormat format = lhw::LogFormat::Csv;
   QString directory;
@@ -56,6 +57,7 @@ class SensorLogger : public QObject {
   void settingsChanged();
 
  private:
+  void followUsual();
   void fail();
 
   ChannelCatalog* catalog_;

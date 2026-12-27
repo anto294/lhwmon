@@ -141,7 +141,12 @@ DesktopPage::DesktopPage(ChannelCatalog* catalog, DesktopManager* desktop, QWidg
   rightBox->setMaximumWidth(440);
   h->addWidget(rightBox, 0);
 
-  connect(picker_, &ChannelPicker::chosenChanged, this, &DesktopPage::save);
+  connect(picker_, &ChannelPicker::chosenChanged, this, [this](const QStringList& ids) {
+    DesktopSettings s = desktop_->settings();
+    s.panelChannels = ids;
+    s.panelUsual = false;
+    desktop_->setSettings(s);
+  });
   for (auto* box : {tray_, closeToTray_, startInTray_, onTop_, panelAtStart_})
     connect(box, &QCheckBox::toggled, this, &DesktopPage::save);
   for (auto* combo : {trayChannel_, layout_, scale_})
@@ -179,7 +184,7 @@ void DesktopPage::fillTrayChannels() {
 void DesktopPage::load() {
   const DesktopSettings& s = desktop_->settings();
   loading_ = true;
-  if (picker_->chosen() != s.panelChannels) picker_->setChosen(s.panelChannels);
+  picker_->setChosen(s.panelChannels);
   tray_->setChecked(s.tray);
   fillTrayChannels();
   closeToTray_->setChecked(s.closeToTray);
@@ -203,7 +208,6 @@ void DesktopPage::load() {
 void DesktopPage::save() {
   if (loading_) return;
   DesktopSettings s = desktop_->settings();
-  s.panelChannels = picker_->chosen();
   s.tray = tray_->isChecked();
   // Of a device that is not plugged in: the logo stands there in its place,
   // and the choice is kept for when it is back.
