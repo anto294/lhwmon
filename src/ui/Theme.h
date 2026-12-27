@@ -14,10 +14,10 @@ class QDBusVariant;
 class QPainter;
 class QWidget;
 
-// Design tokens of the app's look (a dark and a light scheme, see
-// Palette.h) and the application-wide style sheet built from them. Widgets
-// that paint by hand (charts, cards, gauges) take their colours from here
-// at paint time, so the whole UI stays one palette.
+// Design tokens of the app's look (a dark and a light scheme, each also with
+// high contrast, see Palette.h) and the application-wide style sheet built from
+// them. Widgets that paint by hand (charts, cards, gauges) take their colours
+// from here at paint time, so the whole UI stays one palette.
 //
 // Switching scheme while the app runs: the palette and the style sheet are
 // rebuilt, every widget's own style sheet has its colours swapped for the
@@ -36,17 +36,23 @@ struct Colors {
   QColor ok, warn, danger;
 };
 
-// The scheme in use now.
+// The colours in use now, and the scheme they are of.
 const Colors& colors();
+const lhw::PaletteTokens& tokens();
 lhw::ColorScheme scheme();
+// Everything plain and sharp: no gradients, no light on the cards, edges that
+// are seen.
+bool highContrast();
+// Another number whenever the colours change: for what is drawn once and kept.
+int revision();
 
-// `color` in the scheme in use when it is a role colour of either scheme
-// (alpha kept); otherwise unchanged. For colours kept from an earlier scheme.
+// `color` in the scheme in use when it is a role colour of any of them (alpha
+// kept); otherwise unchanged. For colours kept from an earlier scheme.
 QColor live(const QColor& color);
 
-// Fusion style + palette + the style sheet, for the saved choice (or
-// `choice`, which is then saved). Follows the desktop's light or dark
-// preference while the choice is "system".
+// Fusion style + palette + the style sheet, for the saved choices (or
+// `choice`, which is then saved). Follows the desktop's preferences, light or
+// dark and how much contrast, while the choice is "system".
 void apply(QApplication& app, std::optional<lhw::ThemeChoice> choice = std::nullopt);
 
 lhw::ThemeChoice choice();
@@ -55,10 +61,13 @@ void setChoice(lhw::ThemeChoice choice);
 // The desktop's preference, if it says one (XDG portal, then Qt).
 std::optional<lhw::ColorScheme> desktopScheme();
 
+lhw::ContrastChoice contrastChoice();
+void setContrastChoice(lhw::ContrastChoice choice);  // the same
+
 class Notifier : public QObject {
   Q_OBJECT
  signals:
-  void changed();  // the scheme in use changed (after everything was recoloured)
+  void changed();  // the colours in use changed (after everything was recoloured)
   void choiceChanged();
 
  public slots:
@@ -79,7 +88,8 @@ QColor loadColor(double percent);
 
 // ---- Gradients
 
-// What `color` fades into (see lhw::partnerOf()); itself when it is no role's.
+// What `color` fades into (see lhw::partnerOf()); itself when it is no role's,
+// and with high contrast.
 QColor partner(const QColor& color);
 // From `color` to its partner, clean all the way; `reach`: how much of the way.
 QGradientStops duotone(const QColor& color, double reach = 1);

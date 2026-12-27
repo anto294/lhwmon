@@ -1,6 +1,8 @@
 #include <QApplication>
+#include <QDBusVariant>
 #include <QEventLoop>
 #include <QLabel>
+#include <QSettings>
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -341,6 +343,51 @@ TEST(theme_change_is_no_choice_in_a_list) {
   CHECK_EQ(changes, 0);
   item->setCheckState(0, Qt::Unchecked);
   CHECK_EQ(changes, 1);
+  theme::setChoice(lhw::ThemeChoice::System);
+}
+
+// More contrast when the desktop asks for it, or whoever uses lhwmon.
+TEST(contrast_is_the_desktops_or_the_users) {
+  test::clearSettings();
+  const auto desktop = [](uint value) {
+    theme::notifier()->portalSettingChanged(QStringLiteral("org.freedesktop.appearance"), QStringLiteral("contrast"),
+                                            QDBusVariant(value));
+  };
+  theme::apply(*qApp, lhw::ThemeChoice::Dark);
+  desktop(0);
+  CHECK(!theme::highContrast());
+  QLabel label(QStringLiteral("<span style='color:%1'>text</span>").arg(theme::colors().accent.name()));
+  label.setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().muted.name()));
+  const QString sheet = label.styleSheet(), text = label.text();
+  const QColor quiet = theme::colors().border;
+  CHECK(theme::partner(theme::colors().accent) != theme::colors().accent);
+
+  const int before = theme::revision();
+  desktop(1);
+  CHECK(theme::highContrast());
+  CHECK(theme::revision() != before);
+  CHECK(theme::scheme() == lhw::ColorScheme::Dark);
+  CHECK(theme::colors().border != quiet);
+  CHECK(label.styleSheet().contains(theme::colors().muted.name()) && label.styleSheet() != sheet);
+  CHECK(label.text().contains(theme::colors().accent.name()) && label.text() != text);
+  CHECK(theme::partner(theme::colors().accent) == theme::colors().accent);  // no gradients
+  theme::setChoice(lhw::ThemeChoice::Light);
+  CHECK(theme::highContrast() && theme::scheme() == lhw::ColorScheme::Light);
+  theme::setChoice(lhw::ThemeChoice::Dark);
+
+  theme::setContrastChoice(lhw::ContrastChoice::Normal);
+  CHECK(!theme::highContrast());
+  CHECK_EQ(label.styleSheet().toStdString(), sheet.toStdString());
+  CHECK_EQ(label.text().toStdString(), text.toStdString());
+  desktop(0);
+  theme::setContrastChoice(lhw::ContrastChoice::High);
+  CHECK(theme::highContrast());
+  CHECK_EQ(QSettings().value(QStringLiteral("ui/contrast")).toString().toStdString(), std::string("high"));
+  // Kept for the next start.
+  theme::apply(*qApp);
+  CHECK(theme::highContrast() && theme::contrastChoice() == lhw::ContrastChoice::High);
+  theme::setContrastChoice(lhw::ContrastChoice::System);
+  CHECK(!theme::highContrast());
   theme::setChoice(lhw::ThemeChoice::System);
 }
 

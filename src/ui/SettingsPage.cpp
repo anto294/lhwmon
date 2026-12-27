@@ -116,6 +116,17 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeep
   theme_->setToolTip(tr("Following the desktop, lhwmon turns light or dark when the desktop does"));
   lg->addWidget(fieldLabel(tr("Theme")), row, 0);
   lg->addWidget(theme_, row++, 1);
+  contrast_ = new QComboBox;
+  contrast_->addItem(tr("Follow the desktop"), static_cast<int>(lhw::ContrastChoice::System));
+  contrast_->addItem(tr("Normal"), static_cast<int>(lhw::ContrastChoice::Normal));
+  contrast_->addItem(tr("High"), static_cast<int>(lhw::ContrastChoice::High));
+  contrast_->setCurrentIndex(contrast_->findData(static_cast<int>(theme::contrastChoice())));
+  contrast_->setToolTip(
+      tr("High: sharper text and edges on plain backgrounds, in the light theme and in the dark one"));
+  connect(contrast_, &QComboBox::activated, this,
+          [this] { theme::setContrastChoice(static_cast<lhw::ContrastChoice>(contrast_->currentData().toInt())); });
+  lg->addWidget(fieldLabel(tr("Contrast")), row, 0);
+  lg->addWidget(contrast_, row++, 1);
   motion_ = new QComboBox;
   motion_->addItem(tr("Follow the desktop"), static_cast<int>(motion::Choice::System));
   motion_->addItem(tr("On"), static_cast<int>(motion::Choice::On));

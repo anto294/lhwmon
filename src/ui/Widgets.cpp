@@ -328,7 +328,7 @@ void LiveChart::paintEvent(QPaintEvent*) {
                           .arg(width())
                           .arg(height())
                           .arg(devicePixelRatioF())
-                          .arg(static_cast<int>(theme::scheme()));
+                          .arg(theme::revision());
   if (now != drawnFor_) {
     draw(r, lo, hi);
     drawnFor_ = now;
@@ -384,8 +384,10 @@ void paintBar(QPainter& p, const QRectF& rect, double value, const QGradientStop
   p.setPen(Qt::NoPen);
   p.setBrush(theme::colors().grid);
   p.drawRoundedRect(rect, radius, radius);
-  p.setBrush(faded(color, 0.10));
-  p.drawRoundedRect(rect, radius, radius);
+  if (!theme::highContrast()) {
+    p.setBrush(faded(color, 0.10));
+    p.drawRoundedRect(rect, radius, radius);
+  }
   if (!(value > 0)) return;
   p.setBrush(along(rect.topLeft(), rect.topRight(), stops));
   p.drawRoundedRect(QRectF(rect.topLeft(), QSizeF(std::max(rect.height(), rect.width() * value), rect.height())),
@@ -474,10 +476,10 @@ void Card::hideEvent(QHideEvent* e) {
 }
 
 void Card::paintEvent(QPaintEvent*) {
-  if (surface_.isNull() || surfaceSize_ != size() || surfaceScheme_ != theme::scheme()) {
+  if (surface_.isNull() || surfaceSize_ != size() || surfaceRevision_ != theme::revision()) {
     surface_ = theme::cardSurface(size(), hue_);
     surfaceSize_ = size();
-    surfaceScheme_ = theme::scheme();
+    surfaceRevision_ = theme::revision();
   }
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
@@ -819,7 +821,7 @@ void BadgeFlow::paintEvent(QPaintEvent*) {
   for (int i = 0; i < badges_.size(); i++) {
     const QRectF r = rects[i].adjusted(0.5, 0.5, -0.5, -0.5);
     if (badges_[i].on) {
-      p.setPen(QPen(faded(c.accent, 0.35), 1));
+      p.setPen(QPen(theme::highContrast() ? c.accent : faded(c.accent, 0.35), 1));
       p.setBrush(along(r.topLeft(), r.topRight(), theme::duotone(c.accent, 1, 0.20, 0.10)));
     } else {
       p.setPen(QPen(c.border, 1));
@@ -1309,14 +1311,16 @@ void SlidingPill::slideTo(QAbstractButton* button) {
 
 void SlidingPill::paintEvent(QPaintEvent*) {
   if (!on_ || !on_->isChecked() || on_->isHidden()) return;
-  const bool dark = theme::scheme() == lhw::ColorScheme::Dark;
+  const bool dark = theme::scheme() == lhw::ColorScheme::Dark, sharp = theme::highContrast();
   const QColor accent = theme::colors().accent;
   const QRectF r = now().adjusted(0.5, 0.5, -0.5, -0.5);
   const qreal radius = radius_ > 0 ? radius_ : r.height() / 2;
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
-  p.setPen(QPen(faded(accent, dark ? 0.30 : 0.28), 1));
-  p.setBrush(along(r.topLeft(), r.topRight(), theme::duotone(accent, 1, dark ? 0.26 : 0.18, dark ? 0.14 : 0.10)));
+  p.setPen(QPen(faded(accent, sharp ? 1 : dark ? 0.30 : 0.28), 1));
+  p.setBrush(along(r.topLeft(), r.topRight(),
+                   sharp ? theme::duotone(accent, 1, 0.24, 0.24)
+                         : theme::duotone(accent, 1, dark ? 0.26 : 0.18, dark ? 0.14 : 0.10)));
   p.drawRoundedRect(r, radius, radius);
 }
 

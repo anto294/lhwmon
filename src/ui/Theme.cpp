@@ -45,11 +45,15 @@ Colors fromTokens(const lhw::PaletteTokens& t) {
 
 struct State {
   lhw::ColorScheme scheme = lhw::ColorScheme::Dark;
-  Colors colors = fromTokens(lhw::paletteFor(lhw::ColorScheme::Dark));
+  lhw::Contrast contrast = lhw::Contrast::Normal;
+  Colors colors = fromTokens(lhw::paletteFor(lhw::ColorScheme::Dark, lhw::Contrast::Normal));
+  int revision = 0;
   lhw::ThemeChoice choice = lhw::ThemeChoice::System;
-  std::optional<lhw::ColorScheme> portal;  // last value the portal gave
-  bool portalKnown = false;                // it answered at all
-  QPixmap light;                           // at the top of the pages, see light()
+  lhw::ContrastChoice contrastChoice = lhw::ContrastChoice::System;
+  lhw::Contrast desktopContrast = lhw::Contrast::Normal;  // as the portal says
+  std::optional<lhw::ColorScheme> portal;                 // last value the portal gave
+  bool portalKnown = false;                               // it answered at all
+  QPixmap light;                                          // at the top of the pages, see light()
   QApplication* app = nullptr;
 };
 
@@ -59,6 +63,7 @@ State& state() {
 }
 
 const char* const kSetting = "ui/theme";
+const char* const kContrast = "ui/contrast";
 
 QString hex(const QColor& c) { return c.name(QColor::HexRgb); }
 
@@ -86,7 +91,9 @@ QPalette palette(const Colors& c, lhw::ColorScheme s) {
   p.setColor(QPalette::Text, c.text);
   p.setColor(QPalette::Button, c.card);
   p.setColor(QPalette::ButtonText, c.text);
-  p.setColor(QPalette::Highlight, s == lhw::ColorScheme::Light ? mix(c.surface, c.accent, 0.3) : c.accent.darker(160));
+  p.setColor(QPalette::Highlight, highContrast()                 ? mix(c.surface, c.accent, 0.4)
+                                  : s == lhw::ColorScheme::Light ? mix(c.surface, c.accent, 0.3)
+                                                                 : c.accent.darker(160));
   p.setColor(QPalette::HighlightedText, c.text);
   p.setColor(QPalette::ToolTipBase, c.card);
   p.setColor(QPalette::ToolTipText, c.text);
@@ -118,7 +125,7 @@ QString linear(const QGradientStops& stops) {
 
 // {names} in the sheet below stand for colours, and the like.
 QString styleSheet(const Colors& c, lhw::ColorScheme s) {
-  const bool light = s == lhw::ColorScheme::Light;
+  const bool light = s == lhw::ColorScheme::Light, sharp = highContrast();
   // Text on the accent's gradient, and what is brighter under the mouse.
   const QColor ink = light ? QColor(Qt::white) : c.window;
   const auto lit = [&](const QGradientStops& stops) {
@@ -138,14 +145,24 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
       {"muted", hex(c.muted)},
       {"faint", hex(c.faint)},
       {"accent", hex(c.accent)},
-      {"tint", rgba(c.accent, light ? 0.16 : 0.18)},
+      // Filled with the colour of an edge, where that is a quiet one.
+      {"trough", hex(sharp ? c.grid : c.border)},
+      {"tint", rgba(c.accent, sharp   ? 0.30
+                              : light ? 0.16
+                                      : 0.18)},
       {"tint-light", rgba(c.accent, light ? 0.10 : 0.12)},
-      {"edge", rgba(c.accent, light ? 0.28 : 0.30)},
-      {"wash", linear(duotone(c.accent, 1, light ? 0.18 : 0.24, light ? 0.08 : 0.10))},
+      {"edge", rgba(c.accent, sharp   ? 1
+                              : light ? 0.28
+                                      : 0.30)},
+      {"wash", linear(sharp ? duotone(c.accent, 1, 0.24, 0.24)
+                            : duotone(c.accent, 1, light ? 0.18 : 0.24, light ? 0.08 : 0.10))},
       {"gradient", linear(accent)},
       {"gradient-lit", linear(lit(accent))},
       {"ink", hex(ink)},
       {"scheme", light ? QStringLiteral("light") : QStringLiteral("dark")},
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+      {"hint", QStringLiteral("placeholder-text-color: %1;").arg(hex(c.faint))},
+#endif
   };
   const QString sheet = QStringLiteral(R"(
     QMainWindow { background: {window}; }
@@ -162,7 +179,7 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     #NavTree::branch { background: transparent; image: none; border-image: none; }
 
     QLineEdit { background: {surface}; border: 1px solid {border}; border-radius: 8px; padding: 6px 10px;
-                color: {text}; selection-background-color: {tint}; }
+                color: {text}; {hint} selection-background-color: {tint}; }
     QLineEdit:hover { border-color: {faint}; }
     QLineEdit:focus { border-color: {accent}; }
 
@@ -215,6 +232,8 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     QListWidget::item:hover { background: {card}; }
     QListWidget::item:selected { background: {wash}; color: {text}; }
     QAbstractScrollArea::corner { background: transparent; }
+    QPlainTextEdit, QTextEdit { background: {surface}; border: 1px solid {border}; border-radius: 10px; padding: 4px;
+                                color: {text}; selection-background-color: {tint}; }
 
     QCheckBox { color: {text}; spacing: 9px; padding: 2px 0; }
     QCheckBox:disabled { color: {faint}; }
@@ -249,16 +268,16 @@ QString styleSheet(const Colors& c, lhw::ColorScheme s) {
     QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { background: {hover}; }
     QAbstractSpinBox::up-arrow { image: url(:/icons/up-{scheme}.svg); width: 10px; height: 10px; }
     QAbstractSpinBox::down-arrow { image: url(:/icons/down-{scheme}.svg); width: 10px; height: 10px; }
-    QSlider::groove:horizontal { height: 6px; background: {border}; border-radius: 3px; }
+    QSlider::groove:horizontal { height: 6px; background: {trough}; border-radius: 3px; }
     QSlider::sub-page:horizontal { background: {gradient}; border-radius: 3px; }
     QSlider::handle:horizontal { background: {text}; width: 16px; height: 16px; margin: -5px 0; border-radius: 8px; }
     QSlider::handle:horizontal:hover { background: {accent}; }
-    QProgressBar { background: {border}; border: none; border-radius: 4px; }
+    QProgressBar { background: {trough}; border: none; border-radius: 4px; }
     QProgressBar::chunk { background: {gradient}; border-radius: 4px; }
     QPushButton { background: {hover}; border: 1px solid {border}; border-radius: 8px; padding: 6px 14px;
                   color: {text}; }
     QPushButton:hover { border-color: {faint}; }
-    QPushButton:pressed { background: {border}; }
+    QPushButton:pressed { background: {trough}; }
     QPushButton#Primary { background: {gradient}; border: 1px solid transparent; color: {ink}; font-weight: 600; }
     QPushButton#Primary:hover { background: {gradient-lit}; }
     QPushButton#Primary:pressed { background: {accent}; }
@@ -318,12 +337,19 @@ void recolour(QTreeWidgetItem* item) {
   for (int i = 0; i < item->childCount(); i++) recolour(item->child(i));
 }
 
-void switchTo(lhw::ColorScheme scheme) {
+void use(lhw::ColorScheme scheme, lhw::Contrast contrast) {
   State& st = state();
-  if (scheme == st.scheme && st.app != nullptr && !st.app->styleSheet().isEmpty()) return;
   st.scheme = scheme;
-  st.colors = fromTokens(lhw::paletteFor(scheme));
+  st.contrast = contrast;
+  st.colors = fromTokens(tokens());
+  st.revision++;
   st.light = {};
+}
+
+void switchTo(lhw::ColorScheme scheme, lhw::Contrast contrast) {
+  State& st = state();
+  if (scheme == st.scheme && contrast == st.contrast && st.app != nullptr && !st.app->styleSheet().isEmpty()) return;
+  use(scheme, contrast);
   if (st.app == nullptr) return;
   st.app->setPalette(palette(st.colors, scheme));
   // Taken off first: to change it for another takes Qt four times as long.
@@ -349,15 +375,15 @@ void switchTo(lhw::ColorScheme scheme) {
   emit notifier() -> changed();
 }
 
-std::optional<lhw::ColorScheme> readPortal(bool* answered) {
-  *answered = false;
+// A preference of the desktop's; nothing when no portal says it.
+std::optional<uint> readPortal(const char* key) {
   QDBusConnection bus = QDBusConnection::sessionBus();
   if (!bus.isConnected()) return std::nullopt;
-  auto call = [&bus](const char* method) {
+  auto call = [&bus, key](const char* method) {
     QDBusMessage m = QDBusMessage::createMethodCall(
         QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"),
         QStringLiteral("org.freedesktop.portal.Settings"), QString::fromLatin1(method));
-    m << QStringLiteral("org.freedesktop.appearance") << QStringLiteral("color-scheme");
+    m << QStringLiteral("org.freedesktop.appearance") << QString::fromLatin1(key);
     return bus.call(m, QDBus::Block, 1000);
   };
   QDBusMessage reply = call("ReadOne");
@@ -368,9 +394,7 @@ std::optional<lhw::ColorScheme> readPortal(bool* answered) {
   for (int i = 0; i < 3 && v.userType() == qMetaTypeId<QDBusVariant>(); i++) v = v.value<QDBusVariant>().variant();
   bool ok = false;
   const uint value = v.toUInt(&ok);
-  if (!ok) return std::nullopt;
-  *answered = true;
-  return lhw::schemeFromPortal(value);
+  return ok ? std::optional(value) : std::nullopt;
 }
 
 // Whether the desktop asks for less movement. Nothing waits for the answer.
@@ -397,20 +421,23 @@ void askAboutMotion() {
 
 void follow() {
   const State& st = state();
-  switchTo(lhw::resolveScheme(st.choice, desktopScheme()));
+  switchTo(lhw::resolveScheme(st.choice, desktopScheme()), lhw::resolveContrast(st.contrastChoice, st.desktopContrast));
 }
 
 }  // namespace
 
 const Colors& colors() { return state().colors; }
+const lhw::PaletteTokens& tokens() { return lhw::paletteFor(state().scheme, state().contrast); }
 lhw::ColorScheme scheme() { return state().scheme; }
+bool highContrast() { return state().contrast == lhw::Contrast::High; }
+int revision() { return state().revision; }
 
 QColor live(const QColor& color) {
   if (!color.isValid()) return color;
   const auto role = lhw::roleOf(
       {static_cast<uint8_t>(color.red()), static_cast<uint8_t>(color.green()), static_cast<uint8_t>(color.blue())});
   if (!role) return color;
-  const lhw::Rgb now = lhw::paletteFor(state().scheme)[*role];
+  const lhw::Rgb now = tokens()[*role];
   QColor out(now.r, now.g, now.b);
   out.setAlpha(color.alpha());
   return out;
@@ -423,12 +450,18 @@ Notifier* notifier() {
 
 void Notifier::portalSettingChanged(const QString& ns, const QString& key, const QDBusVariant& value) {
   motion::desktopSays(ns, key, value.variant());
-  if (ns != QLatin1String("org.freedesktop.appearance") || key != QLatin1String("color-scheme")) return;
+  if (ns != QLatin1String("org.freedesktop.appearance")) return;
   bool ok = false;
   const uint v = value.variant().toUInt(&ok);
   State& st = state();
-  st.portal = ok ? lhw::schemeFromPortal(v) : std::nullopt;
-  st.portalKnown = ok;
+  if (key == QLatin1String("color-scheme")) {
+    st.portal = ok ? lhw::schemeFromPortal(v) : std::nullopt;
+    st.portalKnown = ok;
+  } else if (key == QLatin1String("contrast")) {
+    st.desktopContrast = lhw::contrastFromPortal(ok ? v : 0);
+  } else {
+    return;
+  }
   follow();
 }
 
@@ -461,6 +494,14 @@ void setChoice(lhw::ThemeChoice choice) {
   follow();
 }
 
+lhw::ContrastChoice contrastChoice() { return state().contrastChoice; }
+
+void setContrastChoice(lhw::ContrastChoice choice) {
+  QSettings().setValue(QLatin1String(kContrast), QString::fromLatin1(lhw::contrastChoiceId(choice)));
+  state().contrastChoice = choice;
+  follow();
+}
+
 void apply(QApplication& app, std::optional<lhw::ThemeChoice> chosen) {
   State& st = state();
   st.app = &app;
@@ -468,10 +509,14 @@ void apply(QApplication& app, std::optional<lhw::ThemeChoice> chosen) {
   if (chosen) QSettings().setValue(QLatin1String(kSetting), QString::fromLatin1(lhw::themeChoiceId(*chosen)));
   st.choice = chosen.value_or(lhw::parseThemeChoice(QSettings().value(QLatin1String(kSetting)).toString().toStdString())
                                   .value_or(lhw::ThemeChoice::System));
+  st.contrastChoice = lhw::parseContrastChoice(QSettings().value(QLatin1String(kContrast)).toString().toStdString())
+                          .value_or(lhw::ContrastChoice::System);
 
-  bool answered = false;
-  st.portal = readPortal(&answered);
-  st.portalKnown = answered;
+  const std::optional<uint> scheme = readPortal("color-scheme");
+  st.portalKnown = scheme.has_value();
+  st.portal = scheme ? lhw::schemeFromPortal(*scheme) : std::nullopt;
+  // A portal that did not answer the first time is not waited for again.
+  st.desktopContrast = lhw::contrastFromPortal(scheme ? readPortal("contrast").value_or(0) : 0);
   QDBusConnection::sessionBus().connect(
       QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"),
       QStringLiteral("org.freedesktop.portal.Settings"), QStringLiteral("SettingChanged"), notifier(),
@@ -485,12 +530,9 @@ void apply(QApplication& app, std::optional<lhw::ThemeChoice> chosen) {
   if (f.pointSizeF() > 0 && f.pointSizeF() < 10) f.setPointSizeF(10);
   app.setFont(f);
 
-  const lhw::ColorScheme s = lhw::resolveScheme(st.choice, desktopScheme());
-  st.scheme = s;
-  st.colors = fromTokens(lhw::paletteFor(s));
-  st.light = {};
-  app.setPalette(palette(st.colors, s));
-  app.setStyleSheet(styleSheet(st.colors, s));
+  use(lhw::resolveScheme(st.choice, desktopScheme()), lhw::resolveContrast(st.contrastChoice, st.desktopContrast));
+  app.setPalette(palette(st.colors, st.scheme));
+  app.setStyleSheet(styleSheet(st.colors, st.scheme));
 }
 
 namespace {
@@ -511,25 +553,30 @@ QGradientStops stopsOf(const std::function<QColor(double)>& at) {
 }  // namespace
 
 QColor temperatureColor(double celsius, double crit) {
-  return colour(lhw::onScale(lhw::heatScale(state().scheme), celsius / hotFor(crit)));
+  const State& st = state();
+  return colour(lhw::onScale(lhw::heatScale(st.scheme, st.contrast), celsius / hotFor(crit)));
 }
 
 QColor temperatureText(double celsius, double crit) {
-  const lhw::ColorScheme s = state().scheme;
-  return colour(lhw::readable(lhw::onScale(lhw::heatScale(s), celsius / hotFor(crit)), s));
+  const State& st = state();
+  return colour(lhw::readable(lhw::onScale(lhw::heatScale(st.scheme, st.contrast), celsius / hotFor(crit)), st.scheme,
+                              st.contrast));
 }
 
 QColor temperatureInk(double celsius, double crit) {
   return celsius / hotFor(crit) > lhw::kWarm ? temperatureText(celsius, crit) : colors().text;
 }
 
-QColor loadColor(double percent) { return colour(lhw::onScale(lhw::loadScale(state().scheme), percent / 100)); }
+QColor loadColor(double percent) {
+  const State& st = state();
+  return colour(lhw::onScale(lhw::loadScale(st.scheme, st.contrast), percent / 100));
+}
 
 QColor partner(const QColor& color) {
   const QColor now = live(color);
-  const auto role = lhw::roleOf(rgb(now));
+  const auto role = highContrast() ? std::nullopt : lhw::roleOf(rgb(now));
   if (!role) return now;
-  QColor out = colour(lhw::paletteFor(state().scheme)[lhw::partnerOf(*role)]);
+  QColor out = colour(tokens()[lhw::partnerOf(*role)]);
   out.setAlpha(now.alpha());
   return out;
 }
@@ -571,7 +618,7 @@ const QPixmap& light(int width) {
   const bool dark = st.scheme == lhw::ColorScheme::Dark;
   // Wide enough for the next few sizes too.
   const int w = (width + 511) / 512 * 512;
-  const lhw::PaletteTokens& p = lhw::paletteFor(st.scheme);
+  const lhw::PaletteTokens& p = tokens();
   const lhw::Rgb base = p[lhw::ColorRole::Window];
   std::vector<lhw::Rgb> along(static_cast<size_t>(w));
   constexpr double kSpan = 1500;  // from teal, through blue, to violet
@@ -600,12 +647,18 @@ const QPixmap& light(int width) {
 
 void paintBackdrop(QPainter& p, const QRect& area, const QPoint& origin) {
   p.fillRect(area, colors().window);
+  if (highContrast()) return;
   const QRect lit = area.translated(origin).intersected(QRect(0, 0, 1 << 20, kLightHeight));
   if (!lit.isEmpty()) p.drawPixmap(lit.topLeft() - origin, light(lit.right() + 1), lit);
 }
 
 QPixmap cardSurface(const QSize& size, const QColor& hue) {
   const Colors& c = colors();
+  if (highContrast()) {
+    QPixmap plain(8, 8);  // repeated all over the card
+    plain.fill(c.card);
+    return plain;
+  }
   const bool dark = scheme() == lhw::ColorScheme::Dark;
   const QColor top = dark ? mix(c.card, c.cardHover, 0.45) : c.card,
                bottom = dark ? c.card : mix(c.card, c.surface, 0.8);
@@ -652,7 +705,7 @@ void paintCard(QPainter& p, const QRectF& rect, qreal radius, const QPixmap& sur
   edge.setColorAt(0, dark ? mix(c.border, c.faint, 0.35) : c.border);
   edge.setColorAt(std::min(1.0, 60 / std::max(1.0, r.height())), c.border);
   edge.setColorAt(1, dark ? c.border : mix(c.border, c.faint, 0.18));
-  p.setPen(QPen(QBrush(edge), 1));
+  p.setPen(highContrast() ? QPen(c.border, 1) : QPen(QBrush(edge), 1));
   p.setBrush(surface);
   p.setBrushOrigin(rect.topLeft());
   p.drawRoundedRect(r, radius, radius);

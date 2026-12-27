@@ -127,7 +127,7 @@ void GraphChart::setChannels(const std::vector<size_t>& channels) {
 QColor GraphChart::colorOf(size_t channel) const {
   const auto& roles = lhw::seriesRoles();
   const auto it = colors_.find(channel);
-  const lhw::Rgb c = lhw::paletteFor(theme::scheme())[roles[(it == colors_.end() ? 0 : it->second) % roles.size()]];
+  const lhw::Rgb c = theme::tokens()[roles[(it == colors_.end() ? 0 : it->second) % roles.size()]];
   return {c.r, c.g, c.b};
 }
 

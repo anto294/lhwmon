@@ -1,9 +1,9 @@
 #pragma once
 
-// The app's two colour schemes as plain RGB values, so tests can check
-// that text stays readable on every background and that no colour is
-// shared between roles (the UI recolours a running window by matching
-// colours to their role).
+// The app's two colour schemes, each also with more contrast, as plain RGB
+// values, so tests can check that text stays readable on every background and
+// that no colour is shared between roles (the UI recolours a running window by
+// matching colours to their role).
 
 #include <array>
 #include <cstdint>
@@ -20,6 +20,9 @@ struct Rgb {
 };
 
 enum class ColorScheme { Dark, Light };
+// High: for whoever needs it to read. Text and edges stand out more, and the
+// backgrounds are plain.
+enum class Contrast { Normal, High };
 
 // Roles, in the order of PaletteTokens::all().
 enum class ColorRole {
@@ -50,8 +53,8 @@ struct PaletteTokens {
   Rgb operator[](ColorRole role) const { return colors[static_cast<size_t>(role)]; }
 };
 
-const PaletteTokens& paletteFor(ColorScheme scheme);
-// The role `color` has in either scheme, if any.
+const PaletteTokens& paletteFor(ColorScheme scheme, Contrast contrast);
+// The role `color` has in any of them, if it has one.
 std::optional<ColorRole> roleOf(Rgb color);
 
 // Where a colour goes in a gradient: to the next hue around the wheel, along
@@ -70,16 +73,16 @@ struct ScaleStop {
   Rgb color;
 };
 // A load: never the colours of an error, for a full load is none.
-const std::vector<ScaleStop>& loadScale(ColorScheme scheme);
+const std::vector<ScaleStop>& loadScale(ColorScheme scheme, Contrast contrast);
 // A temperature, as a share of its limit: calm, warm, hot, too hot. Between
 // teal and amber it goes through a clean green: straight on lies olive.
-const std::vector<ScaleStop>& heatScale(ColorScheme scheme);
+const std::vector<ScaleStop>& heatScale(ColorScheme scheme, Contrast contrast);
 constexpr double kWarm = 0.66;  // from here on it is
 Rgb onScale(const std::vector<ScaleStop>& scale, double t);
 
 // `color` as text of the usual size: as near to it as can be read on a card
-// (4.5 to 1, WCAG AA).
-Rgb readable(Rgb color, ColorScheme scheme);
+// (4.5 to 1, WCAG AA; 7 to 1, AAA, with high contrast).
+Rgb readable(Rgb color, ColorScheme scheme, Contrast contrast);
 
 // The colours of the lines of a chart, in this order: those next to each
 // other are told apart also by who does not see red or green.
@@ -98,5 +101,12 @@ ColorScheme resolveScheme(ThemeChoice choice, std::optional<ColorScheme> desktop
 // org.freedesktop.appearance color-scheme: 1 dark, 2 light, 0 (or anything
 // else) no preference.
 std::optional<ColorScheme> schemeFromPortal(uint32_t value);
+
+enum class ContrastChoice { System, Normal, High };
+const char* contrastChoiceId(ContrastChoice choice);  // "system", "normal", "high"
+std::optional<ContrastChoice> parseContrastChoice(const std::string& id);
+Contrast resolveContrast(ContrastChoice choice, Contrast desktop);
+// org.freedesktop.appearance contrast: 1 high, anything else normal.
+Contrast contrastFromPortal(uint32_t value);
 
 }  // namespace lhw
