@@ -7,7 +7,9 @@
 #include <QFontMetrics>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QMessageBox>
 #include <QMouseEvent>
+#include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
 
@@ -99,6 +101,98 @@ TEST(window_shows_what_has_the_keyboard) {
                     Qt::LeftButton, Qt::NoModifier);
   QApplication::sendEvent(&w, &click);
   CHECK(!outlined());
+}
+
+// A dialog that opens is told that the keyboard brought it there, whatever did.
+// Nothing is outlined around it in the window behind, and inside it only for
+// whoever uses the keyboard.
+TEST(window_outlines_nothing_around_a_dialog) {
+  Machine m;
+  const SystemProfile profile = SystemProfile::read(m.fs, lhw::IdDatabase(), lhw::IdDatabase());
+  MainWindow w(profile, std::make_unique<Sampler>(m.fs, m.chips));
+  w.show();
+  w.activateWindow();
+  CHECK(test::waitFor([&] { return w.isActiveWindow(); }));
+  const auto outlined = [&w] { return w.findChild<KeyboardFocus*>()->widget(); };
+  const auto drawn = [](const QWidget& in) {
+    int n = 0;
+    for (const auto* o : in.findChildren<QWidget*>(QStringLiteral("FocusOutline")))
+      n += o->window() == &in && !o->isHidden() ? 1 : 0;
+    return n;
+  };
+  auto* pill = w.findChild<QToolButton*>(QStringLiteral("AccessPill"));
+  for (const bool withDefault : {false, true}) {
+    // With a click.
+    QMouseEvent click(QEvent::MouseButtonPress, QPointF(1, 1), pill->mapToGlobal(QPointF(1, 1)), Qt::LeftButton,
+                      Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(pill, &click);
+    pill->setFocus(Qt::MouseFocusReason);
+    {
+      QMessageBox box(QMessageBox::Question, QStringLiteral("?"), QStringLiteral("Remove it?"),
+                      QMessageBox::Yes | QMessageBox::No, &w);
+      if (withDefault) box.setDefaultButton(QMessageBox::No);
+      box.open();
+      CHECK(test::waitFor([&] { return box.isActiveWindow() && QApplication::focusWidget() != nullptr; }));
+      CHECK(!outlined());
+      CHECK_EQ(drawn(w) + drawn(box), 0);
+      if (withDefault) {  // Esc closes it: that is no moving about with the keyboard
+        press(QApplication::focusWidget(), Qt::Key_Escape);
+        w.activateWindow();
+        CHECK(test::waitFor([&] { return w.isActiveWindow(); }));
+        test::waitFor([] { return false; }, 60);
+        CHECK(!outlined());
+        CHECK_EQ(drawn(w), 0);
+        box.open();
+        CHECK(test::waitFor([&] { return box.isActiveWindow() && QApplication::focusWidget() != nullptr; }));
+        CHECK(!outlined());
+      }
+      // From here on with the keyboard.
+      press(QApplication::focusWidget(), Qt::Key_Tab);
+      CHECK(outlined() && box.isAncestorOf(outlined()));
+      CHECK_EQ(drawn(w), 0);
+      CHECK_EQ(drawn(box), 1);
+    }
+    // With a key, which also closes it: what has the keyboard is seen all the way.
+    // (Without a desktop nobody brings the window behind forward.)
+    w.activateWindow();
+    CHECK(test::waitFor([&] { return w.isActiveWindow(); }));
+    pill->setFocus(Qt::TabFocusReason);
+    CHECK(outlined() == pill);
+    {
+      QMessageBox box(QMessageBox::Question, QStringLiteral("?"), QStringLiteral("Remove it?"),
+                      QMessageBox::Yes | QMessageBox::No, &w);
+      if (withDefault) box.setDefaultButton(QMessageBox::No);
+      box.open();
+      CHECK(test::waitFor([&] { return box.isActiveWindow() && outlined() && box.isAncestorOf(outlined()); }));
+      CHECK(outlined() == QApplication::focusWidget());
+      CHECK_EQ(drawn(w), 0);
+      press(QApplication::focusWidget(), Qt::Key_Escape);
+      w.activateWindow();
+      CHECK(test::waitFor([&] { return w.isActiveWindow(); }));
+      CHECK(test::waitFor([&] { return outlined() == pill; }));
+      CHECK_EQ(drawn(w), 1);
+    }
+  }
+
+  // One of lhwmon's own, opened with a click on its button.
+  auto* about = w.findChild<QToolButton*>(QStringLiteral("AboutButton"));
+  bool seen = false;
+  QTimer::singleShot(200, &w, [&] {
+    QWidget* dialog = QApplication::activeModalWidget();
+    CHECK(dialog != nullptr);
+    if (!dialog) return;
+    seen = true;
+    CHECK(!outlined());
+    CHECK_EQ(drawn(w) + drawn(*dialog), 0);
+    dialog->close();
+  });
+  for (const auto type : {QEvent::MouseButtonPress, QEvent::MouseButtonRelease}) {
+    const QPointF at(5, 5);
+    QMouseEvent click(type, at, about->mapToGlobal(at), Qt::LeftButton,
+                      type == QEvent::MouseButtonPress ? Qt::LeftButton : Qt::NoButton, Qt::NoModifier);
+    QApplication::sendEvent(about, &click);
+  }
+  CHECK(seen);
 }
 
 // Whoever has the screen read out hears what each field is for.
