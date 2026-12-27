@@ -32,7 +32,13 @@ TEST(series_nan_is_a_gap_not_a_stat) {
   s.push(Series::nan());
   CHECK_NEAR(s.average(), 10.0, 0);
   CHECK_EQ(s.size(), size_t(3));
+  // A gap and a new start are something to draw as well.
+  const size_t before = s.revision();
+  s.push(Series::nan());
+  CHECK(s.revision() != before);
+  const size_t gap = s.revision();
   s.reset();
+  CHECK(s.revision() != gap);
   CHECK_EQ(s.size(), size_t(0));
   CHECK(!s.hasStats());
   double lo = 0, hi = 0;

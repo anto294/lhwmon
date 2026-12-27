@@ -89,6 +89,34 @@ TEST(history_nice_ticks) {
   for (size_t i = 1; i < t.size(); i++) CHECK(t[i] > t[i - 1]);
 }
 
+TEST(history_round_scale) {
+  using lhw::roundScale;
+  using lhw::Scale;
+  const auto is = [](const Scale& s, double lo, double hi) {
+    return std::abs(s.lo - lo) < 1e-9 && std::abs(s.hi - hi) < 1e-9;
+  };
+  CHECK(is(roundScale(0, 100, 10), 0, 100));
+  CHECK(is(roundScale(33, 67, 10), 30, 70));      // 30, 50, 70
+  CHECK(is(roundScale(0, 4700, 1000), 0, 5000));  // 0, 2500, 5000
+  CHECK(is(roundScale(65.4, 67.8, 4), 65, 69));   // no less high than asked
+  CHECK(is(roundScale(0, 0, 1), 0, 1));           // nothing going on
+  CHECK(is(roundScale(-3, 12, 1), -3, 12) || is(roundScale(-3, 12, 1), -5, 15));
+  CHECK(is(roundScale(std::nan(""), 5, 4), 0, 4));
+  CHECK(is(roundScale(5, 1, 4), 0, 4));
+  // Whatever the readings, they are all on it, and it is not much larger.
+  for (const double lo : {-40.0, 0.0, 0.003, 7.0, 64.9, 1234.0, 9.9e6})
+    for (const double span : {0.0, 0.0002, 0.7, 3.0, 9.99, 10.0, 77.0, 5e5}) {
+      const Scale s = roundScale(lo, lo + span, 0.0001);
+      CHECK(s.lo <= lo + 1e-9 * std::abs(lo));
+      CHECK(s.hi >= lo + span - 1e-9 * std::abs(lo + span));
+      CHECK(s.hi > s.lo);
+      CHECK(s.hi - s.lo <= 2.7 * std::max(span, 0.0001));
+    }
+  // So far from zero that no step shows: still a scale.
+  const Scale far = roundScale(1e18, 1e18, 1);
+  CHECK(far.hi > far.lo);
+}
+
 TEST(history_csv) {
   History h(2, 10);
   h.push(100, {41.25, 1200});

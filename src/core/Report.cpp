@@ -159,10 +159,10 @@ class Renderer {
 
  private:
   static constexpr const char* kCss =
-      ":root { color-scheme: light dark; --fg: #1d2330; --muted: #667085; --line: #d9dee7; --head: #f3f5f9;"
-      " --accent: #2f6fde; }\n"
-      "@media (prefers-color-scheme: dark) { :root { --fg: #e6e9ef; --muted: #98a2b3; --line: #2e3442;"
-      " --head: #1b202b; --accent: #6ea2ff; } body { background: #12151c; } }\n"
+      ":root { color-scheme: light dark; --fg: #161a29; --muted: #4e546a; --line: #d8dbe6; --head: #f4f6fa;"
+      " --accent: #08857a; }\n"
+      "@media (prefers-color-scheme: dark) { :root { --fg: #eef0f6; --muted: #a8aec2; --line: #2d3344;"
+      " --head: #191c2a; --accent: #2ee1c9; } body { background: #0a0c15; } }\n"
       "body { font: 14px/1.45 system-ui, sans-serif; color: var(--fg); margin: 0 auto; max-width: 1100px;"
       " padding: 24px; }\n"
       "h1 { font-size: 26px; margin: 0 0 4px; }\n"

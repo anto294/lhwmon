@@ -63,6 +63,14 @@ bool rangeOf(const History& h, size_t channel, double t0, double t1, double& lo,
 // about `maxTicks` of them.
 std::vector<double> niceTicks(double lo, double hi, int maxTicks);
 
+// The scale of a chart whose readings go from `lo` to `hi`: at least `least`
+// high, with round numbers at its ends and halfway.
+struct Scale {
+  double lo = 0, hi = 1;
+  bool operator==(const Scale& o) const { return lo == o.lo && hi == o.hi; }
+};
+Scale roundScale(double lo, double hi, double least);
+
 // One CSV column: a channel, its header, and value * scale + offset (for
 // unit conversions such as °C to °F).
 struct CsvColumn {

@@ -17,6 +17,9 @@ class Series {
   void push(double value);
   void reset();  // clears statistics and history
 
+  // Grows with every push() and reset(): whether there is something new to draw.
+  size_t revision() const { return revision_; }
+
   size_t capacity() const { return buf_.size(); }
   size_t size() const { return count_; }
   // i = 0 is the oldest sample still held, size()-1 the newest.
@@ -38,6 +41,7 @@ class Series {
   size_t count_ = 0;
   double min_ = 0, max_ = 0, sum_ = 0;
   size_t samples_ = 0;
+  size_t revision_ = 0;
 };
 
 }  // namespace lhw

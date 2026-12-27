@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 namespace lhw {
 
@@ -33,14 +34,16 @@ enum class ColorRole {
   Muted,
   Faint,
   Accent,
+  Sky,
   Blue,
   Violet,
   Pink,
-  Ok,
+  Heat,
+  Ok,  // from here on: how things stand, never which one of several
   Warn,
   Danger,
 };
-constexpr size_t kColorRoles = 17;
+constexpr size_t kColorRoles = 19;
 
 struct PaletteTokens {
   std::array<Rgb, kColorRoles> colors{};
@@ -50,6 +53,37 @@ struct PaletteTokens {
 const PaletteTokens& paletteFor(ColorScheme scheme);
 // The role `color` has in either scheme, if any.
 std::optional<ColorRole> roleOf(Rgb color);
+
+// Where a colour goes in a gradient: to the next hue around the wheel, along
+// the line of the app's icon (teal, blue, violet), so that what is between the
+// two is a clean colour as well. A colour without hue goes nowhere.
+ColorRole partnerOf(ColorRole role);
+
+// `t` of the way from one colour to another as the eye sees it (in OKLab):
+// between their RGB values there would be mud.
+Rgb blend(Rgb from, Rgb to, double t);
+
+// The colours of a value from the bottom of its scale (0) to the top (1), for
+// lines, dots and bars; see readable() for text.
+struct ScaleStop {
+  double at;
+  Rgb color;
+};
+// A load: never the colours of an error, for a full load is none.
+const std::vector<ScaleStop>& loadScale(ColorScheme scheme);
+// A temperature, as a share of its limit: calm, warm, hot, too hot. Between
+// teal and amber it goes through a clean green: straight on lies olive.
+const std::vector<ScaleStop>& heatScale(ColorScheme scheme);
+constexpr double kWarm = 0.66;  // from here on it is
+Rgb onScale(const std::vector<ScaleStop>& scale, double t);
+
+// `color` as text of the usual size: as near to it as can be read on a card
+// (4.5 to 1, WCAG AA).
+Rgb readable(Rgb color, ColorScheme scheme);
+
+// The colours of the lines of a chart, in this order: those next to each
+// other are told apart also by who does not see red or green.
+const std::vector<ColorRole>& seriesRoles();
 
 // WCAG 2 relative luminance (0 black .. 1 white) and contrast ratio (1..21).
 double relativeLuminance(Rgb color);
