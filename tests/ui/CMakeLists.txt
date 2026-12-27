@@ -19,6 +19,7 @@ add_executable(lhwui_tests
     test_diskbenchmarkpage.cpp
     test_powerpage.cpp
     test_graphs.cpp
+    test_look.cpp
 )
 target_include_directories(lhwui_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_link_libraries(lhwui_tests PRIVATE lhwui)

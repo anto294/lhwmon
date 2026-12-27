@@ -178,37 +178,33 @@ QWidget* MemoryPage::buildOverview() {
   v->setContentsMargins(0, 0, 0, 0);
   v->setSpacing(16);
 
-  const auto chart = [](lhw::Series* s, const QColor& col) {
-    auto* ch = new LiveChart;
-    ch->setShowScale(false);
-    ch->setFixedHeight(52);
-    ch->addSeries(s, col);
-    return ch;
-  };
+  constexpr int kChart = 60;
   tiles_ = new ResponsiveGrid(190, 4);
   usedCard_ = new StatCard(QStringLiteral("memory"), c.violet, tr("In use"));
-  usedChart_ = chart(&used_, c.violet);
+  usedChart_ = new LiveChart;
+  usedChart_->addSeries(&used_, c.violet);
   usedChart_->setRange(0, 100);
   usedMeter_ = new Meter;
-  usedCard_->body()->addWidget(usedChart_);
   usedCard_->body()->addWidget(usedMeter_);
+  usedCard_->setChart(usedChart_, kChart);
 
-  availCard_ = new StatCard(QStringLiteral("layers"), c.accent, tr("Available"));
+  availCard_ = new StatCard(QStringLiteral("layers"), c.sky, tr("Available"));
   auto* availNote = new QLabel(tr("Free memory plus cache the system can reclaim at once."));
   availNote->setWordWrap(true);
   availNote->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
   availCard_->body()->addStretch(1);
   availCard_->body()->addWidget(availNote);
 
-  swapCard_ = new StatCard(QStringLiteral("disk"), c.blue, tr("Swap"));
+  swapCard_ = new StatCard(QStringLiteral("disk"), c.accent, tr("Swap"));
   swapMeter_ = new Meter;
   swapCard_->body()->addStretch(1);
   swapCard_->body()->addWidget(swapMeter_);
 
-  tempCard_ = new StatCard(QStringLiteral("thermometer"), c.warn, tr("Module temperature"));
-  tempChart_ = chart(&hottest_, c.warn);
+  tempCard_ = new StatCard(QStringLiteral("thermometer"), c.heat, tr("Module temperature"));
+  tempChart_ = new LiveChart;
+  tempChart_->addTemperature(&hottest_, 85);
   tempChart_->setAutoRange(3);
-  tempCard_->body()->addWidget(tempChart_);
+  tempCard_->setChart(tempChart_, kChart);
 
   for (QWidget* t : {static_cast<QWidget*>(usedCard_), static_cast<QWidget*>(availCard_),
                      static_cast<QWidget*>(swapCard_), static_cast<QWidget*>(tempCard_)})
@@ -224,14 +220,13 @@ QWidget* MemoryPage::buildOverview() {
 
   // History.
   auto* hist = new SectionCard(QStringLiteral("pulse"), tr("History"));
-  hist->setNote(QStringLiteral("<span style=\"color:%1\">●</span> %2 &nbsp; <span style=\"color:%3\">●</span> %4")
-                    .arg(c.violet.name(), tr("memory"), c.blue.name(), tr("swap")));
+  hist->setNote(legendText({{tr("memory"), c.violet}, {tr("swap"), c.accent}}));
   history_ = new LiveChart;
   history_->setRange(0, 100);
   history_->setUnit(QStringLiteral("%"));
   history_->setFixedHeight(170);
   history_->addSeries(&used_, c.violet);
-  history_->addSeries(&swap_, c.blue);
+  history_->addSeries(&swap_, c.accent);
   hist->body()->addWidget(history_);
   v->addWidget(hist);
 
@@ -267,6 +262,7 @@ QWidget* MemoryPage::buildOverview() {
       auto* descLabel = new QLabel(what);
       descLabel->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
       descLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+      descLabel->setWordWrap(true);  // long names must not make a narrow page scroll sideways
       QStringList speed;
       if (m.jedec.speed > 0) speed << QStringLiteral("%1-%2").arg(q(m.type)).arg(m.jedec.speed);
       if (!m.xmp.empty())
@@ -386,12 +382,12 @@ void MemoryPage::onSnapshot(const Snapshot& s) {
                         .arg(fmt::number(static_cast<double>(z.original) / static_cast<double>(z.compressed), 1));
       }
       swapCard_->setDetail(detail);
-      swapMeter_->setValue(sp / 100.0, c.blue);
+      swapMeter_->setValue(sp / 100.0, c.accent);
     } else {
       swap_.push(qQNaN());
       swapCard_->setValue(tr("Off"));
       swapCard_->setDetail(tr("No swap configured"));
-      swapMeter_->setValue(0, c.blue);
+      swapMeter_->setValue(0, c.accent);
     }
 
     // apps + reclaimable cache + free = total.
@@ -401,7 +397,7 @@ void MemoryPage::onSnapshot(const Snapshot& s) {
     const double reclaim = std::max(0.0, total - apps - free);
     composition_->setSegments({{tr("Applications and system"), apps, c.violet, fmt::bytes(static_cast<quint64>(apps))},
                                {tr("Cache"), reclaim, c.accent, fmt::bytes(static_cast<quint64>(reclaim))},
-                               {tr("Free"), free, c.border.lighter(160), fmt::bytes(static_cast<quint64>(free))}},
+                               {tr("Free"), free, c.border, fmt::bytes(static_cast<quint64>(free))}},
                               total);
   }
 
@@ -416,7 +412,7 @@ void MemoryPage::onSnapshot(const Snapshot& s) {
   hottest_.push(hot);
   if (std::isfinite(hot)) {
     tempCard_->setValue(fmt::temperatureNumber(hot, 1), fmt::temperatureSymbol());
-    tempCard_->setValueColor(theme::temperatureColor(hot, 85));
+    tempCard_->setValueColor(theme::temperatureInk(hot, 85));
     tempCard_->setDetail(
         memorySensors_.size() > 1
             ? tr("Hottest of %1 · coolest %2").arg(memorySensors_.size()).arg(fmt::temperature(cold, 1))
@@ -431,7 +427,7 @@ void MemoryPage::onSnapshot(const Snapshot& s) {
     const double t = idx < s.sensors.size() ? s.sensors[idx] : qQNaN();
     moduleTemps_[i]->setText(fmt::temperature(t, 1));
     moduleTemps_[i]->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;")
-                                       .arg((std::isfinite(t) ? theme::temperatureColor(t, 85) : c.faint).name()));
+                                       .arg((std::isfinite(t) ? theme::temperatureText(t, 85) : c.faint).name()));
   }
 
   usedChart_->update();
@@ -537,6 +533,6 @@ void MemoryPage::updateSwapDevices(const Snapshot& s) {
     const auto& d = s.swaps[static_cast<size_t>(i)];
     swapRows_[i].first->setText(tr("%1 of %2").arg(fmt::bytes(d.used), fmt::bytes(d.size)));
     const double frac = d.size > 0 ? static_cast<double>(d.used) / static_cast<double>(d.size) : 0;
-    swapRows_[i].second->setValue(frac, c.blue);
+    swapRows_[i].second->setValue(frac, c.accent);
   }
 }

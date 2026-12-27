@@ -119,6 +119,20 @@ struct Wordy {
 
     const lhw::IdDatabase none;
     profile = SystemProfile::read(m.fs, none, none);
+    for (int slot = 0; slot < 4; slot++) {
+      lhw::MemoryModule module;
+      module.device = "1-005" + std::to_string(slot);
+      module.slot = slot;
+      module.type = "DDR4";
+      module.formFactor = "UDIMM";
+      module.sizeBytes = uint64_t{32} << 30;
+      module.manufacturer = "G.Skill International Enterprise";
+      module.partNumber = "F4-3600C16-32GTZNC-RIPJAWS";
+      module.jedec.speed = 2666;
+      module.xmp.push_back(module.jedec);
+      module.hasXmp = true;
+      profile.modules.push_back(module);
+    }
     sampler = std::make_unique<Sampler>(m.fs, m.chips);
     sampler->attachGpus(profile.gpuDetails);
     sampler->attachDrives(profile.drives, profile.filesystems);

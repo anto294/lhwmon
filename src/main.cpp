@@ -42,6 +42,7 @@
 #include "ui/BenchmarkPage.h"
 #include "ui/MainWindow.h"
 #include "ui/MonitorTestPage.h"
+#include "ui/Motion.h"
 #include "ui/RemoteService.h"
 #include "ui/StabilityPage.h"
 #include "ui/UpdateChecker.h"
@@ -368,6 +369,7 @@ int main(int argc, char* argv[]) {
         qWarning("Unknown --theme '%s', expected system, light or dark", qPrintable(cli.value(themeOpt)));
     }
     theme::apply(static_cast<QApplication&>(app), themeChoice);
+    motion::setStill(cli.isSet(shotOpt));
   }
 
   const lhw::SysFs fs(sysroot);

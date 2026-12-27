@@ -68,6 +68,7 @@ class FanCard : public Card {
   void display(const FanChannel& ch, bool calibrating);
 
  private:
+  SpinningIcon* icon_;
   QLabel* title_;
   QLabel* chip_;
   QLabel* rpm_;

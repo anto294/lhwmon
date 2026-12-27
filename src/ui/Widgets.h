@@ -2,32 +2,51 @@
 
 #include <QCheckBox>
 #include <QColor>
+#include <QElapsedTimer>
 #include <QFrame>
+#include <QGradient>
 #include <QHash>
 #include <QLabel>
 #include <QLayout>
 #include <QList>
 #include <QPair>
+#include <QPixmap>
 #include <QPointer>
 #include <QSet>
 #include <QString>
 #include <QWidget>
 
+#include "History.h"
+#include "Motion.h"
+#include "Palette.h"
 #include "Series.h"
 
+class QAbstractButton;
 class QGridLayout;
 class QHBoxLayout;
 class QTreeWidget;
 class QVBoxLayout;
 
-// Draws `series` as a smooth line with a soft gradient fill into `rect`,
-// mapping [lo, hi] to the rect's height. NaN samples leave gaps. Points are
-// spaced for `capacity` samples so the line scrolls in from the right.
-void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, const QColor& color, double lo, double hi,
-                 bool fill = true, qreal width = 1.6);
+// How a line and what is below it are painted.
+struct SeriesInk {
+  QBrush line;
+  QBrush area;  // no brush: nothing below the line
+  qreal width = 1.6;
+  qreal floor = 0;  // how far below the rectangle the area goes on
+};
+// `color` for the line, fading out below it.
+SeriesInk seriesInk(const QRectF& rect, const QColor& color, bool area = true, qreal width = 1.6);
 
-// Live line chart with a faint grid: one or more series sharing one scale.
-// Fixed range (e.g. 0..100 %) or auto range from the visible history.
+// Draws `series` as a smooth line into `rect`, mapping [lo, hi] to the rect's
+// height. NaN samples leave gaps. Points are spaced for `capacity` samples so
+// the line scrolls in from the right.
+void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, const SeriesInk& ink, double lo,
+                 double hi);
+
+// "● read   ● write": the names of the lines of a chart, for the note of its
+// card.
+QString legendText(const QList<QPair<QString, QColor>>& lines);
+
 // Tiles that reflow with the window: as many equal columns as fit (each at
 // least `minColumnWidth`, at most `maxColumns`), rows balanced so a narrow
 // window shows 3 + 2 rather than 4 + 1, and never a horizontal scroll bar.
@@ -188,11 +207,50 @@ class TabbedPage : public QWidget {
   QHBoxLayout* barLayout_;
   class QStackedWidget* stack_;
   QList<class QToolButton*> buttons_;
+  class SlidingPill* pill_;
   QStringList ids_;
 };
 
-// Short fade-in, for page and tab switches.
+// Brings a page or a tab in: a short fade, coming up a little.
 void fadeIn(QWidget* w);
+
+// The highlight of the chosen one of a few buttons in a row: one for all of
+// them, below their texts, that slides from one to the next.
+class SlidingPill : public QWidget {
+  Q_OBJECT
+ public:
+  // `radius` 0: as round as it gets.
+  explicit SlidingPill(QWidget* bar, qreal radius = 0);
+  // The buttons are checkable, in `bar` or below it, one at a time.
+  void follow(QAbstractButton* button);
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+  bool eventFilter(QObject* watched, QEvent* e) override;
+
+ private:
+  void slideTo(QAbstractButton* button);
+  QRectF place(const QAbstractButton* button) const;
+  // Where the highlight is now.
+  QRectF now() const;
+  // It is drawn again where it was and where it is.
+  void moved();
+
+  QPointer<QAbstractButton> on_;
+  QRectF from_;
+  qreal radius_;
+  motion::Run run_;
+};
+
+// What the pages lie on, see theme::paintBackdrop().
+class Backdrop : public QWidget {
+  Q_OBJECT
+ public:
+  explicit Backdrop(QWidget* parent = nullptr);
+
+ protected:
+  void paintEvent(QPaintEvent* e) override;
+};
 
 // Ties each label of `w` to the field it stands before: for who has the
 // screen read out, the label is the name of the field.
@@ -217,11 +275,19 @@ class KeyboardFocus : public QObject {
   QPointer<QWidget> outline_;  // next to it: scrolled, clipped and hidden like it
 };
 
+// Live line chart: one or more series sharing one scale, fixed (0..100 %) or
+// following the visible history. The newest reading is where a pen stands at
+// the right end: a new one moves the paper by a step, and the pen along the
+// line, as on a strip chart.
 class LiveChart : public QWidget {
   Q_OBJECT
  public:
   explicit LiveChart(QWidget* parent = nullptr);
   void addSeries(const lhw::Series* series, const QColor& color);
+  // A load in percent, a temperature in °C: the line has the colours of its
+  // values, see theme::loadColor() and theme::temperatureColor().
+  void addLoad(const lhw::Series* series);
+  void addTemperature(const lhw::Series* series, double crit = 0);
   void setRange(double lo, double hi);  // fixed scale
   void setAutoRange(double minSpan);    // scale follows the data
   // Scale from 0 up to the highest value seen (at least `minTop`): rates
@@ -229,37 +295,93 @@ class LiveChart : public QWidget {
   void setAutoTop(double minTop);
   void setUnit(const QString& unit) { unit_ = unit; }
   void setShowScale(bool show) { showScale_ = show; }
+  // At the bottom of a card with corners this round, from edge to edge.
+  void setBleed(qreal radius);
+  // What the scale goes from and to.
+  lhw::Scale scale() const { return scale_; }
 
  protected:
   void paintEvent(QPaintEvent*) override;
 
  private:
+  enum class Ink { Color, Load, Temperature };
   struct Line {
     const lhw::Series* series;
     QColor color;
+    Ink ink;
+    double crit;
   };
+  QRectF plot() const;
+  lhw::Scale wanted() const;
+  SeriesInk inkOf(const Line& line, const QRectF& rect, double lo, double hi) const;
+  void draw(const QRectF& rect, double lo, double hi);
+  void add(const lhw::Series* series, const QColor& color, Ink ink, double crit);
+
   QList<Line> lines_;
   bool fixed_ = true;
   bool zeroBased_ = false;
   double lo_ = 0, hi_ = 100, minSpan_ = 1;
   QString unit_;
   bool showScale_ = true;
+  qreal bleed_ = 0;
+
+  lhw::Scale scale_;
+  motion::Run pen_;
+  motion::Glide low_, high_;
+  // The lines as last drawn, moved from then on, and what they were drawn for.
+  QPixmap paper_;
+  size_t revision_ = 0;
+  QString drawnFor_;
 };
 
-// Horizontal usage bar with rounded ends.
+// A bar with rounded ends along `rect`, `value` (0..1) of it in the colours of
+// `stops`, which go over the whole of it: a colour is a place, whatever the
+// value. The rest is barely there, with a touch of `color`.
+void paintBar(QPainter& p, const QRectF& rect, double value, const QGradientStops& stops, const QColor& color);
+
+// Horizontal bar with rounded ends, on which a value slides to the next.
 class Meter : public QWidget {
   Q_OBJECT
  public:
   explicit Meter(QWidget* parent = nullptr);
   void setValue(double fraction, const QColor& color);  // 0..1
+  // A load: as far as it goes, it has the colours of theme::loadColor().
+  void setLoad(double fraction);
+  double value() const { return value_.target(); }
   QSize sizeHint() const override { return {120, 8}; }
 
  protected:
   void paintEvent(QPaintEvent*) override;
 
  private:
-  double value_ = 0;
+  void set(double fraction, const QColor& color, bool load);
+
+  motion::Glide value_;
   QColor color_;
+  bool load_ = false;
+};
+
+// An icon on a badge of its colour, that turns: a fan. Slower than the fan
+// itself, which the eye could not follow, but the faster the faster.
+class SpinningIcon : public QWidget {
+  Q_OBJECT
+ public:
+  SpinningIcon(const QString& icon, const QColor& color, QWidget* parent = nullptr);
+  // To be told at every reading; 0 or NaN: it stands still.
+  void setRpm(double rpm);
+  bool spinning() const { return timer_ != 0; }
+
+ protected:
+  void paintEvent(QPaintEvent*) override;
+  void timerEvent(QTimerEvent* e) override;
+
+ private:
+  QString icon_;
+  QColor color_;
+  double turns_ = 0;  // a second
+  double angle_ = 0;
+  int timer_ = 0;
+  QElapsedTimer since_;
 };
 
 // Rounded card frame (background + border from the theme).
@@ -267,13 +389,32 @@ class Card : public QFrame {
   Q_OBJECT
  public:
   explicit Card(QWidget* parent = nullptr);
+  // The colour that lights its top left corner; none by default.
+  void setHue(const QColor& hue);
+
+  static constexpr qreal kRadius = 14;
 
  protected:
   void paintEvent(QPaintEvent*) override;
+  void hideEvent(QHideEvent* e) override;
+
+ private:
+  QColor hue_;
+  QPixmap surface_;  // while it is shown, and what it was made for
+  QSize surfaceSize_;
+  lhw::ColorScheme surfaceScheme_{};
 };
 
-// Dashboard tile: icon + caption on top, big value, a detail line, and an
-// optional chart or meter underneath.
+// The type of a large value that changes: bold, `scale` times the size, with
+// digits of equal width where the font has them, so that it does not wobble.
+QFont figures(QFont font, double scale);
+
+// The square behind the icon of a card, of the icon's colour.
+QLabel* iconBadge(const QString& icon, const QColor& color, int side = 30);
+
+// Dashboard tile: icon + caption on top, big value, a detail line, and at the
+// bottom an optional meter (in the body) and chart. The colour of its quantity
+// lights its corner.
 class StatCard : public Card {
   Q_OBJECT
  public:
@@ -282,12 +423,14 @@ class StatCard : public Card {
   void setDetail(const QString& detail);
   void setValueColor(const QColor& color);
   QVBoxLayout* body() const { return body_; }
+  // Along the bottom, from edge to edge.
+  void setChart(LiveChart* chart, int height);
 
  private:
   QLabel* value_;
   QLabel* unit_;
   QLabel* detail_;
-  QVBoxLayout* body_;
+  QVBoxLayout *all_, *body_;
 };
 
 // Titled card with "field: value" rows, the building block of the
@@ -400,6 +543,9 @@ class BadgeFlow : public QWidget {
   QList<QRectF> layoutFor(int width) const;
   QList<Badge> badges_;
 };
+
+// In a list with nothing in it, what it is waiting for.
+void sayWhyEmpty(QTreeWidget* list, const QString& text);
 
 // For a list that is emptied and filled again while people look at it: once
 // this goes out of scope, it is scrolled to where it was.

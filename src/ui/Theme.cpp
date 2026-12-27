@@ -1,20 +1,34 @@
 #include "Theme.h"
 
 #include <QApplication>
+#include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDBusMetaType>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDBusVariant>
 #include <QFont>
+#include <QHash>
+#include <QImage>
 #include <QLabel>
+#include <QMap>
+#include <QPainter>
 #include <QPalette>
+#include <QPixmap>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QStyleFactory>
 #include <QStyleHints>
 #include <QTreeWidget>
 #include <QWidget>
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <functional>
 
 #include "Icons.h"
+#include "Motion.h"
 
 namespace theme {
 
@@ -23,9 +37,9 @@ namespace {
 Colors fromTokens(const lhw::PaletteTokens& t) {
   auto q = [&t](lhw::ColorRole r) { return QColor(t[r].r, t[r].g, t[r].b); };
   using R = lhw::ColorRole;
-  return {q(R::Window), q(R::Sidebar), q(R::Surface), q(R::Card),  q(R::CardHover), q(R::Border),
-          q(R::Grid),   q(R::Text),    q(R::Muted),   q(R::Faint), q(R::Accent),    q(R::Blue),
-          q(R::Violet), q(R::Pink),    q(R::Ok),      q(R::Warn),  q(R::Danger)};
+  return {q(R::Window), q(R::Sidebar), q(R::Surface), q(R::Card),   q(R::CardHover), q(R::Border), q(R::Grid),
+          q(R::Text),   q(R::Muted),   q(R::Faint),   q(R::Accent), q(R::Sky),       q(R::Blue),   q(R::Violet),
+          q(R::Pink),   q(R::Heat),    q(R::Ok),      q(R::Warn),   q(R::Danger)};
 }
 
 struct State {
@@ -34,6 +48,7 @@ struct State {
   lhw::ThemeChoice choice = lhw::ThemeChoice::System;
   std::optional<lhw::ColorScheme> portal;  // last value the portal gave
   bool portalKnown = false;                // it answered at all
+  QPixmap light;                           // at the top of the pages, see light()
   QApplication* app = nullptr;
 };
 
@@ -50,12 +65,16 @@ QString rgba(const QColor& c, double alpha) {
   return QStringLiteral("rgba(%1, %2, %3, %4)").arg(c.red()).arg(c.green()).arg(c.blue()).arg(alpha);
 }
 
-QColor mix(const QColor& a, const QColor& b, double t) {
-  t = qBound(0.0, t, 1.0);
-  return QColor::fromRgbF(static_cast<float>(a.redF() + (b.redF() - a.redF()) * t),
-                          static_cast<float>(a.greenF() + (b.greenF() - a.greenF()) * t),
-                          static_cast<float>(a.blueF() + (b.blueF() - a.blueF()) * t));
+lhw::Rgb rgb(const QColor& c) {
+  return {static_cast<uint8_t>(c.red()), static_cast<uint8_t>(c.green()), static_cast<uint8_t>(c.blue())};
 }
+QColor colour(lhw::Rgb c, double alpha = 1) {
+  QColor out(c.r, c.g, c.b);
+  out.setAlphaF(static_cast<float>(alpha));
+  return out;
+}
+
+QColor mix(const QColor& a, const QColor& b, double t) { return colour(lhw::blend(rgb(a), rgb(b), t)); }
 
 QPalette palette(const Colors& c, lhw::ColorScheme s) {
   QPalette p;
@@ -83,120 +102,182 @@ QPalette palette(const Colors& c, lhw::ColorScheme s) {
   return p;
 }
 
-QString styleSheet(const Colors& c, lhw::ColorScheme s) {
-  return QStringLiteral(R"(
-    QMainWindow, #Content { background: %1; }
-    QToolTip { background: %4; color: %6; border: 1px solid %5; padding: 6px 8px; border-radius: 6px; }
+// A gradient as a style sheet writes it, left to right.
+QString linear(const QGradientStops& stops) {
+  QString out = QStringLiteral("qlineargradient(x1:0, y1:0, x2:1, y2:0");
+  for (const auto& [at, color] : stops)
+    out += QStringLiteral(", stop:%1 rgba(%2, %3, %4, %5)")
+               .arg(at, 0, 'f', 3)
+               .arg(color.red())
+               .arg(color.green())
+               .arg(color.blue())
+               .arg(color.alpha());
+  return out + QLatin1Char(')');
+}
 
-    #Sidebar { background: %2; border-right: 1px solid %5; }
-    #Brand { color: %6; font-size: 15pt; font-weight: 700; }
-    #BrandSub { color: %7; font-size: 8.5pt; letter-spacing: 1px; }
-    #NavTree { background: transparent; border: none; outline: 0; color: %7; padding-left: 4px; }
+// {names} in the sheet below stand for colours, and the like.
+QString styleSheet(const Colors& c, lhw::ColorScheme s) {
+  const bool light = s == lhw::ColorScheme::Light;
+  // Text on the accent's gradient, and what is brighter under the mouse.
+  const QColor ink = light ? QColor(Qt::white) : c.window;
+  const auto lit = [&](const QGradientStops& stops) {
+    QGradientStops out;
+    for (const auto& [at, color] : stops) out.push_back({at, mix(color, light ? c.text : QColor(Qt::white), 0.14)});
+    return out;
+  };
+  const QGradientStops accent = duotone(c.accent);
+  const QHash<QString, QString> values{
+      {"window", hex(c.window)},
+      {"sidebar", hex(c.sidebar)},
+      {"surface", hex(c.surface)},
+      {"card", hex(c.card)},
+      {"hover", hex(c.cardHover)},
+      {"border", hex(c.border)},
+      {"text", hex(c.text)},
+      {"muted", hex(c.muted)},
+      {"faint", hex(c.faint)},
+      {"accent", hex(c.accent)},
+      {"tint", rgba(c.accent, light ? 0.16 : 0.18)},
+      {"tint-light", rgba(c.accent, light ? 0.10 : 0.12)},
+      {"edge", rgba(c.accent, light ? 0.28 : 0.30)},
+      {"wash", linear(duotone(c.accent, 1, light ? 0.18 : 0.24, light ? 0.08 : 0.10))},
+      {"gradient", linear(accent)},
+      {"gradient-lit", linear(lit(accent))},
+      {"ink", hex(ink)},
+      {"scheme", light ? QStringLiteral("light") : QStringLiteral("dark")},
+  };
+  const QString sheet = QStringLiteral(R"(
+    QMainWindow { background: {window}; }
+    QToolTip { background: {card}; color: {text}; border: 1px solid {border}; padding: 6px 8px; border-radius: 6px; }
+
+    #Sidebar { background: {sidebar}; border-right: 1px solid {border}; }
+    #Brand { color: {text}; font-size: 15pt; font-weight: 700; }
+    #BrandSub { color: {faint}; font-size: 9pt; }
+    #NavTree { background: transparent; border: none; outline: 0; color: {muted}; padding-left: 4px; }
     #NavTree::item { padding: 4px 5px; border: 1px solid transparent; border-radius: 8px; margin: 1px 8px 1px 0; }
-    #NavTree::item:hover { background: %4; color: %6; }
-    #NavTree::item:selected { background: %9; color: %6; }
-    #NavTree::item:selected:focus { border-color: %8; }
+    #NavTree::item:hover { background: {hover}; color: {text}; }
+    #NavTree::item:selected { background: transparent; color: {text}; }
+    #NavTree::item:selected:focus { border-color: {accent}; }
     #NavTree::branch { background: transparent; image: none; border-image: none; }
 
-    QLineEdit { background: %3; border: 1px solid %5; border-radius: 8px; padding: 6px 10px; color: %6;
-                selection-background-color: %9; }
-    QLineEdit:focus { border-color: %8; }
+    QLineEdit { background: {surface}; border: 1px solid {border}; border-radius: 8px; padding: 6px 10px;
+                color: {text}; selection-background-color: {tint}; }
+    QLineEdit:hover { border-color: {faint}; }
+    QLineEdit:focus { border-color: {accent}; }
 
-    #PageTitle { color: %6; font-size: 18pt; font-weight: 700; }
-    #PageSubtitle { color: %7; }
-    #PageTab { color: %7; background: transparent; border: 1px solid transparent; border-radius: 15px;
+    #PageTitle { color: {text}; font-size: 19pt; font-weight: 700; }
+    #PageSubtitle { color: {muted}; }
+    #PageTab { color: {muted}; background: transparent; border: 1px solid transparent; border-radius: 15px;
                padding: 5px 14px; font-weight: 600; }
-    #PageTab:hover { color: %6; background: %4; }
-    #PageTab:checked { color: %6; background: %9; border-color: transparent; }
-    #ModeSwitch { background: %3; border: 1px solid %5; border-radius: 10px; }
-    #ModeButton { color: %7; background: transparent; border: none; border-radius: 8px; padding: 5px 4px;
+    #PageTab:hover { color: {text}; background: {hover}; }
+    #PageTab:checked { color: {text}; background: {wash}; border-color: {edge}; }
+    #PageTab[slides="true"]:checked { background: transparent; border-color: transparent; }
+    #ModeSwitch { background: {surface}; border: 1px solid {border}; border-radius: 10px; }
+    #ModeButton { color: {muted}; background: transparent; border: none; border-radius: 8px; padding: 5px 4px;
                   font-weight: 600; }
-    #ModeButton:hover { color: %6; }
-    #ModeButton:checked { color: %6; background: %9; }
-    #AccessPill { color: %7; background: %4; border: 1px solid %5; border-radius: 14px; padding: 4px 12px 4px 9px;
-                  font-weight: 600; }
-    #AccessPill:hover { background: %12; color: %6; }
-    #AboutButton { color: %7; background: transparent; border: none; border-radius: 7px; padding: 3px 6px; }
-    #AboutButton:hover { color: %6; background: %12; }
-    #UpdateBell { color: %7; background: transparent; border: none; border-radius: 7px; padding: 3px 6px; }
-    #UpdateBell[lit="true"] { color: %8; background: %10; font-weight: 600; }
-    #UpdateBell:hover { color: %6; background: %12; }
-    #AccessPill[elevated="true"] { color: %8; background: %10; border-color: transparent; }
+    #ModeButton:hover, #ModeButton:checked { color: {text}; }
+    #AccessPill { color: {muted}; background: {card}; border: 1px solid {border}; border-radius: 14px;
+                  padding: 4px 6px 4px 11px; font-weight: 600; }
+    #AccessPill:hover { background: {hover}; color: {text}; }
+    #AboutButton { color: {muted}; background: transparent; border: none; border-radius: 7px;
+                   padding: 3px 2px 3px 6px; }
+    #AboutButton:hover { color: {text}; background: {hover}; }
+    #UpdateBell { color: {muted}; background: transparent; border: none; border-radius: 7px; padding: 3px 6px; }
+    #UpdateBell[lit="true"] { color: {accent}; background: {tint-light}; font-weight: 600; }
+    #UpdateBell:hover { color: {text}; background: {hover}; }
+    #AccessPill[elevated="true"] { color: {accent}; background: {tint-light}; border-color: transparent; }
 
     QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
     QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
-    QScrollBar::handle:vertical { background: %5; border-radius: 4px; min-height: 30px; }
-    QScrollBar::handle:vertical:hover { background: %11; }
+    QScrollBar::handle:vertical { background: {border}; border-radius: 3px; min-height: 30px; }
+    QScrollBar::handle:vertical:hover { background: {faint}; }
     QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
-    QScrollBar::handle:horizontal { background: %5; border-radius: 4px; min-width: 30px; }
+    QScrollBar::handle:horizontal { background: {border}; border-radius: 3px; min-width: 30px; }
+    QScrollBar::handle:horizontal:hover { background: {faint}; }
     QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
     QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 
-    QTreeView, QTableView { background: %3; border: 1px solid %5; border-radius: 12px; color: %6;
-                            alternate-background-color: %3; outline: 0; }
+    QTreeView, QTableView { background: {surface}; border: 1px solid {border}; border-radius: 12px; color: {text};
+                            alternate-background-color: {surface}; outline: 0; }
     QTreeView::item { padding: 5px 4px; border: none; }
-    QTreeView::item:hover { background: %4; }
-    QTreeView::item:selected { background: %4; color: %6; }
+    QTreeView::item:hover { background: {card}; }
+    QTreeView::item:selected { background: {hover}; color: {text}; }
     QHeaderView { background: transparent; }
-    QHeaderView::section { background: %3; color: %7; border: none; border-bottom: 1px solid %5;
+    QHeaderView::section { background: {surface}; color: {muted}; border: none; border-bottom: 1px solid {border};
                            padding: 8px 6px; font-weight: 600; }
     QHeaderView::section:first { border-top-left-radius: 12px; }
 
-    QCheckBox { color: %6; spacing: 9px; padding: 2px 0; }
-    QCheckBox:disabled { color: %11; }
-    QCheckBox::indicator, QTreeView::indicator, QListView::indicator {
-        width: 14px; height: 14px; border-radius: 5px; border: 2px solid %11; background: %3; }
-    QCheckBox::indicator:hover, QCheckBox::indicator:focus, QTreeView::indicator:hover, QListView::indicator:hover {
-        border-color: %8; }
-    QCheckBox::indicator:checked, QTreeView::indicator:checked, QListView::indicator:checked {
-        background: %8; border-color: %8; image: url(:/icons/check-%13.svg); }
-    QCheckBox::indicator:indeterminate, QTreeView::indicator:indeterminate, QListView::indicator:indeterminate {
-        background: %8; border-color: %8; image: url(:/icons/dash-%13.svg); }
-    QCheckBox::indicator:checked:hover, QCheckBox::indicator:checked:focus { border-color: %6; }
-    QCheckBox::indicator:disabled { border-color: %5; background: %4; }
-    QCheckBox::indicator:checked:disabled { border-color: %11; background: %11; }
+    QListWidget { background: {surface}; border: 1px solid {border}; border-radius: 10px; padding: 4px;
+                  color: {text}; outline: 0; }
+    QListWidget::item { padding: 4px 6px; border-radius: 6px; }
+    QListWidget::item:hover { background: {card}; }
+    QListWidget::item:selected { background: {wash}; color: {text}; }
+    QAbstractScrollArea::corner { background: transparent; }
 
-    QComboBox { background: %3; border: 1px solid %5; border-radius: 8px; padding: 5px 10px; color: %6; }
-    QComboBox:hover { border-color: %11; }
+    QCheckBox { color: {text}; spacing: 9px; padding: 2px 0; }
+    QCheckBox:disabled { color: {faint}; }
+    QCheckBox::indicator, QTreeView::indicator, QListView::indicator {
+        width: 14px; height: 14px; border-radius: 5px; border: 2px solid {faint}; background: {surface}; }
+    QCheckBox::indicator:hover, QCheckBox::indicator:focus, QTreeView::indicator:hover, QListView::indicator:hover {
+        border-color: {accent}; }
+    QCheckBox::indicator:checked, QTreeView::indicator:checked, QListView::indicator:checked {
+        background: {accent}; border-color: {accent}; image: url(:/icons/check-{scheme}.svg); }
+    QCheckBox::indicator:indeterminate, QTreeView::indicator:indeterminate, QListView::indicator:indeterminate {
+        background: {accent}; border-color: {accent}; image: url(:/icons/dash-{scheme}.svg); }
+    QCheckBox::indicator:checked:hover, QCheckBox::indicator:checked:focus { border-color: {text}; }
+    QCheckBox::indicator:disabled { border-color: {border}; background: {card}; }
+    QCheckBox::indicator:checked:disabled { border-color: {faint}; background: {faint}; }
+
+    QComboBox { background: {surface}; border: 1px solid {border}; border-radius: 8px; padding: 5px 10px;
+                color: {text}; }
+    QComboBox:hover { border-color: {faint}; }
     QComboBox::drop-down { border: none; width: 22px; }
-    QComboBox::down-arrow { image: url(:/icons/down-%13.svg); width: 12px; height: 12px; }
-    QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled { color: %11; }
-    QComboBox QAbstractItemView { background: %4; border: 1px solid %5; color: %6; selection-background-color: %9;
-                                  outline: 0; }
-    QDoubleSpinBox, QSpinBox { background: %3; border: 1px solid %5; border-radius: 8px; padding: 4px 22px 4px 8px;
-                               color: %6; }
-    QDoubleSpinBox:hover, QSpinBox:hover { border-color: %11; }
+    QComboBox::down-arrow { image: url(:/icons/down-{scheme}.svg); width: 12px; height: 12px; }
+    QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled { color: {faint}; }
+    QComboBox QAbstractItemView { background: {card}; border: 1px solid {border}; color: {text};
+                                  selection-background-color: {tint}; outline: 0; }
+    QDoubleSpinBox, QSpinBox { background: {surface}; border: 1px solid {border}; border-radius: 8px;
+                               padding: 4px 22px 4px 8px; color: {text}; }
+    QDoubleSpinBox:hover, QSpinBox:hover { border-color: {faint}; }
     QAbstractSpinBox::up-button, QAbstractSpinBox::down-button { subcontrol-origin: border; width: 20px; border: none;
                                                                  background: transparent; }
     QAbstractSpinBox::up-button { subcontrol-position: top right; margin-top: 2px; border-top-right-radius: 7px; }
     QAbstractSpinBox::down-button { subcontrol-position: bottom right; margin-bottom: 2px;
                                     border-bottom-right-radius: 7px; }
-    QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { background: %12; }
-    QAbstractSpinBox::up-arrow { image: url(:/icons/up-%13.svg); width: 10px; height: 10px; }
-    QAbstractSpinBox::down-arrow { image: url(:/icons/down-%13.svg); width: 10px; height: 10px; }
-    QSlider::groove:horizontal { height: 6px; background: %5; border-radius: 3px; }
-    QSlider::sub-page:horizontal { background: %8; border-radius: 3px; }
-    QSlider::handle:horizontal { background: %6; width: 16px; height: 16px; margin: -5px 0; border-radius: 8px; }
-    QProgressBar { background: %5; border: none; border-radius: 4px; }
-    QProgressBar::chunk { background: %8; border-radius: 4px; }
-    QPushButton { background: %4; border: 1px solid %5; border-radius: 8px; padding: 6px 14px; color: %6; }
-    QPushButton:hover { background: %12; }
-    QPushButton:pressed { background: %5; }
-    QPushButton#Primary { background: %8; border-color: %8; color: %1; font-weight: 600; }
-    QPushButton#Primary:hover { border-color: %6; }
-    QPushButton:disabled { color: %11; }
+    QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { background: {hover}; }
+    QAbstractSpinBox::up-arrow { image: url(:/icons/up-{scheme}.svg); width: 10px; height: 10px; }
+    QAbstractSpinBox::down-arrow { image: url(:/icons/down-{scheme}.svg); width: 10px; height: 10px; }
+    QSlider::groove:horizontal { height: 6px; background: {border}; border-radius: 3px; }
+    QSlider::sub-page:horizontal { background: {gradient}; border-radius: 3px; }
+    QSlider::handle:horizontal { background: {text}; width: 16px; height: 16px; margin: -5px 0; border-radius: 8px; }
+    QSlider::handle:horizontal:hover { background: {accent}; }
+    QProgressBar { background: {border}; border: none; border-radius: 4px; }
+    QProgressBar::chunk { background: {gradient}; border-radius: 4px; }
+    QPushButton { background: {hover}; border: 1px solid {border}; border-radius: 8px; padding: 6px 14px;
+                  color: {text}; }
+    QPushButton:hover { border-color: {faint}; }
+    QPushButton:pressed { background: {border}; }
+    QPushButton#Primary { background: {gradient}; border: 1px solid transparent; color: {ink}; font-weight: 600; }
+    QPushButton#Primary:hover { background: {gradient-lit}; }
+    QPushButton#Primary:pressed { background: {accent}; }
+    QPushButton:disabled, QPushButton#Primary:disabled { background: {card}; border-color: {border}; color: {faint}; }
 
-    QMenu { background: %4; border: 1px solid %5; border-radius: 8px; padding: 4px; color: %6; }
+    QMenu { background: {card}; border: 1px solid {border}; border-radius: 8px; padding: 4px; color: {text}; }
     QMenu::item { padding: 6px 18px; border-radius: 6px; }
-    QMenu::item:selected { background: %9; }
-    QStatusBar { background: %2; color: %7; border-top: 1px solid %5; }
+    QMenu::item:selected { background: {tint}; }
+    QStatusBar { background: {sidebar}; color: {muted}; border-top: 1px solid {border}; }
     QStatusBar::item { border: none; }
-  )")
-      .arg(hex(c.window), hex(c.sidebar), hex(c.surface), hex(c.card), hex(c.border), hex(c.text), hex(c.muted),
-           hex(c.accent))
-      .arg(rgba(c.accent, s == lhw::ColorScheme::Light ? 0.18 : 0.16),
-           rgba(c.accent, s == lhw::ColorScheme::Light ? 0.14 : 0.12), hex(c.faint), hex(c.cardHover),
-           s == lhw::ColorScheme::Light ? QStringLiteral("light") : QStringLiteral("dark"));
+  )");
+  QString out;
+  qsizetype last = 0;
+  static const QRegularExpression name(QStringLiteral("\\{([a-z-]+)\\}"));
+  auto it = name.globalMatch(sheet);
+  while (it.hasNext()) {
+    const auto m = it.next();
+    out += sheet.mid(last, m.capturedStart() - last) + values.value(m.captured(1));
+    last = m.capturedEnd();
+  }
+  return out + sheet.mid(last);
 }
 
 // Every colour of a widget's own style sheet, moved to the scheme in use.
@@ -240,15 +321,22 @@ void switchTo(lhw::ColorScheme scheme) {
   if (scheme == st.scheme && st.app != nullptr && !st.app->styleSheet().isEmpty()) return;
   st.scheme = scheme;
   st.colors = fromTokens(lhw::paletteFor(scheme));
+  st.light = {};
   if (st.app == nullptr) return;
   st.app->setPalette(palette(st.colors, scheme));
+  // Taken off first: to change it for another takes Qt four times as long.
+  st.app->setStyleSheet({});
   st.app->setStyleSheet(styleSheet(st.colors, scheme));
   for (QWidget* w : QApplication::allWidgets()) {
     if (const QString sheet = w->styleSheet(); !sheet.isEmpty()) {
       const QString moved = recolour(sheet);
       if (moved != sheet) w->setStyleSheet(moved);
     }
-    if (auto* label = qobject_cast<QLabel*>(w)) icons::refreshLabelIcon(label);
+    if (auto* label = qobject_cast<QLabel*>(w)) {
+      icons::refreshLabelIcon(label);
+      // The dots of a legend, words in colour.
+      if (label->text().contains(QLatin1String("color:"))) label->setText(recolour(label->text()));
+    }
     if (auto* tree = qobject_cast<QTreeWidget*>(w))
       for (int i = 0; i < tree->topLevelItemCount(); i++) recolour(tree->topLevelItem(i));
     w->update();
@@ -280,6 +368,28 @@ std::optional<lhw::ColorScheme> readPortal(bool* answered) {
   return lhw::schemeFromPortal(value);
 }
 
+// Whether the desktop asks for less movement. Nothing waits for the answer.
+void askAboutMotion() {
+  QDBusConnection bus = QDBusConnection::sessionBus();
+  if (!bus.isConnected()) return;
+  using Settings = QMap<QString, QVariantMap>;
+  qDBusRegisterMetaType<Settings>();
+  QDBusMessage m = QDBusMessage::createMethodCall(
+      QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"),
+      QStringLiteral("org.freedesktop.portal.Settings"), QStringLiteral("ReadAll"));
+  m << QStringList{QStringLiteral("org.freedesktop.appearance"), QStringLiteral("org.gnome.desktop.interface"),
+                   QStringLiteral("org.kde.kdeglobals.KDE")};
+  auto* watcher = new QDBusPendingCallWatcher(bus.asyncCall(m, 5000), notifier());
+  QObject::connect(watcher, &QDBusPendingCallWatcher::finished, notifier(), [](QDBusPendingCallWatcher* w) {
+    const QDBusPendingReply<Settings> reply = *w;
+    w->deleteLater();
+    if (reply.isError()) return;
+    const Settings all = reply.value();
+    for (auto ns = all.begin(); ns != all.end(); ++ns)
+      for (auto key = ns->begin(); key != ns->end(); ++key) motion::desktopSays(ns.key(), key.key(), key.value());
+  });
+}
+
 void follow() {
   const State& st = state();
   switchTo(lhw::resolveScheme(st.choice, desktopScheme()));
@@ -307,6 +417,7 @@ Notifier* notifier() {
 }
 
 void Notifier::portalSettingChanged(const QString& ns, const QString& key, const QDBusVariant& value) {
+  motion::desktopSays(ns, key, value.variant());
   if (ns != QLatin1String("org.freedesktop.appearance") || key != QLatin1String("color-scheme")) return;
   bool ok = false;
   const uint v = value.variant().toUInt(&ok);
@@ -360,6 +471,7 @@ void apply(QApplication& app, std::optional<lhw::ThemeChoice> chosen) {
       QStringLiteral("org.freedesktop.portal.Desktop"), QStringLiteral("/org/freedesktop/portal/desktop"),
       QStringLiteral("org.freedesktop.portal.Settings"), QStringLiteral("SettingChanged"), notifier(),
       SLOT(portalSettingChanged(QString, QString, QDBusVariant)));
+  askAboutMotion();
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
   QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, notifier(), [] { follow(); });
 #endif
@@ -371,25 +483,174 @@ void apply(QApplication& app, std::optional<lhw::ThemeChoice> chosen) {
   const lhw::ColorScheme s = lhw::resolveScheme(st.choice, desktopScheme());
   st.scheme = s;
   st.colors = fromTokens(lhw::paletteFor(s));
+  st.light = {};
   app.setPalette(palette(st.colors, s));
   app.setStyleSheet(styleSheet(st.colors, s));
 }
 
-QColor temperatureColor(double celsius, double crit) {
-  const Colors& c = colors();
-  // 125 °C is what a board's chip starts with, not a limit of what it measures.
-  const double hot = crit > 30 && crit < 120 ? crit : 95.0;
-  const double t = celsius / hot;  // 0..1
-  if (t < 0.55) return c.accent;
-  if (t < 0.75) return mix(c.accent, c.warn, (t - 0.55) / 0.2);
-  return mix(c.warn, c.danger, (t - 0.75) / 0.2);
+namespace {
+
+// 125 °C is what a board's chip starts with, not a limit of what it measures.
+double hotFor(double crit) { return crit > 30 && crit < 120 ? crit : 95.0; }
+
+// Close enough that what lies between two of them, which Qt makes, is no mud.
+constexpr int kSteps = 12;
+
+QGradientStops stopsOf(const std::function<QColor(double)>& at) {
+  QGradientStops out;
+  for (int i = 0; i <= kSteps; i++)
+    out.push_back({static_cast<double>(i) / kSteps, at(static_cast<double>(i) / kSteps)});
+  return out;
 }
 
-QColor loadColor(double percent) {
+}  // namespace
+
+QColor temperatureColor(double celsius, double crit) {
+  return colour(lhw::onScale(lhw::heatScale(state().scheme), celsius / hotFor(crit)));
+}
+
+QColor temperatureText(double celsius, double crit) {
+  const lhw::ColorScheme s = state().scheme;
+  return colour(lhw::readable(lhw::onScale(lhw::heatScale(s), celsius / hotFor(crit)), s));
+}
+
+QColor temperatureInk(double celsius, double crit) {
+  return celsius / hotFor(crit) > lhw::kWarm ? temperatureText(celsius, crit) : colors().text;
+}
+
+QColor loadColor(double percent) { return colour(lhw::onScale(lhw::loadScale(state().scheme), percent / 100)); }
+
+QColor partner(const QColor& color) {
+  const QColor now = live(color);
+  const auto role = lhw::roleOf(rgb(now));
+  if (!role) return now;
+  QColor out = colour(lhw::paletteFor(state().scheme)[lhw::partnerOf(*role)]);
+  out.setAlpha(now.alpha());
+  return out;
+}
+
+QGradientStops duotone(const QColor& color, double reach) {
+  const double alpha = color.alphaF();
+  return duotone(color, reach, alpha, alpha);
+}
+
+QGradientStops duotone(const QColor& color, double reach, double from, double to) {
+  const lhw::Rgb a = rgb(live(color)), b = rgb(partner(color));
+  return stopsOf([&](double t) { return colour(lhw::blend(a, b, t * reach), from + (to - from) * t); });
+}
+
+QGradientStops loadStops(double lo, double hi) {
+  return stopsOf([&](double t) { return loadColor(lo + (hi - lo) * t); });
+}
+
+QGradientStops temperatureStops(double lo, double hi, double crit) {
+  return stopsOf([&](double t) { return temperatureColor(lo + (hi - lo) * t, crit); });
+}
+
+// ---- Surfaces
+
+namespace {
+
+constexpr int kLightHeight = 320;  // how far down the light at the top reaches
+
+// Dark gradients this faint have few steps, seen as stripes: each is drawn as
+// a fine mix of the two next to it (Jimenez's interleaved gradient noise).
+double grain(int x, int y) {
+  const auto fraction = [](double v) { return v - std::floor(v); };
+  return fraction(52.9829189 * fraction(0.06711056 * x + 0.00583715 * y));
+}
+
+const QPixmap& light(int width) {
+  State& st = state();
+  if (st.light.width() >= width) return st.light;
+  const bool dark = st.scheme == lhw::ColorScheme::Dark;
+  // Wide enough for the next few sizes too.
+  const int w = (width + 511) / 512 * 512;
+  const lhw::PaletteTokens& p = lhw::paletteFor(st.scheme);
+  const lhw::Rgb base = p[lhw::ColorRole::Window];
+  std::vector<lhw::Rgb> along(static_cast<size_t>(w));
+  constexpr double kSpan = 1500;  // from teal, through blue, to violet
+  for (int x = 0; x < w; x++) {
+    const double t = std::min(1.0, x / kSpan);
+    along[static_cast<size_t>(x)] = t < 0.5 ? lhw::blend(p[lhw::ColorRole::Accent], p[lhw::ColorRole::Blue], t * 2)
+                                            : lhw::blend(p[lhw::ColorRole::Blue], p[lhw::ColorRole::Violet], t * 2 - 1);
+  }
+  QImage image(w, kLightHeight, QImage::Format_RGB32);
+  for (int y = 0; y < kLightHeight; y++) {
+    const double left = 1 - static_cast<double>(y) / kLightHeight;
+    const double alpha = (dark ? 0.085 : 0.075) * left * left;
+    auto* line = reinterpret_cast<QRgb*>(image.scanLine(y));
+    for (int x = 0; x < w; x++) {
+      const lhw::Rgb c = along[static_cast<size_t>(x)];
+      const double g = grain(x, y);
+      const auto part = [&](uint8_t from, uint8_t to) { return static_cast<int>(from + (to - from) * alpha + g); };
+      line[x] = qRgb(part(base.r, c.r), part(base.g, c.g), part(base.b, c.b));
+    }
+  }
+  st.light = QPixmap::fromImage(image);
+  return st.light;
+}
+
+}  // namespace
+
+void paintBackdrop(QPainter& p, const QRect& area, const QPoint& origin) {
+  p.fillRect(area, colors().window);
+  const QRect lit = area.translated(origin).intersected(QRect(0, 0, 1 << 20, kLightHeight));
+  if (!lit.isEmpty()) p.drawPixmap(lit.topLeft() - origin, light(lit.right() + 1), lit);
+}
+
+QPixmap cardSurface(const QSize& size, const QColor& hue) {
   const Colors& c = colors();
-  if (percent < 60) return mix(c.accent, c.blue, percent / 60.0);
-  if (percent < 85) return mix(c.blue, c.warn, (percent - 60) / 25.0);
-  return mix(c.warn, c.danger, (percent - 85) / 15.0);
+  const bool dark = scheme() == lhw::ColorScheme::Dark;
+  const QColor top = dark ? mix(c.card, c.cardHover, 0.45) : c.card,
+               bottom = dark ? c.card : mix(c.card, c.surface, 0.8);
+  // The light, from its middle to where it ends.
+  constexpr int kReach = 340;
+  constexpr QPoint kMiddle(26, 22);
+  std::array<std::array<double, 4>, kReach + 1> light{};
+  if (hue.isValid()) {
+    const lhw::Rgb from = rgb(live(hue)), to = rgb(partner(hue));
+    for (int d = 0; d <= kReach; d++) {
+      const double t = static_cast<double>(d) / kReach;
+      const lhw::Rgb at = lhw::blend(from, to, t);
+      light[static_cast<size_t>(d)] = {static_cast<double>(at.r), static_cast<double>(at.g), static_cast<double>(at.b),
+                                       (dark ? 0.21 : 0.14) * (1 - t) * (1 - t)};
+    }
+  }
+  // Without it a strip will do, repeated along the card.
+  const int width = hue.isValid() ? std::max(1, size.width()) : 64, height = std::max(1, size.height());
+  QImage image(width, height, QImage::Format_RGB32);
+  for (int y = 0; y < height; y++) {
+    const double down = static_cast<double>(y) / height;
+    const std::array<double, 3> base{top.red() + (bottom.red() - top.red()) * down,
+                                     top.green() + (bottom.green() - top.green()) * down,
+                                     top.blue() + (bottom.blue() - top.blue()) * down};
+    auto* line = reinterpret_cast<QRgb*>(image.scanLine(y));
+    for (int x = 0; x < width; x++) {
+      const double g = grain(x, y);
+      const double dx = x - kMiddle.x(), dy = y - kMiddle.y();
+      const auto d = static_cast<size_t>(std::sqrt(dx * dx + dy * dy));
+      const std::array<double, 4> none{}, &l = d <= kReach ? light[d] : none;
+      const auto part = [&](size_t i) { return static_cast<int>(base[i] + (l[i] - base[i]) * l[3] + g); };
+      line[x] = qRgb(part(0), part(1), part(2));
+    }
+  }
+  return QPixmap::fromImage(image);
+}
+
+void paintCard(QPainter& p, const QRectF& rect, qreal radius, const QPixmap& surface) {
+  const Colors& c = colors();
+  const bool dark = scheme() == lhw::ColorScheme::Dark;
+  const QRectF r = rect.adjusted(0.5, 0.5, -0.5, -0.5);
+  // The edge takes the light from above.
+  QLinearGradient edge(r.topLeft(), r.bottomLeft());
+  edge.setColorAt(0, dark ? mix(c.border, c.faint, 0.35) : c.border);
+  edge.setColorAt(std::min(1.0, 60 / std::max(1.0, r.height())), c.border);
+  edge.setColorAt(1, dark ? c.border : mix(c.border, c.faint, 0.18));
+  p.setPen(QPen(QBrush(edge), 1));
+  p.setBrush(surface);
+  p.setBrushOrigin(rect.topLeft());
+  p.drawRoundedRect(r, radius, radius);
 }
 
 }  // namespace theme

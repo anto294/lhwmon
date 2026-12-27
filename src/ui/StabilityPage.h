@@ -4,9 +4,11 @@
 #include <QList>
 #include <array>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "HardwareErrors.h"
+#include "Motion.h"
 #include "Series.h"
 #include "Stress.h"
 #include "SysFs.h"
@@ -105,6 +107,7 @@ class StabilityPage : public TabbedPage {
   lhw::StressEngine engine_;
   GpuStress* gpu_;
   bool running_ = false;
+  std::optional<motion::Hold> still_;  // while running: nothing moves for its looks
   bool gpuRunning_ = false;
   bool gpuTested_ = false;  // the last test loaded the graphics card
   QElapsedTimer clock_;

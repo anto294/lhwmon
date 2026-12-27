@@ -575,8 +575,7 @@ QWidget* StabilityPage::buildTest() {
       {QStringLiteral("bolt"), tr("Power"), &cpuPower_, &gpuPower_, 2},
       {QStringLiteral("pulse"), tr("Load"), &cpuLoad_, &gpuLoad_, 3},
   };
-  const QString legend = QStringLiteral("<span style='color:%1'>■</span> %2 &nbsp; <span style='color:%3'>■</span> %4")
-                             .arg(c.accent.name(), tr("processor"), c.violet.name(), tr("graphics card"));
+  const QString legend = legendText({{tr("processor"), c.accent}, {tr("graphics card"), c.violet}});
   for (const ChartSpec& spec : specs) {
     auto* chartCard = new SectionCard(spec.icon, spec.title);
     chartCard->setNote(gpuIndex_ >= 0 ? legend : QString());
@@ -801,6 +800,7 @@ void StabilityPage::start() {
   }
 
   running_ = true;
+  still_.emplace();
   sinceSample_.start();
   durationSec_ = durationOverride_ >= 0 ? durationOverride_ : durationBox_->currentData().toDouble();
   durationOverride_ = -1;
@@ -851,6 +851,7 @@ void StabilityPage::start() {
 void StabilityPage::stop(End why, const QString& detail) {
   if (!running_) return;
   running_ = false;
+  still_.reset();
   timer_->stop();
   engine_.stop();
   gpu_->stop();

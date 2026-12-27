@@ -155,15 +155,15 @@ void CurveEditor::paintEvent(QPaintEvent*) {
   fill.lineTo(r.bottomRight());
   fill.lineTo(r.bottomLeft());
   fill.closeSubpath();
-  QLinearGradient g(r.topLeft(), r.bottomLeft());
-  QColor top = c.accent;
-  top.setAlphaF(0.22f);
-  QColor bottom = c.accent;
-  bottom.setAlphaF(0.02f);
-  g.setColorAt(0, top);
-  g.setColorAt(1, bottom);
-  p.fillPath(fill, g);
-  p.setPen(QPen(c.accent, 2));
+  // From cool to hot, as the temperatures it goes through.
+  QLinearGradient heat(r.topLeft(), r.topRight());
+  heat.setStops(theme::temperatureStops(kTempMin, kTempMax));
+  p.save();
+  p.setClipPath(fill);
+  p.setOpacity(0.22);
+  p.fillRect(r, heat);
+  p.restore();
+  p.setPen(QPen(heat, 2.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
   p.drawPath(line);
 
   for (int i = 0; i < static_cast<int>(points_.size()); i++) {
@@ -171,7 +171,7 @@ void CurveEditor::paintEvent(QPaintEvent*) {
     const QPointF a = toPixel(pt.temp, pt.duty);
     const bool active = i == drag_ || i == hover_;
     p.setPen(QPen(c.window, 2));
-    p.setBrush(active ? c.text : c.accent);
+    p.setBrush(active ? c.text : theme::temperatureColor(pt.temp));
     p.drawEllipse(a, active ? 7 : 5.5, active ? 7 : 5.5);
     if (active) {
       p.setPen(c.text);
@@ -185,10 +185,20 @@ void CurveEditor::paintEvent(QPaintEvent*) {
     const double t = std::clamp(liveTemp_, kTempMin, kTempMax);
     const double d = std::isfinite(liveDuty_) ? liveDuty_ : lhw::fan::evaluateCurve(points_, t);
     const QPointF a = toPixel(t, d);
-    p.setPen(QPen(c.warn, 1, Qt::DashLine));
+    const QColor now = theme::temperatureColor(t);
+    p.setPen(QPen(c.muted, 1, Qt::DashLine));
     p.drawLine(QPointF(a.x(), r.bottom()), a);
+    QRadialGradient light(a, 14);
+    QColor glow = now;
+    glow.setAlphaF(0.5f);
+    light.setColorAt(0, glow);
+    glow.setAlphaF(0);
+    light.setColorAt(1, glow);
+    p.setPen(Qt::NoPen);
+    p.setBrush(light);
+    p.drawEllipse(a, 14, 14);
     p.setPen(QPen(c.window, 2));
-    p.setBrush(c.warn);
+    p.setBrush(now);
     p.drawEllipse(a, 5, 5);
   }
 }
@@ -253,13 +263,8 @@ FanCard::FanCard(QWidget* parent) : Card(parent) {
   v->setContentsMargins(16, 14, 16, 14);
   v->setSpacing(6);
   auto* top = new QHBoxLayout;
-  auto* badge = new QLabel;
-  badge->setFixedSize(30, 30);
-  badge->setAlignment(Qt::AlignCenter);
-  QColor bg = c.blue;
-  bg.setAlphaF(0.14f);
-  badge->setStyleSheet(QStringLiteral("background: %1; border-radius: 9px;").arg(bg.name(QColor::HexArgb)));
-  icons::setLabelIcon(badge, QStringLiteral("fan"), c.blue, 18);
+  setHue(c.sky);
+  icon_ = new SpinningIcon(QStringLiteral("fan"), c.sky);
   auto* names = new QVBoxLayout;
   names->setSpacing(0);
   title_ = new QLabel;
@@ -268,21 +273,19 @@ FanCard::FanCard(QWidget* parent) : Card(parent) {
   chip_->setStyleSheet(QStringLiteral("color: %1;").arg(c.faint.name()));
   names->addWidget(title_);
   names->addWidget(chip_);
-  top->addWidget(badge);
+  top->setSpacing(10);
+  top->addWidget(icon_);
   top->addLayout(names, 1);
   v->addLayout(top);
 
   auto* valueRow = new QHBoxLayout;
   valueRow->setSpacing(4);
   rpm_ = new QLabel(QStringLiteral("—"));
-  QFont vf = rpm_->font();
-  vf.setPointSizeF(vf.pointSizeF() * 2.0);
-  vf.setWeight(QFont::Bold);
-  rpm_->setFont(vf);
+  rpm_->setFont(figures(rpm_->font(), 2.1));
   rpmUnit_ = new QLabel(QStringLiteral("RPM"));
   rpmUnit_->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.muted.name()));
-  valueRow->addWidget(rpm_);
-  valueRow->addWidget(rpmUnit_, 0, Qt::AlignBottom);
+  valueRow->addWidget(rpm_, 0, Qt::AlignBaseline);
+  valueRow->addWidget(rpmUnit_, 0, Qt::AlignBaseline);
   valueRow->addStretch(1);
   v->addLayout(valueRow);
 
@@ -309,14 +312,15 @@ void FanCard::display(const FanChannel& ch, bool calibrating) {
   const auto& c = theme::colors();
   title_->setText(ch.name);
   chip_->setText(ch.chip);
+  icon_->setRpm(ch.rpm);
   rpm_->setText(std::isfinite(ch.rpm) ? fmt::number(ch.rpm, 0) : QStringLiteral("—"));
   rpm_->setStyleSheet(
       QStringLiteral("color: %1;").arg((std::isfinite(ch.rpm) && ch.rpm > 0 ? c.text : c.faint).name()));
   if (std::isfinite(ch.duty)) {
-    duty_->setValue(ch.duty / 100.0, ch.controlled ? c.accent : c.blue);
+    duty_->setValue(ch.duty / 100.0, ch.controlled ? c.accent : c.sky);
     dutyText_->setText(QStringLiteral("%1 %").arg(fmt::number(ch.duty, 0)));
   } else {
-    duty_->setValue(0, c.blue);
+    duty_->setValue(0, c.sky);
     dutyText_->setText(QStringLiteral("—"));
   }
   if (calibrating) {
@@ -424,6 +428,7 @@ QWidget* FansPage::buildOverview() {
   auto* row = new FlowLayout;
   profiles_ = new QButtonGroup(this);
   profiles_->setExclusive(true);
+  auto* pill = new SlidingPill(profileCard);
   segment(tr("Firmware"), profiles_, static_cast<int>(FanManager::Profile::Firmware), row)
       ->setToolTip(tr("The motherboard decides, as without lhwmon"));
   segment(tr("Silent"), profiles_, static_cast<int>(FanManager::Profile::Silent), row)
@@ -438,6 +443,7 @@ QWidget* FansPage::buildOverview() {
   custom->setToolTip(tr("Set per fan in the Tuning tab"));
   custom->setEnabled(false);
   profileCard->body()->addLayout(row);
+  for (QAbstractButton* b : profiles_->buttons()) pill->follow(b);
   profileNote_ = muted();
   profileCard->body()->addWidget(profileNote_);
   connect(profiles_, &QButtonGroup::idClicked, this,
@@ -468,6 +474,8 @@ QWidget* FansPage::buildTuning() {
   segment(tr("Firmware"), mode_, static_cast<int>(Mode::Firmware), top);
   segment(tr("Fixed"), mode_, static_cast<int>(Mode::Fixed), top);
   segment(tr("Curve"), mode_, static_cast<int>(Mode::Curve), top);
+  auto* pill = new SlidingPill(page);
+  for (QAbstractButton* b : mode_->buttons()) pill->follow(b);
   v->addLayout(top);
   tuningStatus_ = new QLabel;
   tuningStatus_->setWordWrap(true);

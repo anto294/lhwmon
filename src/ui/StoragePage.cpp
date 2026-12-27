@@ -388,7 +388,7 @@ QWidget* StoragePage::buildOverview() {
       return cap;
     };
     stat(0, tr("Read"), c.accent, &g.readValue);
-    stat(1, tr("Write"), c.pink, &g.writeValue);
+    stat(1, tr("Write"), c.violet, &g.writeValue);
     stat(2, tr("Busy"), c.text, &g.busyValue);
     g.tempCaption = stat(3, tr("Temperature"), c.text, &g.tempValue);
     stats->setColumnStretch(4, 1);
@@ -399,7 +399,7 @@ QWidget* StoragePage::buildOverview() {
     g.chart->setUnit(QStringLiteral("MB/s"));
     g.chart->setFixedHeight(90);
     g.chart->addSeries(&g.read, c.accent);
-    g.chart->addSeries(&g.write, c.pink);
+    g.chart->addSeries(&g.write, c.violet);
     g.card->body()->addWidget(g.chart);
 
     g.healthLine = label({}, c.text);
@@ -458,8 +458,7 @@ QWidget* StoragePage::buildOverview() {
                                             : tr("No file system of this drive is mounted."),
                                         c.faint));
     }
-    g.card->setNote(QStringLiteral("<span style='color:%1'>■</span> %2 &nbsp; <span style='color:%3'>■</span> %4")
-                        .arg(c.accent.name(), tr("read"), c.pink.name(), tr("write")));
+    g.card->setNote(legendText({{tr("read"), c.accent}, {tr("write"), c.violet}}));
     v->addWidget(g.card);
   }
   v->addStretch(1);
@@ -617,8 +616,7 @@ void StoragePage::updateHealth(DriveView& g, const DriveHealthReading& r, bool n
   if (r.ata) sum = lhw::summarize(*r.ata, !d.rotational);
 
   // Overview: the verdict in the card's header, a line of numbers.
-  QString note = QStringLiteral("<span style='color:%1'>■</span> %2 &nbsp; <span style='color:%3'>■</span> %4")
-                     .arg(c.accent.name(), tr("read"), c.pink.name(), tr("write"));
+  QString note = legendText({{tr("read"), c.accent}, {tr("write"), c.violet}});
   if (sum) {
     note = QStringLiteral("<span style='color:%1; font-weight:600'>● %2</span> &nbsp; %3")
                .arg(levelColor(sum->level).name(), healthLevelText(sum->level), note);
@@ -764,8 +762,8 @@ void StoragePage::onSnapshot(const Snapshot& s) {
     g.tempValue->setVisible(has(temp));
     if (has(temp)) {
       g.tempValue->setText(celsius(temp));
-      g.tempValue->setStyleSheet(QStringLiteral("color: %1; font-weight: 700; font-size: 15pt;")
-                                     .arg(theme::temperatureColor(temp, 80).name()));
+      g.tempValue->setStyleSheet(
+          QStringLiteral("color: %1; font-weight: 700; font-size: 15pt;").arg(theme::temperatureText(temp, 80).name()));
     }
     g.chart->update();
     if (hr) updateHealth(g, *hr, s.healthNeedsAccess);

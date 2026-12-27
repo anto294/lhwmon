@@ -1,7 +1,9 @@
 #pragma once
 
+#include <QColor>
 #include <QStringList>
 #include <QWidget>
+#include <map>
 #include <vector>
 
 #include "Channels.h"
@@ -54,6 +56,7 @@ class GraphChart : public QWidget {
              QWidget* parent = nullptr);
   void setChannels(const std::vector<size_t>& channels);
   const std::vector<size_t>& channels() const { return channels_; }
+  QColor colorOf(size_t channel) const;
   QString unit() const;
   // The visible time range.
   double t1() const;
@@ -103,6 +106,7 @@ class GraphChart : public QWidget {
   void paintTimeAxis(QPainter& p, const QRectF& plot, const QRectF& taken) const;
   void paintMarks(QPainter& p, const QRectF& plot) const;
   void paintLine(QPainter& p, const QRectF& plot, size_t i, double lo, double hi) const;
+  void paintPens(QPainter& p, const QRectF& plot, double lo, double hi) const;
   double toDisplay(double v) const;  // °C to the chosen unit, for temperatures
   QString axisText(double v, double step) const;
 
@@ -110,6 +114,9 @@ class GraphChart : public QWidget {
   const std::vector<Channel>* all_;
   const TimeView* view_;
   std::vector<size_t> channels_;
+  // Which of the colours each has: its own as long as it is on the chart,
+  // whatever comes and goes around it.
+  std::map<size_t, size_t> colors_;
   QList<LegendItem> legend_;
   int legendHeight_ = 0;
   bool wideLegend_ = false;

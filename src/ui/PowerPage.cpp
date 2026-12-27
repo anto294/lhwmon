@@ -327,9 +327,7 @@ void PowerPage::updateTiles(const Snapshot& s) {
   batteryW_.push(draw);
   chartCard_->setVisible(profile_.cpuEnergyMeter || gpuPower_ || batteryPower_);
   QStringList legend;
-  const auto dot = [](const QColor& color, const QString& text) {
-    return QStringLiteral("<span style='color:%1'>■</span> %2").arg(color.name(), text);
-  };
+  const auto dot = [](const QColor& color, const QString& text) { return legendText({{text, color}}); };
   if (profile_.cpuEnergyMeter) legend << dot(c.blue, tr("processor"));
   if (gpuPower_) legend << dot(c.violet, tr("graphics"));
   if (batteryPower_) legend << dot(c.ok, tr("battery"));

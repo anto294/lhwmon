@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Bench.h"
+#include "Motion.h"
 #include "ProcStats.h"
 #include "SysFs.h"
 #include "SystemProfile.h"
@@ -85,6 +86,7 @@ class BenchmarkPage : public TabbedPage {
   bool expert_ = false;
   lhw::BenchRunner runner_;
   bool running_ = false;
+  std::optional<motion::Hold> still_;      // while running: nothing moves for its looks
   std::vector<lhw::BenchResult> results_;  // the last run
   int resultThreads_ = 0;
   std::optional<lhw::CpuTimes> cpuBefore_;  // when the run started

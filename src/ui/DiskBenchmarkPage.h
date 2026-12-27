@@ -1,10 +1,12 @@
 #pragma once
 
 #include <QList>
+#include <optional>
 #include <vector>
 
 #include "Bench.h"
 #include "DiskBench.h"
+#include "Motion.h"
 #include "SystemProfile.h"
 #include "Widgets.h"
 
@@ -77,6 +79,7 @@ class DiskBenchmarkPage : public TabbedPage {
   bool expert_ = false;
   lhw::DiskBenchRunner runner_;
   bool running_ = false;
+  std::optional<motion::Hold> still_;     // while running: nothing moves for its looks
   bool drivesDue_ = false;                // they changed during a run
   std::vector<lhw::DiskResult> results_;  // the last run, or the drive's newest saved one
   bool resultsSaved_ = false;             // results_ came from a saved run

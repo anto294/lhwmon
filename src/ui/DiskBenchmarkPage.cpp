@@ -551,6 +551,7 @@ void DiskBenchmarkPage::start() {
     return;
   }
   running_ = true;
+  still_.emplace();
   results_.clear();
   resultsSaved_ = false;
   current_ = -1;
@@ -567,6 +568,7 @@ void DiskBenchmarkPage::stop() {
   runner_.cancel();
   timer_->stop();
   running_ = false;
+  still_.reset();
   results_ = runner_.results();
   status_->setText(tr("Stopped: the results of a partial run are not saved."));
   showResults();
@@ -600,6 +602,7 @@ void DiskBenchmarkPage::tick() {
 void DiskBenchmarkPage::finish() {
   timer_->stop();
   running_ = false;
+  still_.reset();
   results_ = runner_.results();
   const lhw::Drive* d = drive();
   lhw::BenchRun run;
@@ -745,6 +748,7 @@ void DiskBenchmarkPage::showResults() {
     }
     if (parent) parent->setExpanded(true);
   }
+  if (!running_) sayWhyEmpty(resultsTree_, tr("No results of this drive yet: press Run."));
 }
 
 void DiskBenchmarkPage::loadRuns() {

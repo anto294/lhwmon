@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QColor>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -37,6 +38,8 @@ struct Channel {
 QString channelValueText(const Channel& ch, double v);
 // The unit as people read it: "°C" or "°F" for temperatures.
 QString channelUnitText(const Channel& ch);
+// The colour its quantity has everywhere in the app.
+QColor channelColor(const Channel& ch);
 
 // Every channel of this machine, named and ordered like the Sensors page,
 // with the values of the latest snapshot. Those of a device plugged in later
