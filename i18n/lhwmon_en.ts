@@ -4,7 +4,7 @@
 <context>
     <name>BenchmarkPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="204"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="205"/>
         <source>%n thread(s)</source>
         <translation>
             <numerusform>%n thread</numerusform>
@@ -12,7 +12,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="245"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="246"/>
         <source>Threads for the tests that use all of them (this machine has %n).</source>
         <translation>
             <numerusform>Threads for the tests that use all of them (this machine has %n).</numerusform>
@@ -20,7 +20,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="484"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="485"/>
         <source>Finished: %n test(s).</source>
         <translation>
             <numerusform>Finished: %n test.</numerusform>
@@ -28,7 +28,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="508"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="509"/>
         <source>A run takes about %n second(s).</source>
         <translation>
             <numerusform>A run takes about %n second.</numerusform>
@@ -36,7 +36,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/BenchmarkPage.cpp" line="767"/>
+        <location filename="../src/ui/BenchmarkPage.cpp" line="768"/>
         <source>%n run(s) added.</source>
         <translation>
             <numerusform>%n run added.</numerusform>
@@ -47,7 +47,7 @@
 <context>
     <name>BoardPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/BoardPage.cpp" line="379"/>
+        <location filename="../src/ui/BoardPage.cpp" line="384"/>
         <source>%n entry(ies)</source>
         <translation>
             <numerusform>%n entry</numerusform>
@@ -88,7 +88,7 @@
 <context>
     <name>GraphsPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/GraphsPage.cpp" line="793"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="794"/>
         <source>%1 and %n more</source>
         <translation>
             <numerusform>%1 and %n more</numerusform>
@@ -99,8 +99,8 @@
 <context>
     <name>LoggingPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="284"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="293"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="286"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="295"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n row</numerusform>
@@ -111,7 +111,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="920"/>
+        <location filename="../src/ui/MainWindow.cpp" line="921"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -119,7 +119,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="920"/>
+        <location filename="../src/ui/MainWindow.cpp" line="921"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
@@ -160,7 +160,7 @@
 <context>
     <name>ProcessorPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="434"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="428"/>
         <source>core(s)</source>
         <translation>
             <numerusform>core</numerusform>
@@ -168,7 +168,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="436"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="430"/>
         <source>%n thread(s)</source>
         <translation>
             <numerusform>%n thread</numerusform>
@@ -176,7 +176,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="576"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="570"/>
         <source>%n vulnerable</source>
         <translation>
             <numerusform>%n vulnerable</numerusform>
@@ -184,7 +184,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="579"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="573"/>
         <source>%n unknown</source>
         <translation>
             <numerusform>%n unknown</numerusform>
@@ -192,7 +192,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="582"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="576"/>
         <source>%n mitigated</source>
         <translation>
             <numerusform>%n mitigated</numerusform>
@@ -200,7 +200,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="585"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="579"/>
         <source>%n not affected</source>
         <translation>
             <numerusform>%n not affected</numerusform>

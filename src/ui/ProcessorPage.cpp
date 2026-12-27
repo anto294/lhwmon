@@ -14,6 +14,7 @@
 #include <map>
 
 #include "Format.h"
+#include "PowerPage.h"
 #include "ProgramsCard.h"
 #include "Sampler.h"
 #include "Theme.h"
@@ -31,9 +32,6 @@ QString joined(const std::vector<std::string>& items, const QString& sep = QStri
   for (const auto& i : items) out << q(i);
   return out.join(sep);
 }
-
-// "balance_performance" -> "balance performance".
-QString pretty(const std::string& token) { return q(token).replace('_', ' '); }
 
 double finiteOr(const QVector<double>& v, int i, double fallback = qQNaN()) {
   return i >= 0 && i < v.size() && std::isfinite(v[i]) ? v[i] : fallback;
@@ -338,12 +336,8 @@ QList<InfoSection> ProcessorPage::sections(const SystemProfile& p) {
     addRow(clk, tr("Governor"), gov);
   }
   if (!pw.epp.empty()) {
-    QString epp = pretty(pw.epp);
-    if (pw.epps.size() > 1) {
-      QStringList all;
-      for (const auto& e : pw.epps) all << pretty(e);
-      epp += QStringLiteral("  ·  ") + tr("available: %1").arg(all.join(QStringLiteral(", ")));
-    }
+    QString epp = PowerPage::energyPreferenceText(pw.epp);
+    if (pw.epps.size() > 1) epp += QStringLiteral("  ·  ") + tr("available: %1").arg(joined(pw.epps));
     addRow(clk, tr("Energy preference"), epp);
   }
   if (pw.boost) addRow(clk, tr("Boost"), *pw.boost ? tr("Enabled") : tr("Disabled"));

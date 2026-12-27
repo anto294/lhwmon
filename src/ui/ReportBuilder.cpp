@@ -268,7 +268,7 @@ lhw::ReportSection ReportBuilder::motherboard() const {
   s.add("board", tr("Motherboard"), boardName(d));
   if (!lhw::isPlaceholder(d.boardVersion)) s.add("board_version", tr("Board revision"), d.boardVersion);
   s.add("bios", tr("BIOS"), QStringLiteral("%1 %2").arg(q(d.biosVendor), q(d.biosVersion)).trimmed());
-  s.add("bios_date", tr("BIOS date"), d.biosDate);
+  s.add("bios_date", tr("BIOS date"), BoardPage::firmwareDate(d.biosDate));
   const auto& f = p_.firmware;
   s.add("firmware", tr("Firmware"),
         f.uefi ? (f.uefiVersion.empty() ? QStringLiteral("UEFI") : q(f.uefiVersion)) : tr("Legacy BIOS"));

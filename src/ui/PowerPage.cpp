@@ -132,6 +132,11 @@ QString PowerPage::profileName(const std::string& profile) {
   return q(profile);
 }
 
+QString PowerPage::energyPreferenceText(const std::string& epp) {
+  const QString name = energyPreferenceName(epp);  // some processors have a number
+  return name == q(epp) ? name : QStringLiteral("%1 (%2)").arg(name, q(epp));
+}
+
 QString PowerPage::energyPreferenceName(const std::string& epp) {
   if (epp == "performance") return tr("Performance");
   if (epp == "balance_performance") return tr("Balanced, favour performance");
@@ -619,7 +624,7 @@ void PowerPage::updateSettings(const lhw::PowerSettings& p) {
   const auto list = [](const std::vector<std::string>& items, QString (*name)(const std::string&)) {
     QStringList out;
     for (const auto& i : items) out << (name ? name(i) : q(i));
-    return joined(out);
+    return name ? out.join(QStringLiteral(" · ")) : joined(out);  // some names have a comma
   };
 
   // Overview summary.
@@ -650,8 +655,7 @@ void PowerPage::updateSettings(const lhw::PowerSettings& p) {
     processor_->setRow(QStringLiteral("gov"), tr("Governor"), gov);
   }
   if (!cpu.epp.empty())
-    processor_->setRow(QStringLiteral("epp"), tr("Energy preference"),
-                       QStringLiteral("%1 (%2)").arg(energyPreferenceName(cpu.epp), q(cpu.epp)),
+    processor_->setRow(QStringLiteral("epp"), tr("Energy preference"), energyPreferenceText(cpu.epp),
                        tr("What the processor favours when it picks its own clocks"));
   if (cpu.epps.size() > 1)
     processor_->setRow(QStringLiteral("epps"), tr("Choices"), list(cpu.epps, &PowerPage::energyPreferenceName));

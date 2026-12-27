@@ -31,6 +31,7 @@
 #include <cmath>
 #include <utility>
 
+#include "AppControl.h"
 #include "Format.h"
 #include "HistoryKeeper.h"
 #include "Icons.h"
@@ -647,7 +648,7 @@ void GraphWorkspace::channelsAdded() {
 }
 
 void GraphWorkspace::exportPng(const ChartBox& box) {
-  const QString dir = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+  const QString dir = app::startFolder(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));
   const QString name =
       QStringLiteral("lhwmon-%1-%2.png")
           .arg(box.chart->unit() == QLatin1String("temp") ? QStringLiteral("temperatures") : QStringLiteral("chart"),
@@ -660,7 +661,7 @@ void GraphWorkspace::exportPng(const ChartBox& box) {
 }
 
 void GraphWorkspace::exportCsv(const ChartBox& box) {
-  const QString dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+  const QString dir = app::startFolder(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
   const QString name =
       QStringLiteral("lhwmon-%1.csv").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
   const QString file =

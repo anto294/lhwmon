@@ -64,6 +64,11 @@ QString cacheFolder();    // rebuilt as needed
 // ~/.local/state/lhwmon/lhwmon/history.
 QString historyFolder();
 
+// Where to begin choosing a file or a folder: in `folder` or, until it is
+// made, in the nearest one above it. A dialog takes one that is not there for
+// the name of a file.
+QString startFolder(const QString& folder);
+
 struct ResetOptions {
   bool results = false;  // the saved benchmark and disk benchmark runs
   bool token = false;    // the remote monitoring token

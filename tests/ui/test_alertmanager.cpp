@@ -235,7 +235,7 @@ TEST(alerts_of_a_missing_sensor_can_be_edited) {
   for (const auto* n : numbers) CHECK(n->isEnabled());
   const Alert moved = dialog.alert();
   CHECK_EQ(moved.rule.channel, std::string("cpu:load"));
-  CHECK_NEAR(moved.rule.threshold, a.load, 1e-9);
+  CHECK_EQ(moved.rule.threshold, 90.0);  // the usual one of a percentage
   CHECK_NEAR(moved.rule.hysteresis, 0, 1e-9);
 
   sensors->setCurrentIndex(0);

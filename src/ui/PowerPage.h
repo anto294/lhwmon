@@ -35,6 +35,8 @@ class PowerPage : public TabbedPage {
   static QString profileName(const std::string& profile);
   // "Balanced, favour performance", ... for an energy performance preference.
   static QString energyPreferenceName(const std::string& epp);
+  // The same with what the kernel calls it: "Performance (performance)".
+  static QString energyPreferenceText(const std::string& epp);
   // "Suspend to RAM (S3)", "Modern standby (s2idle)".
   static QString sleepModeName(const std::string& mode);
   // The model, or what it is when it has no name: "Battery", "Power adapter".

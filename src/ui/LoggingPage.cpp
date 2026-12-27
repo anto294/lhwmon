@@ -18,6 +18,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include "AppControl.h"
 #include "ChannelPicker.h"
 #include "Channels.h"
 #include "Format.h"
@@ -189,7 +190,8 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
   });
   connect(browse, &QPushButton::clicked, this, [this] {
-    const QString dir = QFileDialog::getExistingDirectory(this, tr("Folder for the log files"), folder_->text());
+    const QString dir =
+        QFileDialog::getExistingDirectory(this, tr("Folder for the log files"), app::startFolder(folder_->text()));
     if (dir.isEmpty()) return;
     folder_->setText(QDir::toNativeSeparators(dir));
     folder_->setToolTip(folder_->text());

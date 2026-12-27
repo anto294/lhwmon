@@ -25,6 +25,7 @@
 #include <QVBoxLayout>
 #include <memory>
 
+#include "AppControl.h"
 #include "ReportBuilder.h"
 #include "Theme.h"
 #include "Widgets.h"
@@ -48,6 +49,13 @@ const char* extensionOf(lhw::ReportFormat f) {
       break;
   }
   return "txt";
+}
+
+// Where the last file was saved; the documents, to begin with.
+QString lastFolder() {
+  QString last = QSettings().value(QStringLiteral("report/folder")).toString();
+  if (!last.isEmpty() && QDir(last).exists()) return last;
+  return app::startFolder(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
 }
 
 }  // namespace
@@ -250,8 +258,7 @@ void ReportPage::saveSettings() const {
 void ReportPage::save() {
   QSettings settings;
   const QString ext = QString::fromLatin1(extensionOf(format()));
-  QString dir = settings.value(QStringLiteral("report/folder")).toString();
-  if (dir.isEmpty() || !QDir(dir).exists()) dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+  const QString dir = lastFolder();
   const QString name = QStringLiteral("lhwmon-report-%1.%2")
                            .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmm")), ext);
   QString filter;
@@ -281,8 +288,7 @@ void ReportPage::save() {
 }
 
 void ReportPage::saveDebugFile() {
-  QString dir = QSettings().value(QStringLiteral("report/folder")).toString();
-  if (dir.isEmpty() || !QDir(dir).exists()) dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+  const QString dir = lastFolder();
   const QString name =
       QStringLiteral("lhwmon-debug-%1.txt").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmm")));
   QString file =
