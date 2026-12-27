@@ -9,9 +9,11 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QMouseEvent>
+#include <QScreen>
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <algorithm>
 
 #include "MainWindow.h"
 #include "Sampler.h"
@@ -54,6 +56,18 @@ TEST(window_pages_without_a_mouse) {
   nav->topLevelItem(1)->setExpanded(false);
   press(nav, Qt::Key_Down);
   CHECK_EQ(page().toStdString(), std::string("os"));
+}
+
+// The first time: whole on the screen, with its title, whatever the screen.
+TEST(window_is_no_larger_than_the_screen) {
+  Machine m;
+  const SystemProfile profile = SystemProfile::read(m.fs, lhw::IdDatabase(), lhw::IdDatabase());
+  const MainWindow w(profile, std::make_unique<Sampler>(m.fs, m.chips));
+  const QSize screen = w.screen()->availableGeometry().size();
+  CHECK(screen.height() < 860 + 90);  // or there is nothing to see here
+  CHECK(w.height() >= w.minimumHeight());
+  CHECK(w.height() <= std::max(w.minimumHeight(), screen.height() - 80));
+  CHECK(w.width() <= std::max(w.minimumWidth(), screen.width()));
 }
 
 // A page asked for on the command line is chosen before the window is there:

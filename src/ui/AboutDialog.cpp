@@ -193,4 +193,5 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent) {
   connect(close, &QPushButton::clicked, this, &QDialog::accept);
   bottom->addWidget(close);
   v->addLayout(bottom);
+  keepWhole(this);
 }

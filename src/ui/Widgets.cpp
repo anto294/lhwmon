@@ -4,6 +4,7 @@
 #include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
+#include <QDialog>
 #include <QFocusEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -14,6 +15,7 @@
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
+#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStackedWidget>
@@ -1339,6 +1341,36 @@ bool SlidingPill::eventFilter(QObject* watched, QEvent* e) {
   }
   return QWidget::eventFilter(watched, e);
 }
+
+namespace {
+
+class WholeKeeper : public QObject {
+ public:
+  explicit WholeKeeper(QDialog* dialog) : QObject(dialog), dialog_(dialog) { dialog->installEventFilter(this); }
+
+ protected:
+  bool eventFilter(QObject* watched, QEvent* e) override {
+    if (e->type() == QEvent::Show || (e->type() == QEvent::LayoutRequest && dialog_->isVisible())) fit();
+    return QObject::eventFilter(watched, e);
+  }
+
+ private:
+  void fit() {
+    const QLayout* layout = dialog_->layout();
+    if (!layout || !layout->hasHeightForWidth()) return;
+    constexpr int kTitle = 48;  // the desktop's, above it
+    const QScreen* screen = dialog_->screen();
+    const int most = screen ? screen->availableGeometry().height() - kTitle : QWIDGETSIZE_MAX;
+    const int needed = std::min(layout->totalHeightForWidth(dialog_->width()), most);
+    if (dialog_->height() < needed) dialog_->resize(dialog_->width(), needed);
+  }
+
+  QDialog* dialog_;
+};
+
+}  // namespace
+
+void keepWhole(QDialog* dialog) { new WholeKeeper(dialog); }
 
 void nameFields(QWidget* w) {
   const auto fieldIn = [](const QLayoutItem* item) -> QWidget* {

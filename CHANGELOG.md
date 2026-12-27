@@ -12,6 +12,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
   uses it: a dialog opened with a click has none.
 - AppImage: on Wayland its windows and notifications have lhwmon's icon also
   when another tool put it in the applications menu; there was a generic one.
+- Dialogs are as high as their texts take: on a small screen, or an enlarged
+  one, the last lines of About lhwmon and of an alert were cut. The window, the
+  first time, is no larger than the screen.
 
 ## [v0.11.0] - 2026-12-27
 

@@ -22,6 +22,7 @@
 #include "Series.h"
 
 class QAbstractButton;
+class QDialog;
 class QGridLayout;
 class QHBoxLayout;
 class QTreeWidget;
@@ -256,6 +257,11 @@ class Backdrop : public QWidget {
  protected:
   void paintEvent(QPaintEvent* e) override;
 };
+
+// Keeps a dialog as high as its texts take, when it opens and when one of them
+// gets longer: Qt opens a window at two thirds of the screen at most, and what
+// does not fit is cut.
+void keepWhole(QDialog* dialog);
 
 // Ties each label of `w` to the field it stands before: for who has the
 // screen read out, the label is the name of the field.
