@@ -249,6 +249,11 @@ Guiding rules for every step:
     of their values; movement that follows the readings, only in the window in
     use; contrast and colour blindness checked.
 
+42. **What weighs, what fails, what to keep.** The programs that use the
+    processor and the memory the most; the graphics card on the Summary page;
+    alerts on the drives at a click; a copy of the settings to restore; high
+    contrast.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the
