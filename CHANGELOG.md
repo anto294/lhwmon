@@ -10,6 +10,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - A dialog no longer leaves a coloured rectangle on the window behind it. It was
   the outline of what has the keyboard, which now also shows only to whoever
   uses it: a dialog opened with a click has none.
+- AppImage: on Wayland its windows and notifications have lhwmon's icon also
+  when another tool put it in the applications menu; there was a generic one.
 
 ## [v0.11.0] - 2026-12-27
 

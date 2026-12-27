@@ -88,6 +88,26 @@ lhw::LaunchContext launchContext() {
   return {env("APPIMAGE"), env("FLATPAK_ID"), QCoreApplication::applicationFilePath().toStdString()};
 }
 
+QString desktopFileName() {
+  QString own = QLatin1String(kAppId);
+  const QString entry = own + QStringLiteral(".desktop");
+  const QString running = QFileInfo(QString::fromStdString(launchContext().appImage)).canonicalFilePath();
+  if (running.isEmpty()) return own;
+  // The AppImage has one inside, which nobody sees.
+  const QString inside = qEnvironmentVariable("APPDIR");
+  for (const QString& menu : QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation)) {
+    if (!inside.isEmpty() && menu.startsWith(inside)) continue;
+    if (QFileInfo::exists(QDir(menu).filePath(entry))) return own;
+  }
+  const QDir menu(QStandardPaths::writableLocation(QStandardPaths::ApplicationsLocation));
+  for (const QString& name : menu.entryList({QStringLiteral("*.desktop")}, QDir::Files)) {
+    const QString program = QString::fromStdString(lhw::startedProgram(read(menu.filePath(name))));
+    if (QDir::isAbsolutePath(program) && QFileInfo(program).canonicalFilePath() == running)
+      return QFileInfo(name).completeBaseName();
+  }
+  return own;
+}
+
 QString instanceDir() {
   const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
   const QString flatpak = qEnvironmentVariable("FLATPAK_ID");

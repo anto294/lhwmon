@@ -16,6 +16,10 @@ struct SettingsCopy;
 namespace app {
 
 lhw::LaunchContext launchContext();
+// The entry in the desktop's menu this copy is started from, without
+// ".desktop": on Wayland the desktop finds the icon of the window by it.
+// lhwmon's own, but for an AppImage that some tool put there its way.
+QString desktopFileName();
 // Where the single-copy lock and socket live: the runtime directory, or in
 // the Flatpak its per-app part, which every copy of the sandbox shares.
 QString instanceDir();

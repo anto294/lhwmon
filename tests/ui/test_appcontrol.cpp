@@ -91,6 +91,46 @@ TEST(app_entries_follow_a_moved_appimage) {
   CHECK(!QFileInfo::exists(app::autostartFile()));
 }
 
+// The desktop looks for the icon of the window in the entry it was started from.
+TEST(app_is_the_one_of_its_menu_entry) {
+  const QByteArray dirs = qgetenv("XDG_DATA_DIRS");
+  const QTemporaryDir home, system;  // where lhwmon may be installed for all, too
+  qputenv("XDG_DATA_DIRS", system.path().toLocal8Bit());
+  const std::string own = "io.github.anto294.lhwmon";
+  const auto name = [] { return app::desktopFileName().toStdString(); };
+  CHECK_EQ(name(), own);  // no AppImage
+
+  const QString file = home.filePath(QStringLiteral("My apps/lhwmon.appimage"));
+  const QDir menu = QFileInfo(app::menuEntryFile()).dir();
+  const QString theirs = menu.filePath(QStringLiteral("lhwmon.x.desktop")),
+                other = menu.filePath(QStringLiteral("a-first-one.desktop"));
+  {
+    const AsAppImage run(file);
+    CHECK_EQ(name(), own);
+    put(other, "[Desktop Entry]\nExec=env A=1 /opt/lhwmon.appimage\n");
+    CHECK_EQ(name(), own);
+    put(theirs, "[Desktop Entry]\nExec=env DESKTOPINTEGRATION=1 \"" + file.toLocal8Bit() + "\" %U\n");
+    CHECK_EQ(name(), std::string("lhwmon.x"));
+    // Through a link, too.
+    const QString link = home.filePath(QStringLiteral("link.appimage"));
+    CHECK(QFile::link(file, link));
+    put(theirs, "[Desktop Entry]\nExec=" + link.toLocal8Bit() + "\n");
+    CHECK_EQ(name(), std::string("lhwmon.x"));
+    // lhwmon's own comes first, of the user or for all; not the one inside.
+    CHECK(app::setMenuEntry(true, nullptr));
+    CHECK_EQ(name(), own);
+    CHECK(app::setMenuEntry(false, nullptr));
+    CHECK_EQ(name(), std::string("lhwmon.x"));
+    put(system.filePath(QStringLiteral("applications/io.github.anto294.lhwmon.desktop")), "[Desktop Entry]\n");
+    CHECK_EQ(name(), own);
+    qputenv("APPDIR", system.path().toLocal8Bit());
+    CHECK_EQ(name(), std::string("lhwmon.x"));
+    qunsetenv("APPDIR");
+  }
+  CHECK(QFile::remove(theirs) && QFile::remove(other));
+  dirs.isEmpty() ? qunsetenv("XDG_DATA_DIRS") : qputenv("XDG_DATA_DIRS", dirs);
+}
+
 // Some tools put AppImages in the menu by themselves: their entry is theirs.
 TEST(app_menu_entry_of_someone_else) {
   const QTemporaryDir home;

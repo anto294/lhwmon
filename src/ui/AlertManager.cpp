@@ -229,7 +229,7 @@ void AlertManager::notify(const Alert& alert, int index, bool raised, const QStr
   const QString summary =
       raised ? tr("Alert: %1").arg(describe(alert, false)) : tr("Cleared: %1").arg(describe(alert, false));
   const QVariantMap hints{{QStringLiteral("urgency"), QVariant::fromValue(uchar(raised ? 2 : 1))},
-                          {QStringLiteral("desktop-entry"), QStringLiteral("io.github.anto294.lhwmon")}};
+                          {QStringLiteral("desktop-entry"), QApplication::desktopFileName()}};
   QDBusMessage call = QDBusMessage::createMethodCall(
       QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
       QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("Notify"));

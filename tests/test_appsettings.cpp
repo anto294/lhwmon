@@ -73,6 +73,24 @@ TEST(app_menu_entry) {
   CHECK_EQ(entryProgram(""), std::string());
 }
 
+TEST(app_program_of_a_menu_entry_of_others) {
+  const auto exec = [](const std::string& line) {
+    return startedProgram("[Desktop Entry]\nName=x\nExec=" + line + "\n");
+  };
+  const std::string file = "/home/u/AppImages/lhwmon.appimage";
+  CHECK_EQ(exec(file), file);
+  CHECK_EQ(exec(file + " %U"), file);
+  CHECK_EQ(exec("env DESKTOPINTEGRATION=1 " + file), file);
+  CHECK_EQ(exec("/usr/bin/env A=1 \"B=a b\" " + file + " --page fans"), file);
+  CHECK_EQ(exec("env \"/my apps/a=b.AppImage\""), std::string("/my apps/a=b.AppImage"));
+  CHECK_EQ(exec("env"), std::string());
+  CHECK_EQ(exec("env A=1"), std::string());
+  CHECK_EQ(exec("env \"\""), std::string());
+  CHECK_EQ(exec(""), std::string());
+  CHECK_EQ(exec("\""), std::string());
+  CHECK_EQ(startedProgram("[Desktop Entry]\nName=x\n"), std::string());
+}
+
 TEST(app_relaunch_command) {
   LaunchContext native{"", "", "/usr/bin/lhwmon"};
   CHECK(relaunchCommand(native) == std::vector<std::string>{"/usr/bin/lhwmon"});

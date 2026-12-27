@@ -45,6 +45,9 @@ std::string menuEntry(const std::string& packaged, const std::vector<std::string
 bool ownMenuEntry(const std::string& entry);
 // The program an entry of ours starts; "" when it cannot be told.
 std::string entryProgram(const std::string& entry);
+// That of anybody's entry, past what only prepares its environment:
+// "env NAME=value /the/program".
+std::string startedProgram(const std::string& entry);
 
 // Where the running copy came from, to start it again.
 struct LaunchContext {

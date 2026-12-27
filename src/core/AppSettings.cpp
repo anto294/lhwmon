@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <system_error>
+#include <utility>
 
 #include "SysFs.h"
 
@@ -161,7 +162,11 @@ bool ownMenuEntry(const std::string& entry) {
   return std::find(lines.begin(), lines.end(), kOwnEntry) != lines.end();
 }
 
-std::string entryProgram(const std::string& entry) {
+namespace {
+
+// The words of an entry's Exec line, the program first.
+std::vector<std::string> execWords(const std::string& entry) {
+  std::vector<std::string> words;
   for (const std::string& line : splitLines(entry)) {
     if (!startsWith(line, "Exec=")) continue;
     // Both escapes undone: the entry's own, then those of a quoted argument.
@@ -174,19 +179,36 @@ std::string entryProgram(const std::string& entry) {
         text += line[i];
       }
     }
-    std::string program;
-    const bool quoted = !text.empty() && text[0] == '"';
-    for (size_t i = quoted ? 1 : 0; i < text.size(); i++) {
-      if (quoted ? text[i] == '"' : text[i] == ' ') break;
-      if (quoted && text[i] == '\\' && i + 1 < text.size())
-        i++;
-      else if (text[i] == '%' && i + 1 < text.size() && text[i + 1] == '%')
-        i++;
-      program += text[i];
+    for (size_t i = 0; i < text.size(); i++) {
+      if (text[i] == ' ') continue;
+      const bool quoted = text[i] == '"';
+      std::string word;
+      for (i += quoted ? 1 : 0; i < text.size(); i++) {
+        if (quoted ? text[i] == '"' : text[i] == ' ') break;
+        const bool more = i + 1 < text.size();
+        if (more && ((quoted && text[i] == '\\') || (text[i] == '%' && text[i + 1] == '%'))) i++;
+        word += text[i];
+      }
+      words.push_back(std::move(word));
     }
-    return program;
+    break;
   }
-  return {};
+  return words;
+}
+
+}  // namespace
+
+std::string entryProgram(const std::string& entry) {
+  const auto words = execWords(entry);
+  return words.empty() ? std::string() : words.front();
+}
+
+std::string startedProgram(const std::string& entry) {
+  const auto words = execWords(entry);
+  size_t i = 0;
+  if (!words.empty() && (words[0] == "env" || words[0] == "/usr/bin/env"))
+    for (i = 1; i < words.size() && words[i][0] != '/' && words[i].find('=') != std::string::npos;) i++;
+  return i < words.size() ? words[i] : std::string();
 }
 
 std::vector<std::string> relaunchCommand(const LaunchContext& context) {

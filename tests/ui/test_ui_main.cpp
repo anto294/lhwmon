@@ -141,6 +141,7 @@ int main(int argc, char** argv) {
   QApplication app(argc, argv);
   QCoreApplication::setApplicationName(QStringLiteral("lhwmon-tests"));
   QCoreApplication::setOrganizationName(QStringLiteral("lhwmon-tests"));
+  QApplication::setDesktopFileName(QStringLiteral("io.github.anto294.lhwmon"));  // as main() does
 
   int failed = 0;
   const auto cases = test::chosen(argc, argv);
