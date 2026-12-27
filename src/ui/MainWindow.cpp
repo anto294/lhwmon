@@ -303,12 +303,12 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
       [fs = sampler_->fs()] { return lhw::formatDebugFile(lhw::collectDebugFile(fs), LHWMON_VERSION); });
   addPage({QStringLiteral("report"), tr("Report"), tr("Everything on these pages, in one file"),
            QStringLiteral("report"), tr("Tools"), scrolled(report_)});
-  settings_ = new SettingsPage(sensorPrefs_, logger_, history_, updates_);
+  settings_ = new SettingsPage(sensorPrefs_, logger_, history_, updates_, machine);
   auto* settingsTabs = new TabbedPage;
   settingsTabs->addTab(QStringLiteral("general"), tr("General"), settings_);
   settingsTabs->addTab(QStringLiteral("tray"), tr("Tray and panel"), desktopPage_, true);
   addPage({QStringLiteral("settings"), tr("Settings"),
-           tr("Theme, language, refresh, start at login, tray and panel, data, and resetting lhwmon"),
+           tr("Theme, language, start at login, tray and panel, copy of the settings and reset"),
            QStringLiteral("settings"), tr("Application"), settingsTabs});
   connect(settings_, &SettingsPage::expertRequested, this, &MainWindow::setExpert);
   connect(settings_, &SettingsPage::intervalChanged, this, [this](int ms) { sampler_->setInterval(ms); });

@@ -1,14 +1,17 @@
 #pragma once
 
 // App-wide settings that are not about one page (interface language,
-// refresh interval, starting at login, being in the desktop's menu) and the two ways the app ends to
-// start again: a restart (a new language) and "Reset app", which removes
-// everything lhwmon stored first. Both run after the window is gone, from
-// main(), so nothing writes its settings back afterwards.
+// refresh interval, starting at login, being in the desktop's menu) and the
+// ways the app ends to start again: a restart (a new language), "Reset app",
+// which removes everything lhwmon stored first, and a copy of the settings,
+// put in their place first. All run after the window is gone, from main(), so
+// nothing writes its settings back afterwards.
 
 #include <QString>
 
 #include "AppSettings.h"
+
+struct SettingsCopy;
 
 namespace app {
 
@@ -65,14 +68,16 @@ struct ResetOptions {
 QStringList resetPaths(const ResetOptions& options);
 
 // Ask main() to start the app again once the window has closed; with a
-// reset, after removing what lhwmon stored.
+// reset, after removing what lhwmon stored; with a copy of the settings, after
+// putting it in their place.
 void requestRestart();
 void requestReset(const ResetOptions& options);
+void requestRestore(const SettingsCopy& copy);
 bool restartRequested();
 
-// Called by main() after the window is destroyed: performs a requested
-// reset, then starts the new copy. Problems go to stderr; returns false
-// when the new copy could not be started.
+// Called by main() after the window is destroyed: does what was requested,
+// then starts the app again. Problems go to stderr; returns false when it could
+// not be started.
 bool finish();
 
 }  // namespace app

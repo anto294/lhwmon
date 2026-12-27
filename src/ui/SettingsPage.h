@@ -14,18 +14,24 @@ class UpdateChecker;
 // The app's own settings in one place: theme, mode, language and units;
 // how often readings refresh and whether the graphs keep them; starting at
 // login, being in the menu; checking for updates; where lhwmon keeps its data;
-// and resetting it to how it was on its first start.
+// a copy of the settings in a file, and restoring it; and resetting lhwmon to
+// how it was on its first start.
 class SettingsPage : public QWidget {
   Q_OBJECT
  public:
   SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeeper* history, UpdateChecker* updates,
-               QWidget* parent = nullptr);
+               QString machineKey, QWidget* parent = nullptr);
   void setExpert(bool expert);
+
+  // The settings in `file`, to be restored later. Say so when it cannot be done.
+  void saveCopy(const QString& file);
+  // Those of `file` in place of the present ones, once the user has agreed.
+  void restoreCopy(const QString& file);
 
  signals:
   void expertRequested(bool expert);
   void intervalChanged(int ms);
-  // Close and start again (a new language; after a reset).
+  // Close and start again (a new language; after a reset or with a copy).
   void restartRequested();
 
  protected:
@@ -40,6 +46,7 @@ class SettingsPage : public QWidget {
   SensorPrefs* prefs_;
   SensorLogger* logger_;
   HistoryKeeper* history_;
+  QString machineKey_;
   bool expert_ = false;
 
   QComboBox* theme_;
@@ -59,6 +66,7 @@ class SettingsPage : public QWidget {
   QLabel* resultsPath_;
   QLabel* logsPath_;
   QLabel* historyPath_;
+  QLabel* copyNote_;
   QCheckBox* resetResults_;
   QCheckBox* resetToken_;
 };

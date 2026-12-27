@@ -17,6 +17,7 @@
 
 #include "DesktopEntry.h"
 #include "RemoteService.h"
+#include "SettingsCopy.h"
 
 namespace app {
 
@@ -27,6 +28,7 @@ constexpr const char* kAppId = "io.github.anto294.lhwmon";
 struct Pending {
   bool restart = false;
   std::optional<ResetOptions> reset;
+  std::optional<SettingsCopy> copy;
 };
 Pending& pending() {
   static Pending p;
@@ -216,6 +218,11 @@ void requestReset(const ResetOptions& options) {
   pending().restart = true;
 }
 
+void requestRestore(const SettingsCopy& copy) {
+  pending().copy = copy;
+  pending().restart = true;
+}
+
 bool restartRequested() { return pending().restart; }
 
 bool finish() {
@@ -230,6 +237,10 @@ bool finish() {
     const lhw::RemoveOutcome out = lhw::removePaths(paths);
     for (const auto& failure : out.failed) std::fprintf(stderr, "lhwmon: reset: %s\n", failure.c_str());
     p.reset.reset();
+  }
+  if (p.copy) {
+    if (!p.copy->restore()) std::fprintf(stderr, "lhwmon: cannot write %s\n", qPrintable(settingsFile()));
+    p.copy.reset();
   }
   if (!p.restart) return true;
   p.restart = false;

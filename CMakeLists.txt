@@ -150,6 +150,7 @@ add_library(lhwui STATIC
     src/ui/AppControl.cpp
     src/ui/AppImageUpdater.cpp
     src/ui/UpdateChecker.cpp
+    src/ui/SettingsCopy.cpp
     src/ui/SettingsPage.cpp
     src/ui/MainWindow.cpp
 )

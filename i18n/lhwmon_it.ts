@@ -529,19 +529,19 @@
 <context>
     <name>AppControl</name>
     <message>
-        <location filename="../src/ui/AppControl.cpp" line="129"/>
-        <location filename="../src/ui/AppControl.cpp" line="164"/>
+        <location filename="../src/ui/AppControl.cpp" line="131"/>
+        <location filename="../src/ui/AppControl.cpp" line="166"/>
         <source>Cannot remove %1.</source>
         <translation>Impossibile rimuovere %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppControl.cpp" line="136"/>
-        <location filename="../src/ui/AppControl.cpp" line="168"/>
+        <location filename="../src/ui/AppControl.cpp" line="138"/>
+        <location filename="../src/ui/AppControl.cpp" line="170"/>
         <source>Not available in this installation.</source>
         <translation>Non disponibile in questa installazione.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppControl.cpp" line="142"/>
+        <location filename="../src/ui/AppControl.cpp" line="144"/>
         <source>Linux hardware monitor</source>
         <translation>Monitor hardware per Linux</translation>
     </message>
@@ -5898,6 +5898,11 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Impostazioni</translation>
     </message>
     <message>
+        <location filename="../src/ui/MainWindow.cpp" line="311"/>
+        <source>Theme, language, start at login, tray and panel, copy of the settings and reset</source>
+        <translation>Tema, lingua, avvio all&apos;accesso, vassoio e pannello, copia e ripristino</translation>
+    </message>
+    <message>
         <location filename="../src/ui/MainWindow.cpp" line="312"/>
         <source>Application</source>
         <translation>Applicazione</translation>
@@ -6085,11 +6090,6 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <location filename="../src/ui/MainWindow.cpp" line="449"/>
         <source>Standard access</source>
         <translation>Accesso standard</translation>
-    </message>
-    <message>
-        <location filename="../src/ui/MainWindow.cpp" line="311"/>
-        <source>Theme, language, refresh, start at login, tray and panel, data, and resetting lhwmon</source>
-        <translation>Tema, lingua, aggiornamento, avvio all&apos;accesso, vassoio e pannello, dati e ripristino di lhwmon</translation>
     </message>
     <message>
         <location filename="../src/ui/MainWindow.cpp" line="542"/>
@@ -11613,301 +11613,428 @@ di solito sono ingressi a cui non è collegato nulla, e sono nascosti in partenz
     </message>
 </context>
 <context>
+    <name>SettingsCopy</name>
+    <message>
+        <location filename="../src/ui/SettingsCopy.cpp" line="101"/>
+        <source>This copy was saved by a newer lhwmon, %1: update this one, then restore it.</source>
+        <translation>Questa copia è stata salvata da un lhwmon più recente, il %1: aggiorna questo, poi ripristinala.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsCopy.cpp" line="107"/>
+        <source>This file is not a copy of lhwmon&apos;s settings.</source>
+        <translation>Questo file non è una copia delle impostazioni di lhwmon.</translation>
+    </message>
+</context>
+<context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="81"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="109"/>
         <source>Appearance</source>
         <translation>Aspetto</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="85"/>
-        <location filename="../src/ui/SettingsPage.cpp" line="92"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="113"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="120"/>
         <source>Follow the desktop</source>
         <translation>Segui il desktop</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="86"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="114"/>
         <source>Light</source>
         <translation>Chiaro</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="87"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="115"/>
         <source>Dark</source>
         <translation>Scuro</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="88"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="116"/>
         <source>Following the desktop, lhwmon turns light or dark when the desktop does</source>
         <translation>Seguendo il desktop, lhwmon diventa chiaro o scuro quando lo diventa il desktop</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="89"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="117"/>
         <source>Theme</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="102"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="130"/>
         <source>Basic: the essentials</source>
         <translation>Base: l&apos;essenziale</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="103"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="131"/>
         <source>Expert: everything</source>
         <translation>Esperto: tutto</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="104"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="132"/>
         <source>Mode</source>
         <translation>Modalità</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="107"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="135"/>
         <source>The desktop&apos;s</source>
         <translation>Quella del desktop</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="110"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="138"/>
         <source>Language</source>
         <translation>Lingua</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="116"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="144"/>
         <source>The new language applies when lhwmon starts again.</source>
         <translation>La nuova lingua vale dal prossimo avvio di lhwmon.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="117"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="145"/>
         <source>Restart now</source>
         <translation>Riavvia ora</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="122"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="150"/>
         <source>Celsius (°C)</source>
         <translation>Celsius (°C)</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="123"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="151"/>
         <source>Fahrenheit (°F)</source>
         <translation>Fahrenheit (°F)</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="124"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="152"/>
         <source>Temperatures</source>
         <translation>Temperature</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="127"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="155"/>
         <source>The mode is also at the bottom of the sidebar.</source>
         <translation>La modalità è anche in fondo alla barra laterale.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="131"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="159"/>
         <source>Readings</source>
         <translation>Letture</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="135"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="163"/>
         <source>Every second</source>
         <translation>Ogni secondo</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="135"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="163"/>
         <source>Every %1 s</source>
         <translation>Ogni %1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="138"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="166"/>
         <source>Refresh</source>
         <translation>Aggiornamento</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="145"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="173"/>
         <source>Keep the readings of the last seven days for the graphs</source>
         <translation>Conserva le letture degli ultimi sette giorni per i grafici</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="150"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="178"/>
         <source>On this computer alone: the lowest, the mean and the highest of every minute, about 10 MB in all. Without them the graphs begin again each time lhwmon is started.</source>
         <translation>Solo su questo computer: minimo, media e massimo di ogni minuto, circa 10 MB in tutto. Senza, i grafici ricominciano da capo ogni volta che si avvia lhwmon.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="208"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="272"/>
         <source>Puts lhwmon back as it was on its first start: theme, mode, language, sensor names and corrections, graphs and their history, alerts, recording, tray and panel, fan profiles and the choices of every test. Fans go back to how the firmware runs them. Recorded files are never touched.</source>
         <translation>Riporta lhwmon a com&apos;era al primo avvio: tema, modalità, lingua, nomi e correzioni dei sensori, grafici e il loro storico, avvisi, registrazione, vassoio e pannello, profili delle ventole e le scelte di ogni test. Le ventole tornano a come le gestisce il firmware. I file registrati non vengono mai toccati.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="279"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="343"/>
         <source>Both start this AppImage. If you move or rename the file, start it once by hand: they follow it.</source>
         <translation>Entrambe avviano questa AppImage. Se sposti o rinomini il file, avvialo una volta a mano: lo seguono.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="155"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="183"/>
         <source>Start</source>
         <translation>Avvio</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="93"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="121"/>
         <source>On</source>
         <translation>Attive</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="94"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="122"/>
         <source>Off</source>
         <translation>Disattivate</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="96"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="124"/>
         <source>Things move only in the window in use, and never during a test or a benchmark</source>
         <translation>Si muove qualcosa solo nella finestra in uso, e mai durante un test o un benchmark</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="99"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="127"/>
         <source>Animations</source>
         <translation>Animazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="142"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="170"/>
         <source>Values, graphs, alerts and the tray follow this beat. More often costs a little more processor time, and shortens the part of the graphs that shows every single reading, as a rule the last hour. --interval on the command line overrides it for one run.</source>
         <translation>Valori, grafici, avvisi e vassoio seguono questo ritmo. Più spesso costa un po&apos; più di processore e accorcia la parte dei grafici che mostra ogni singola lettura, di norma l&apos;ultima ora. --interval sulla riga di comando lo cambia per una sola esecuzione.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="156"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="184"/>
         <source>Start lhwmon when I log in</source>
         <translation>Avvia lhwmon quando accedo</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="158"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="186"/>
         <source>Show lhwmon in the applications menu</source>
         <translation>Mostra lhwmon nel menu delle applicazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="163"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="191"/>
         <source>Whether it starts in the tray, without the window, is set with the tray.</source>
         <translation>Se parte nel vassoio, senza finestra, si sceglie in Vassoio e pannello.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="167"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="195"/>
         <source>Updates</source>
         <translation>Aggiornamenti</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="168"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="196"/>
         <source>Check for a new version once a day</source>
         <translation>Controlla una volta al giorno se c&apos;è una nuova versione</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="173"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="201"/>
         <source>lhwmon asks GitHub for the latest release and sends nothing about this computer. When there is one, the bell at the bottom of the sidebar lights up; nothing is installed unless you ask.</source>
         <translation>lhwmon chiede a GitHub l&apos;ultima versione e non invia nulla su questo computer. Quando ce n&apos;è una nuova, la campanella in fondo alla barra laterale si accende; nulla viene installato se non lo chiedi.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="179"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="207"/>
         <source>Data</source>
         <translation>Dati</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="187"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="215"/>
         <source>Open</source>
         <translation>Apri</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="194"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="222"/>
         <source>Settings</source>
         <translation>Impostazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="195"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="223"/>
         <source>Saved results</source>
         <translation>Risultati salvati</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="196"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="224"/>
         <source>Recordings</source>
         <translation>Registrazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="197"/>
-        <location filename="../src/ui/SettingsPage.cpp" line="338"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="225"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="402"/>
         <source>History of the graphs</source>
         <translation>Storico dei grafici</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="200"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="228"/>
         <source>Settings hold everything chosen in lhwmon, per machine where it matters: sensor names and corrections, graphs, alerts, recording, tray and panel, fan profiles. Saved results are the benchmark and disk benchmark runs.</source>
         <translation>Le impostazioni contengono tutto ciò che si sceglie in lhwmon, per macchina dove conta: nomi e correzioni dei sensori, grafici, avvisi, registrazione, vassoio e pannello, profili delle ventole. I risultati salvati sono le esecuzioni dei benchmark e dei benchmark dei dischi.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="206"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="234"/>
+        <source>Copy of the settings</source>
+        <translation>Copia delle impostazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="236"/>
+        <source>Everything chosen in lhwmon in one file, sensor names, graphs, alerts and fan profiles included: to take it up again after a reinstallation, or to go back to it. The saved results, the history of the graphs and the remote monitoring token stay out of it.</source>
+        <translation>Tutto ciò che si sceglie in lhwmon in un solo file, compresi nomi dei sensori, grafici, avvisi e profili delle ventole: per riprenderlo dopo una reinstallazione, o per tornare indietro. Restano fuori i risultati salvati, lo storico dei grafici e il token del monitoraggio remoto.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="239"/>
+        <source>Save a copy…</source>
+        <translation>Salva una copia…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="241"/>
+        <source>Restore a copy…</source>
+        <translation>Ripristina una copia…</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="257"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="426"/>
+        <source>Save a copy of the settings</source>
+        <translation>Salva una copia delle impostazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="258"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="265"/>
+        <source>JSON files (*.json)</source>
+        <translation>File JSON (*.json)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="264"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="448"/>
+        <source>Restore a copy of the settings</source>
+        <translation>Ripristina una copia delle impostazioni</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="270"/>
         <source>Reset app</source>
         <translation>Reimposta l&apos;app</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="211"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="275"/>
         <source>Also delete the saved benchmark and disk benchmark results</source>
         <translation>Elimina anche i risultati salvati dei benchmark e dei benchmark dei dischi</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="212"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="276"/>
         <source>Also delete the remote monitoring token</source>
         <translation>Elimina anche il token del monitoraggio remoto</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="213"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="277"/>
         <source>Prometheus and anything else reading lhwmon --serve will need the new one</source>
         <translation>Prometheus e chiunque legga lhwmon --serve avranno bisogno di quello nuovo</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="216"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="280"/>
         <source>Reset and restart…</source>
         <translation>Reimposta e riavvia…</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="284"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="348"/>
         <source>In the Flatpak, add lhwmon to the apps started at login in your desktop&apos;s settings.</source>
         <translation>Nel Flatpak, aggiungi lhwmon alle app avviate all&apos;accesso dalle impostazioni del desktop.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="289"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="353"/>
         <source>Start at login</source>
         <translation>Avvio all&apos;accesso</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="300"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="364"/>
         <source>Applications menu</source>
         <translation>Menu delle applicazioni</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="338"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="402"/>
         <source>Delete the readings kept so far?</source>
         <translation>Eliminare le letture conservate finora?</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="340"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="404"/>
         <source>The graphs will go back to when lhwmon was started, no further.</source>
         <translation>I grafici arriveranno fino all&apos;avvio di lhwmon, non oltre.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="341"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="405"/>
         <source>Delete</source>
         <translation>Elimina</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="360"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="427"/>
+        <source>Could not save %1: %2</source>
+        <translation>Impossibile salvare %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="430"/>
+        <source>Saved as %1.</source>
+        <translation>Salvata come %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="440"/>
+        <source>Could not read %1: %2</source>
+        <translation>Impossibile leggere %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="444"/>
+        <source>The current settings cannot be changed: %1 is not writable.</source>
+        <translation>Le impostazioni attuali non si possono cambiare: %1 non è scrivibile.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="452"/>
+        <source>Restore these settings?</source>
+        <translation>Ripristinare queste impostazioni?</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="453"/>
+        <source>lhwmon closes, replaces the current settings with those of the copy and starts again.</source>
+        <translation>lhwmon si chiude, sostituisce le impostazioni attuali con quelle della copia e riparte.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="459"/>
+        <source>Saved on this computer on %1, by lhwmon %2.</source>
+        <translation>Salvata su questo computer il %1, da lhwmon %2.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="460"/>
+        <source>Saved on another computer, %3, on %1 by lhwmon %2.</source>
+        <translation>Salvata su un altro computer, %3, il %1 da lhwmon %2.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="463"/>
+        <source>Sensor names, graphs, alerts, recording, tray, panel and fan profiles are kept for each computer: those of the copy wait for theirs, and this one keeps its own.</source>
+        <translation>Nomi dei sensori, grafici, avvisi, registrazione, vassoio, pannello e profili delle ventole valgono per un solo computer: quelli della copia aspettano il loro, e questo tiene i propri.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="466"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="513"/>
+        <source>To be able to go back, save a copy of the current settings first.</source>
+        <translation>Per poter tornare indietro, salva prima una copia delle impostazioni attuali.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="481"/>
+        <source>Its alerts run these commands, with your rights. Keep them only if you know them:</source>
+        <translation>I suoi avvisi eseguono questi comandi, con i tuoi permessi. Tienili solo se li conosci:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="484"/>
+        <source>The details have them in full.</source>
+        <translation>Nei dettagli sono riportati per intero.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="490"/>
+        <source>Restore without the commands</source>
+        <translation>Ripristina senza i comandi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="491"/>
+        <source>Restore and restart</source>
+        <translation>Ripristina e riavvia</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="491"/>
+        <source>Restore with the commands</source>
+        <translation>Ripristina con i comandi</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/SettingsPage.cpp" line="509"/>
         <source>Reset lhwmon?</source>
         <translation>Reimpostare lhwmon?</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="361"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="510"/>
         <source>lhwmon closes, removes what it stored and starts again as on its first start.</source>
         <translation>lhwmon si chiude, rimuove ciò che ha salvato e riparte come al primo avvio.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="363"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="512"/>
         <source>Removed:</source>
         <translation>Verrà rimosso:</translation>
     </message>
     <message>
-        <location filename="../src/ui/SettingsPage.cpp" line="365"/>
+        <location filename="../src/ui/SettingsPage.cpp" line="515"/>
         <source>Reset and restart</source>
         <translation>Reimposta e riavvia</translation>
     </message>
