@@ -21,6 +21,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - What is empty says why, or is not there: the saved benchmarks, the swap, what
   the driver of a graphics card does not report, the fan profiles of a computer
   without a fan to control.
+- A long tooltip takes more lines instead of one across the screen, the menu of
+  a sensor begins with its name, which was left blank, and the buttons of the
+  Logging page stay at the end of the line.
 
 ## [v0.11.0] - 2026-12-27
 

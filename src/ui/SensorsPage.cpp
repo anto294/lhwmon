@@ -840,6 +840,21 @@ void SensorsPage::updateHiddenToggle() {
   if (n == 0 && showHidden_->isChecked()) showHidden_->setChecked(false);
 }
 
+namespace {
+
+// What a menu is about, at its top. A section of Qt's would be an empty line:
+// with a style sheet it does not write its text.
+void addTitle(QMenu& menu, const std::string& name) {
+  auto* title = menu.addAction(QString::fromStdString(name).replace(QLatin1Char('&'), QLatin1String("&&")));
+  QFont f = menu.font();
+  f.setBold(true);
+  title->setFont(f);
+  title->setEnabled(false);
+  menu.addSeparator();
+}
+
+}  // namespace
+
 void SensorsPage::showMenu(const QPoint& pos) {
   const QModelIndex idx = view_->indexAt(pos);
   QMenu menu(this);
@@ -852,7 +867,7 @@ void SensorsPage::showMenu(const QPoint& pos) {
     if (si >= 0) {
       const lhw::Sensor& sensor = chip.sensors[static_cast<size_t>(si)];
       lhw::SensorCustom custom = settings.sensor(sensor.id);
-      menu.addSection(QString::fromStdString(settings.sensorName(sensor)));
+      addTitle(menu, settings.sensorName(sensor));
       menu.addAction(tr("Customise…"), this, [this, ci, si] { customise(ci, static_cast<size_t>(si)); });
       menu.addAction(custom.hidden ? tr("Show") : tr("Hide"), this, [=]() mutable {
         custom.hidden = !custom.hidden;
@@ -875,7 +890,7 @@ void SensorsPage::showMenu(const QPoint& pos) {
       reset->setEnabled(!custom.isDefault());
     } else {
       lhw::ChipCustom custom = settings.chip(chip.id);
-      menu.addSection(QString::fromStdString(settings.chipName(chip)));
+      addTitle(menu, settings.chipName(chip));
       menu.addAction(tr("Rename…"), this, [this, ci] { renameChip(ci); });
       menu.addAction(custom.hidden ? tr("Show the whole chip") : tr("Hide the whole chip"), this, [=]() mutable {
         custom.hidden = !custom.hidden;

@@ -1,10 +1,13 @@
 #include <QApplication>
 #include <QDBusVariant>
 #include <QEventLoop>
+#include <QFontMetrics>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QSettings>
 #include <QTimer>
 #include <QToolButton>
+#include <QToolTip>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <cmath>
@@ -393,6 +396,38 @@ TEST(contrast_is_the_desktops_or_the_users) {
   theme::setChoice(lhw::ThemeChoice::System);
 }
 
+// What stands beside the text is as wide as it likes, at the end of the line,
+// and below where the text would not have room.
+TEST(side_by_side_leaves_the_rest_to_the_text) {
+  SideBySide row(300);
+  auto* text = new QLabel(QStringLiteral("text"));
+  auto* first = new QWidget;
+  first->setFixedSize(200, 30);
+  auto* later = new QWidget;
+  later->setFixedSize(100, 30);
+  row.addWidget(text, 1);
+  row.addWidget(first, 0);
+  row.addWidget(later, 0);
+  later->hide();
+  row.resize(700, 100);
+  row.show();
+  const auto settled = [] { return test::waitFor([] { return false; }, 40); };
+  settled();
+  CHECK_EQ(first->geometry().right(), row.width() - 1);
+  CHECK(text->width() > 450);
+  row.resize(400, 200);
+  settled();
+  CHECK_EQ(first->x(), 0);
+  CHECK(first->y() > text->y());
+  // One more beside it: there is room for them all, until there is not.
+  row.resize(560, 200);
+  settled();
+  CHECK_EQ(first->geometry().right(), row.width() - 1);
+  later->show();
+  settled();
+  CHECK(first->y() > text->y());
+}
+
 // A row without a value is no row, and comes back with one.
 TEST(live_rows_without_a_value) {
   LiveInfoCard card(QStringLiteral("chip"), QStringLiteral("Card"));
@@ -415,6 +450,55 @@ TEST(live_rows_without_a_value) {
   card.setRow(QStringLiteral("mac"), QStringLiteral("MAC"), QStringLiteral("02:00"));
   card.hideUnmarked();
   CHECK_EQ(shown(), 1);
+}
+
+// Qt writes a plain tooltip in one line, however long.
+TEST(long_tooltips_have_more_lines) {
+  const WrappedTips wrapped(nullptr);
+  const QString text = QStringLiteral("As much of <this> as fits. ").repeated(14).trimmed();
+  const auto tip = [](QWidget* over, QPoint at = {5, 5}) -> QWidget* {
+    QToolTip::hideText();
+    test::waitFor([] { return !QToolTip::isVisible(); }, 1000);
+    QHelpEvent help(QEvent::ToolTip, at, over->mapToGlobal(at));
+    QApplication::sendEvent(over, &help);
+    for (auto* w : QApplication::topLevelWidgets())
+      if (w->inherits("QTipLabel") && w->isVisible()) return w;
+    return nullptr;
+  };
+  QWidget window;
+  auto* v = new QVBoxLayout(&window);
+  auto* label = new QLabel(QStringLiteral("a"));
+  auto* list = new QTreeWidget;
+  v->addWidget(label);
+  v->addWidget(list);
+  for (const QString& t : {text, QStringLiteral("Short"), QString()})
+    (new QTreeWidgetItem(list, {QStringLiteral("row")}))->setToolTip(0, t);
+  CHECK(shown(window));
+  const int line = QFontMetrics(QToolTip::font()).height();
+  const auto wraps = [&](const QWidget* w) { return w && w->width() < 900 && w->height() > 3 * line; };
+
+  label->setToolTip(text);
+  CHECK(wraps(tip(label)));
+  CHECK_EQ(QToolTip::text().replace(QLatin1Char('\n'), QLatin1Char(' ')).toStdString(), text.toStdString());
+  const QStringList lines = QToolTip::text().split(QLatin1Char('\n'));
+  for (const QString& l : lines) CHECK(l.size() <= 80 && (l.size() > 60 || &l == &lines.last()));
+  // Lines of its own stay, and what has no space to be broken at.
+  const QString own = QStringLiteral("One: 1\nTwo: 2\n") + QString(100, QLatin1Char('x')) + QStringLiteral("\nand on");
+  label->setToolTip(own);
+  CHECK(tip(label) != nullptr);
+  CHECK_EQ(QToolTip::text().toStdString(), own.toStdString());
+  label->setToolTip(QStringLiteral("Short"));
+  CHECK(tip(label) != nullptr);
+  CHECK_EQ(QToolTip::text().toStdString(), std::string("Short"));
+  label->setToolTip({});
+  CHECK(tip(label) == nullptr);
+
+  const auto row = [&](int i) { return list->visualItemRect(list->topLevelItem(i)).center(); };
+  CHECK(wraps(tip(list->viewport(), row(0))));
+  CHECK(tip(list->viewport(), row(1)) != nullptr);
+  CHECK_EQ(QToolTip::text().toStdString(), std::string("Short"));
+  CHECK(tip(list->viewport(), row(2)) == nullptr);
+  QToolTip::hideText();
 }
 
 // Graphics built into a processor have no memory controller of their own.

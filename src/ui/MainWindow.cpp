@@ -342,6 +342,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
     });
   }
   new KeyboardFocus(this);
+  new WrappedTips(this);
 
   statusLeft_ = new QLabel;
   statusBar()->addWidget(statusLeft_, 1);

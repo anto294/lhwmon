@@ -1,6 +1,7 @@
 #include "Widgets.h"
 
 #include <QAbstractButton>
+#include <QAbstractItemView>
 #include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
@@ -21,6 +22,7 @@
 #include <QStackedWidget>
 #include <QStyle>
 #include <QStyleOptionButton>
+#include <QTextDocument>
 #include <QTimer>
 #include <QToolButton>
 #include <QToolTip>
@@ -1031,6 +1033,17 @@ int FlowLayout::place(const QRect& rect, bool move) const {
 
 // ---- SideBySide --------------------------------------------------------
 
+namespace {
+
+// Taken away on purpose, not just not shown yet.
+bool takenAway(const QWidget* w) { return w->isHidden() && w->testAttribute(Qt::WA_WState_ExplicitShowHide); }
+
+int likedWidth(const QWidget* w) {
+  return w->sizeHint().expandedTo(w->minimumSize()).boundedTo(w->maximumSize()).width();
+}
+
+}  // namespace
+
 SideBySide::SideBySide(int from, QWidget* parent) : QWidget(parent), from_(from) {
   box_ = new QBoxLayout(QBoxLayout::LeftToRight, this);
   box_->setContentsMargins(0, 0, 0, 0);
@@ -1048,12 +1061,17 @@ void SideBySide::addWidget(QWidget* w, int stretch) {
 }
 
 int SideBySide::heightForWidth(int width) const {
-  int shares = 0, height = 0;
-  for (const auto& [w, stretch] : parts_) shares += stretch;
-  const bool line = width >= from_;
-  const int room = width - box_->spacing() * static_cast<int>(parts_.size() - 1);
+  int shares = 0, height = 0, sharing = 0;
   for (const auto& [w, stretch] : parts_) {
-    const int its = line ? room * stretch / qMax(1, shares) : width;
+    if (takenAway(w)) continue;
+    shares += stretch;
+    sharing += stretch > 0 ? 1 : 0;
+  }
+  const bool line = inLine(width);
+  const int room = width - besides() - box_->spacing() * qMax(0, sharing - 1);
+  for (const auto& [w, stretch] : parts_) {
+    if (takenAway(w)) continue;
+    const int its = !line ? width : stretch == 0 ? likedWidth(w) : room * stretch / shares;
     const int h =
         qMax(w->hasHeightForWidth() ? w->heightForWidth(its) : w->sizeHint().height(), w->minimumSizeHint().height());
     height = line ? qMax(height, h) : height + h + (height > 0 ? box_->spacing() : 0);
@@ -1061,7 +1079,10 @@ int SideBySide::heightForWidth(int width) const {
   return height;
 }
 
-QSize SideBySide::sizeHint() const { return {from_, heightForWidth(from_)}; }
+QSize SideBySide::sizeHint() const {
+  const int width = from_ + besides();
+  return {width, heightForWidth(width)};
+}
 
 QSize SideBySide::minimumSizeHint() const {
   int least = 0;
@@ -1071,7 +1092,24 @@ QSize SideBySide::minimumSizeHint() const {
 
 void SideBySide::resizeEvent(QResizeEvent* e) {
   QWidget::resizeEvent(e);
-  const auto direction = width() >= from_ ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom;
+  arrange();
+}
+
+bool SideBySide::event(QEvent* e) {
+  // One of the parts has become wider, or there is one more.
+  if (e->type() == QEvent::LayoutRequest) arrange();
+  return QWidget::event(e);
+}
+
+int SideBySide::besides() const {
+  int width = 0;
+  for (const auto& [w, stretch] : parts_)
+    if (stretch == 0 && !takenAway(w)) width += likedWidth(w) + box_->spacing();
+  return width;
+}
+
+void SideBySide::arrange() {
+  const auto direction = inLine(width()) ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom;
   if (box_->direction() == direction) return;
   box_->setDirection(direction);
   updateGeometry();
@@ -1479,6 +1517,51 @@ bool KeyboardFocus::eventFilter(QObject* watched, QEvent* e) {
     }
   }
   return QObject::eventFilter(watched, e);
+}
+
+namespace {
+
+// With line breaks in place of some spaces, for no more than that many
+// characters in a line.
+QString inLines(QString text, qsizetype most) {
+  qsizetype start = 0, space = -1;
+  for (qsizetype i = 0; i < text.size(); i++) {
+    if (text[i] == QLatin1Char('\n')) {
+      start = i + 1;
+      space = -1;
+    } else if (text[i] == QLatin1Char(' ')) {
+      space = i;
+    }
+    if (i - start < most || space < 0) continue;
+    text[space] = QLatin1Char('\n');
+    start = space + 1;
+    space = -1;
+  }
+  return text;
+}
+
+}  // namespace
+
+WrappedTips::WrappedTips(QObject* parent) : QObject(parent) { qApp->installEventFilter(this); }
+
+bool WrappedTips::eventFilter(QObject* watched, QEvent* e) {
+  if (e->type() != QEvent::ToolTip) return QObject::eventFilter(watched, e);
+  auto* w = qobject_cast<QWidget*>(watched);
+  if (!w) return false;
+  const auto* help = static_cast<QHelpEvent*>(e);
+  QString text = w->toolTip();
+  QRect about;
+  // Of a list, that of the row.
+  if (const auto* view = qobject_cast<QAbstractItemView*>(w->parentWidget()); view && view->viewport() == w) {
+    const QModelIndex row = view->indexAt(help->pos());
+    text = row.data(Qt::ToolTipRole).toString();
+    about = view->visualRect(row);
+  }
+  if (Qt::mightBeRichText(text)) return false;  // Qt wraps those
+  const QString lines = inLines(text, 80);
+  if (lines == text) return false;
+  QToolTip::showText(help->globalPos(), lines, w, about);
+  return true;
 }
 
 TabbedPage::TabbedPage(QWidget* parent) : QWidget(parent) {

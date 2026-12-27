@@ -90,8 +90,8 @@ class FlowLayout : public QLayout {
  public:
   explicit FlowLayout(int horizontalSpacing = 6, int verticalSpacing = 6, QWidget* parent = nullptr);
   ~FlowLayout() override;
-  // The items added from here on go to the right end of the line they share
-  // with some of those before.
+  // The items added from here on, not the first of all, go to the right end of
+  // the line they share with some of those before.
   void addSpring() { spring_ = static_cast<int>(items_.size()); }
 
   void addItem(QLayoutItem* item) override { items_.push_back(item); }
@@ -117,9 +117,10 @@ class FlowLayout : public QLayout {
 class SideBySide : public QWidget {
   Q_OBJECT
  public:
-  // `from`: the width from which there is room for them in one line.
+  // `from`: the width from which there is room in one line for those that share
+  // it, next to those that are as wide as they like.
   explicit SideBySide(int from, QWidget* parent = nullptr);
-  // Its share of the line.
+  // Its share of the line; 0: as wide as it likes to be, and no more.
   void addWidget(QWidget* w, int stretch);
 
   bool hasHeightForWidth() const override { return true; }
@@ -129,8 +130,13 @@ class SideBySide : public QWidget {
 
  protected:
   void resizeEvent(QResizeEvent* e) override;
+  bool event(QEvent* e) override;
 
  private:
+  bool inLine(int width) const { return width >= from_ + besides(); }
+  int besides() const;  // taken by those that are as wide as they like
+  void arrange();
+
   int from_;
   QBoxLayout* box_;
   QList<QPair<QWidget*, int>> parts_;
@@ -287,6 +293,17 @@ class KeyboardFocus : public QObject {
   // What was used last to go somewhere, the Tab key or the mouse: Qt says Tab
   // also when a click opened the dialog.
   enum class Last { Neither, Keys, Mouse } last_ = Last::Neither;
+};
+
+// Gives a long tooltip the lines it needs: Qt writes a plain text in one, wider
+// than the window if it is long. One for the whole app.
+class WrappedTips : public QObject {
+  Q_OBJECT
+ public:
+  explicit WrappedTips(QObject* parent);
+
+ protected:
+  bool eventFilter(QObject* watched, QEvent* e) override;
 };
 
 // Live line chart: one or more series sharing one scale, fixed (0..100 %) or

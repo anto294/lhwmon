@@ -99,8 +99,8 @@
 <context>
     <name>LoggingPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="285"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="294"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="284"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="293"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n row</numerusform>
@@ -111,7 +111,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="919"/>
+        <location filename="../src/ui/MainWindow.cpp" line="920"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -119,7 +119,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="919"/>
+        <location filename="../src/ui/MainWindow.cpp" line="920"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
