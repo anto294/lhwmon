@@ -8,15 +8,22 @@
 #include <QAbstractButton>
 #include <QAbstractScrollArea>
 #include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDateTime>
+#include <QDialog>
 #include <QLabel>
 #include <QLayout>
+#include <QLineEdit>
 #include <QScrollBar>
 #include <QStackedWidget>
 #include <QToolButton>
 #include <QTranslator>
 #include <functional>
 
+#include "AboutDialog.h"
+#include "AlertManager.h"
+#include "AlertsPage.h"
 #include "Channels.h"
 #include "ChargeDialog.h"
 #include "GraphsPage.h"
@@ -25,6 +32,7 @@
 #include "Sampler.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
+#include "SensorsPage.h"
 #include "SystemProfile.h"
 #include "Theme.h"
 #include "UiTestSupport.h"
@@ -203,6 +211,13 @@ int faultsOf(const char* language, const std::string& where, QWidget& w, int wid
   return tell(language, where, wrong);
 }
 
+// A dialog as it opens, of the size it gives itself.
+int faultsOfDialog(const char* language, const std::string& where, QDialog& d) {
+  d.show();
+  test::waitFor([] { return false; }, 60);
+  return tell(language, where, faults(d));
+}
+
 // What a window that has just been opened does not show.
 int faultsOfOtherStates(const char* language) {
   int found = 0;
@@ -247,6 +262,32 @@ int faultsOfOtherStates(const char* language) {
     p.chargeEnd = limits.second;
     ChargeDialog dialog(p, false);
     found += faultsOf(language, std::string("charge dialog ") + types, dialog, dialog.minimumWidth());
+    ChargeDialog open(p, true);
+    found += faultsOfDialog(language, std::string("charge dialog, open ") + types, open);
+  }
+  {
+    AboutDialog dialog;
+    found += faultsOfDialog(language, "about", dialog);
+  }
+  AlertManager alerts(&catalog, &logger, QStringLiteral("test"));
+  for (const bool expert : {false, true}) {
+    AlertDialog dialog(&alerts, &catalog, {}, expert);
+    found += faultsOfDialog(language, expert ? "alert dialog, expert" : "alert dialog", dialog);
+    // Longer texts while it is open: the longest name, everything it may do.
+    auto* channel = dialog.findChild<QComboBox*>();
+    int longest = 0;
+    for (int i = 0; i < channel->count(); i++)
+      if (channel->itemText(i).size() > channel->itemText(longest).size()) longest = i;
+    channel->setCurrentIndex(longest);
+    for (auto* box : dialog.findChildren<QCheckBox*>()) box->setChecked(true);
+    for (auto* line : dialog.findChildren<QLineEdit*>())
+      if (line->isEnabled()) line->setText(QStringLiteral("notify-send"));
+    test::waitFor([] { return false; }, 60);
+    found += tell(language, "alert dialog, long texts", faults(dialog));
+  }
+  for (const lhw::Sensor& sensor : m.chips.front().sensors) {
+    SensorDialog dialog(m.chips.front(), sensor, {}, 45);
+    found += faultsOfDialog(language, "sensor dialog", dialog);
   }
   return found;
 }

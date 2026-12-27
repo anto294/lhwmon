@@ -18,6 +18,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QScreen>
 #include <QScrollArea>
 #include <QSettings>
 #include <QShortcut>
@@ -146,8 +147,12 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
     : QMainWindow(parent), profile_(std::move(profile)), sampler_(std::move(sampler)), chips_(sampler_->chips()) {
   const auto& c = theme::colors();
   setWindowTitle(QStringLiteral("lhwmon"));
-  resize(1320, 860);
   setMinimumSize(980, 640);
+  // No larger than what a small screen has, less the title and the desktop's
+  // panel: its bottom would be out of it.
+  QSize size(1320, 860);
+  if (const QScreen* s = screen()) size = size.boundedTo(s->availableGeometry().size() - QSize(24, 90));
+  resize(size.expandedTo(minimumSize()));
 
   // Settings follow the machine: a copied profile must not drive another board's fans.
   const QString machine = profile_.machineKey();

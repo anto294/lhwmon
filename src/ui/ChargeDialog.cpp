@@ -120,6 +120,7 @@ ChargeDialog::ChargeDialog(const lhw::PowerSupply& battery, bool elevated, QWidg
   v->addWidget(buttons);
   choose();
   nameFields(this);
+  keepWhole(this);
 }
 
 bool ChargeDialog::limited() const {
