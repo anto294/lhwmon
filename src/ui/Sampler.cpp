@@ -85,7 +85,8 @@ Sampler::Sampler(lhw::SysFs fs, std::vector<lhw::Chip> chips)
         return std::move(chips);
       }()),
       all_(chips_),
-      chipGpu_(all_.size(), -1) {
+      chipGpu_(all_.size(), -1),
+      programMeter_(static_cast<double>(::sysconf(_SC_CLK_TCK)), static_cast<uint64_t>(::sysconf(_SC_PAGESIZE))) {
   for (const auto& chip : all_) places_.push_back(chip.hwmonPath);
   watch_.check(fs_, static_cast<double>(lhw::bootClockMs()) / 1000.0);
   qRegisterMetaType<Snapshot>();
@@ -535,6 +536,25 @@ void Sampler::setHelper(std::shared_ptr<lhw::priv::HelperClient> helper) {
   helper_ = std::move(helper);
 }
 
+void Sampler::readPrograms(Snapshot& s, double now) {
+  if (!programsWanted_) {
+    programs_.reset();
+    return;
+  }
+  // Loads need two readings: soon after the first, then every few seconds.
+  constexpr double kEvery = 3, kSecond = 0.9;
+  const bool first = !programs_;
+  const bool loads = !first && std::any_of(programs_->programs.begin(), programs_->programs.end(),
+                                           [](const lhw::Program& p) { return std::isfinite(p.cpu); });
+  if (first || now - programsRead_ >= (loads ? kEvery : kSecond) || now < programsRead_) {
+    if (first) programMeter_.reset();
+    const int cpus = prevStat_ ? static_cast<int>(prevStat_->cores.size()) : 0;
+    programs_ = std::make_shared<const lhw::ProgramList>(programMeter_.read(fs_, now, cpus));
+    programsRead_ = now;
+  }
+  s.programs = programs_;
+}
+
 void Sampler::tick() {
   Snapshot s;
   s.monotonicMs = lhw::bootClockMs();
@@ -774,6 +794,7 @@ void Sampler::tick() {
   if (auto t = fs_.readInt("/proc/sys/kernel/tainted")) s.taint = static_cast<uint64_t>(*t);
   s.suspend = lhw::readSuspendStats(fs_);
   if (fs_.root().empty()) s.clockSync = lhw::clockSynchronized();
+  readPrograms(s, now);
   if (!changes->empty()) s.changes = changes;
   emit sampled(s);
 }

@@ -21,6 +21,7 @@ add_executable(lhwui_tests
     test_graphs.cpp
     test_look.cpp
     test_summarypage.cpp
+    test_programscard.cpp
 )
 target_include_directories(lhwui_tests PRIVATE ${PROJECT_SOURCE_DIR}/tests)
 target_link_libraries(lhwui_tests PRIVATE lhwui)

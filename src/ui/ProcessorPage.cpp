@@ -14,6 +14,7 @@
 #include <map>
 
 #include "Format.h"
+#include "ProgramsCard.h"
 #include "Sampler.h"
 #include "Theme.h"
 
@@ -446,6 +447,9 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
     tiles->addWidget(t);
   v->addWidget(tiles);
 
+  programs_ = new ProgramsCard(ProgramsCard::Of::Processor);
+  v->addWidget(programs_);
+
   // Per-core grid.
   auto* coresCard = new SectionCard(QStringLiteral("cpu"), tr("Cores"));
   cores_ = new CoreGrid(profile_.cpus);
@@ -626,6 +630,7 @@ QWidget* ProcessorPage::buildVulnerabilityCard() {
 }
 
 void ProcessorPage::onSnapshot(const Snapshot& s) {
+  programs_->onSnapshot(s);
   load_.push(s.cpuTotal);
   if (std::isfinite(s.cpuTotal)) {
     loadCard_->setValue(fmt::number(s.cpuTotal, 0), QStringLiteral("%"));

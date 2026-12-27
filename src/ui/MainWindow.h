@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QMainWindow>
+#include <QSet>
 #include <memory>
 #include <vector>
 
@@ -115,6 +116,7 @@ class MainWindow : public QMainWindow {
 
   SystemProfile profile_;
   std::unique_ptr<Sampler> sampler_;
+  QSet<const QObject*> inSight_;  // the cards of the programs that are
   // In the order of Snapshot::sensors: the ones found at startup, then those
   // that came later. The pages read this list, so it lives as long as they do.
   std::vector<lhw::Chip> chips_;

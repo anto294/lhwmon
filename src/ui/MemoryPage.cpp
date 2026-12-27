@@ -7,6 +7,7 @@
 #include <cmath>
 
 #include "Format.h"
+#include "ProgramsCard.h"
 #include "Sampler.h"
 #include "Theme.h"
 
@@ -218,6 +219,9 @@ QWidget* MemoryPage::buildOverview() {
   comp->body()->addWidget(composition_);
   v->addWidget(comp);
 
+  programs_ = new ProgramsCard(ProgramsCard::Of::Memory);
+  v->addWidget(programs_);
+
   // History.
   auto* hist = new SectionCard(QStringLiteral("pulse"), tr("History"));
   hist->setNote(legendText({{tr("memory"), c.violet}, {tr("swap"), c.accent}}));
@@ -353,6 +357,7 @@ QWidget* MemoryPage::buildDetails() {
 }
 
 void MemoryPage::onSnapshot(const Snapshot& s) {
+  programs_->onSnapshot(s);
   const auto& c = theme::colors();
   if (s.mem) {
     const lhw::MemInfo& m = *s.mem;
