@@ -61,6 +61,7 @@ class MemoryPage : public TabbedPage {
   LiveChart* tempChart_;
   LiveChart* history_;
   SegmentBar* composition_;
+  class ProgramsCard* programs_;
   QList<QLabel*> moduleTemps_;
 
   // Details.

@@ -23,6 +23,7 @@ add_library(lhwcore STATIC
     src/core/SysFs.cpp
     src/core/Hwmon.cpp
     src/core/ProcStats.cpp
+    src/core/Programs.cpp
     src/core/SystemInfo.cpp
     src/core/PciIds.cpp
     src/core/Devices.cpp
@@ -124,6 +125,7 @@ add_library(lhwui STATIC
     src/ui/AlertsPage.cpp
     src/ui/AboutDialog.cpp
     src/ui/ProcessorPage.cpp
+    src/ui/ProgramsCard.cpp
     src/ui/MemoryPage.cpp
     src/ui/BoardPage.cpp
     src/ui/GraphicsPage.cpp

@@ -24,6 +24,7 @@
 #include "OsInfo.h"
 #include "Power.h"
 #include "ProcStats.h"
+#include "Programs.h"
 #include "Rapl.h"
 #include "SensorSettings.h"
 #include "Smart.h"
@@ -128,6 +129,9 @@ struct Snapshot {
   uint64_t taint = 0;
   lhw::SuspendStats suspend;
   std::optional<bool> clockSync;
+  // Which programs take the processor and the memory; only while somebody
+  // looks (Sampler::setProgramsWanted()), else null.
+  std::shared_ptr<const lhw::ProgramList> programs;
 };
 Q_DECLARE_METATYPE(Snapshot)
 
@@ -173,6 +177,10 @@ class Sampler : public QObject {
   // and then, so that it can power down (lhw::GpuSleep). Off while every
   // reading counts: a stability test, a fan that follows the card.
   void setGpuPauses(bool allowed) { gpuPauses_ = allowed; }
+
+  // Thread-safe: whether somebody looks at the programs. To go through every
+  // process takes some milliseconds, which are not to be spent for nobody.
+  void setProgramsWanted(bool wanted) { programsWanted_ = wanted; }
 
   // Before start(): the drives and mounted file systems to watch.
   void attachDrives(std::vector<lhw::Drive> drives, std::vector<lhw::MountedFs> filesystems);
@@ -220,6 +228,7 @@ class Sampler : public QObject {
   int gpuOf(const lhw::Chip& chip) const;  // the card it belongs to, or -1
   // The load of a card whose driver does not tell it, from its programs.
   void readDrmLoad(size_t gpu, lhw::GpuSample& sample, double now);
+  void readPrograms(Snapshot& s, double now);
   // Which graphics cards to read in this round; one entry per gpus_.
   std::vector<lhw::GpuSleep::Read> planGpus(double now);
   // Goes on with the round of drive health requests, a little at each tick.
@@ -292,6 +301,10 @@ class Sampler : public QObject {
   std::vector<lhw::KernelModule> modules_;  // read again every few ticks
   int moduleTicks_ = 0;
   std::shared_ptr<const lhw::IdDatabase> usbIds_;
+  std::atomic<bool> programsWanted_{false};
+  lhw::ProgramMeter programMeter_;
+  std::shared_ptr<const lhw::ProgramList> programs_;  // as last read; null: nobody looks
+  double programsRead_ = 0;
   std::atomic<bool> healthDue_{true};
   std::mutex correctionsMutex_;
   lhw::SensorSettings settings_;  // guarded by it, like the next

@@ -93,5 +93,6 @@ class ProcessorPage : public TabbedPage {
   LiveChart* loadChart_;
   LiveChart* clockChart_;
   LiveChart* tempChart_;
+  class ProgramsCard* programs_;
   CoreGrid* cores_;
 };

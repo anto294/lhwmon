@@ -6,6 +6,7 @@ add_executable(lhwcore_tests
     test_sysfs.cpp
     test_hwmon.cpp
     test_proc.cpp
+    test_programs.cpp
     test_sysinfo.cpp
     test_devices.cpp
     test_series.cpp

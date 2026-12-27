@@ -59,6 +59,7 @@
 #include "PowerPage.h"
 #include "Privileges.h"
 #include "ProcessorPage.h"
+#include "ProgramsCard.h"
 #include "ReportBuilder.h"
 #include "ReportPage.h"
 #include "Sampler.h"
@@ -314,6 +315,17 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   // A restart (new language, reset) happens in main() once the window is gone.
   connect(settings_, &SettingsPage::restartRequested, desktop_, &DesktopManager::quit);
 
+  // The programs are looked for while one of these is in sight.
+  for (auto* card : findChildren<ProgramsCard*>()) {
+    connect(card, &ProgramsCard::looked, this, [this, card](bool now) {
+      if (now)
+        inSight_.insert(card);
+      else
+        inSight_.remove(card);
+      sampler_->setProgramsWanted(!inSight_.isEmpty());
+    });
+  }
+
   // Without a mouse: the arrows in the sidebar, and these from anywhere.
   for (const auto key : {QKeySequence::NextChild, QKeySequence::PreviousChild}) {
     auto* step = new QShortcut(QKeySequence(key), this);  // Ctrl+Tab, Ctrl+Shift+Tab
@@ -338,7 +350,10 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   stack_->currentWidget()->setFocus();
 }
 
-MainWindow::~MainWindow() { leaveSampler(std::move(sampler_)); }
+MainWindow::~MainWindow() {
+  for (auto* card : findChildren<ProgramsCard*>()) card->disconnect(this);  // they go after the sampler
+  leaveSampler(std::move(sampler_));
+}
 
 void MainWindow::showAbout() {
   AboutDialog dialog(this);
