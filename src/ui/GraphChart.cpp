@@ -6,7 +6,6 @@
 #include <QMimeData>
 #include <QPainter>
 #include <QPainterPath>
-#include <QRadialGradient>
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -14,6 +13,7 @@
 
 #include "Format.h"
 #include "Theme.h"
+#include "Widgets.h"
 
 const char* const kChannelsMime = "application/x-lhwmon-channels";
 
@@ -390,19 +390,7 @@ void GraphChart::paintPens(QPainter& p, const QRectF& plot, double lo, double hi
     const double v = data_->samples->value(ch, newest);
     if (!std::isfinite(v)) continue;
     const QPointF at(plot.right(), plot.bottom() - (toDisplay(v) - lo) / (hi - lo) * plot.height());
-    const QColor color = colorOf(ch);
-    QColor glow = color;
-    glow.setAlphaF(0.5f);
-    QRadialGradient light(at, 9);
-    light.setColorAt(0, glow);
-    glow.setAlphaF(0);
-    light.setColorAt(1, glow);
-    p.setPen(Qt::NoPen);
-    p.setBrush(light);
-    p.drawEllipse(at, 9, 9);
-    p.setPen(QPen(theme::colors().card, 1.5));
-    p.setBrush(color);
-    p.drawEllipse(at, 3.75, 3.75);
+    paintPen(p, at, colorOf(ch), theme::colors().card);
   }
 }
 
