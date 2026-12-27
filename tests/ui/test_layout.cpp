@@ -2,8 +2,8 @@
 // lie on its neighbour or be cut short, in English and in Italian (whose
 // texts are longer), in both modes.
 //
-// It depends on the font, so it runs only where LHWMON_LAYOUT_TEST is set: in
-// the project's own checks, with a wide one (DejaVu Sans).
+// That depends on the font, so it runs only where LHWMON_LAYOUT_TEST is set:
+// in the project's own checks, with a wide one (DejaVu Sans).
 
 #include <QAbstractButton>
 #include <QAbstractScrollArea>
@@ -20,6 +20,7 @@
 #include <QToolButton>
 #include <QTranslator>
 #include <functional>
+#include <utility>
 
 #include "AboutDialog.h"
 #include "AlertManager.h"
@@ -292,6 +293,37 @@ int faultsOfOtherStates(const char* language) {
   return found;
 }
 
+// Goes to every tab of every page, and says where it is.
+void everyTab(MainWindow& w, bool expert, const std::function<void(const std::string&)>& look) {
+  const auto* stack = w.findChild<QStackedWidget*>();
+  w.setExpert(expert);
+  for (const QString& id : MainWindow::pageIds()) {
+    CHECK(w.showPage(id));
+    auto* page = qobject_cast<TabbedPage*>(stack->currentWidget());
+    QList<QToolButton*> tabs;
+    if (page) {
+      for (auto* b : page->findChildren<QToolButton*>(QStringLiteral("PageTab")))
+        if (b->isVisible() && b->parentWidget()->parentWidget() == page) tabs << b;
+    }
+    for (int t = 0; t < std::max<int>(1, static_cast<int>(tabs.size())); t++) {
+      if (!tabs.isEmpty()) tabs[t]->click();
+      test::waitFor([] { return false; }, 30);
+      look((expert ? "expert, " : "basic, ") + id.toStdString() +
+           (tabs.isEmpty() ? std::string() : "/" + tabs[t]->text().toStdString()));
+    }
+  }
+}
+
+bool saysSomething(const QLayout* layout) {
+  for (int i = 0; layout && i < layout->count(); i++) {
+    QLayoutItem* item = layout->itemAt(i);
+    const auto* w = item->widget();
+    if (w && w->isVisible() && !w->size().isEmpty() && (!w->layout() || saysSomething(w->layout()))) return true;
+    if (saysSomething(item->layout())) return true;
+  }
+  return false;
+}
+
 int faultsOfEveryPage(const char* language) {
   Wordy f;
   // From an AppImage there is more to set.
@@ -304,33 +336,16 @@ int faultsOfEveryPage(const char* language) {
   sampler->start(100);
   test::waitFor([] { return false; }, 600);
   qunsetenv("APPIMAGE");
-  const auto* stack = w.findChild<QStackedWidget*>();
   int found = faultsOfOtherStates(language);
-  for (const bool expert : {false, true}) {
-    w.setExpert(expert);
-    for (const QString& id : MainWindow::pageIds()) {
-      CHECK(w.showPage(id));
-      auto* page = qobject_cast<TabbedPage*>(stack->currentWidget());
-      QList<QToolButton*> tabs;
-      if (page) {
-        for (auto* b : page->findChildren<QToolButton*>(QStringLiteral("PageTab")))
-          if (b->isVisible() && b->parentWidget()->parentWidget() == page) tabs << b;
+  for (const bool expert : {false, true})
+    everyTab(w, expert, [&](const std::string& where) {
+      QStringList wrong = faults(w);
+      if (!wrong.isEmpty()) {  // or not settled yet: a page may take a few rounds to find its height
+        test::waitFor([] { return false; }, 300);
+        wrong = faults(w);
       }
-      for (int t = 0; t < std::max<int>(1, static_cast<int>(tabs.size())); t++) {
-        if (!tabs.isEmpty()) tabs[t]->click();
-        test::waitFor([] { return false; }, 30);
-        QStringList wrong = faults(w);
-        if (!wrong.isEmpty()) {  // or not settled yet: a page may take a few rounds to find its height
-          test::waitFor([] { return false; }, 300);
-          wrong = faults(w);
-        }
-        found += tell(language,
-                      (expert ? "expert, " : "basic, ") + id.toStdString() +
-                          (tabs.isEmpty() ? std::string() : "/" + tabs[t]->text().toStdString()),
-                      wrong);
-      }
-    }
-  }
+      found += tell(language, where, wrong);
+    });
   return found;
 }
 
@@ -351,5 +366,41 @@ TEST(layout_of_every_page_at_the_smallest_size) {
   const int found = faultsOfEveryPage("Italian");
   QCoreApplication::removeTranslator(&italian);
   QApplication::setFont(before);
+  CHECK_EQ(found, 0);
+}
+
+// Of a computer that tells little of itself, or no more than every kernel
+// does: no title with nothing under it.
+TEST(no_card_is_empty) {
+  test::Machine m;
+  const test::FakeRoot container;
+  const lhw::SysFs bare(container.root());
+  const lhw::IdDatabase none;
+  for (const test::FakeRoot* root : {&std::as_const(m.root), &container}) {
+    root->put("/proc/meminfo", "MemTotal: 16000000 kB\nMemFree: 8000000 kB\nMemAvailable: 9000000 kB\n");
+    root->put("/proc/uptime", "3600.50 1000.00");
+    root->put("/proc/loadavg", "0.50 0.25 0.12 1/345 6789");
+    root->put("/proc/sys/kernel/hostname", "computer");
+  }
+  int found = 0;
+  for (const bool any : {true, false}) {
+    const lhw::SysFs& fs = any ? m.fs : bare;
+    SystemProfile profile = SystemProfile::read(fs, none, none);
+    auto sampler = std::make_unique<Sampler>(fs, any ? m.chips : std::vector<lhw::Chip>());
+    sampler->attachGpus(profile.gpuDetails);
+    Sampler* reads = sampler.get();
+    MainWindow w(profile, std::move(sampler));
+    w.show();
+    reads->start(50);
+    test::waitFor([] { return false; }, 200);
+    for (const bool expert : {false, true})
+      everyTab(w, expert, [&](const std::string& where) {
+        QStringList wrong;
+        for (const auto* card : w.findChildren<SectionCard*>())
+          if (card->isVisible() && !saysSomething(card->body()))
+            wrong << card->findChild<ElidedLabel*>()->text() + QStringLiteral(" is empty");
+        found += tell(any ? "little" : "nothing", where, wrong);
+      });
+  }
   CHECK_EQ(found, 0);
 }

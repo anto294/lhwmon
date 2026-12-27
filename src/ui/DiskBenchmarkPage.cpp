@@ -748,7 +748,9 @@ void DiskBenchmarkPage::showResults() {
     }
     if (parent) parent->setExpanded(true);
   }
-  if (!running_) sayWhyEmpty(resultsTree_, tr("No results of this drive yet: press Run."));
+  if (!running_)
+    sayWhyEmpty(resultsTree_,
+                driveBox_->count() > 0 ? tr("No results of this drive yet: press Run.") : tr("No drives found."));
 }
 
 void DiskBenchmarkPage::loadRuns() {

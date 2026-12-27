@@ -330,13 +330,13 @@ QWidget* MemoryPage::buildDetails() {
   v->setContentsMargins(0, 0, 0, 0);
   v->setSpacing(14);
 
-  auto* grid = new ResponsiveGrid(340, 2);
+  breakdownGrid_ = new ResponsiveGrid(340, 2);
   for (const Group& g : groups()) {
     auto* card = new LiveInfoCard(QString::fromLatin1(g.icon), tr(g.title));
     breakdown_ << card;
-    grid->addWidget(card);
+    breakdownGrid_->addWidget(card);
   }
-  v->addWidget(grid);
+  v->addWidget(breakdownGrid_);
 
   auto* lower = new ResponsiveGrid(340, 2);
   auto* swapCard = new SectionCard(QStringLiteral("disk"), tr("Swap devices"));
@@ -454,6 +454,7 @@ void MemoryPage::updateDetails(const Snapshot& s) {
       }
     }
     card->hideUnmarked();
+    breakdownGrid_->setItemVisible(card, !card->isEmpty());
   }
   updateSwapDevices(s);
 

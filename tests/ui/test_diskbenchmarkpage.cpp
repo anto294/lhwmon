@@ -1,6 +1,7 @@
 #include <QComboBox>
 #include <QPushButton>
 #include <QSettings>
+#include <QTreeWidget>
 
 #include "DiskBenchmarkPage.h"
 #include "SystemProfile.h"
@@ -68,8 +69,11 @@ TEST(diskbench_begins_with_the_first_drive_that_comes) {
   DiskBenchmarkPage page(profile, nullptr);
   auto* box = page.findChild<QComboBox*>(QStringLiteral("Drives"));
   CHECK_EQ(box->count(), 0);
+  const auto why = [&page] { return page.findChild<QTreeWidget*>()->topLevelItem(0)->text(0).toStdString(); };
+  CHECK_EQ(why(), std::string("No drives found."));
   profile.drives = {drive("sdb", "Ultra", "4C530001")};
   page.drivesChanged();
   CHECK_EQ(box->count(), 1);
   CHECK_EQ(box->currentIndex(), 0);
+  CHECK_EQ(why(), std::string("No results of this drive yet: press Run."));
 }

@@ -672,8 +672,16 @@ void LiveInfoCard::setRichRow(const QString& key, const QString& field, const QS
 void LiveInfoCard::put(const QString& key, const QString& field, const QString& value, const QString& tooltip,
                        bool rich) {
   const auto& c = theme::colors();
-  marked_.insert(key);
   auto it = rows_.find(key);
+  if (value.isEmpty()) {
+    marked_.remove(key);
+    if (it != rows_.end()) {
+      it->field->setVisible(false);
+      it->value->setVisible(false);
+    }
+    return;
+  }
+  marked_.insert(key);
   if (it == rows_.end()) {
     Row r;
     r.field = new QLabel(field);

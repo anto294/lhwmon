@@ -378,6 +378,7 @@ void FansPage::addFans() {
   const auto& sources = fans_->temperatureSources();
   for (qsizetype i = source_->count() - 1; i < sources.size(); i++) source_->addItem(sources[i].label, sources[i].id);
   noFans_->setVisible(chans.isEmpty());
+  profileCard_->setVisible(!chans.isEmpty());  // it would choose for none
   loading_ = wasLoading;
   loadEditor();
 }
@@ -413,6 +414,7 @@ QWidget* FansPage::buildOverview() {
 
   // Profiles.
   auto* profileCard = new SectionCard(QStringLiteral("gauge"), tr("Profile"));
+  profileCard_ = profileCard;
   auto* row = new FlowLayout;
   profiles_ = new QButtonGroup(this);
   profiles_->setExclusive(true);

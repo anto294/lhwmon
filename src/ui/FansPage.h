@@ -111,6 +111,7 @@ class FansPage : public TabbedPage {
   QLabel* profileNote_;
   QList<FanCard*> cards_;
   ResponsiveGrid* cardGrid_;
+  QWidget* profileCard_;
   QLabel* noFans_;
 
   // Tuning.

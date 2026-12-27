@@ -598,6 +598,7 @@ void BenchmarkPage::fillCompareBoxes() {
     rightBox_->addItem(title, i);
   }
   const int n = static_cast<int>(runs_.size());
+  for (auto* box : {leftBox_, rightBox_}) box->setEnabled(n > 0);
   auto restore = [n](QComboBox* box, int wanted, int fallback) {
     const int at = wanted >= 0 && wanted < n ? box->findData(wanted) : -1;
     box->setCurrentIndex(at >= 0 ? at : std::max(0, box->findData(fallback)));
@@ -619,6 +620,7 @@ void BenchmarkPage::refreshSaved() {
     item->setText(4, QString::fromStdString(run.system));
     item->setData(0, Qt::UserRole, i);
   }
+  sayWhyEmpty(runsTree_, tr("No saved runs yet: each one is saved when it ends."));
 }
 
 void BenchmarkPage::showComparison() {

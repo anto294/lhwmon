@@ -600,13 +600,13 @@ QWidget* PowerPage::buildSettings() {
   const auto& c = theme::colors();
   QVBoxLayout* v = nullptr;
   QWidget* page = tabPage(&v);
-  auto* grid = new ResponsiveGrid(380, 2);
+  settingsGrid_ = new ResponsiveGrid(380, 2);
   processor_ = new LiveInfoCard(QStringLiteral("cpu"), tr("Processor"));
   firmware_ = new LiveInfoCard(QStringLiteral("board"), tr("Firmware power mode"));
   sleep_ = new LiveInfoCard(QStringLiteral("clock"), tr("Sleep"));
   devices_ = new LiveInfoCard(QStringLiteral("plug"), tr("Device power saving"));
-  for (auto* card : {processor_, firmware_, sleep_, devices_}) grid->addWidget(card);
-  v->addWidget(grid);
+  for (auto* card : {processor_, firmware_, sleep_, devices_}) settingsGrid_->addWidget(card);
+  v->addWidget(settingsGrid_);
   v->addWidget(label(tr("These are set by the system (a power profile service, TLP, the kernel command line); "
                         "lhwmon only shows them."),
                      c.faint));
@@ -636,6 +636,7 @@ void PowerPage::updateSettings(const lhw::PowerSettings& p) {
   if (!p.sleepMode.selected.empty())
     mode_->setRow(QStringLiteral("sleep"), tr("Sleep"), sleepModeName(p.sleepMode.selected));
   mode_->hideUnmarked();
+  mode_->setVisible(!mode_->isEmpty());
 
   processor_->clearMarks();
   if (!cpu.driver.empty()) {
@@ -656,6 +657,7 @@ void PowerPage::updateSettings(const lhw::PowerSettings& p) {
     processor_->setRow(QStringLiteral("epps"), tr("Choices"), list(cpu.epps, &PowerPage::energyPreferenceName));
   if (cpu.boost) processor_->setRow(QStringLiteral("boost"), tr("Boost"), *cpu.boost ? tr("On") : tr("Off"));
   processor_->hideUnmarked();
+  settingsGrid_->setItemVisible(processor_, !processor_->isEmpty());  // a virtual machine has none of it
 
   firmware_->clearMarks();
   if (!p.platformProfile.selected.empty()) {
@@ -703,6 +705,7 @@ void PowerPage::updateSettings(const lhw::PowerSettings& p) {
     devices_->setRow(QStringLiteral("audio"), tr("Sound card"),
                      seconds(*p.audioPowerSave > 0 ? *p.audioPowerSave : -1));
   devices_->hideUnmarked();
+  settingsGrid_->setItemVisible(devices_, !devices_->isEmpty());
 }
 
 void PowerPage::onSnapshot(const Snapshot& s) {
