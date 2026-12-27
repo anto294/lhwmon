@@ -188,6 +188,14 @@ void LiveChart::addTemperature(const lhw::Series* series, double crit) {
   add(series, theme::colors().heat, Ink::Temperature, crit);
 }
 
+void LiveChart::clear() {
+  lines_.clear();
+  revision_ = 0;  // what comes next starts anew, scale included
+  drawnFor_.clear();
+  pen_.finish();
+  update();
+}
+
 void LiveChart::setRange(double lo, double hi) {
   fixed_ = true;
   zeroBased_ = false;

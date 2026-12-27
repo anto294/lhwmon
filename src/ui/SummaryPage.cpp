@@ -161,7 +161,7 @@ SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Ch
   v->setSpacing(16);
 
   constexpr int kChart = 72;
-  auto* tiles = new ResponsiveGrid(165, 4);
+  tiles_ = new ResponsiveGrid(165, 4);
 
   cpuCard_ = new StatCard(QStringLiteral("cpu"), c.accent, tr("CPU load"));
   cpuChart_ = new LiveChart;
@@ -192,8 +192,25 @@ SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Ch
   sysCard_->body()->addWidget(loadLabel_);
   sysCard_->body()->addWidget(loadMeter_);
 
-  for (StatCard* tile : {cpuCard_, tempCard_, memCard_, sysCard_}) tiles->addWidget(tile);
-  v->addWidget(tiles);
+  gpuLoadCard_ = new StatCard(QStringLiteral("gpu"), c.accent, tr("GPU load"));
+  gpuLoadChart_ = new LiveChart;
+  gpuLoadChart_->setRange(0, 100);
+  gpuLoadCard_->setChart(gpuLoadChart_, kChart);
+  gpuTempCard_ = new StatCard(QStringLiteral("thermometer"), c.heat, tr("GPU temperature"));
+  gpuTempChart_ = new LiveChart;
+  gpuTempChart_->setAutoRange(4);
+  gpuTempCard_->setChart(gpuTempChart_, kChart);
+  for (size_t i = 0; i < profile_.gpus.size(); i++) {
+    gpus_.push_back(std::make_unique<GpuHistory>());
+    gpuOrder_.push_back(i);
+  }
+  std::stable_sort(gpuOrder_.begin(), gpuOrder_.end(),
+                   [&p = profile_](size_t a, size_t b) { return p.gpus[a].vramBytes > p.gpus[b].vramBytes; });
+
+  for (StatCard* tile : {cpuCard_, tempCard_, memCard_, gpuLoadCard_, gpuTempCard_, sysCard_}) tiles_->addWidget(tile);
+  tiles_->setItemVisible(gpuLoadCard_, false);  // until a card tells it
+  tiles_->setItemVisible(gpuTempCard_, false);
+  v->addWidget(tiles_);
 
   cards_ = buildCards();
   v->addWidget(cards_);
@@ -246,6 +263,61 @@ void SummaryPage::devicesChanged(const std::vector<lhw::Chip>& chips) {
   cards_->show();
 }
 
+QString SummaryPage::shortGpuName(const QString& name) {
+  QString out = name.section(QStringLiteral(" / "), 0, 0);  // one chip, several names
+  for (const char* maker : {"NVIDIA ", "AMD ", "Intel "})
+    if (out.startsWith(QLatin1String(maker), Qt::CaseInsensitive) && out.count(QLatin1Char(' ')) > 1)
+      out.remove(0, static_cast<int>(qstrlen(maker)));
+  return out.remove(QStringLiteral(" Lite Hash Rate")).trimmed();
+}
+
+void SummaryPage::showGpu(const Snapshot& s) {
+  int pick = -1;
+  for (const size_t i : gpuOrder_) {
+    if (i >= s.gpus.size()) continue;
+    const lhw::GpuSample& x = s.gpus[i];
+    gpus_[i]->load.push(x.asleep ? qQNaN() : x.load);
+    gpus_[i]->temp.push(x.asleep ? qQNaN() : x.temp);
+    if (pick < 0 && !x.asleep && (std::isfinite(x.load) || std::isfinite(x.temp))) pick = static_cast<int>(i);
+  }
+  if (pick < 0) pick = gpuShown_;  // asleep, all of them: still about the last one
+  if (pick < 0 || pick >= static_cast<int>(s.gpus.size())) return;
+  const GpuHistory& history = *gpus_[static_cast<size_t>(pick)];
+  if (pick != gpuShown_) {
+    gpuShown_ = pick;
+    gpuLoadChart_->clear();
+    gpuLoadChart_->addLoad(&history.load);
+    gpuTempChart_->clear();
+    gpuTempChart_->addTemperature(&history.temp);
+  }
+  tiles_->setItemVisible(gpuLoadCard_, history.load.hasStats());
+  tiles_->setItemVisible(gpuTempCard_, history.temp.hasStats());
+
+  const lhw::GpuSample& x = s.gpus[static_cast<size_t>(pick)];
+  QStringList about{shortGpuName(q(profile_.gpus[static_cast<size_t>(pick)].name))};
+  if (x.asleep)
+    about << tr("asleep, to save energy");
+  else if (x.ownPrograms)
+    about << tr("of your programs alone");
+  else if (const uint64_t total = x.vramTotal > 0 ? x.vramTotal : profile_.gpus[static_cast<size_t>(pick)].vramBytes;
+           x.vramUsed > 0 && total > 0)
+    about << tr("%1 of %2").arg(fmt::bytes(x.vramUsed), fmt::bytes(total, 0));
+  about.removeAll(QString());
+  gpuLoadCard_->setValue(std::isfinite(x.load) ? fmt::number(x.load, 0) : QStringLiteral("—"),
+                         std::isfinite(x.load) ? QStringLiteral("%") : QString());
+  gpuLoadCard_->setDetail(about.join(QStringLiteral(" · ")));
+  const bool warm = std::isfinite(x.temp);
+  gpuTempCard_->setValue(warm ? fmt::temperatureNumber(x.temp, 0) : QStringLiteral("—"),
+                         warm ? fmt::temperatureSymbol() : QString());
+  gpuTempCard_->setValueColor(warm ? theme::temperatureInk(x.temp) : theme::colors().faint);
+  if (history.temp.hasStats())
+    gpuTempCard_->setDetail(
+        tr("Min %1 · Max %2")
+            .arg(fmt::temperatureNumber(history.temp.min(), 0), fmt::temperature(history.temp.max(), 0)));
+  gpuLoadChart_->update();
+  gpuTempChart_->update();
+}
+
 void SummaryPage::onSnapshot(const Snapshot& s) {
   const auto& c = theme::colors();
   cpuLoad_.push(s.cpuTotal);
@@ -285,6 +357,8 @@ void SummaryPage::onSnapshot(const Snapshot& s) {
     memCard_->setDetail(detail);
     memMeter_->setValue(pct / 100.0, c.violet);
   }
+
+  showGpu(s);
 
   sysCard_->setValue(fmt::duration(s.uptime));
   QString sys = QString::fromStdString(profile_.os.prettyName);
