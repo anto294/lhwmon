@@ -400,10 +400,11 @@ void MemoryPage::onSnapshot(const Snapshot& s) {
     const double apps = static_cast<double>(m.used());
     const double free = std::min(static_cast<double>(m.free), total - apps);
     const double reclaim = std::max(0.0, total - apps - free);
-    composition_->setSegments({{tr("Applications and system"), apps, c.violet, fmt::bytes(static_cast<quint64>(apps))},
-                               {tr("Cache"), reclaim, c.accent, fmt::bytes(static_cast<quint64>(reclaim))},
-                               {tr("Free"), free, c.border, fmt::bytes(static_cast<quint64>(free))}},
-                              total);
+    composition_->setSegments(
+        {{tr("Applications and system"), apps, c.violet, fmt::bytes(static_cast<quint64>(apps))},
+         {tr("Cache"), reclaim, c.accent, fmt::bytes(static_cast<quint64>(reclaim))},
+         {tr("Free"), free, theme::highContrast() ? c.grid : c.border, fmt::bytes(static_cast<quint64>(free))}},
+        total);
   }
 
   // Module temperatures.

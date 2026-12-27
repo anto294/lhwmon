@@ -137,12 +137,12 @@ void CurveEditor::paintEvent(QPaintEvent*) {
   // Stall zone below the minimum duty.
   if (minDuty_ > 0) {
     QColor zone = c.warn;
-    zone.setAlphaF(0.06f);
+    zone.setAlphaF(theme::highContrast() ? 0.18f : 0.06f);
     p.fillRect(QRectF(QPointF(r.left(), toPixel(0, minDuty_).y()), r.bottomRight()), zone);
   }
   // Emergency band.
   QColor hot = c.danger;
-  hot.setAlphaF(0.08f);
+  hot.setAlphaF(theme::highContrast() ? 0.24f : 0.08f);
   p.fillRect(QRectF(QPointF(toPixel(lhw::fan::kEmergencyTemp, 0).x(), r.top()), r.bottomRight()), hot);
 
   if (points_.empty()) return;

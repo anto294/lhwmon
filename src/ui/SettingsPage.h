@@ -11,7 +11,7 @@ class QLabel;
 class QPushButton;
 class UpdateChecker;
 
-// The app's own settings in one place: theme, mode, language and units;
+// The app's own settings in one place: theme, contrast, mode, language and units;
 // how often readings refresh and whether the graphs keep them; starting at
 // login, being in the menu; checking for updates; where lhwmon keeps its data;
 // a copy of the settings in a file, and restoring it; and resetting lhwmon to
@@ -50,6 +50,7 @@ class SettingsPage : public QWidget {
   bool expert_ = false;
 
   QComboBox* theme_;
+  QComboBox* contrast_;
   QComboBox* motion_;
   QComboBox* mode_;
   QComboBox* language_;

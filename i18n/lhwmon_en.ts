@@ -111,7 +111,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="912"/>
+        <location filename="../src/ui/MainWindow.cpp" line="914"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -119,7 +119,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="912"/>
+        <location filename="../src/ui/MainWindow.cpp" line="914"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
@@ -160,7 +160,7 @@
 <context>
     <name>ProcessorPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="431"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="434"/>
         <source>core(s)</source>
         <translation>
             <numerusform>core</numerusform>
@@ -168,7 +168,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="433"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="436"/>
         <source>%n thread(s)</source>
         <translation>
             <numerusform>%n thread</numerusform>
@@ -176,7 +176,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="573"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="576"/>
         <source>%n vulnerable</source>
         <translation>
             <numerusform>%n vulnerable</numerusform>
@@ -184,7 +184,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="576"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="579"/>
         <source>%n unknown</source>
         <translation>
             <numerusform>%n unknown</numerusform>
@@ -192,7 +192,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="579"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="582"/>
         <source>%n mitigated</source>
         <translation>
             <numerusform>%n mitigated</numerusform>
@@ -200,7 +200,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/ProcessorPage.cpp" line="582"/>
+        <location filename="../src/ui/ProcessorPage.cpp" line="585"/>
         <source>%n not affected</source>
         <translation>
             <numerusform>%n not affected</numerusform>

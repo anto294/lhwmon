@@ -118,14 +118,16 @@ class NavTree : public QTreeWidget {
     const QRect at = currentItem() ? visualItemRect(currentItem()) : QRect();
     if (!at.isEmpty()) {
       const QColor accent = theme::colors().accent;
-      const bool dark = theme::scheme() == lhw::ColorScheme::Dark;
+      const bool dark = theme::scheme() == lhw::ColorScheme::Dark, sharp = theme::highContrast();
       // As far from its edges as the style sheet puts the item.
-      const QRectF r = QRectF(at).adjusted(0, 1, -8, -1).translated(0, from_ * (1 - run_.at()));
+      const qreal pen = sharp ? 0.5 : 0;
+      const QRectF r = QRectF(at).adjusted(pen, 1 + pen, -8 - pen, -1 - pen).translated(0, from_ * (1 - run_.at()));
       QLinearGradient hue(r.topLeft(), r.topRight());
-      hue.setStops(theme::duotone(accent, 1, dark ? 0.30 : 0.22, dark ? 0.08 : 0.06));
+      hue.setStops(sharp ? theme::duotone(accent, 1, 0.24, 0.24)
+                         : theme::duotone(accent, 1, dark ? 0.30 : 0.22, dark ? 0.08 : 0.06));
       QPainter p(viewport());
       p.setRenderHint(QPainter::Antialiasing);
-      p.setPen(Qt::NoPen);
+      p.setPen(sharp ? QPen(accent, 1) : QPen(Qt::NoPen));
       p.setBrush(hue);
       p.drawRoundedRect(r, 8, 8);
     }

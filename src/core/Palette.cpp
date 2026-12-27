@@ -60,6 +60,52 @@ constexpr PaletteTokens kLight{{
     hex(0xc0041f),  // danger
 }};
 
+// With more contrast the hues give way: 7 to 1 on black, on white enough to
+// tell them apart still (5.5 to 1 and more).
+constexpr PaletteTokens kDarkHigh{{
+    hex(0x020204),  // window
+    hex(0x07080c),  // sidebar
+    hex(0x0b0c12),  // surface
+    hex(0x0f1118),  // card
+    hex(0x252b3a),  // card hover
+    hex(0x8d94ab),  // border
+    hex(0x3f465a),  // grid
+    hex(0xfdfdff),  // text
+    hex(0xdcdfeb),  // muted
+    hex(0xc0c5d6),  // faint
+    hex(0x0dedd8),  // accent: teal
+    hex(0x19d1ff),  // sky
+    hex(0x40acff),  // blue
+    hex(0x9c92ff),  // violet
+    hex(0xfe6aab),  // pink
+    hex(0xffa235),  // heat: orange
+    hex(0x79ec66),  // ok
+    hex(0xf9e12a),  // warn
+    hex(0xff8a86),  // danger
+}};
+
+constexpr PaletteTokens kLightHigh{{
+    hex(0xfbfbfe),  // window
+    hex(0xf0f1f7),  // sidebar
+    hex(0xfefeff),  // surface
+    hex(0xffffff),  // card
+    hex(0xdfe2ed),  // card hover
+    hex(0x5b6177),  // border
+    hex(0xc3c8d6),  // grid
+    hex(0x000000),  // text
+    hex(0x242938),  // muted
+    hex(0x3b4155),  // faint
+    hex(0x035a53),  // accent: teal
+    hex(0x005e90),  // sky
+    hex(0x140af6),  // blue
+    hex(0x5e01e7),  // violet
+    hex(0xae026e),  // pink
+    hex(0x9e3900),  // heat: orange
+    hex(0x065d00),  // ok
+    hex(0x795c02),  // warn
+    hex(0x8a001b),  // danger
+}};
+
 double channel(uint8_t v) {
   const double c = v / 255.0;
   return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);
@@ -94,10 +140,13 @@ Rgb fromLab(const Lab& c) {
 
 }  // namespace
 
-const PaletteTokens& paletteFor(ColorScheme scheme) { return scheme == ColorScheme::Light ? kLight : kDark; }
+const PaletteTokens& paletteFor(ColorScheme scheme, Contrast contrast) {
+  if (contrast == Contrast::High) return scheme == ColorScheme::Light ? kLightHigh : kDarkHigh;
+  return scheme == ColorScheme::Light ? kLight : kDark;
+}
 
 std::optional<ColorRole> roleOf(Rgb color) {
-  for (const PaletteTokens* p : {&kDark, &kLight})
+  for (const PaletteTokens* p : {&kDark, &kLight, &kDarkHigh, &kLightHigh})
     for (size_t i = 0; i < kColorRoles; i++)
       if (p->colors[i] == color) return static_cast<ColorRole>(i);
   return std::nullopt;
@@ -133,27 +182,42 @@ Rgb blend(Rgb from, Rgb to, double t) {
   return fromLab({a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t});
 }
 
-const std::vector<ScaleStop>& loadScale(ColorScheme scheme) {
+namespace {
+
+// A scale for each palette, made once.
+struct Scales {
+  std::vector<ScaleStop> dark, light, darkHigh, lightHigh;
+  const std::vector<ScaleStop>& of(ColorScheme scheme, Contrast contrast) const {
+    if (contrast == Contrast::High) return scheme == ColorScheme::Light ? lightHigh : darkHigh;
+    return scheme == ColorScheme::Light ? light : dark;
+  }
+};
+
+}  // namespace
+
+const std::vector<ScaleStop>& loadScale(ColorScheme scheme, Contrast contrast) {
   static const auto make = [](const PaletteTokens& p) {
     return std::vector<ScaleStop>{{0.0, p[ColorRole::Accent]},
                                   {0.45, p[ColorRole::Blue]},
                                   {0.75, p[ColorRole::Violet]},
                                   {1.0, p[ColorRole::Pink]}};
   };
-  static const std::vector<ScaleStop> dark = make(kDark), light = make(kLight);
-  return scheme == ColorScheme::Light ? light : dark;
+  static const Scales scales{make(kDark), make(kLight), make(kDarkHigh), make(kLightHigh)};
+  return scales.of(scheme, contrast);
 }
 
-const std::vector<ScaleStop>& heatScale(ColorScheme scheme) {
+const std::vector<ScaleStop>& heatScale(ColorScheme scheme, Contrast contrast) {
   // On white the amber of a warning is a brown: a line can be of real gold.
   static const auto make = [](const PaletteTokens& p, Rgb green, Rgb gold, Rgb amber) {
     return std::vector<ScaleStop>{
         {0.55, p[ColorRole::Accent]}, {0.61, green}, {kWarm, gold}, {0.76, amber}, {0.86, p[ColorRole::Heat]},
         {0.96, p[ColorRole::Danger]}};
   };
-  static const std::vector<ScaleStop> dark = make(kDark, hex(0xaae565), kDark[ColorRole::Warn], hex(0xffb83c)),
-                                      light = make(kLight, hex(0x55941c), hex(0xb98705), hex(0xc27402));
-  return scheme == ColorScheme::Light ? light : dark;
+  static const Scales scales{make(kDark, hex(0xaae565), kDark[ColorRole::Warn], hex(0xffb83c)),
+                             make(kLight, hex(0x55941c), hex(0xb98705), hex(0xc27402)),
+                             make(kDarkHigh, hex(0xb9f04c), kDarkHigh[ColorRole::Warn], hex(0xffc42e)),
+                             make(kLightHigh, hex(0x3b6a00), kLightHigh[ColorRole::Warn], hex(0x8c4a00))};
+  return scales.of(scheme, contrast);
 }
 
 Rgb onScale(const std::vector<ScaleStop>& scale, double t) {
@@ -165,11 +229,12 @@ Rgb onScale(const std::vector<ScaleStop>& scale, double t) {
   return scale.back().color;
 }
 
-Rgb readable(Rgb color, ColorScheme scheme) {
-  const PaletteTokens& p = paletteFor(scheme);
+Rgb readable(Rgb color, ColorScheme scheme, Contrast contrast) {
+  const PaletteTokens& p = paletteFor(scheme, contrast);
+  const double enough = contrast == Contrast::High ? 7 : 4.5;
   for (int i = 0; i < 20; i++) {
     const Rgb c = blend(color, p[ColorRole::Text], i / 20.0);
-    if (contrastRatio(c, p[ColorRole::Card]) >= 4.5) return c;
+    if (contrastRatio(c, p[ColorRole::Card]) >= enough) return c;
   }
   return p[ColorRole::Text];
 }
@@ -224,5 +289,38 @@ std::optional<ColorScheme> schemeFromPortal(uint32_t value) {
   if (value == 2) return ColorScheme::Light;
   return std::nullopt;
 }
+
+const char* contrastChoiceId(ContrastChoice choice) {
+  switch (choice) {
+    case ContrastChoice::Normal:
+      return "normal";
+    case ContrastChoice::High:
+      return "high";
+    case ContrastChoice::System:
+      break;
+  }
+  return "system";
+}
+
+std::optional<ContrastChoice> parseContrastChoice(const std::string& id) {
+  if (id == "system") return ContrastChoice::System;
+  if (id == "normal") return ContrastChoice::Normal;
+  if (id == "high") return ContrastChoice::High;
+  return std::nullopt;
+}
+
+Contrast resolveContrast(ContrastChoice choice, Contrast desktop) {
+  switch (choice) {
+    case ContrastChoice::Normal:
+      return Contrast::Normal;
+    case ContrastChoice::High:
+      return Contrast::High;
+    case ContrastChoice::System:
+      break;
+  }
+  return desktop;
+}
+
+Contrast contrastFromPortal(uint32_t value) { return value == 1 ? Contrast::High : Contrast::Normal; }
 
 }  // namespace lhw

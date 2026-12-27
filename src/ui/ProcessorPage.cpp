@@ -162,7 +162,10 @@ void CoreGrid::paintEvent(QPaintEvent* e) {
     if (!dirty.intersects(tile.toAlignedRect())) continue;
     const QRectF r = tile.adjusted(0.5, 0.5, -0.5, -0.5);
     QColor border = c.border;
-    if (pc.preferred) border = QColor(c.warn.red(), c.warn.green(), c.warn.blue(), 110);
+    if (pc.preferred) {
+      border = c.warn;
+      if (!theme::highContrast()) border.setAlpha(110);
+    }
     p.setPen(QPen(border, 1));
     p.setBrush(c.surface);
     p.drawRoundedRect(r, 10, 10);

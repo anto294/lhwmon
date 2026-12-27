@@ -409,7 +409,7 @@ class Card : public QFrame {
   QColor hue_;
   QPixmap surface_;  // while it is shown, and what it was made for
   QSize surfaceSize_;
-  lhw::ColorScheme surfaceScheme_{};
+  int surfaceRevision_ = 0;  // of the theme it was made with
 };
 
 // The type of a large value that changes: bold, `scale` times the size, with
