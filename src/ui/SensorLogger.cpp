@@ -15,6 +15,7 @@
 QByteArray LogSettings::toJson() const {
   const QJsonObject o{
       {QStringLiteral("channels"), QJsonArray::fromStringList(channels)},
+      {QStringLiteral("usual"), usual},
       {QStringLiteral("interval"), interval},
       {QStringLiteral("format"), format == lhw::LogFormat::Csv ? QStringLiteral("csv") : QStringLiteral("jsonl")},
       {QStringLiteral("directory"), directory},
@@ -30,6 +31,7 @@ LogSettings LogSettings::fromJson(const QByteArray& json) {
   LogSettings s;
   const QJsonObject o = QJsonDocument::fromJson(json).object();
   for (const auto& v : o.value(QStringLiteral("channels")).toArray()) s.channels << v.toString();
+  s.usual = o.value(QStringLiteral("usual")).toBool(false);
   s.interval = std::clamp(o.value(QStringLiteral("interval")).toInt(s.interval), 1, 3600);
   s.format = o.value(QStringLiteral("format")).toString() == QLatin1String("jsonl") ? lhw::LogFormat::JsonLines
                                                                                     : lhw::LogFormat::Csv;
@@ -44,13 +46,14 @@ LogSettings LogSettings::fromJson(const QByteArray& json) {
 SensorLogger::SensorLogger(ChannelCatalog* catalog, QString machineKey, QObject* parent)
     : QObject(parent), catalog_(catalog), machineKey_(std::move(machineKey)) {
   const QByteArray json = QSettings().value(QStringLiteral("logging/") + machineKey_).toByteArray();
-  if (json.isEmpty()) {
-    settings_.channels = catalog_->defaultChannels();
-  } else {
+  if (json.isEmpty())
+    settings_.usual = true;
+  else
     settings_ = LogSettings::fromJson(json);
-  }
+  if (settings_.usual) settings_.channels = catalog_->defaultChannels();
   if (settings_.directory.isEmpty()) settings_.directory = defaultDirectory();
   pendingAutoStart_ = settings_.autoStart;
+  connect(catalog_, &ChannelCatalog::appeared, this, &SensorLogger::followUsual);
 }
 
 SensorLogger::~SensorLogger() { stop(); }
@@ -67,8 +70,18 @@ void SensorLogger::setSettings(const LogSettings& settings) {
   emit settingsChanged();
 }
 
+void SensorLogger::followUsual() {
+  // A recording under way keeps its columns.
+  if (!settings_.usual || running()) return;
+  const QStringList ids = catalog_->defaultChannels();
+  if (ids == settings_.channels) return;
+  settings_.channels = ids;
+  emit settingsChanged();
+}
+
 bool SensorLogger::start() {
   stop();
+  followUsual();
   error_.clear();
   const auto& all = catalog_->channels();
   const bool fahrenheit = fmt::temperatureUnit() == lhw::TemperatureUnit::Fahrenheit;

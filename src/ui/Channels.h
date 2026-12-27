@@ -64,8 +64,9 @@ class ChannelCatalog : public QObject {
   // Its place in Snapshot::rawSensors: what the chip says, before the
   // user's corrections. -1: none.
   int cpuSensor() const;
-  // A first choice for lists of sensors: the processor temperature and
-  // load, and the graphics cards' temperature and load.
+  // A first choice for lists of sensors: the temperature and the load of the
+  // processor, and of the graphics cards that have told them. Until something
+  // else is chosen, to be asked again when more have appeared().
   QStringList defaultChannels() const;
   // Reads every channel; emits appeared() when some had their first value, or
   // came or went with their device.

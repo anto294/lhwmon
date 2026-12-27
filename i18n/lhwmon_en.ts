@@ -88,7 +88,7 @@
 <context>
     <name>GraphsPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/GraphsPage.cpp" line="771"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="793"/>
         <source>%1 and %n more</source>
         <translation>
             <numerusform>%1 and %n more</numerusform>
@@ -99,8 +99,8 @@
 <context>
     <name>LoggingPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="281"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="290"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="285"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="294"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n row</numerusform>

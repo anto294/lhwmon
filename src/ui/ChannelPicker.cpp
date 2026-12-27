@@ -65,7 +65,9 @@ ChannelPicker::ChannelPicker(ChannelCatalog* catalog, QWidget* parent) : QWidget
 }
 
 void ChannelPicker::setChosen(const QStringList& ids) {
-  setChosenFromSet(QSet<QString>(ids.begin(), ids.end()));
+  const QSet<QString> set(ids.begin(), ids.end());
+  if (set == QSet<QString>(chosen_.begin(), chosen_.end())) return;
+  setChosenFromSet(set);
   fill();
 }
 

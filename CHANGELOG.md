@@ -15,6 +15,9 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - Dialogs are as high as their texts take: on a small screen, or an enlarged
   one, the last lines of About lhwmon and of an alert were cut. The window, the
   first time, is no larger than the screen.
+- The first graphs, the compact panel and the recordings begin with the graphics
+  cards that tell their temperature and load. Those that do not, as many Intel
+  ones, had lines without a value.
 
 ## [v0.11.0] - 2026-12-27
 

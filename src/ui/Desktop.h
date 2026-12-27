@@ -25,6 +25,7 @@ struct DesktopSettings {
   bool closeToTray = false;
   bool startInTray = false;
   QStringList panelChannels;  // also listed in the tray tooltip
+  bool panelUsual = false;    // nobody chose them: ChannelCatalog::defaultChannels()
   bool panelAtStart = false;
   bool panelOnTop = true;
   bool panelRow = false;
@@ -78,6 +79,7 @@ class DesktopManager : public QObject {
 
  private:
   void save() const;
+  void followUsual();
   void lookForTray();
   void applyTray();
   void applyPanel();

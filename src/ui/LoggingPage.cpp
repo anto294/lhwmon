@@ -199,8 +199,8 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   connect(picker_, &ChannelPicker::chosenChanged, this, [this](const QStringList& ids) {
     LogSettings s = logger_->settings();
     s.channels = ids;
+    s.usual = false;
     logger_->setSettings(s);
-    updateCount();
   });
   for (auto* spin : {interval_, maxSize_, keep_})
     connect(spin, qOverload<int>(&QSpinBox::valueChanged), this, &LoggingPage::saveSettings);
@@ -209,7 +209,11 @@ LoggingPage::LoggingPage(ChannelCatalog* catalog, SensorLogger* logger, QWidget*
   connect(autoStart_, &QCheckBox::toggled, this, &LoggingPage::saveSettings);
   connect(logger_, &SensorLogger::stateChanged, this, &LoggingPage::updateState);
   connect(logger_, &SensorLogger::progressed, this, &LoggingPage::updateProgress);
-  connect(logger_, &SensorLogger::settingsChanged, this, &LoggingPage::updateProgress);
+  connect(logger_, &SensorLogger::settingsChanged, this, [this] {
+    picker_->setChosen(logger_->settings().channels);
+    updateCount();
+    updateProgress();
+  });
 
   loadSettings();
   picker_->setChosen(logger_->settings().channels);

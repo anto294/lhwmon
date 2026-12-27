@@ -72,6 +72,10 @@ class GraphWorkspace : public QWidget {
   void restore(const QStringList& ids);
   // The catalogue has more channels: some may be what a chart is missing.
   void channelsAdded();
+  // Those of who has not chosen any: ChannelCatalog::defaultChannels(), the
+  // temperatures on one and the loads on another.
+  void usualCharts();
+  void chartsChosen();
   void removeChart(GraphChart* chart);
   // Puts channels on new charts (one per unit), or on `target` when it
   // plots their unit, else on the first chart of their unit, else a new one.
@@ -105,6 +109,7 @@ class GraphWorkspace : public QWidget {
   double latest_ = 0;
   std::vector<ChartBox> charts_;
   std::vector<QStringList> waiting_;  // saved charts with none of their channels here
+  bool usual_ = false;                // nobody has chosen any chart: usualCharts()
   QLineEdit* filter_;
   ChannelList* list_;
   QButtonGroup* spans_;

@@ -1951,103 +1951,103 @@
 <context>
     <name>ChannelCatalog</name>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="157"/>
+        <location filename="../src/ui/Channels.cpp" line="158"/>
         <source>Processor</source>
         <translation>Processore</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="158"/>
-        <location filename="../src/ui/Channels.cpp" line="191"/>
+        <location filename="../src/ui/Channels.cpp" line="159"/>
+        <location filename="../src/ui/Channels.cpp" line="192"/>
         <source>Load</source>
         <translation>Carico</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="160"/>
+        <location filename="../src/ui/Channels.cpp" line="161"/>
         <source>Fastest core clock</source>
         <translation>Frequenza del core più veloce</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="169"/>
+        <location filename="../src/ui/Channels.cpp" line="170"/>
         <source>Package power</source>
         <translation>Potenza del package</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="171"/>
+        <location filename="../src/ui/Channels.cpp" line="172"/>
         <source>Memory in use</source>
         <translation>Memoria in uso</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="171"/>
+        <location filename="../src/ui/Channels.cpp" line="172"/>
         <source>Memory</source>
         <translation>Memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="185"/>
+        <location filename="../src/ui/Channels.cpp" line="186"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="186"/>
+        <location filename="../src/ui/Channels.cpp" line="187"/>
         <source>Hotspot</source>
         <translation>Hotspot</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="188"/>
+        <location filename="../src/ui/Channels.cpp" line="189"/>
         <source>Memory temperature</source>
         <translation>Temperatura della memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="192"/>
+        <location filename="../src/ui/Channels.cpp" line="193"/>
         <source>Memory controller load</source>
         <translation>Carico del controller di memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="195"/>
+        <location filename="../src/ui/Channels.cpp" line="196"/>
         <source>Power</source>
         <translation>Potenza</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="196"/>
+        <location filename="../src/ui/Channels.cpp" line="197"/>
         <source>Core clock</source>
         <translation>Frequenza del core</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="198"/>
+        <location filename="../src/ui/Channels.cpp" line="199"/>
         <source>Memory clock</source>
         <translation>Frequenza memoria</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="201"/>
+        <location filename="../src/ui/Channels.cpp" line="202"/>
         <source>Fan</source>
         <translation>Ventola</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="203"/>
+        <location filename="../src/ui/Channels.cpp" line="204"/>
         <source>Fan duty</source>
         <translation>Duty ventola</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="238"/>
+        <location filename="../src/ui/Channels.cpp" line="239"/>
         <source>Download</source>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="240"/>
+        <location filename="../src/ui/Channels.cpp" line="241"/>
         <source>Upload</source>
         <translation>Upload</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="307"/>
+        <location filename="../src/ui/Channels.cpp" line="308"/>
         <source>Space in use</source>
         <translation>Spazio occupato</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="338"/>
+        <location filename="../src/ui/Channels.cpp" line="339"/>
         <source>Health</source>
         <translation>Salute</translation>
     </message>
     <message>
-        <location filename="../src/ui/Channels.cpp" line="350"/>
+        <location filename="../src/ui/Channels.cpp" line="351"/>
         <source>Rated endurance used</source>
         <translation>Durata prevista consumata</translation>
     </message>
@@ -2070,34 +2070,34 @@
         <translation>Togli la spunta a tutti i sensori</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="115"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="117"/>
         <source>%1 · %2
 No reading at the moment</source>
         <translation>%1 · %2
 Nessuna lettura al momento</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="118"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="120"/>
         <source>No readings yet</source>
         <translation>Ancora nessuna lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="118"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="120"/>
         <source>Nothing matches</source>
         <translation>Nessun risultato</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="131"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="133"/>
         <source>Nothing chosen yet</source>
         <translation>Ancora nessuna scelta</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="131"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="133"/>
         <source>1 sensor chosen</source>
         <translation>1 sensore scelto</translation>
     </message>
     <message>
-        <location filename="../src/ui/ChannelPicker.cpp" line="131"/>
+        <location filename="../src/ui/ChannelPicker.cpp" line="133"/>
         <source>%1 sensors chosen</source>
         <translation>%1 sensori scelti</translation>
     </message>
@@ -2441,65 +2441,65 @@ Nessuna lettura al momento</translation>
 <context>
     <name>DesktopManager</name>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="141"/>
-        <location filename="../src/ui/Desktop.cpp" line="233"/>
+        <location filename="../src/ui/Desktop.cpp" line="145"/>
+        <location filename="../src/ui/Desktop.cpp" line="247"/>
         <source>Stop recording</source>
         <translation>Ferma la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="141"/>
-        <location filename="../src/ui/Desktop.cpp" line="233"/>
+        <location filename="../src/ui/Desktop.cpp" line="145"/>
+        <location filename="../src/ui/Desktop.cpp" line="247"/>
         <source>Start recording</source>
         <translation>Avvia la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="206"/>
+        <location filename="../src/ui/Desktop.cpp" line="210"/>
         <source>lhwmon is still running</source>
         <translation>lhwmon è ancora in esecuzione</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="207"/>
+        <location filename="../src/ui/Desktop.cpp" line="211"/>
         <source>It keeps watching sensors and alerts from the tray. Click the icon to open it again; quit from its menu.</source>
         <translation>Continua a controllare sensori e avvisi dal vassoio di sistema. Fai clic sull&apos;icona per riaprirlo; per uscire usa il suo menu.</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="228"/>
-        <location filename="../src/ui/Desktop.cpp" line="245"/>
+        <location filename="../src/ui/Desktop.cpp" line="242"/>
+        <location filename="../src/ui/Desktop.cpp" line="259"/>
         <source>Open lhwmon</source>
         <translation>Apri lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="229"/>
+        <location filename="../src/ui/Desktop.cpp" line="243"/>
         <source>Compact panel</source>
         <translation>Pannello compatto</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="239"/>
+        <location filename="../src/ui/Desktop.cpp" line="253"/>
         <source>Tray and panel settings…</source>
         <translation>Impostazioni di vassoio e pannello…</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="241"/>
+        <location filename="../src/ui/Desktop.cpp" line="255"/>
         <source>About lhwmon</source>
         <translation>Informazioni su lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="243"/>
+        <location filename="../src/ui/Desktop.cpp" line="257"/>
         <source>Quit lhwmon</source>
         <translation>Esci da lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="245"/>
+        <location filename="../src/ui/Desktop.cpp" line="259"/>
         <source>Hide lhwmon</source>
         <translation>Nascondi lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="376"/>
+        <location filename="../src/ui/Desktop.cpp" line="390"/>
         <source>Alert: %1</source>
         <translation>Avviso: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/Desktop.cpp" line="379"/>
+        <location filename="../src/ui/Desktop.cpp" line="393"/>
         <source>Recording</source>
         <translation>Registrazione in corso</translation>
     </message>
@@ -2632,17 +2632,17 @@ Nessuna lettura al momento</translation>
         <translation>Su Wayland è il desktop a posizionare il pannello, e potrebbe non tenerlo in primo piano. In KDE Plasma: Alt+F3 sul pannello › Altre azioni › Tieni sopra le altre.</translation>
     </message>
     <message>
-        <location filename="../src/ui/DesktopPage.cpp" line="170"/>
+        <location filename="../src/ui/DesktopPage.cpp" line="175"/>
         <source>The lhwmon logo</source>
         <translation>Il logo di lhwmon</translation>
     </message>
     <message>
-        <location filename="../src/ui/DesktopPage.cpp" line="224"/>
+        <location filename="../src/ui/DesktopPage.cpp" line="228"/>
         <source>Hide panel</source>
         <translation>Nascondi il pannello</translation>
     </message>
     <message>
-        <location filename="../src/ui/DesktopPage.cpp" line="224"/>
+        <location filename="../src/ui/DesktopPage.cpp" line="228"/>
         <source>Show panel</source>
         <translation>Mostra il pannello</translation>
     </message>
@@ -4695,91 +4695,91 @@ Nessuna lettura al momento</translation>
         <translation>Rotella su un grafico per lo zoom, trascina per tornare indietro nel tempo, doppio clic per tornare in tempo reale</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="374"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="377"/>
         <source>%1 · %2
 Drag onto a chart, or double-click to add it</source>
         <translation>%1 · %2
 Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="377"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="380"/>
         <source>No readings yet</source>
         <translation>Ancora nessuna lettura</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="377"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="380"/>
         <source>Nothing matches</source>
         <translation>Nessun risultato</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="399"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="402"/>
         <source>PNG</source>
         <translation>PNG</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="399"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="402"/>
         <source>Save this chart as an image</source>
         <translation>Salva questo grafico come immagine</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="400"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="403"/>
         <source>CSV</source>
         <translation>CSV</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="400"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="403"/>
         <source>Save the samples on screen as a CSV file</source>
         <translation>Salva in un file CSV i campioni visibili</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="401"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="404"/>
         <source>Remove this chart</source>
         <translation>Rimuovi questo grafico</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="570"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="573"/>
         <source>%1 s</source>
         <translation>%1 s</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="571"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="574"/>
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="573"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="576"/>
         <source>%1 ending at %2</source>
         <translation>%1, fino a %2</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="653"/>
         <location filename="../src/ui/GraphsPage.cpp" line="656"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="659"/>
         <source>Save chart as image</source>
         <translation>Salva grafico come immagine</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="653"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="656"/>
         <source>PNG image (*.png)</source>
         <translation>Immagine PNG (*.png)</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="656"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="659"/>
         <source>Could not save %1.</source>
         <translation>Impossibile salvare %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="664"/>
-        <location filename="../src/ui/GraphsPage.cpp" line="670"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="667"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="673"/>
         <source>Save samples as CSV</source>
         <translation>Salva campioni come CSV</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="664"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="667"/>
         <source>CSV file (*.csv)</source>
         <translation>File CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="670"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="673"/>
         <source>Could not save %1: %2</source>
         <translation>Impossibile salvare %1: %2</translation>
     </message>
@@ -5358,7 +5358,7 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
 <context>
     <name>GraphsPage</name>
     <message numerus="yes">
-        <location filename="../src/ui/GraphsPage.cpp" line="771"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="793"/>
         <source>%1 and %n more</source>
         <translation>
             <numerusform>%1 e un altro</numerusform>
@@ -5366,27 +5366,27 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="772"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="794"/>
         <source>Reading %1…</source>
         <translation>Lettura di %1…</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="773"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="795"/>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="788"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="810"/>
         <source>Open a recording</source>
         <translation>Apri una registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="801"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="823"/>
         <source>%1 · from %2 to %3</source>
         <translation>%1 · da %2 a %3</translation>
     </message>
     <message>
-        <location filename="../src/ui/GraphsPage.cpp" line="802"/>
+        <location filename="../src/ui/GraphsPage.cpp" line="824"/>
         <source>Back to live</source>
         <translation>Torna al live</translation>
     </message>
@@ -5555,33 +5555,33 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         <translation>Cartella per i file di registro</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="259"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="263"/>
         <source>Recording</source>
         <translation>Registrazione in corso</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="259"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="263"/>
         <source>Not recording</source>
         <translation>Registrazione ferma</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="260"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="264"/>
         <source>Stop recording</source>
         <translation>Ferma la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="260"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="264"/>
         <source>Start recording</source>
         <translation>Avvia la registrazione</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="280"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="284"/>
         <source>Writing to %1</source>
         <translation>Scrittura in %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/LoggingPage.cpp" line="281"/>
-        <location filename="../src/ui/LoggingPage.cpp" line="290"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="285"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="294"/>
         <source>%n row(s)</source>
         <translation>
             <numerusform>%n riga</numerusform>
@@ -5589,32 +5589,32 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="283"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="287"/>
         <source>since %1 (%2)</source>
         <translation>dalle %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="286"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="290"/>
         <source>file %1</source>
         <translation>file %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="289"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="293"/>
         <source>Last file: %1</source>
         <translation>Ultimo file: %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="292"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="296"/>
         <source>Readings go to %1, one row every %2 s.</source>
         <translation>Le letture vanno in %1, una riga ogni %2 s.</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="300"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="304"/>
         <source>Add a marker</source>
         <translation>Aggiungi un segnaposto</translation>
     </message>
     <message>
-        <location filename="../src/ui/LoggingPage.cpp" line="300"/>
+        <location filename="../src/ui/LoggingPage.cpp" line="304"/>
         <source>Text written in the log at this moment:</source>
         <translation>Testo da scrivere nel registro in questo momento:</translation>
     </message>
@@ -11306,22 +11306,22 @@ Trascinalo su un grafico, o fai doppio clic per aggiungerlo</translation>
 <context>
     <name>SensorLogger</name>
     <message>
-        <location filename="../src/ui/SensorLogger.cpp" line="95"/>
+        <location filename="../src/ui/SensorLogger.cpp" line="108"/>
         <source>Choose at least one sensor to record.</source>
         <translation>Scegli almeno un sensore da registrare.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorLogger.cpp" line="131"/>
+        <location filename="../src/ui/SensorLogger.cpp" line="144"/>
         <source>Cannot create the folder %1.</source>
         <translation>Impossibile creare la cartella %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorLogger.cpp" line="133"/>
+        <location filename="../src/ui/SensorLogger.cpp" line="146"/>
         <source>Cannot create a file in %1.</source>
         <translation>Impossibile creare un file in %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/SensorLogger.cpp" line="134"/>
+        <location filename="../src/ui/SensorLogger.cpp" line="147"/>
         <source>Cannot write to %1: recording stopped (is the disk full?).</source>
         <translation>Impossibile scrivere in %1: registrazione fermata (il disco è pieno?).</translation>
     </message>
