@@ -43,6 +43,11 @@ SeriesInk seriesInk(const QRectF& rect, const QColor& color, bool area = true, q
 void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, const SeriesInk& ink, double lo,
                  double hi);
 
+// Where a line is now: a point of its colour with a light around, and a ring of
+// what it lies on.
+void paintPen(QPainter& p, const QPointF& at, const QColor& color, const QColor& ring, qreal size = 1);
+constexpr qreal kPenLight = 9;  // how far the light reaches, for a size of 1
+
 // "● read   ● write": the names of the lines of a chart, for the note of its
 // card.
 QString legendText(const QList<QPair<QString, QColor>>& lines);

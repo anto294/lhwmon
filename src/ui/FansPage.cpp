@@ -185,21 +185,9 @@ void CurveEditor::paintEvent(QPaintEvent*) {
     const double t = std::clamp(liveTemp_, kTempMin, kTempMax);
     const double d = std::isfinite(liveDuty_) ? liveDuty_ : lhw::fan::evaluateCurve(points_, t);
     const QPointF a = toPixel(t, d);
-    const QColor now = theme::temperatureColor(t);
     p.setPen(QPen(c.muted, 1, Qt::DashLine));
     p.drawLine(QPointF(a.x(), r.bottom()), a);
-    QRadialGradient light(a, 14);
-    QColor glow = now;
-    glow.setAlphaF(0.5f);
-    light.setColorAt(0, glow);
-    glow.setAlphaF(0);
-    light.setColorAt(1, glow);
-    p.setPen(Qt::NoPen);
-    p.setBrush(light);
-    p.drawEllipse(a, 14, 14);
-    p.setPen(QPen(c.window, 2));
-    p.setBrush(now);
-    p.drawEllipse(a, 5, 5);
+    paintPen(p, a, theme::temperatureColor(t), c.window, 1.4);
   }
 }
 

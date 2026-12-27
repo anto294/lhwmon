@@ -66,6 +66,19 @@ SeriesInk seriesInk(const QRectF& rect, const QColor& color, bool area, qreal wi
   return ink;
 }
 
+void paintPen(QPainter& p, const QPointF& at, const QColor& color, const QColor& ring, qreal size) {
+  const qreal reach = kPenLight * size, point = 3.75 * size;
+  QRadialGradient light(at, reach);
+  light.setColorAt(0, faded(color, 0.55));
+  light.setColorAt(1, faded(color, 0));
+  p.setPen(Qt::NoPen);
+  p.setBrush(light);
+  p.drawEllipse(at, reach, reach);
+  p.setPen(QPen(ring, 1.5 * size));
+  p.setBrush(color);
+  p.drawEllipse(at, point, point);
+}
+
 QString legendText(const QList<QPair<QString, QColor>>& lines) {
   QStringList out;
   for (const auto& [name, color] : lines)
@@ -144,8 +157,6 @@ QFont figures(QFont font, double scale) {
 
 namespace {
 
-// Around the pen: the point, its light, and air.
-constexpr qreal kPen = 3, kLight = 9;
 constexpr qreal kPaperEdge = 2;  // room for half the width of a line
 
 // The value under the pen when the paper is `at` of the way to the newest
@@ -223,11 +234,11 @@ lhw::Scale LiveChart::wanted() const {
 
 QRectF LiveChart::plot() const {
   // From edge to edge: the area goes on down to the card's edge.
-  if (bleed_ > 0) return QRectF(rect()).adjusted(0, kLight, -kLight - 5, -7);
-  if (!showScale_) return QRectF(rect()).adjusted(1, 6, -kLight, -6);
+  if (bleed_ > 0) return QRectF(rect()).adjusted(0, kPenLight, -kPenLight - 5, -7);
+  if (!showScale_) return QRectF(rect()).adjusted(1, 6, -kPenLight, -6);
   // The labels are centred on the first and last line: room for their halves.
   const int labels = fontMetrics().horizontalAdvance(QStringLiteral("0000%1").arg(unit_)) + 6;
-  return QRectF(rect()).adjusted(1, 8, -labels - kLight, -8);
+  return QRectF(rect()).adjusted(1, 8, -labels - kPenLight, -8);
 }
 
 SeriesInk LiveChart::inkOf(const Line& line, const QRectF& rect, double lo, double hi) const {
@@ -329,7 +340,7 @@ void LiveChart::paintEvent(QPaintEvent*) {
       p.setPen(QPen(c.grid, 1));
       p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y));
       p.setPen(c.faint);
-      p.drawText(QRectF(r.right() + kLight + 3, y - 8, width() - r.right() - kLight - 3, 16),
+      p.drawText(QRectF(r.right() + kPenLight + 3, y - 8, width() - r.right() - kPenLight - 3, 16),
                  Qt::AlignLeft | Qt::AlignVCenter, fmt::number(scale_.hi - half * i, decimals));
     }
   }
@@ -354,15 +365,7 @@ void LiveChart::paintEvent(QPaintEvent*) {
     const QColor color = l.ink == Ink::Load          ? theme::loadColor(v)
                          : l.ink == Ink::Temperature ? theme::temperatureColor(v, l.crit)
                                                      : theme::live(l.color);
-    p.setPen(Qt::NoPen);
-    QRadialGradient light(pen, kLight);
-    light.setColorAt(0, faded(color, 0.55));
-    light.setColorAt(1, faded(color, 0));
-    p.setBrush(light);
-    p.drawEllipse(pen, kLight, kLight);
-    p.setPen(QPen(c.card, 1.5));
-    p.setBrush(color);
-    p.drawEllipse(pen, kPen + 0.75, kPen + 0.75);
+    paintPen(p, pen, color, c.card);
   }
 }
 
