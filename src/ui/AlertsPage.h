@@ -47,6 +47,7 @@ class AlertDialog : public QDialog {
   QLabel* now_;
   QLabel* summary_;
   std::optional<int> shownUnit_;  // channel the spin boxes are set up for
+  bool state_ = false;            // it tells how something stands: no threshold to type
 };
 
 // The alerts with their live state, and what they did recently.
@@ -72,5 +73,6 @@ class AlertsPage : public QWidget {
   QTreeWidget* history_;
   QPushButton* edit_;
   QPushButton* remove_;
+  QPushButton* drives_;
   QPushButton* clearHistory_;
 };

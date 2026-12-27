@@ -19,6 +19,7 @@
 #include "Channels.h"
 #include "Format.h"
 #include "SensorLogger.h"
+#include "Smart.h"
 
 namespace {
 
@@ -143,9 +144,36 @@ double AlertManager::value(const Alert& alert) const {
   return i < 0 ? qQNaN() : catalog_->values()[static_cast<size_t>(i)];
 }
 
+QList<Alert> AlertManager::missingForDrives() const {
+  QList<Alert> out;
+  for (const Channel& ch : catalog_->channels()) {
+    const bool space = ch.id.startsWith(QLatin1String("fs:")) && ch.id.endsWith(QLatin1String(":used"));
+    const bool wear = ch.id.startsWith(QLatin1String("drive:")) && ch.id.endsWith(QLatin1String(":wear"));
+    const bool health = ch.state && ch.id.startsWith(QLatin1String("drive:"));
+    // How worn a drive is, is told by some alone: only those that do. All have
+    // a health, told once there is administrator access.
+    if (ch.gone || ch.hidden || !(space || health || (wear && ch.seen))) continue;
+    const std::string id = ch.id.toStdString();
+    if (std::any_of(alerts_.begin(), alerts_.end(), [&id](const Alert& a) { return a.rule.channel == id; })) continue;
+    Alert a;
+    a.rule.channel = id;
+    a.rule.threshold = health ? static_cast<double>(lhw::DriveHealth::Level::Good) + 0.5 : 90;
+    a.rule.hysteresis = space ? 2 : 0;
+    a.rule.duration = space ? 60 : 0;
+    a.rule.cooldown = 24 * 3600;  // nothing that changes from one hour to the next
+    a.sound = false;
+    out << a;
+  }
+  return out;
+}
+
 QString AlertManager::describe(const Alert& alert, bool withDuration) const {
   const Channel* ch = channel(alert);
   const QString name = ch ? ch->group + QStringLiteral(" · ") + ch->name : QString::fromStdString(alert.rule.channel);
+  if (ch && ch->state) {
+    const bool anything = alert.rule.threshold < static_cast<double>(lhw::DriveHealth::Level::Warning);
+    return (anything ? tr("%1: health no longer good") : tr("%1: failing")).arg(ch->group);
+  }
   const QString threshold = ch ? channelValueText(*ch, alert.rule.threshold) : fmt::number(alert.rule.threshold, 1);
   QString text = alert.rule.condition == lhw::AlertCondition::Above ? tr("%1 above %2").arg(name, threshold)
                                                                     : tr("%1 below %2").arg(name, threshold);

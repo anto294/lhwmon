@@ -21,6 +21,7 @@
 #include "Channels.h"
 #include "Format.h"
 #include "Icons.h"
+#include "Smart.h"
 #include "Theme.h"
 #include "Widgets.h"
 
@@ -56,6 +57,8 @@ Entry entryFor(const Channel& ch) {
   }
   return e;
 }
+
+constexpr double kWarned = static_cast<double>(lhw::DriveHealth::Level::Warning);
 
 // In the list of sensors, the one of an alert whose device is not there.
 constexpr int kNotThere = -1;
@@ -104,7 +107,7 @@ AlertDialog::AlertDialog(AlertManager* manager, ChannelCatalog* catalog, const A
   for (size_t i = 0; i < all.size(); i++) {
     const Channel& ch = all[i];
     const bool current = ch.id == id;
-    if (!current && !ch.offered()) continue;
+    if (!current && !ch.offered(true)) continue;
     channel_->addItem(icons::icon(ch.icon, c.muted), QStringLiteral("%1 · %2").arg(ch.group, ch.name),
                       static_cast<int>(i));
     if (current) channel_->setCurrentIndex(channel_->count() - 1);
@@ -117,9 +120,6 @@ AlertDialog::AlertDialog(AlertManager* manager, ChannelCatalog* catalog, const A
   auto* wl = new QHBoxLayout(when);
   wl->setContentsMargins(0, 0, 0, 0);
   condition_ = new QComboBox;
-  condition_->addItem(tr("goes above"));
-  condition_->addItem(tr("goes below"));
-  condition_->setCurrentIndex(alert.rule.condition == lhw::AlertCondition::Above ? 0 : 1);
   threshold_ = new QDoubleSpinBox;
   wl->addWidget(condition_);
   wl->addWidget(threshold_, 1);
@@ -243,6 +243,19 @@ void AlertDialog::channelChanged() {
     hysteresis_->setRange(0, e.max);
     hysteresis_->setValue(hysteresis * e.scale);
   }
+  // How something stands has no number to go past: it gets worse, or a lot.
+  if (condition_->count() == 0 || state_ != ch.state) {
+    state_ = ch.state;
+    const QSignalBlocker block(condition_);
+    condition_->clear();
+    condition_->addItems(state_ ? QStringList{tr("is no longer good"), tr("is failing")}
+                                : QStringList{tr("goes above"), tr("goes below")});
+    const bool second = !state_ ? alert_.rule.condition == lhw::AlertCondition::Below
+                                : ch.id.toStdString() == alert_.rule.channel && alert_.rule.threshold > kWarned;
+    condition_->setCurrentIndex(second ? 1 : 0);
+  }
+  threshold_->setVisible(!state_);
+  hysteresis_->setEnabled(index != kNotThere && !state_);
   now_->setText(index == kNotThere
                     ? tr("This sensor is not on this machine at the moment: its threshold stays as it is.")
                     : tr("Now: %1").arg(channelValueText(ch, now)));
@@ -259,7 +272,13 @@ Alert AlertDialog::alert() const {
     a.rule.threshold = (threshold_->value() - e.offset) / e.scale;
     a.rule.hysteresis = hysteresis_->value() / e.scale;
   }
-  a.rule.condition = condition_->currentIndex() == 0 ? lhw::AlertCondition::Above : lhw::AlertCondition::Below;
+  if (state_) {
+    a.rule.condition = lhw::AlertCondition::Above;
+    a.rule.threshold = condition_->currentIndex() == 0 ? kWarned - 0.5 : kWarned + 0.5;
+    a.rule.hysteresis = 0;
+  } else {
+    a.rule.condition = condition_->currentIndex() == 0 ? lhw::AlertCondition::Above : lhw::AlertCondition::Below;
+  }
   a.rule.duration = duration_->value();
   a.rule.cooldown = cooldown_->value() * 60.0;
   a.notify = notify_->isChecked();
@@ -309,11 +328,16 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
   buttons->addWidget(add);
   buttons->addWidget(edit_);
   buttons->addWidget(remove_);
+  drives_ = new QPushButton(tr("Watch the drives"));
+  drives_->setToolTip(
+      tr("Adds an alert for each file system over 90 % and one for each drive whose health gets worse, "
+         "which is read with administrator access"));
+  buttons->addWidget(drives_);
   buttons->addStretch(1);
+  rules->body()->addLayout(buttons);
   auto* open = new WrapLabel(tr("Alerts work while lhwmon is open."));
   open->setStyleSheet(QStringLiteral("color: %1;").arg(theme::colors().faint.name()));
-  buttons->addWidget(open);
-  rules->body()->addLayout(buttons);
+  rules->body()->addWidget(open);
   v->addWidget(rules, 3);
 
   auto* recent = new SectionCard(QStringLiteral("clock"), tr("Recently"));
@@ -334,7 +358,10 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
   recent->body()->addLayout(hb);
   v->addWidget(recent, 2);
 
-  for (auto* b : {add, edit_, remove_, clearHistory_}) b->setCursor(Qt::PointingHandCursor);
+  for (auto* b : {add, edit_, remove_, drives_, clearHistory_}) b->setCursor(Qt::PointingHandCursor);
+  connect(drives_, &QPushButton::clicked, this, [this] {
+    for (const Alert& a : manager_->missingForDrives()) manager_->add(a);
+  });
   connect(add, &QPushButton::clicked, this, [this] { edit(-1); });
   connect(edit_, &QPushButton::clicked, this, [this] { edit(selected()); });
   connect(remove_, &QPushButton::clicked, this, [this] {
@@ -365,6 +392,8 @@ AlertsPage::AlertsPage(AlertManager* manager, ChannelCatalog* catalog, QWidget* 
   });
   connect(catalog_, &ChannelCatalog::namesChanged, this, &AlertsPage::fillAlerts);
   connect(catalog_, &ChannelCatalog::grew, this, &AlertsPage::fillAlerts);  // one may watch what has just come
+  connect(catalog_, &ChannelCatalog::appeared, this,
+          [this] { drives_->setVisible(!manager_->missingForDrives().isEmpty()); });
 
   fillAlerts();
   fillHistory();
@@ -432,6 +461,7 @@ void AlertsPage::fillAlerts() {
   filling_ = false;
   edit_->setEnabled(selected() >= 0);
   remove_->setEnabled(selected() >= 0);
+  drives_->setVisible(!manager_->missingForDrives().isEmpty());
   updateStates();
 }
 
@@ -468,6 +498,10 @@ void AlertsPage::updateStates() {
       color = c.ok;
     }
     item->setText(2, state);
+    item->setToolTip(2, ch && ch->state && !std::isfinite(v)
+                            ? tr("The health of a drive is read with administrator access. Some drives do not tell it, "
+                                 "like those in many USB enclosures.")
+                            : QString());
     item->setForeground(2, color);
     item->setForeground(1, t.phase() == lhw::AlertTracker::Phase::Raised ? c.danger : c.text);
   }

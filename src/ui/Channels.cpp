@@ -1,11 +1,13 @@
 #include "Channels.h"
 
+#include <QCryptographicHash>
 #include <algorithm>
 #include <cmath>
 
 #include "Format.h"
 #include "Sampler.h"
 #include "SensorPrefs.h"
+#include "StoragePage.h"
 #include "Theme.h"
 
 namespace {
@@ -44,10 +46,13 @@ QString channelValueText(const Channel& ch, double v) {
   if (!std::isfinite(v)) return QStringLiteral("—");
   if (ch.unit == QLatin1String("temp")) return fmt::temperature(v, ch.decimals);
   if (ch.unit == QLatin1String("B/s")) return fmt::bytes(static_cast<quint64>(std::max(0.0, v))) + QStringLiteral("/s");
+  if (ch.unit == QLatin1String("health"))
+    return StoragePage::healthLevelText(static_cast<lhw::DriveHealth::Level>(std::clamp(std::lround(v), 0L, 3L)));
   return QStringLiteral("%1 %2").arg(fmt::number(v, ch.decimals), ch.unit);
 }
 
 QString channelUnitText(const Channel& ch) {
+  if (ch.state) return {};
   return ch.unit == QLatin1String("temp") ? fmt::temperatureSymbol() : ch.unit;
 }
 
@@ -198,12 +203,14 @@ void ChannelCatalog::build(const SystemProfile& profile) {
         {base + "fanpct", tr("Fan duty"), group, icon, QStringLiteral("%"), 0, true, gpu(&lhw::GpuSample::fanPercent)});
   }
   addNetworks(profile);
+  addDrives(profile);
   addChips();
 }
 
 void ChannelCatalog::devicesAdded(const SystemProfile& profile) {
   const size_t before = channels_.size();
   addNetworks(profile);
+  addDrives(profile);
   addChips();
   values_.resize(channels_.size(), qQNaN());
   if (channels_.size() > before) emit grew();
@@ -234,6 +241,122 @@ void ChannelCatalog::addNetworks(const SystemProfile& profile) {
                                rate(&lhw::NetRates::txBps)}}) {
       ch.there = [sample](const Snapshot& s) { return sample(s) != nullptr; };
       channels_.push_back(std::move(ch));
+    }
+  }
+}
+
+namespace {
+
+const lhw::Volume* volumeNamed(const std::vector<lhw::Volume>& volumes, const std::string& name) {
+  for (const auto& v : volumes) {
+    if (v.name == name) return &v;
+    if (const auto* inside = volumeNamed(v.children, name)) return inside;
+  }
+  return nullptr;
+}
+
+// Tells one from another without saying which it is: ids are shown to whoever
+// reads the remote service, and nobody's serial number is among them.
+QString marked(const char* kind, const std::string& what) {
+  const QByteArray hash = QCryptographicHash::hash(QByteArray::fromStdString(what), QCryptographicHash::Sha256);
+  return QLatin1String(kind) + QLatin1Char(':') + QString::fromLatin1(hash.toHex().left(12));
+}
+
+// What is the same of a file system tomorrow, whatever its device is called then.
+std::string fsKey(const SystemProfile& p, const lhw::MountedFs& f) {
+  const lhw::Volume* v = f.drive < p.drives.size() ? volumeNamed(p.drives[f.drive].volumes, f.volume) : nullptr;
+  return v && !v->fsUuid.empty() ? v->fsUuid : f.mountpoints.empty() ? f.volume : f.mountpoints.front();
+}
+
+// Of a drive, on whichever port.
+std::string driveKey(const lhw::Drive& d) {
+  return !d.wwid.empty() ? d.wwid : !d.serial.empty() ? d.model + "-" + d.serial : d.name;
+}
+
+// Those that are full by nature say nothing.
+bool canFill(const lhw::MountedFs& f) {
+  for (const char* image : {"iso9660", "udf", "squashfs", "erofs", "cramfs"})
+    if (f.fsType == image) return false;
+  return !f.repeated && !f.mountpoints.empty();
+}
+
+}  // namespace
+
+void ChannelCatalog::addDrives(const SystemProfile& profile) {
+  const SystemProfile* p = &profile;
+  const QString icon = QStringLiteral("disk");
+  // Where they are in the lists of a snapshot, which are those of the profile:
+  // others may come and go.
+  const auto put = [this](Channel ch) {
+    if (const int i = indexOf(ch.id); i >= 0) {  // back, maybe somewhere else
+      channels_[static_cast<size_t>(i)].group = ch.group;
+      return;
+    }
+    channels_.push_back(std::move(ch));
+  };
+  for (const auto& f : profile.filesystems) {
+    if (!canFill(f)) continue;
+    const std::string key = fsKey(profile, f);
+    const auto at = [p, key](const Snapshot& s) {
+      for (size_t i = 0; i < p->filesystems.size() && i < s.filesystems.size(); i++)
+        if (s.filesystems[i] && canFill(p->filesystems[i]) && fsKey(*p, p->filesystems[i]) == key)
+          return &*s.filesystems[i];
+      return static_cast<const lhw::FsUsage*>(nullptr);
+    };
+    Channel ch{marked("fs", key) + QStringLiteral(":used"),
+               tr("Space in use"),
+               q(f.mountpoints.front()),
+               icon,
+               QStringLiteral("%"),
+               1,
+               true,
+               [at](const Snapshot& s) {
+                 const lhw::FsUsage* u = at(s);
+                 return u && u->total > 0 ? 100 * u->usedFraction() : qQNaN();
+               }};
+    ch.there = [at](const Snapshot& s) { return s.filesystems.empty() || at(s) != nullptr; };
+    put(std::move(ch));
+  }
+  for (const auto& d : profile.drives) {
+    const std::string key = driveKey(d);
+    const QString id = marked("drive", key);
+    const auto at = [p, key](const Snapshot& s) {
+      for (size_t i = 0; i < p->drives.size() && i < s.health.size(); i++)
+        if (driveKey(p->drives[i]) == key) return static_cast<int>(i);
+      return -1;
+    };
+    const auto health = [p, at](const Snapshot& s) {
+      const int i = at(s);
+      if (i < 0) return lhw::DriveHealth{};
+      const DriveHealthReading& r = s.health[static_cast<size_t>(i)];
+      return r.nvme  ? lhw::summarize(*r.nvme)
+             : r.ata ? lhw::summarize(*r.ata, !p->drives[static_cast<size_t>(i)].rotational)
+                     : lhw::DriveHealth{};
+    };
+    const QString group = StoragePage::driveTitle(d);
+    Channel state{id + QStringLiteral(":health"),
+                  tr("Health"),
+                  group,
+                  icon,
+                  QStringLiteral("health"),
+                  0,
+                  true,
+                  [health](const Snapshot& s) {
+                    const auto level = health(s).level;
+                    return level == lhw::DriveHealth::Level::Unknown ? qQNaN() : static_cast<double>(level);
+                  }};
+    state.state = true;
+    Channel wear{id + QStringLiteral(":wear"),
+                 tr("Rated endurance used"),
+                 group,
+                 icon,
+                 QStringLiteral("%"),
+                 0,
+                 true,
+                 [health](const Snapshot& s) { return health(s).wearPercent; }};
+    for (Channel* ch : {&state, &wear}) {
+      ch->there = [at](const Snapshot& s) { return s.health.empty() || at(s) >= 0; };
+      put(std::move(*ch));
     }
   }
 }

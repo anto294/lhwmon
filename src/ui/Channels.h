@@ -21,7 +21,8 @@ struct Channel {
   QString name;   // "Tctl"
   QString group;  // "AMD CPU"
   QString icon;
-  // "temp" (stored in °C), "%", "RPM", "V", "A", "W", "MHz", "B/s", ...
+  // "temp" (stored in °C), "%", "RPM", "V", "A", "W", "MHz", "B/s", ... or
+  // "health", a lhw::DriveHealth::Level.
   QString unit;
   int decimals = 1;
   bool zeroBased = false;  // the scale starts at 0 (speeds, power, traffic)
@@ -30,8 +31,11 @@ struct Channel {
   bool seen = false;                                // has had a valid value since start
   bool hidden = false;                              // hidden on the Sensors page
   bool gone = false;                                // its device was unplugged
-  // Belongs in a list to choose from.
-  bool offered() const { return seen && !hidden && !gone; }
+  // How something stands rather than how much of it there is: nothing to draw
+  // or to record, but to be warned of.
+  bool state = false;
+  // Belongs in a list to choose from; of alerts, or of anything else.
+  bool offered(bool forAlerts = false) const { return seen && !hidden && !gone && (forAlerts || !state); }
 };
 
 // A value with its unit, for display ("45.2 °C", "1.2 MB/s").
@@ -47,6 +51,7 @@ QColor channelColor(const Channel& ch);
 class ChannelCatalog : public QObject {
   Q_OBJECT
  public:
+  // `profile` and `chips` are looked at as long as this is there.
   ChannelCatalog(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, SensorPrefs* prefs,
                  QObject* parent = nullptr);
   // Those of a recording: they stay as they are.
@@ -65,7 +70,8 @@ class ChannelCatalog : public QObject {
   // Reads every channel; emits appeared() when some had their first value, or
   // came or went with their device.
   void update(const Snapshot& s);
-  // New chips or network interfaces are there: gives them their channels.
+  // New chips, network interfaces, drives or file systems are there: gives
+  // them their channels.
   void devicesAdded(const SystemProfile& profile);
   const std::vector<double>& values() const { return values_; }
   double time() const { return time_; }  // seconds since the epoch
@@ -78,6 +84,7 @@ class ChannelCatalog : public QObject {
  private:
   void build(const SystemProfile& profile);
   void addNetworks(const SystemProfile& profile);
+  void addDrives(const SystemProfile& profile);
   void addChips();
   void refreshNames();
 
