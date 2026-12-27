@@ -295,6 +295,22 @@ TEST(storage_nvme_with_several_paths) {
   CHECK_NEAR(readDriveTemperature(fs, drives[0]), 41.85, 1e-9);
 }
 
+// A virtual machine's: the kernel gives the number of who made it, no name.
+TEST(storage_virtual_drive) {
+  test::FakeRoot r;
+  const std::string device = "/sys/devices/pci0000:00/0000:00:07.0/virtio4";
+  r.put(device + "/vendor", "0x1af4");
+  r.put(device + "/device", "0x0002");
+  r.put(device + "/block/vda/size", "524288000");
+  r.link(device + "/block/vda/device", device);
+  r.link("/sys/block/vda", device + "/block/vda");
+  const auto drives = readDrives(SysFs(r.root()));
+  CHECK_EQ(drives.size(), size_t(1));
+  CHECK_EQ(drives[0].name, std::string("vda"));
+  CHECK_EQ(drives[0].vendor, std::string());
+  CHECK_EQ(drives[0].model, std::string());
+}
+
 // The lists are read again when something is plugged in: the same must read as
 // the same, or the pages would be built again for nothing.
 TEST(storage_same_drives) {

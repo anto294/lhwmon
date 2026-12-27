@@ -35,6 +35,7 @@
 #include <ctime>
 #include <thread>
 
+#include "AppControl.h"
 #include "Format.h"
 #include "ProcStats.h"
 #include "Theme.h"
@@ -768,7 +769,7 @@ void BenchmarkPage::importRuns() {
 }
 
 void BenchmarkPage::exportRuns() {
-  const QString dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+  const QString dir = app::startFolder(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
   const QString file = QFileDialog::getSaveFileName(this, tr("Export benchmark runs"),
                                                     QDir(dir).filePath(QStringLiteral("lhwmon-benchmarks.txt")),
                                                     tr("Benchmark runs (*.txt)"));

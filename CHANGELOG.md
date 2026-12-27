@@ -24,6 +24,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
 - A long tooltip takes more lines instead of one across the screen, the menu of
   a sensor begins with its name, which was left blank, and the buttons of the
   Logging page stay at the end of the line.
+- The date of the BIOS is written in full on the Summary page and in the report:
+  "09/11/2026" was the 11th of September.
+- A new alert on a percentage starts from 90 %, on anything else from the
+  reading of the moment. Dialogs that ask for a file begin in a folder that is
+  there. The drives of a virtual machine are no longer called "0x1af4".
 
 ## [v0.11.0] - 2026-12-27
 

@@ -261,7 +261,9 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeep
   copyNote_->hide();
   copyCard->body()->addWidget(copyNote_);
   right->addWidget(copyCard);
-  const auto documents = [] { return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation); };
+  const auto documents = [] {
+    return app::startFolder(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+  };
   connect(saveButton, &QPushButton::clicked, this, [this, documents] {
     const QString name = QStringLiteral("lhwmon-settings-%1.json")
                              .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmm")));

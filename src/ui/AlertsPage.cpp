@@ -60,6 +60,13 @@ Entry entryFor(const Channel& ch) {
 
 constexpr double kWarned = static_cast<double>(lhw::DriveHealth::Level::Warning);
 
+// Where to start from when nothing is known of what is wanted: nearly full, or
+// how it is now.
+double usual(const Channel& ch, double now) {
+  if (ch.unit == QLatin1String("%")) return 90;
+  return std::isfinite(now) ? now : 0;
+}
+
 // In the list of sensors, the one of an alert whose device is not there.
 constexpr int kNotThere = -1;
 
@@ -222,9 +229,11 @@ void AlertDialog::channelChanged() {
     threshold = (threshold_->value() - old.offset) / old.scale;
     hysteresis = hysteresis_->value() / old.scale;
     if (before.unit != ch.unit) {
-      threshold = std::isfinite(now) ? now : 0;
+      threshold = usual(ch, now);
       hysteresis = 0;
     }
+  } else if (alert_.rule.channel.empty()) {
+    threshold = usual(ch, now);
   }
   shownUnit_ = index;
   for (auto* spin : {threshold_, hysteresis_}) {

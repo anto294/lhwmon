@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QString>
+#include <string>
 #include <vector>
 
 #include "Hwmon.h"
@@ -22,6 +23,9 @@ class BoardPage : public TabbedPage {
 
   // Translated SMBIOS chassis type ("Desktop", "Notebook", ...), "" if unknown.
   static QString chassisName(int type);
+  // The day of a firmware as people write it: SMBIOS has "09/11/2026", the
+  // month first. What is no date is left as it is.
+  static QString firmwareDate(const std::string& smbios);
 
  private:
   QWidget* buildOverview();

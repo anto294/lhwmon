@@ -52,7 +52,7 @@ QList<InfoSection> SummaryPage::sections(const SystemProfile& p) {
   addRow(board, tr("Model"), joinReal({p.dmi.boardVendor, p.dmi.boardName}));
   if (!lhw::isPlaceholder(p.dmi.boardVersion)) addRow(board, tr("Revision"), q(p.dmi.boardVersion));
   addRow(board, tr("BIOS"), joinReal({p.dmi.biosVendor, p.dmi.biosVersion}));
-  addRow(board, tr("BIOS date"), q(p.dmi.biosDate));
+  addRow(board, tr("BIOS date"), BoardPage::firmwareDate(p.dmi.biosDate));
   QString memory = p.memTotal ? fmt::bytes(p.memTotal) : QString();
   if (!p.modules.empty() && !memory.isEmpty()) {
     // "62.7 GiB · 4 × 16 GB DDR4" when the modules match, else just the count.

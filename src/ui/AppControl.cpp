@@ -209,6 +209,12 @@ QString resultsFolder() { return QStandardPaths::writableLocation(QStandardPaths
 
 QString cacheFolder() { return QStandardPaths::writableLocation(QStandardPaths::CacheLocation); }
 
+QString startFolder(const QString& folder) {
+  QFileInfo at(folder);
+  while (!at.isDir() && at.path() != at.filePath()) at.setFile(at.path());
+  return at.filePath();
+}
+
 QString historyFolder() {
   // Qt has a name for this place only from 6.7 on. An older Flatpak does not
   // give the sandbox one of its own: there, with the results.

@@ -215,6 +215,11 @@ QString BoardPage::chassisName(int type) {
   return name && *name ? QCoreApplication::translate("Chassis", name) : QString();
 }
 
+QString BoardPage::firmwareDate(const std::string& smbios) {
+  const auto date = biosDate(smbios);
+  return date ? longDate(*date) : q(smbios);
+}
+
 QWidget* BoardPage::buildOverview() {
   const auto& c = theme::colors();
   const auto& d = profile_.dmi;
@@ -325,7 +330,7 @@ QWidget* BoardPage::buildOverview() {
   InfoSection firmware{tr("Firmware"), QStringLiteral("chip"), {}};
   addRow(firmware, tr("Vendor"), real(d.biosVendor));
   addRow(firmware, tr("Version"), q(d.biosVersion));
-  addRow(firmware, tr("Date"), date ? longDate(*date) : q(d.biosDate));
+  addRow(firmware, tr("Date"), firmwareDate(d.biosDate));
   addRow(firmware, tr("Release"), real(d.biosRelease));
   QString type = tr("Legacy BIOS");
   if (fw.uefi) {

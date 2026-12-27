@@ -250,7 +250,9 @@ std::vector<Drive> readDrives(const SysFs& fs) {
     if (d.model.empty()) d.model = readTrim(fs, b + "/device/name");  // MMC
     if (d.model.empty()) d.model = decodedProp(u, "ID_MODEL");
     d.vendor = readTrim(fs, b + "/device/vendor");
-    if (d.vendor == "ATA") d.vendor.clear();  // the SCSI layer's placeholder for every SATA drive
+    // The SCSI layer's placeholder for every SATA drive; the number of who made
+    // a virtual one ("0x1af4").
+    if (d.vendor == "ATA" || startsWith(d.vendor, "0x")) d.vendor.clear();
     if (d.transport == "USB" && !prop(u, "ID_VENDOR").empty()) d.vendor = decodedProp(u, "ID_VENDOR");
     d.serial = prop(u, "ID_SERIAL_SHORT");
     d.firmware = prop(u, "ID_REVISION");

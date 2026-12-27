@@ -1,7 +1,13 @@
+#include <QLabel>
+
+#include "BoardPage.h"
 #include "Channels.h"
+#include "PowerPage.h"
+#include "ProcessorPage.h"
 #include "Report.h"
 #include "ReportBuilder.h"
 #include "SensorPrefs.h"
+#include "SummaryPage.h"
 #include "SystemProfile.h"
 #include "UiTestSupport.h"
 
@@ -98,4 +104,39 @@ TEST(report_private_names_nobody) {
     for (const char* wanted : {"pc-di-mario", "S6B0NX0T123456X", "Cuffie di Mario", "enxa0cec8123456", "vg_mario-dati"})
       CHECK(full.find(wanted) != std::string::npos);
   }
+}
+
+// SMBIOS writes a day with the month first: left as it is, most people would
+// read another one.
+TEST(firmware_date_in_words) {
+  Machine m;
+  SystemProfile p;
+  p.dmi.biosDate = "09/11/2026";
+  const QString day = BoardPage::firmwareDate(p.dmi.biosDate);
+  CHECK(day.contains(QStringLiteral("11")) && day.contains(QStringLiteral("2026")) && !day.contains(QLatin1Char('/')));
+  CHECK_EQ(BoardPage::firmwareDate("some day").toStdString(), std::string("some day"));
+  const SummaryPage page(p, m.chips);
+  int said = 0;
+  for (const auto* label : page.findChildren<QLabel*>()) said += label->text() == day ? 1 : 0;
+  CHECK_EQ(said, 1);
+  const Snapshot s = m.snapshot();
+  SensorPrefs prefs(QStringLiteral("test"));
+  const ChannelCatalog catalog(p, m.chips, &prefs);
+  const std::string text =
+      lhw::renderReport(ReportBuilder(p, &s, &catalog).build(), lhw::ReportFormat::Text, ReportBuilder::options(false));
+  CHECK(text.find(day.toStdString()) != std::string::npos);
+  CHECK(text.find("09/11") == std::string::npos);
+}
+
+// What the processor favours is said in words, as on the Power page.
+TEST(energy_preference_in_words) {
+  SystemProfile p;
+  p.cpuPower.epp = "balance_performance";
+  p.cpuPower.epps = {"performance", "balance_performance"};
+  bool said = false;
+  for (const auto& section : ProcessorPage::sections(p))
+    for (const auto& row : section.rows)
+      said = said || row.value.startsWith(QStringLiteral("Balanced, favour performance (balance_performance)"));
+  CHECK(said);
+  CHECK_EQ(PowerPage::energyPreferenceText("132").toStdString(), std::string("132"));
 }

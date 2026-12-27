@@ -226,7 +226,8 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
     graphs_->openRecording({file});
   });
   connect(graphs_, &GraphsPage::recordingWanted, this, [this] {
-    graphs_->openRecording(QFileDialog::getOpenFileNames(this, tr("Open a recording"), logger_->settings().directory,
+    graphs_->openRecording(QFileDialog::getOpenFileNames(this, tr("Open a recording"),
+                                                         app::startFolder(logger_->settings().directory),
                                                          tr("Recordings (*.csv *.jsonl);;All files (*)")));
   });
   addPage({QStringLiteral("logging"), tr("Logging"), tr("Record sensors to CSV or JSON files"),

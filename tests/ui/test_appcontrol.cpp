@@ -132,6 +132,21 @@ TEST(app_is_the_one_of_its_menu_entry) {
 }
 
 // Some tools put AppImages in the menu by themselves: their entry is theirs.
+// A dialog takes a folder that is not there for the name of a file.
+TEST(app_dialogs_start_from_a_folder) {
+  const QTemporaryDir dir;
+  const QString here = dir.path();
+  CHECK(app::startFolder(here) == here);
+  CHECK(app::startFolder(here + QStringLiteral("/lhwmon logs")) == here);
+  CHECK(app::startFolder(here + QStringLiteral("/a/b/c")) == here);
+  QFile file(here + QStringLiteral("/file"));
+  CHECK(file.open(QIODevice::WriteOnly));
+  CHECK(app::startFolder(file.fileName()) == here);
+  CHECK_EQ(app::startFolder(QStringLiteral("/")).toStdString(), std::string("/"));
+  CHECK(QFileInfo(app::startFolder(QStringLiteral("/no such folder/at all"))).isRoot());
+  CHECK(app::startFolder({}).isEmpty());  // up to the dialog
+}
+
 TEST(app_menu_entry_of_someone_else) {
   const QTemporaryDir home;
   const AsAppImage run(home.filePath(QStringLiteral("lhwmon.AppImage")));
