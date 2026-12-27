@@ -31,6 +31,23 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Changed
 
+- A new look. Every quantity has a colour that fades into the next one, the same
+  on every page: loads go from teal through violet to pink, temperatures from
+  calm to too hot, memory is violet, power pink, fans are sky blue. Lines and
+  bars take the colour of their values, a fan's curve that of the temperatures
+  it goes through, and the cards and the window have a faint light of their
+  own. Help texts are easier to read, in both themes.
+- What follows the readings moves instead of jumping. The bars slide, the lines
+  of the charts come out from under a pen, the highlight of a page or tab goes
+  to the next one, pages come in, and the fans on the Fans page turn. Things
+  move only in the window in use, and never during a stability test or a
+  benchmark, so as not to weigh on what is measured. lhwmon follows the
+  desktop's setting to reduce movement, and Settings has a choice of its own.
+- Colours that many people cannot tell apart are no longer next to each other:
+  what is written or sent is violet, no longer pink, and the lines of a graph
+  come in an order checked for colour blindness.
+- Small charts have round numbers on their scale, and keep it while the
+  readings fit.
 - Logging out while lhwmon is open closes it as its menu does: a recording
   gets its end, and the last minutes of the graphs are not lost.
 - A fan that its driver only shows says so, instead of offering settings that
@@ -38,6 +55,14 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ### Fixed
 
+- Graphs: a line reaches the newest reading; it ended at the one before. A
+  sensor keeps its colour when another is taken off the chart. In the light
+  theme, two of the colours could hardly be seen.
+- A change of theme is over in a moment, where it could take a second or more. It
+  also made some pages save their settings again, once for each row of their
+  lists.
+- Memory, in a small window: long names of the modules no longer make the page
+  scroll sideways, and the free part shows in the light theme.
 - Logging, in a narrow window: the buttons no longer push the page wider than
   the window while recording, and "Start recording" is no longer cut after it.
 - Alerts: one that comes back within its quiet time, and is still on when that

@@ -40,7 +40,7 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
     <td width="50%"><img src="img/screenshots/graphs.png" alt="The Graphs page: the temperatures of the processor and of the graphics card on one chart, their load on another"><br><sub><b>Graphs</b>: the readings you choose, up to a week back.</sub></td>
   </tr>
   <tr>
-    <td><img src="img/screenshots/fans.png" alt="The Tuning tab of the Fans page: a temperature curve with five points, the current temperature on it, and how the fan follows it"><br><sub><b>Fans</b>: a curve for each fan, from any temperature.</sub></td>
+    <td><img src="img/screenshots/fans.png" alt="The Tuning tab of the Fans page: a curve in the colours of the temperatures it goes through, the current one on it, and how the fan follows it"><br><sub><b>Fans</b>: a curve for each fan, from any temperature.</sub></td>
     <td><img src="img/screenshots/graphics.png" alt="The Graphics page: load, temperature, power, video memory, clock and fan of the graphics card, with the history of its load"><br><sub><b>Graphics</b>: load, power, memory and clocks of each card.</sub></td>
   </tr>
   <tr>
@@ -232,18 +232,23 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   the app, `/api/v1/report` for the whole machine without identifiers).
   Every request needs a token. See [Remote monitoring](#remote-monitoring).
 - **Light and dark themes**, or the one the desktop is set to, followed
-  as it changes (chosen in Settings, or `--theme`). The colours
-  are checked for contrast: text stays readable on every background.
+  as it changes (chosen in Settings, or `--theme`). Every quantity has a
+  colour of its own, the same on every page, and lines and bars that of their
+  values. The colours are checked for contrast, and the lines of a graph for
+  colour blindness.
+- **Movement that costs little**: bars, lines and highlights slide to their new
+  place, only in the window in use and never during a test or a benchmark. It
+  follows the desktop's setting to reduce movement, or the one in Settings.
 - **Basic and Expert modes** (switch at the bottom of the sidebar): Basic
   keeps the essentials (live overviews, temperatures and fans), Expert shows
   every tab and channel. Pages with more to show are split into tabs at the
   top (Ctrl+PgUp / Ctrl+PgDown). The sidebar's sections close and open
   with a click on their name, and stay as you left them. Ctrl+Tab goes to
   the next page, Ctrl+Shift+Tab to the one before.
-- **Settings** in one page: theme, mode, language, temperature unit, how
-  often readings refresh and whether the graphs keep them, starting at login,
-  being in the applications menu (for the AppImage, which has no package to
-  put it there), where lhwmon keeps its data,
+- **Settings** in one page: theme, animations, mode, language, temperature
+  unit, how often readings refresh and whether the graphs keep them, starting
+  at login, being in the applications menu (for the AppImage, which has no
+  package to put it there), where lhwmon keeps its data,
   and **Reset app**, which puts everything back as on the first start
   (optionally deleting saved results and the remote token too; recorded
   files are never touched) and starts lhwmon again.
