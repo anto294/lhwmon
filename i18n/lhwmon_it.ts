@@ -529,19 +529,19 @@
 <context>
     <name>AppControl</name>
     <message>
-        <location filename="../src/ui/AppControl.cpp" line="131"/>
-        <location filename="../src/ui/AppControl.cpp" line="166"/>
+        <location filename="../src/ui/AppControl.cpp" line="151"/>
+        <location filename="../src/ui/AppControl.cpp" line="186"/>
         <source>Cannot remove %1.</source>
         <translation>Impossibile rimuovere %1.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppControl.cpp" line="138"/>
-        <location filename="../src/ui/AppControl.cpp" line="170"/>
+        <location filename="../src/ui/AppControl.cpp" line="158"/>
+        <location filename="../src/ui/AppControl.cpp" line="190"/>
         <source>Not available in this installation.</source>
         <translation>Non disponibile in questa installazione.</translation>
     </message>
     <message>
-        <location filename="../src/ui/AppControl.cpp" line="144"/>
+        <location filename="../src/ui/AppControl.cpp" line="164"/>
         <source>Linux hardware monitor</source>
         <translation>Monitor hardware per Linux</translation>
     </message>

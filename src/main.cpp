@@ -142,7 +142,7 @@ int main(int argc, char* argv[]) {
     QApplication::setApplicationDisplayName(QStringLiteral("lhwmon"));
     // Matches the installed .desktop file, so Wayland compositors pick the
     // right icon and group the window with its launcher.
-    QApplication::setDesktopFileName(QStringLiteral("io.github.anto294.lhwmon"));
+    QApplication::setDesktopFileName(app::desktopFileName());
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/app.svg")));
   }
 
