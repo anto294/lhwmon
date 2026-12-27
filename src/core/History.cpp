@@ -103,6 +103,24 @@ bool rangeOf(const History& h, size_t channel, double t0, double t1, double& lo,
   return any;
 }
 
+Scale roundScale(double lo, double hi, double least) {
+  if (!std::isfinite(lo) || !std::isfinite(hi) || hi < lo) return {0, std::isfinite(least) && least > 0 ? least : 1};
+  const double want = std::max(hi - lo, std::isfinite(least) && least > 0 ? least : 1e-9) / 2;
+  double mag = std::pow(10.0, std::floor(std::log10(want)));
+  // Half of the scale is a number said at a glance, and so is where it begins.
+  for (int i = 0; i < 12; i++) {
+    for (const double m : {1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 7.5}) {
+      const double half = mag * m, begins = m < 2 ? mag / 2 : mag;
+      if (half < want * (1 - 1e-9)) continue;
+      const double first = std::floor(lo / begins + 1e-9) * begins;
+      const double last = first + 2 * half;
+      if (last >= hi - half * 1e-9 && last > first) return {first == 0 ? 0.0 : first, last};
+    }
+    mag *= 10;
+  }
+  return {lo, hi > lo ? hi : lo + 1};  // so far from zero that no step shows
+}
+
 std::vector<double> niceTicks(double lo, double hi, int maxTicks) {
   std::vector<double> ticks;
   if (!std::isfinite(lo) || !std::isfinite(hi) || hi <= lo || maxTicks < 2) return ticks;

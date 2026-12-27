@@ -8,6 +8,7 @@ namespace lhw {
 Series::Series(size_t capacity) : buf_(capacity == 0 ? 1 : capacity, nan()) {}
 
 void Series::push(double value) {
+  revision_++;
   buf_[head_] = value;
   head_ = (head_ + 1) % buf_.size();
   if (count_ < buf_.size()) count_++;
@@ -23,6 +24,7 @@ void Series::push(double value) {
 }
 
 void Series::reset() {
+  revision_++;
   std::fill(buf_.begin(), buf_.end(), nan());
   head_ = count_ = samples_ = 0;
   min_ = max_ = sum_ = 0;
