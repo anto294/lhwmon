@@ -5,6 +5,8 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+## [v0.11.1] - 2026-12-28
+
 ### Fixed
 
 - A dialog no longer leaves a coloured rectangle on the window behind it. It was
