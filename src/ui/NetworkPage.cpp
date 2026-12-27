@@ -266,7 +266,7 @@ QWidget* NetworkPage::buildOverview() {
       return cap;
     };
     stat(0, tr("Download"), c.accent, &g.downValue);
-    stat(1, tr("Upload"), c.pink, &g.upValue);
+    stat(1, tr("Upload"), c.violet, &g.upValue);
     g.signalCaption = stat(2, tr("Signal"), c.text, &g.signalValue);
     g.rateCaption = stat(3, n.wireless ? tr("Link rate") : tr("Link"), c.text, &g.rateValue);
     g.signalValue->setTextFormat(Qt::RichText);
@@ -280,7 +280,7 @@ QWidget* NetworkPage::buildOverview() {
     g.chart->setUnit(QStringLiteral("Mbit/s"));
     g.chart->setFixedHeight(90);
     g.chart->addSeries(&g.rx, c.accent);
-    g.chart->addSeries(&g.tx, c.pink);
+    g.chart->addSeries(&g.tx, c.violet);
     lv->addWidget(g.chart);
 
     g.addrLine = label({}, c.text);
@@ -291,8 +291,7 @@ QWidget* NetworkPage::buildOverview() {
 
     g.idle = label({}, c.faint);
     g.card->body()->addWidget(g.idle);
-    g.card->setNote(QStringLiteral("<span style='color:%1'>■</span> %2 &nbsp; <span style='color:%3'>■</span> %4")
-                        .arg(c.accent.name(), tr("download"), c.pink.name(), tr("upload")));
+    g.card->setNote(legendText({{tr("download"), c.accent}, {tr("upload"), c.violet}}));
     v->addWidget(g.card);
   }
   if (shown == 0) {

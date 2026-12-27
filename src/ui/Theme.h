@@ -1,7 +1,9 @@
 #pragma once
 
 #include <QColor>
+#include <QGradient>
 #include <QObject>
+#include <QPixmap>
 #include <QString>
 #include <optional>
 
@@ -9,6 +11,8 @@
 
 class QApplication;
 class QDBusVariant;
+class QPainter;
+class QWidget;
 
 // Design tokens of the app's look (a dark and a light scheme, see
 // Palette.h) and the application-wide style sheet built from them. Widgets
@@ -24,7 +28,12 @@ namespace theme {
 struct Colors {
   QColor window, sidebar, surface, card, cardHover, border, grid;
   QColor text, muted, faint;
-  QColor accent, blue, violet, pink, ok, warn, danger;
+  // The hues of quantities, the same on every page: accent for loads and what
+  // is read or received, violet for memory and what is written or sent, heat
+  // for temperatures, pink for power, blue and sky for clocks and fans.
+  QColor accent, sky, blue, violet, pink, heat;
+  // How things stand, and nothing else.
+  QColor ok, warn, danger;
 };
 
 // The scheme in use now.
@@ -58,10 +67,36 @@ class Notifier : public QObject {
 };
 Notifier* notifier();
 
-// Colour for a temperature: cool teal -> amber -> red, relative to `crit`
-// (or 95 °C when the driver gives no limit).
+// Colour for a temperature: calm, warm, hot, too hot, relative to `crit` (or
+// 95 °C when the driver gives no limit). For lines, dots and bars.
 QColor temperatureColor(double celsius, double crit = 0);
+// The same for text, which has to be read.
+QColor temperatureText(double celsius, double crit = 0);
+// For a value in large type: plain ink until it is warm.
+QColor temperatureInk(double celsius, double crit = 0);
 // Colour for a 0..100 load/usage value.
 QColor loadColor(double percent);
+
+// ---- Gradients
+
+// What `color` fades into (see lhw::partnerOf()); itself when it is no role's.
+QColor partner(const QColor& color);
+// From `color` to its partner, clean all the way; `reach`: how much of the way.
+QGradientStops duotone(const QColor& color, double reach = 1);
+// The same with an opacity of its own at each end.
+QGradientStops duotone(const QColor& color, double reach, double from, double to);
+// The colours of the values from `lo` to `hi` along a line.
+QGradientStops loadStops(double lo, double hi);
+QGradientStops temperatureStops(double lo, double hi, double crit = 0);
+
+// What the pages lie on: the window's colour, with a faint light at the top
+// that goes along the line of the app's icon. `origin`: where the painter's
+// (0, 0) is on it.
+void paintBackdrop(QPainter& p, const QRect& area, const QPoint& origin = {});
+// The surface of a card of that size, `hue` (if valid) its light in the top left
+// corner: to be kept, for it is made pixel by pixel.
+QPixmap cardSurface(const QSize& size, const QColor& hue = {});
+// The card itself.
+void paintCard(QPainter& p, const QRectF& rect, qreal radius, const QPixmap& surface);
 
 }  // namespace theme

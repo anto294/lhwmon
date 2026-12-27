@@ -150,13 +150,7 @@ QWidget* GraphicsPage::buildOverview() {
     v->addWidget(card);
   }
 
-  const auto chart = [](lhw::Series* s, const QColor& col) {
-    auto* ch = new LiveChart;
-    ch->setShowScale(false);
-    ch->setFixedHeight(52);
-    ch->addSeries(s, col);
-    return ch;
-  };
+  constexpr int kChart = 60;
 
   for (auto& view : views_) {
     GpuView& g = *view;
@@ -165,12 +159,11 @@ QWidget* GraphicsPage::buildOverview() {
 
     // Banner.
     auto* banner = new Card;
+    banner->setHue(c.accent);
     auto* bh = new QHBoxLayout(banner);
     bh->setContentsMargins(20, 16, 20, 16);
     bh->setSpacing(16);
-    auto* icon = new QLabel;
-    icons::setLabelIcon(icon, QStringLiteral("gpu"), c.accent, 40);
-    bh->addWidget(icon, 0, Qt::AlignVCenter);
+    bh->addWidget(iconBadge(QStringLiteral("gpu"), c.accent, 48), 0, Qt::AlignVCenter);
     auto* names = new QVBoxLayout;
     names->setSpacing(2);
     auto* title = new QLabel(gpuTitle(info));
@@ -209,11 +202,15 @@ QWidget* GraphicsPage::buildOverview() {
 
     g.tiles = new ResponsiveGrid(190, 3);
     g.loadCard = new StatCard(QStringLiteral("gauge"), c.accent, tr("Load"));
-    g.loadCard->body()->addWidget(chart(&g.load, c.accent));
-    g.tempCard = new StatCard(QStringLiteral("thermometer"), c.warn, tr("Temperature"));
-    auto* tc = chart(&g.temp, c.warn);
+    auto* lc = new LiveChart;
+    lc->addLoad(&g.load);
+    lc->setRange(0, 100);
+    g.loadCard->setChart(lc, kChart);
+    g.tempCard = new StatCard(QStringLiteral("thermometer"), c.heat, tr("Temperature"));
+    auto* tc = new LiveChart;
+    tc->addTemperature(&g.temp);
     tc->setAutoRange(5);
-    g.tempCard->body()->addWidget(tc);
+    g.tempCard->setChart(tc, kChart);
     g.powerCard = new StatCard(QStringLiteral("bolt"), c.pink, tr("Power"));
     g.powerMeter = new Meter;
     g.powerCard->body()->addStretch(1);
@@ -223,7 +220,7 @@ QWidget* GraphicsPage::buildOverview() {
     g.vramCard->body()->addStretch(1);
     g.vramCard->body()->addWidget(g.vramMeter);
     g.clockCard = new StatCard(QStringLiteral("clock"), c.blue, tr("Core clock"));
-    g.fanCard = new StatCard(QStringLiteral("fan"), c.accent, tr("Fan"));
+    g.fanCard = new StatCard(QStringLiteral("fan"), c.sky, tr("Fan"));
     for (StatCard* t : {g.loadCard, g.tempCard, g.powerCard, g.vramCard, g.clockCard, g.fanCard}) {
       t->setValue(QStringLiteral("—"));
       g.tiles->addWidget(t);
@@ -238,8 +235,7 @@ QWidget* GraphicsPage::buildOverview() {
     hist->addSeries(&g.load, c.accent);
     hist->addSeries(&g.memLoad, c.violet);
     g.history->body()->addWidget(hist);
-    g.history->setNote(QStringLiteral("<span style='color:%1'>■</span> %2 &nbsp; <span style='color:%3'>■</span> %4")
-                           .arg(c.accent.name(), tr("graphics"), c.violet.name(), tr("memory controller")));
+    g.history->setNote(legendText({{tr("graphics"), c.accent}, {tr("memory controller"), c.violet}}));
     v->addWidget(g.history);
   }
 
@@ -433,7 +429,7 @@ void GraphicsPage::onSnapshot(const Snapshot& s) {
     g.tiles->setItemVisible(g.tempCard, has(x.temp));
     if (has(x.temp)) {
       g.tempCard->setValue(fmt::temperatureNumber(x.temp, 0), fmt::temperatureSymbol());
-      g.tempCard->setValueColor(theme::temperatureColor(x.temp));
+      g.tempCard->setValueColor(theme::temperatureInk(x.temp));
       QStringList more;
       if (has(x.hotspot)) more << tr("hotspot %1").arg(celsius(x.hotspot));
       if (has(x.memTemp)) more << tr("memory %1").arg(celsius(x.memTemp));

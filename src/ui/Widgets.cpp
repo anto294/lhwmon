@@ -1,10 +1,10 @@
 #include "Widgets.h"
 
+#include <QAbstractButton>
 #include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
 #include <QFocusEvent>
-#include <QGraphicsOpacityEffect>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHelpEvent>
@@ -14,7 +14,6 @@
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
-#include <QPropertyAnimation>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStackedWidget>
@@ -28,11 +27,54 @@
 #include <algorithm>
 #include <cmath>
 
+#include "Format.h"
 #include "Icons.h"
 #include "Theme.h"
 
-void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, const QColor& color, double lo, double hi,
-                 bool fill, qreal width) {
+namespace {
+
+QColor faded(QColor color, double alpha) {
+  color.setAlphaF(static_cast<float>(color.alphaF() * alpha));
+  return color;
+}
+
+// `stops` with their opacity going from one value to another.
+QGradientStops fading(QGradientStops stops, double from, double to) {
+  for (auto& [at, color] : stops) color = faded(color, from + (to - from) * at);
+  return stops;
+}
+
+QLinearGradient along(const QPointF& from, const QPointF& to, const QGradientStops& stops) {
+  QLinearGradient g(from, to);
+  g.setStops(stops);
+  return g;
+}
+
+constexpr double kArea = 0.34;  // how much of its colour a line has right below it
+
+// How steep the line is at a reading, given the steps to it and from it (Fritsch
+// and Carlson): level at a peak, so that the line never goes past a reading.
+double slope(double before, double after) { return before * after > 0 ? 2 * before * after / (before + after) : 0; }
+
+}  // namespace
+
+SeriesInk seriesInk(const QRectF& rect, const QColor& color, bool area, qreal width) {
+  SeriesInk ink;
+  ink.line = color;
+  ink.width = width;
+  if (area) ink.area = along(rect.topLeft(), rect.bottomLeft(), {{0, faded(color, kArea)}, {1, faded(color, 0)}});
+  return ink;
+}
+
+QString legendText(const QList<QPair<QString, QColor>>& lines) {
+  QStringList out;
+  for (const auto& [name, color] : lines)
+    out << QStringLiteral("<span style=\"color:%1\">●</span>&nbsp;%2").arg(color.name(), name.toHtmlEscaped());
+  return out.join(QStringLiteral(" &nbsp; "));
+}
+
+void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, const SeriesInk& ink, double lo,
+                 double hi) {
   const size_t n = series.size();
   const size_t cap = series.capacity();
   if (n == 0 || cap < 2 || !(hi > lo)) return;
@@ -62,43 +104,78 @@ void paintSeries(QPainter& p, const QRectF& rect, const lhw::Series& series, con
   for (const QPolygonF& run : runs) {
     if (run.size() == 1) {
       p.setPen(Qt::NoPen);
-      p.setBrush(color);
-      p.drawEllipse(run.first(), width, width);
+      p.setBrush(ink.line);
+      p.drawEllipse(run.first(), ink.width, ink.width);
       continue;
     }
     QPainterPath line(run.first());
+    double from = run[1].y() - run[0].y();
     for (int i = 1; i < run.size(); i++) {
-      // Gentle smoothing: cubic through midpoints keeps peaks honest.
       const QPointF a = run[i - 1], b = run[i];
-      const qreal mx = (a.x() + b.x()) / 2;
-      line.cubicTo(QPointF(mx, a.y()), QPointF(mx, b.y()), b);
+      const double rise = b.y() - a.y(), third = (b.x() - a.x()) / 3;
+      const double to = i + 1 < run.size() ? slope(rise, run[i + 1].y() - b.y()) : rise;
+      line.cubicTo(QPointF(a.x() + third, a.y() + from / 3), QPointF(b.x() - third, b.y() - to / 3), b);
+      from = to;
     }
-    if (fill) {
+    if (ink.area.style() != Qt::NoBrush) {
       QPainterPath area = line;
-      area.lineTo(run.last().x(), rect.bottom());
-      area.lineTo(run.first().x(), rect.bottom());
+      area.lineTo(run.last().x(), rect.bottom() + ink.floor);
+      area.lineTo(run.first().x(), rect.bottom() + ink.floor);
       area.closeSubpath();
-      QLinearGradient g(rect.topLeft(), rect.bottomLeft());
-      QColor top = color;
-      top.setAlphaF(0.30f);
-      QColor bottom = color;
-      bottom.setAlphaF(0.0f);
-      g.setColorAt(0, top);
-      g.setColorAt(1, bottom);
-      p.fillPath(area, g);
+      p.fillPath(area, ink.area);
     }
-    p.setPen(QPen(color, width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setPen(QPen(ink.line, ink.width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p.setBrush(Qt::NoBrush);
     p.drawPath(line);
   }
   p.restore();
 }
 
+QFont figures(QFont font, double scale) {
+  font.setPointSizeF(font.pointSizeF() * scale);
+  font.setWeight(QFont::Bold);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+  font.setFeature(QFont::Tag("tnum"), 1);
+#endif
+  return font;
+}
+
 // ---- LiveChart --------------------------------------------------------------
 
-LiveChart::LiveChart(QWidget* parent) : QWidget(parent) { setMinimumHeight(60); }
+namespace {
 
-void LiveChart::addSeries(const lhw::Series* series, const QColor& color) { lines_.push_back({series, color}); }
+// Around the pen: the point, its light, and air.
+constexpr qreal kPen = 3, kLight = 9;
+constexpr qreal kPaperEdge = 2;  // room for half the width of a line
+
+// The value under the pen when the paper is `at` of the way to the newest
+// reading: on the curve that paintSeries() draws between the last two.
+double underPen(const lhw::Series& series, double at) {
+  const size_t n = series.size();
+  const double b = series.last();
+  if (n < 2 || at >= 1 || !std::isfinite(b)) return b;
+  const double a = series.at(n - 2);
+  if (!std::isfinite(a)) return b;
+  const double rise = b - a, before = n > 2 ? a - series.at(n - 3) : rise;
+  const double from = std::isfinite(before) ? slope(before, rise) : rise, t = at, u = 1 - at;
+  return a * u * u * (1 + 2 * t) + from * t * u * u + b * t * t * (3 - 2 * t) - rise * t * t * u;
+}
+
+}  // namespace
+
+LiveChart::LiveChart(QWidget* parent)
+    : QWidget(parent), pen_(this, 420, motion::kReading), low_(this, 420), high_(this, 420) {
+  setMinimumHeight(60);
+}
+
+void LiveChart::add(const lhw::Series* series, const QColor& color, Ink ink, double crit) {
+  lines_.push_back({series, color, ink, crit});
+}
+void LiveChart::addSeries(const lhw::Series* series, const QColor& color) { add(series, color, Ink::Color, 0); }
+void LiveChart::addLoad(const lhw::Series* series) { add(series, theme::colors().accent, Ink::Load, 0); }
+void LiveChart::addTemperature(const lhw::Series* series, double crit) {
+  add(series, theme::colors().heat, Ink::Temperature, crit);
+}
 
 void LiveChart::setRange(double lo, double hi) {
   fixed_ = true;
@@ -119,145 +196,323 @@ void LiveChart::setAutoTop(double minTop) {
   minSpan_ = minTop;
 }
 
+void LiveChart::setBleed(qreal radius) {
+  bleed_ = radius;
+  showScale_ = false;
+}
+
+lhw::Scale LiveChart::wanted() const {
+  if (fixed_) return {lo_, hi_};
+  double lo = 0, hi = 0;
+  bool any = false;
+  for (const Line& l : lines_) {
+    double a = 0, b = 0;
+    if (!l.series->historyRange(a, b)) continue;
+    lo = any ? std::min(lo, a) : a;
+    hi = any ? std::max(hi, b) : b;
+    any = true;
+  }
+  if (!any) return {0, minSpan_};
+  if (zeroBased_) lo = std::min(0.0, lo);
+  const lhw::Scale fits = lhw::roundScale(lo, hi, minSpan_);
+  // The one there is stays while it will do: the lines would jump up and down
+  // with every reading that comes in or goes out.
+  const bool holds = scale_.lo <= lo && hi <= scale_.hi && scale_.hi - scale_.lo <= 1.7 * (fits.hi - fits.lo);
+  return revision_ > 0 && holds ? scale_ : fits;
+}
+
+QRectF LiveChart::plot() const {
+  // From edge to edge: the area goes on down to the card's edge.
+  if (bleed_ > 0) return QRectF(rect()).adjusted(0, kLight, -kLight - 5, -7);
+  if (!showScale_) return QRectF(rect()).adjusted(1, 6, -kLight, -6);
+  // The labels are centred on the first and last line: room for their halves.
+  const int labels = fontMetrics().horizontalAdvance(QStringLiteral("0000%1").arg(unit_)) + 6;
+  return QRectF(rect()).adjusted(1, 8, -labels - kLight, -8);
+}
+
+SeriesInk LiveChart::inkOf(const Line& line, const QRectF& rect, double lo, double hi) const {
+  const bool alone = lines_.size() == 1;
+  SeriesInk ink;
+  ink.width = 2;
+  ink.floor = bleed_ > 0 ? height() - plot().bottom() : 0;
+  const QPointF top = rect.topLeft(), bottom(rect.left(), rect.bottom() + ink.floor);
+  if (line.ink != Ink::Color) {
+    const auto stops = line.ink == Ink::Load ? theme::loadStops(hi, lo) : theme::temperatureStops(hi, lo, line.crit);
+    ink.line = along(top, rect.bottomLeft(), stops);
+    ink.area = along(top, bottom, fading(stops, kArea, 0));
+    return ink;
+  }
+  const QColor color = theme::live(line.color);
+  // Alone, it comes from the next hue; with others it is known by its colour.
+  if (alone) {
+    QLinearGradient g(rect.topRight(), rect.topLeft());
+    g.setStops(theme::duotone(color));
+    ink.line = g;
+  } else {
+    ink.line = color;
+  }
+  if (lines_.size() <= 2)
+    ink.area = along(top, bottom, {{0, faded(color, alone ? kArea : kArea * 0.7)}, {1, faded(color, 0)}});
+  return ink;
+}
+
+// The lines with the newest reading at the right end, on a sheet a little
+// larger than `rect`.
+void LiveChart::draw(const QRectF& rect, double lo, double hi) {
+  const qreal dpr = devicePixelRatioF();
+  const QSizeF size(rect.width() + 2 * kPaperEdge, height());
+  paper_ = QPixmap((size * dpr).toSize().expandedTo({1, 1}));
+  paper_.setDevicePixelRatio(dpr);
+  paper_.fill(Qt::transparent);
+  QPainter p(&paper_);
+  const QRectF to(kPaperEdge, rect.top(), rect.width(), rect.height());
+  for (const Line& l : lines_) paintSeries(p, to, *l.series, inkOf(l, to, lo, hi), lo, hi);
+  // The oldest readings fade away rather than being cut off.
+  const qreal fade = std::min(48.0, rect.width() * 0.2);
+  p.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+  p.fillRect(QRectF(0, 0, fade, size.height()), along({0, 0}, {fade, 0}, {{0, QColor(0, 0, 0, 0)}, {1, Qt::black}}));
+}
+
 void LiveChart::paintEvent(QPaintEvent*) {
   const auto& c = theme::colors();
+  const QRectF r = plot();
+  if (r.width() < 4 || r.height() < 4) return;
+
+  size_t revision = 1;
+  size_t steps = 2;
+  for (const Line& l : lines_) {
+    revision += l.series->revision();
+    steps = std::max(steps, l.series->capacity());
+  }
+  const double step = r.width() / static_cast<double>(steps - 1);
+  if (revision != revision_) {
+    const bool first = revision_ == 0;
+    const lhw::Scale before = scale_;
+    scale_ = wanted();
+    if (first) {
+      low_.jump(scale_.lo);
+      high_.jump(scale_.hi);
+    } else {
+      if (!(scale_ == before)) {
+        low_.to(scale_.lo);
+        high_.to(scale_.hi);
+      }
+      if (motion::allowed(this)) pen_.start();
+    }
+    revision_ = revision;
+  }
+  const double lo = low_.now(), hi = high_.now();
+  const QString now = QStringLiteral("%1 %2 %3 %4 %5 %6 %7")
+                          .arg(revision)
+                          .arg(lo)
+                          .arg(hi)
+                          .arg(width())
+                          .arg(height())
+                          .arg(devicePixelRatioF())
+                          .arg(static_cast<int>(theme::scheme()));
+  if (now != drawnFor_) {
+    draw(r, lo, hi);
+    drawnFor_ = now;
+  }
+
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
-  double lo = lo_, hi = hi_;
-  if (!fixed_) {
-    bool any = false;
-    for (const Line& l : lines_) {
-      double a = 0, b = 0;
-      if (!l.series->historyRange(a, b)) continue;
-      lo = any ? std::min(lo, a) : a;
-      hi = any ? std::max(hi, b) : b;
-      any = true;
-    }
-    if (!any) {
-      lo = 0;
-      hi = minSpan_;
-    }
-    if (zeroBased_) {
-      lo = 0;
-      hi = std::max(minSpan_, hi * 1.1);
-    }
-  }
-  if (!fixed_ && !zeroBased_) {
-    const double pad = std::max(minSpan_, hi - lo) * 0.15;
-    lo -= pad;
-    hi += pad;
-    if (lo < 0 && lo_ >= 0 && hi > 0) lo = std::max(lo, 0.0);
-  }
-
-  // The labels are centred on the first and last line: room for their halves.
-  QRectF r = showScale_ ? rect().adjusted(1, 8, -1, -8) : rect().adjusted(1, 4, -1, -2);
-  const int scaleW = showScale_ ? fontMetrics().horizontalAdvance(QStringLiteral("0000%1").arg(unit_)) + 6 : 0;
-  r.setRight(r.right() - scaleW);
-
-  // Grid: 4 horizontal lines, dashed.
-  QPen gridPen(c.grid, 1, Qt::DashLine);
-  gridPen.setDashPattern({2, 4});
-  p.setPen(gridPen);
-  for (int i = 0; i <= 4; i++) {
-    const qreal y = r.top() + r.height() * i / 4.0;
-    p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y));
-  }
   if (showScale_) {
     QFont f = font();
     f.setPointSizeF(f.pointSizeF() * 0.8);
     p.setFont(f);
-    p.setPen(c.faint);
-    const int decimals = (hi - lo) < 5 ? 1 : 0;
-    for (int i : {0, 2, 4}) {
-      const double v = hi - (hi - lo) * i / 4.0;
-      const qreal y = r.top() + r.height() * i / 4.0;
-      p.drawText(QRectF(r.right() + 4, y - 8, scaleW, 16), Qt::AlignLeft | Qt::AlignVCenter,
-                 QString::number(v, 'f', decimals));
+    const double half = (scale_.hi - scale_.lo) / 2;
+    int decimals = 0;
+    for (double s = half; s > 0 && std::abs(s - std::round(s)) > s * 1e-6 && decimals < 3; s *= 10) decimals++;
+    for (const int i : {0, 1, 2}) {
+      const qreal y = r.top() + r.height() * i / 2.0;
+      p.setPen(QPen(c.grid, 1));
+      p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y));
+      p.setPen(c.faint);
+      p.drawText(QRectF(r.right() + kLight + 3, y - 8, width() - r.right() - kLight - 3, 16),
+                 Qt::AlignLeft | Qt::AlignVCenter, fmt::number(scale_.hi - half * i, decimals));
     }
   }
-  for (const Line& l : lines_) paintSeries(p, r, *l.series, theme::live(l.color), lo, hi, lines_.size() <= 2);
+
+  const double at = pen_.at();
+  p.save();
+  if (bleed_ > 0) {
+    QPainterPath card;
+    card.addRoundedRect(QRectF(0, -2 * bleed_, width(), height() + 2 * bleed_), bleed_, bleed_);
+    p.setClipPath(card);
+    p.setClipRect(QRectF(0, 0, r.right(), height()), Qt::IntersectClip);
+  } else {
+    p.setClipRect(QRectF(0, 0, r.right(), height()));
+  }
+  p.drawPixmap(QPointF(r.left() - kPaperEdge + (1 - at) * step, 0), paper_);
+  p.restore();
+
+  for (const Line& l : lines_) {
+    const double v = underPen(*l.series, at);
+    if (!std::isfinite(v) || !(hi > lo)) continue;
+    const QPointF pen(r.right(), r.bottom() - std::clamp((v - lo) / (hi - lo), 0.0, 1.0) * r.height());
+    const QColor color = l.ink == Ink::Load          ? theme::loadColor(v)
+                         : l.ink == Ink::Temperature ? theme::temperatureColor(v, l.crit)
+                                                     : theme::live(l.color);
+    p.setPen(Qt::NoPen);
+    QRadialGradient light(pen, kLight);
+    light.setColorAt(0, faded(color, 0.55));
+    light.setColorAt(1, faded(color, 0));
+    p.setBrush(light);
+    p.drawEllipse(pen, kLight, kLight);
+    p.setPen(QPen(c.card, 1.5));
+    p.setBrush(color);
+    p.drawEllipse(pen, kPen + 0.75, kPen + 0.75);
+  }
 }
 
 // ---- Meter --------------------------------------------------------------------
 
-Meter::Meter(QWidget* parent) : QWidget(parent) {
-  setFixedHeight(8);
-  color_ = theme::colors().accent;
+void paintBar(QPainter& p, const QRectF& rect, double value, const QGradientStops& stops, const QColor& color) {
+  const qreal radius = rect.height() / 2;
+  p.setPen(Qt::NoPen);
+  p.setBrush(theme::colors().grid);
+  p.drawRoundedRect(rect, radius, radius);
+  p.setBrush(faded(color, 0.10));
+  p.drawRoundedRect(rect, radius, radius);
+  if (!(value > 0)) return;
+  p.setBrush(along(rect.topLeft(), rect.topRight(), stops));
+  p.drawRoundedRect(QRectF(rect.topLeft(), QSizeF(std::max(rect.height(), rect.width() * value), rect.height())),
+                    radius, radius);
 }
 
-void Meter::setValue(double fraction, const QColor& color) {
-  value_ = std::isfinite(fraction) ? std::clamp(fraction, 0.0, 1.0) : 0.0;
+Meter::Meter(QWidget* parent) : QWidget(parent), value_(this), color_(theme::colors().accent) { setFixedHeight(8); }
+
+void Meter::set(double fraction, const QColor& color, bool load) {
+  if (load != load_ || color != color_) update();
+  load_ = load;
   color_ = color;
-  update();
+  value_.to(std::isfinite(fraction) ? std::clamp(fraction, 0.0, 1.0) : 0.0);
 }
+void Meter::setValue(double fraction, const QColor& color) { set(fraction, color, false); }
+void Meter::setLoad(double fraction) { set(fraction, theme::colors().accent, true); }
 
 void Meter::paintEvent(QPaintEvent*) {
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
-  const QRectF r = rect();
-  const qreal rad = r.height() / 2;
-  p.setPen(Qt::NoPen);
-  p.setBrush(theme::colors().grid);
-  p.drawRoundedRect(r, rad, rad);
-  if (value_ <= 0) return;
-  QRectF f = r;
-  f.setWidth(std::max(r.height(), r.width() * value_));
-  QLinearGradient g(f.topLeft(), f.topRight());
   const QColor color = theme::live(color_);
-  g.setColorAt(0, color.darker(130));
-  g.setColorAt(1, color);
-  p.setBrush(g);
-  p.drawRoundedRect(f, rad, rad);
+  const double value = value_.now();
+  paintBar(p, rect(), value, load_ ? theme::loadStops(0, 100) : theme::duotone(color),
+           load_ ? theme::loadColor(value * 100) : color);
+}
+
+// ---- SpinningIcon -----------------------------------------------------------
+
+SpinningIcon::SpinningIcon(const QString& icon, const QColor& color, QWidget* parent)
+    : QWidget(parent), icon_(icon), color_(color) {
+  setFixedSize(30, 30);
+}
+
+void SpinningIcon::setRpm(double rpm) {
+  turns_ = std::isfinite(rpm) && rpm > 0 ? std::min(2.0, 0.25 + rpm / 2000) : 0;
+  const bool turn = turns_ > 0 && motion::allowed(this);
+  if (turn && timer_ == 0) {
+    since_.start();
+    timer_ = startTimer(40, Qt::PreciseTimer);
+  } else if (!turn && timer_ != 0) {
+    killTimer(timer_);
+    timer_ = 0;
+  }
+}
+
+void SpinningIcon::timerEvent(QTimerEvent*) {
+  if (!motion::allowed(this)) {
+    killTimer(timer_);
+    timer_ = 0;
+    return;
+  }
+  // The blades are four, a quarter of a turn apart: never as far in one step.
+  angle_ = std::fmod(angle_ + std::min(45.0, turns_ * 360 * static_cast<double>(since_.restart()) / 1000), 360.0);
+  update();
+}
+
+void SpinningIcon::paintEvent(QPaintEvent*) {
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  p.setRenderHint(QPainter::SmoothPixmapTransform);
+  const QColor color = theme::live(color_);
+  const QRectF r = rect();
+  p.setPen(Qt::NoPen);
+  p.setBrush(along(r.topLeft(), r.bottomRight(), theme::duotone(color, 1, 0.24, 0.10)));
+  p.drawRoundedRect(r, 9, 9);
+  constexpr int kSide = 20;
+  p.translate(r.center());
+  p.rotate(angle_);
+  const QPixmap pm = icons::pixmap(icon_, color, kSide, devicePixelRatioF());
+  p.drawPixmap(QPointF(-kSide / 2.0, -kSide / 2.0), pm);
 }
 
 // ---- Card -----------------------------------------------------------------
 
 Card::Card(QWidget* parent) : QFrame(parent) { setAttribute(Qt::WA_StyledBackground, false); }
 
+void Card::setHue(const QColor& hue) {
+  hue_ = hue;
+  surface_ = {};
+  update();
+}
+
+void Card::hideEvent(QHideEvent* e) {
+  surface_ = {};
+  QFrame::hideEvent(e);
+}
+
 void Card::paintEvent(QPaintEvent*) {
-  const auto& c = theme::colors();
+  if (surface_.isNull() || surfaceSize_ != size() || surfaceScheme_ != theme::scheme()) {
+    surface_ = theme::cardSurface(size(), hue_);
+    surfaceSize_ = size();
+    surfaceScheme_ = theme::scheme();
+  }
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
-  const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
-  QLinearGradient g(r.topLeft(), r.bottomLeft());
-  g.setColorAt(0, c.card.lighter(106));
-  g.setColorAt(1, c.card);
-  p.setPen(QPen(c.border, 1));
-  p.setBrush(g);
-  p.drawRoundedRect(r, 14, 14);
+  theme::paintCard(p, rect(), kRadius, surface_);
+}
+
+QLabel* iconBadge(const QString& icon, const QColor& color, int side) {
+  auto* badge = new QLabel;
+  badge->setFixedSize(side, side);
+  badge->setAlignment(Qt::AlignCenter);
+  QColor from = theme::live(color), to = theme::partner(color);
+  from.setAlphaF(0.26f);
+  to.setAlphaF(0.10f);
+  badge->setStyleSheet(QStringLiteral("background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 %1, stop:1 %2); "
+                                      "border-radius: 9px;")
+                           .arg(from.name(QColor::HexArgb), to.name(QColor::HexArgb)));
+  icons::setLabelIcon(badge, icon, color, side * 3 / 5);
+  return badge;
 }
 
 // ---- StatCard ---------------------------------------------------------------
 
 StatCard::StatCard(const QString& icon, const QColor& accent, const QString& caption, QWidget* parent) : Card(parent) {
   const auto& c = theme::colors();
-  auto* v = new QVBoxLayout(this);
-  v->setContentsMargins(16, 14, 16, 14);
+  setHue(accent);
+  all_ = new QVBoxLayout(this);
+  all_->setContentsMargins(0, 0, 0, 0);
+  all_->setSpacing(0);
+  auto* v = new QVBoxLayout;
+  v->setContentsMargins(16, 14, 16, 0);
   v->setSpacing(6);
+  all_->addLayout(v);
 
   auto* top = new QHBoxLayout;
-  top->setSpacing(8);
-  auto* badge = new QLabel;
-  badge->setFixedSize(30, 30);
-  badge->setAlignment(Qt::AlignCenter);
-  QColor bg = accent;
-  bg.setAlphaF(0.14f);
-  badge->setStyleSheet(QStringLiteral("background: %1; border-radius: 9px;").arg(bg.name(QColor::HexArgb)));
-  icons::setLabelIcon(badge, icon, accent, 18);
+  top->setSpacing(10);
   auto* cap = new QLabel(caption);
   cap->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.muted.name()));
-  top->addWidget(badge);
+  top->addWidget(iconBadge(icon, accent));
   top->addWidget(cap, 1);
   v->addLayout(top);
 
   auto* valueRow = new QHBoxLayout;
-  valueRow->setSpacing(4);
+  valueRow->setSpacing(5);
   value_ = new ElidedLabel(QStringLiteral("—"));  // not always a number
   value_->setTextFormat(Qt::PlainText);
-  QFont vf = value_->font();
-  vf.setPointSizeF(vf.pointSizeF() * 2.0);
-  vf.setWeight(QFont::Bold);
-  value_->setFont(vf);
+  value_->setFont(figures(value_->font(), 2.1));
   value_->setStyleSheet(QStringLiteral("color: %1;").arg(c.text.name()));
   unit_ = new QLabel;
   unit_->setStyleSheet(QStringLiteral("color: %1; font-weight: 600;").arg(c.muted.name()));
@@ -272,9 +527,23 @@ StatCard::StatCard(const QString& icon, const QColor& accent, const QString& cap
   detail_->setWordWrap(true);
   v->addWidget(detail_);
 
+  // Side by side, cards have their names, values and details in line, and the
+  // rest at the bottom.
+  all_->addStretch(1);
   body_ = new QVBoxLayout;
+  body_->setContentsMargins(16, 8, 16, 14);
   body_->setSpacing(6);
-  v->addLayout(body_);
+  all_->addLayout(body_);
+}
+
+void StatCard::setChart(LiveChart* chart, int height) {
+  chart->setBleed(kRadius - 1);
+  chart->setFixedHeight(height);
+  body_->setContentsMargins(16, 8, 16, 2);
+  auto* edge = new QVBoxLayout;  // the card keeps its border
+  edge->setContentsMargins(1, 0, 1, 1);
+  edge->addWidget(chart);
+  all_->addLayout(edge);
 }
 
 void StatCard::setValue(const QString& value, const QString& unit) {
@@ -285,7 +554,8 @@ void StatCard::setValue(const QString& value, const QString& unit) {
 void StatCard::setDetail(const QString& detail) { detail_->setText(detail); }
 
 void StatCard::setValueColor(const QColor& color) {
-  value_->setStyleSheet(QStringLiteral("color: %1;").arg(color.name()));
+  const QString sheet = QStringLiteral("color: %1;").arg(color.name());
+  if (value_->styleSheet() != sheet) value_->setStyleSheet(sheet);
 }
 
 // ---- InfoCard -----------------------------------------------------------------
@@ -441,18 +711,22 @@ void SegmentBar::paintEvent(QPaintEvent*) {
   const auto& c = theme::colors();
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
-  const QRectF bar(0.5, 0.5, width() - 1.0, 14);
+  const QRectF bar(0, 0, width(), 14);
   QPainterPath clip;
   clip.addRoundedRect(bar, 7, 7);
   p.setClipPath(clip);
-  p.fillRect(bar, c.grid);
-  if (total_ > 0) {
+  p.setPen(Qt::NoPen);
+  if (!(total_ > 0)) {
+    p.fillRect(bar, c.grid);
+  } else {
     qreal x = bar.left();
     for (const Segment& s : segments_) {
       const qreal w = bar.width() * std::clamp(s.value / total_, 0.0, 1.0);
       if (w <= 0) continue;
-      // A hairline gap between parts keeps them apart.
-      p.fillRect(QRectF(x, bar.top(), std::max<qreal>(0, w - 1.5), bar.height()), theme::live(s.color));
+      // What the card is made of shows between two parts, and keeps them apart.
+      const QRectF part(x, bar.top(), std::max<qreal>(1, w - 2), bar.height());
+      p.setBrush(along(part.topLeft(), part.topRight(), theme::duotone(theme::live(s.color), 0.45)));
+      p.drawRoundedRect(part, 3, 3);
       x += w;
     }
   }
@@ -533,17 +807,15 @@ void BadgeFlow::paintEvent(QPaintEvent*) {
   const QList<QRectF> rects = layoutFor(width());
   for (int i = 0; i < badges_.size(); i++) {
     const QRectF r = rects[i].adjusted(0.5, 0.5, -0.5, -0.5);
-    QColor fill = c.accent;
     if (badges_[i].on) {
-      fill.setAlphaF(0.14f);
-      p.setPen(QPen(QColor(c.accent.red(), c.accent.green(), c.accent.blue(), 90), 1));
-      p.setBrush(fill);
+      p.setPen(QPen(faded(c.accent, 0.35), 1));
+      p.setBrush(along(r.topLeft(), r.topRight(), theme::duotone(c.accent, 1, 0.20, 0.10)));
     } else {
       p.setPen(QPen(c.border, 1));
       p.setBrush(Qt::NoBrush);
     }
     p.drawRoundedRect(r, 8, 8);
-    p.setPen(badges_[i].on ? c.accent.lighter(115) : c.faint);
+    p.setPen(badges_[i].on ? c.text : c.faint);
     p.drawText(r, Qt::AlignCenter, badges_[i].text);
   }
 }
@@ -889,17 +1161,168 @@ void WrapCheckBox::paintEvent(QPaintEvent*) {
 
 // ---- TabbedPage --------------------------------------------------------
 
+namespace {
+
+constexpr qreal kRise = 10;  // how far below its place a page starts
+
+// Lies over a page that comes in, with a picture of it: the page is drawn
+// once, however many steps there are.
+class Reveal : public QWidget {
+ public:
+  explicit Reveal(QWidget* page)
+      : QWidget(page->parentWidget()), page_(page), run_(this, 220, motion::kClick, [this] { step(); }) {
+    setAttribute(Qt::WA_TransparentForMouseEvents);
+    setAttribute(Qt::WA_OpaquePaintEvent);
+    setFocusPolicy(Qt::NoFocus);
+    setObjectName(QStringLiteral("Reveal"));
+    for (QWidget* w = parentWidget(); w && !ground_; w = w->parentWidget()) ground_ = qobject_cast<Backdrop*>(w);
+    setGeometry(page->geometry());
+    show();
+    raise();
+    run_.start();
+    if (!run_.on()) deleteLater();
+  }
+
+ protected:
+  void paintEvent(QPaintEvent*) override {
+    QPainter p(this);
+    if (ground_)
+      theme::paintBackdrop(p, rect(), mapTo(ground_, QPoint(0, 0)));
+    else
+      p.fillRect(rect(), theme::colors().window);
+    if (picture_.isNull()) return;
+    const double at = run_.at();
+    p.setOpacity(at);
+    p.drawPixmap(QPointF(0, (1 - at) * kRise), picture_);
+  }
+
+ private:
+  void step() {
+    if (!run_.on() || !page_ || !page_->isVisible()) {
+      hide();
+      deleteLater();
+      return;
+    }
+    // Not at the very first: the page has yet to be laid out.
+    if (started_ && picture_.isNull()) {
+      const qreal dpr = devicePixelRatioF();
+      picture_ = QPixmap((QSizeF(page_->size()) * dpr).toSize());
+      picture_.setDevicePixelRatio(dpr);
+      picture_.fill(Qt::transparent);
+      page_->render(&picture_, QPoint(), QRegion(), QWidget::DrawChildren);
+    }
+    started_ = true;
+    update();
+  }
+
+  QPointer<QWidget> page_;
+  Backdrop* ground_ = nullptr;
+  QPixmap picture_;
+  bool started_ = false;
+  motion::Run run_;
+};
+
+}  // namespace
+
 void fadeIn(QWidget* w) {
-  auto* effect = new QGraphicsOpacityEffect(w);
-  w->setGraphicsEffect(effect);
-  auto* anim = new QPropertyAnimation(effect, "opacity", w);
-  anim->setDuration(160);
-  anim->setStartValue(0.0);
-  anim->setEndValue(1.0);
-  anim->setEasingCurve(QEasingCurve::OutCubic);
-  // Drop the effect afterwards: it would render the page offscreen forever.
-  QObject::connect(anim, &QPropertyAnimation::finished, w, [w] { w->setGraphicsEffect(nullptr); });
-  anim->start(QAbstractAnimation::DeleteWhenStopped);
+  QWidget* parent = w->parentWidget();
+  if (!parent) return;
+  for (QWidget* before : parent->findChildren<QWidget*>(QStringLiteral("Reveal"), Qt::FindDirectChildrenOnly)) {
+    before->hide();
+    before->deleteLater();
+  }
+  if (motion::allowed(w) && !w->size().isEmpty()) new Reveal(w);
+}
+
+// ---- Backdrop ----------------------------------------------------------
+
+Backdrop::Backdrop(QWidget* parent) : QWidget(parent) { setAttribute(Qt::WA_OpaquePaintEvent); }
+
+void Backdrop::paintEvent(QPaintEvent* e) {
+  QPainter p(this);
+  for (const QRect& part : e->region()) theme::paintBackdrop(p, part);
+}
+
+// ---- SlidingPill -------------------------------------------------------
+
+SlidingPill::SlidingPill(QWidget* bar, qreal radius)
+    : QWidget(bar), radius_(radius), run_(this, 280, motion::kClick, [this] { moved(); }) {
+  setAttribute(Qt::WA_TransparentForMouseEvents);
+  setFocusPolicy(Qt::NoFocus);
+  bar->installEventFilter(this);
+  setGeometry(bar->rect());
+  lower();
+}
+
+void SlidingPill::follow(QAbstractButton* button) {
+  button->setProperty("slides", true);  // its own highlight goes, see the style sheet
+  button->installEventFilter(this);
+  connect(button, &QAbstractButton::toggled, this, [this, button](bool on) {
+    if (on) slideTo(button);
+    update();
+  });
+  if (button->isChecked()) on_ = button;
+}
+
+QRectF SlidingPill::place(const QAbstractButton* button) const {
+  return QRectF(QPointF(button->mapTo(parentWidget(), QPoint(0, 0))), QSizeF(button->size()));
+}
+
+QRectF SlidingPill::now() const {
+  const QRectF to = place(on_);
+  const double at = run_.at();
+  if (at >= 1) return to;
+  const auto between = [at](double a, double b) { return a + (b - a) * at; };
+  return {between(from_.x(), to.x()), between(from_.y(), to.y()), between(from_.width(), to.width()),
+          between(from_.height(), to.height())};
+}
+
+void SlidingPill::moved() {
+  if (!on_ || on_->isHidden()) {
+    update();
+    return;
+  }
+  update(from_.united(place(on_)).toAlignedRect().adjusted(-1, -1, 1, 1));
+}
+
+void SlidingPill::slideTo(QAbstractButton* button) {
+  if (on_ == button) return;
+  const bool known = on_ && !on_->isHidden();
+  if (known) from_ = now();
+  on_ = button;
+  if (known)
+    run_.start();
+  else
+    run_.finish();
+}
+
+void SlidingPill::paintEvent(QPaintEvent*) {
+  if (!on_ || !on_->isChecked() || on_->isHidden()) return;
+  const bool dark = theme::scheme() == lhw::ColorScheme::Dark;
+  const QColor accent = theme::colors().accent;
+  const QRectF r = now().adjusted(0.5, 0.5, -0.5, -0.5);
+  const qreal radius = radius_ > 0 ? radius_ : r.height() / 2;
+  QPainter p(this);
+  p.setRenderHint(QPainter::Antialiasing);
+  p.setPen(QPen(faded(accent, dark ? 0.30 : 0.28), 1));
+  p.setBrush(along(r.topLeft(), r.topRight(), theme::duotone(accent, 1, dark ? 0.26 : 0.18, dark ? 0.14 : 0.10)));
+  p.drawRoundedRect(r, radius, radius);
+}
+
+bool SlidingPill::eventFilter(QObject* watched, QEvent* e) {
+  switch (e->type()) {
+    case QEvent::Resize:
+      if (watched == parentWidget()) setGeometry(parentWidget()->rect());
+      [[fallthrough]];
+    case QEvent::Move:
+    case QEvent::Show:
+    case QEvent::Hide:
+      update();
+      break;
+    default:
+      break;
+  }
+  return QWidget::eventFilter(watched, e);
 }
 
 void nameFields(QWidget* w) {
@@ -1000,6 +1423,7 @@ TabbedPage::TabbedPage(QWidget* parent) : QWidget(parent) {
   barLayout_->setContentsMargins(28, 0, 28, 14);
   barLayout_->setSpacing(6);
   barLayout_->addStretch(1);
+  pill_ = new SlidingPill(bar_);
   v->addWidget(bar_);
   stack_ = new QStackedWidget;
   v->addWidget(stack_, 1);
@@ -1031,6 +1455,7 @@ int TabbedPage::addTab(const QString& id, const QString& title, QWidget* content
   b->setChecked(index == 0);
   connect(b, &QToolButton::clicked, this, [this, index] { setCurrent(index); });
   barLayout_->insertWidget(index, b);
+  pill_->follow(b);
   buttons_.push_back(b);
   ids_.push_back(id);
   updateBar();
@@ -1101,6 +1526,14 @@ void TabbedPage::keyPressEvent(QKeyEvent* e) {
     return;
   }
   QWidget::keyPressEvent(e);
+}
+
+void sayWhyEmpty(QTreeWidget* list, const QString& text) {
+  if (list->topLevelItemCount() > 0) return;
+  auto* item = new QTreeWidgetItem(list, {text});
+  item->setFlags(Qt::NoItemFlags);
+  item->setForeground(0, theme::colors().faint);
+  item->setFirstColumnSpanned(true);
 }
 
 // ---- KeepScroll ------------------------------------------------------------------

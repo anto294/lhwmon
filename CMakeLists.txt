@@ -99,6 +99,7 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Svg DBus Network LinguistTools)
 # Everything but main(): a library, so that the app and its tests compile it
 # once and the tests can reach all of it.
 add_library(lhwui STATIC
+    src/ui/Motion.cpp
     src/ui/Theme.cpp
     src/ui/Icons.cpp
     src/ui/Format.cpp

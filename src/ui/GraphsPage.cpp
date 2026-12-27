@@ -268,6 +268,7 @@ void GraphWorkspace::build() {
   auto* bar = new FlowLayout;
   spans_ = new QButtonGroup(this);
   spans_->setExclusive(false);
+  auto* pill = new SlidingPill(this);
   std::vector<std::pair<int, QString>> spans;
   if (!recording_) spans = {{60, tr("1 min")}, {300, tr("5 min")}, {900, tr("15 min")}, {3600, tr("1 hour")}};
   if (keeper_) {
@@ -277,6 +278,7 @@ void GraphWorkspace::build() {
     auto* b = flatButton(text, tr("Show the last %1").arg(text));
     b->setCheckable(true);
     spans_->addButton(b, seconds);
+    pill->follow(b);
     bar->addWidget(b);
   }
   live_ = recording_ ? flatButton(tr("All of it"), tr("Show the whole recording (double-click a chart)"))
@@ -308,7 +310,14 @@ void GraphWorkspace::build() {
   right->addWidget(scroll_, 1);
   h->addLayout(right, 1);
 
-  connect(spans_, &QButtonGroup::idClicked, this, [this](int seconds) { setSpan(seconds); });
+  connect(spans_, &QButtonGroup::idClicked, this, [this](int seconds) {
+    if (view_.live && view_.span == seconds) {
+      viewChanged();  // the button stays down
+      return;
+    }
+    setSpan(seconds);
+    fadeIn(scroll_);
+  });
   connect(live_, &QToolButton::clicked, this, [this] { goLive(); });
   connect(filter_, &QLineEdit::textChanged, this, [this] { fillList(); });
   connect(list_, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem* item) {

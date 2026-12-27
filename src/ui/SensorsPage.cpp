@@ -83,9 +83,9 @@ QColor kindColor(lhw::SensorKind k, double value, const lhw::Sensor& s) {
   const auto& c = theme::colors();
   switch (k) {
     case lhw::SensorKind::Temperature:
-      return theme::temperatureColor(value, s.crit.value_or(s.max.value_or(0)));
+      return theme::temperatureText(value, s.crit.value_or(s.max.value_or(0)));
     case lhw::SensorKind::Fan:
-      return c.blue;
+      return c.sky;
     case lhw::SensorKind::Pwm:
       return c.accent;
     case lhw::SensorKind::Voltage:
@@ -528,7 +528,7 @@ void SensorDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const Q
         color = index.sibling(index.row(), SensorModel::Current).data(Qt::ForegroundRole).value<QColor>();
         break;
       case lhw::SensorKind::Fan:
-        color = c.blue;
+        color = c.sky;
         break;
       case lhw::SensorKind::Voltage:
       case lhw::SensorKind::Current:
@@ -541,7 +541,8 @@ void SensorDelegate::paint(QPainter* p, const QStyleOptionViewItem& opt, const Q
       default:
         break;
     }
-    paintSeries(*p, QRectF(opt.rect).adjusted(6, 5, -10, -5), *series, color, lo, hi, true, 1.4);
+    const QRectF to = QRectF(opt.rect).adjusted(6, 5, -10, -5);
+    paintSeries(*p, to, *series, seriesInk(to, color, true, 1.5), lo, hi);
     return;
   }
 

@@ -8,6 +8,7 @@
 
 #include "CpuDetails.h"
 #include "Hwmon.h"
+#include "Motion.h"
 #include "Series.h"
 #include "SystemProfile.h"
 #include "Widgets.h"
@@ -40,12 +41,22 @@ class CoreGrid : public QWidget {
   int tileHeight() const;
   QRectF tileRect(int i, int width) const;
   QString coreLabel(int i) const;
+  // Of core `i`, in its tile: the bar of its thread number `row` (from the
+  // top), and that of its clock.
+  QRectF loadBar(const QRectF& tile, int row) const;
+  QRectF clockBar(const QRectF& tile) const;
+  // The clock of a core: the highest of its threads'.
+  double coreMhz(const QVector<double>& mhz, size_t core) const;
+  // Between the last readings and these, while the bars slide.
+  double shown(const QVector<double>& before, const QVector<double>& now, int i) const;
 
   std::vector<lhw::LogicalCpu> cpus_;
   std::vector<lhw::PhysicalCore> cores_;
   int maxThreads_ = 1;
   double maxMhz_ = 0;
   QVector<double> load_, mhz_;
+  QVector<double> loadBefore_, mhzBefore_;
+  motion::Run slide_;
 };
 
 // Processor page, in tabs: Overview (live tiles and the per-core grid),

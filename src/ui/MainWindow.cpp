@@ -11,9 +11,11 @@
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLinearGradient>
 #include <QLocale>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
@@ -51,6 +53,7 @@
 #include "LoggingPage.h"
 #include "MemoryPage.h"
 #include "MonitorTestPage.h"
+#include "Motion.h"
 #include "NetworkPage.h"
 #include "OsPage.h"
 #include "PowerPage.h"
@@ -92,6 +95,47 @@ QWidget* padded(QWidget* page) {
   return holder;
 }
 
+// The sidebar's list. The page on show has a highlight that slides there from
+// the one before.
+class NavTree : public QTreeWidget {
+ public:
+  NavTree() : run_(this, 280, motion::kClick, [this] { viewport()->update(); }) {
+    connect(this, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem* item, QTreeWidgetItem* before) {
+      // Before it is shown it has no style yet, and to ask where an item is
+      // would settle how high they all are.
+      if (!item || !before || !isVisible()) return;
+      const QRect to = visualItemRect(item), from = visualItemRect(before);
+      run_.finish();
+      if (to.isEmpty() || from.isEmpty()) return;  // in a section that is closed
+      from_ = from.top() - to.top();
+      run_.start();
+    });
+  }
+
+ protected:
+  void paintEvent(QPaintEvent* e) override {
+    const QRect at = currentItem() ? visualItemRect(currentItem()) : QRect();
+    if (!at.isEmpty()) {
+      const QColor accent = theme::colors().accent;
+      const bool dark = theme::scheme() == lhw::ColorScheme::Dark;
+      // As far from its edges as the style sheet puts the item.
+      const QRectF r = QRectF(at).adjusted(0, 1, -8, -1).translated(0, from_ * (1 - run_.at()));
+      QLinearGradient hue(r.topLeft(), r.topRight());
+      hue.setStops(theme::duotone(accent, 1, dark ? 0.30 : 0.22, dark ? 0.08 : 0.06));
+      QPainter p(viewport());
+      p.setRenderHint(QPainter::Antialiasing);
+      p.setPen(Qt::NoPen);
+      p.setBrush(hue);
+      p.drawRoundedRect(r, 8, 8);
+    }
+    QTreeWidget::paintEvent(e);
+  }
+
+ private:
+  motion::Run run_;
+  double from_ = 0;
+};
+
 }  // namespace
 
 MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, HistoryKeeper::Files history,
@@ -113,8 +157,7 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   h->setSpacing(0);
   h->addWidget(buildSidebar());
 
-  auto* content = new QWidget;
-  content->setObjectName(QStringLiteral("Content"));
+  auto* content = new Backdrop;
   auto* cv = new QVBoxLayout(content);
   cv->setContentsMargins(0, 0, 0, 0);
   cv->setSpacing(0);
@@ -420,7 +463,7 @@ QWidget* MainWindow::buildSidebar() {
   names->setSpacing(0);
   auto* name = new QLabel(QStringLiteral("lhwmon"));
   name->setObjectName(QStringLiteral("Brand"));
-  auto* sub = new QLabel(tr("LINUX HARDWARE MONITOR"));
+  auto* sub = new QLabel(tr("Linux hardware monitor"));
   sub->setObjectName(QStringLiteral("BrandSub"));
   names->addWidget(name);
   names->addWidget(sub);
@@ -428,7 +471,7 @@ QWidget* MainWindow::buildSidebar() {
   brand->addLayout(names, 1);
   v->addLayout(brand);
 
-  nav_ = new QTreeWidget;
+  nav_ = new NavTree;
   nav_->setObjectName(QStringLiteral("NavTree"));
   nav_->setHeaderHidden(true);
   nav_->setRootIsDecorated(false);
@@ -467,6 +510,7 @@ QWidget* MainWindow::buildSidebar() {
   auto* ml = new QHBoxLayout(mode);
   ml->setContentsMargins(3, 3, 3, 3);
   ml->setSpacing(2);
+  auto* pill = new SlidingPill(mode, 8);
   const auto modeButton = [&](const QString& text, const QString& tip) {
     auto* b = new QToolButton;
     b->setObjectName(QStringLiteral("ModeButton"));
@@ -477,6 +521,7 @@ QWidget* MainWindow::buildSidebar() {
     b->setCursor(Qt::PointingHandCursor);
     b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     ml->addWidget(b);
+    pill->follow(b);
     return b;
   };
   basicButton_ = modeButton(tr("Basic"), tr("The essentials: live overview, temperatures and fans"));

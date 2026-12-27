@@ -4,11 +4,13 @@
 #include <QGridLayout>
 #include <QHelpEvent>
 #include <QLabel>
+#include <QPaintEvent>
 #include <QPainter>
 #include <QToolTip>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
 
 #include "Format.h"
@@ -43,7 +45,18 @@ constexpr int kTileMinW = 210, kTileGap = 10, kPad = 12, kHeadH = 20, kRowH = 19
 
 // ---- CoreGrid ---------------------------------------------------------------------
 
-CoreGrid::CoreGrid(std::vector<lhw::LogicalCpu> cpus, QWidget* parent) : QWidget(parent) {
+CoreGrid::CoreGrid(std::vector<lhw::LogicalCpu> cpus, QWidget* parent)
+    : QWidget(parent), slide_(this, 380, motion::kReading, [this] {
+        // The bars alone, not the names and numbers of every core.
+        QRegion bars;
+        for (size_t i = 0; i < cores_.size(); i++) {
+          const QRectF tile = tileRect(static_cast<int>(i), width());
+          for (int row = 0; row < static_cast<int>(cores_[i].threads.size()); row++)
+            bars += loadBar(tile, row).toAlignedRect();
+          bars += clockBar(tile).toAlignedRect();
+        }
+        update(bars);
+      }) {
   setCpus(std::move(cpus));
   QSizePolicy sp(QSizePolicy::Preferred, QSizePolicy::Preferred);
   sp.setHeightForWidth(true);
@@ -57,17 +70,47 @@ void CoreGrid::setCpus(std::vector<lhw::LogicalCpu> cpus) {
   for (const auto& c : cpus_) maxMhz_ = std::max(maxMhz_, c.maxMhz);
   load_.clear();
   mhz_.clear();
+  loadBefore_.clear();
+  mhzBefore_.clear();
   updateGeometry();
 }
 
 void CoreGrid::setValues(const QVector<double>& load, const QVector<double>& mhz) {
+  QVector<double> loadNow = load, mhzNow = mhz;
+  for (int i = 0; i < loadNow.size(); i++) loadNow[i] = shown(loadBefore_, load_, i);
+  for (int i = 0; i < mhzNow.size(); i++) mhzNow[i] = shown(mhzBefore_, mhz_, i);
+  loadBefore_ = loadNow;
+  mhzBefore_ = mhzNow;
   load_ = load;
   mhz_ = mhz;
   // Without cpuinfo_max_freq (VMs) scale the clock bars to the highest clock seen.
   for (double m : mhz_) {
     if (std::isfinite(m)) maxMhz_ = std::max(maxMhz_, m);
   }
+  if (motion::allowed(this)) slide_.start();
   update();
+}
+
+double CoreGrid::shown(const QVector<double>& before, const QVector<double>& now, int i) const {
+  const double to = finiteOr(now, i), from = finiteOr(before, i);
+  return std::isfinite(to) && std::isfinite(from) ? from + (to - from) * slide_.at() : to;
+}
+
+double CoreGrid::coreMhz(const QVector<double>& mhz, size_t core) const {
+  double most = qQNaN();
+  for (const size_t t : cores_[core].threads) most = std::fmax(most, finiteOr(mhz, static_cast<int>(t)));
+  return most;
+}
+
+QRectF CoreGrid::loadBar(const QRectF& tile, int row) const {
+  const QRectF inner = tile.adjusted(kPad, kPad, -kPad, -kPad);
+  return {inner.left() + 58, inner.top() + kHeadH + 8 + row * kRowH + kRowH / 2.0 - 3,
+          std::max<qreal>(10, inner.width() - 58 - 46), 6};
+}
+
+QRectF CoreGrid::clockBar(const QRectF& tile) const {
+  const QRectF inner = tile.adjusted(kPad, kPad, -kPad, -kPad);
+  return {inner.left(), inner.bottom() - kClockBarH, inner.width(), kClockBarH};
 }
 
 int CoreGrid::columnsFor(int width) const {
@@ -99,8 +142,11 @@ QString CoreGrid::coreLabel(int i) const {
   return physicalCoreName(cores_[static_cast<size_t>(i)], cores_.back().package != cores_.front().package);
 }
 
-void CoreGrid::paintEvent(QPaintEvent*) {
+void CoreGrid::paintEvent(QPaintEvent* e) {
   const auto& c = theme::colors();
+  const QRegion& dirty = e->region();
+  const auto stops = theme::loadStops(0, 100);
+  const auto clocks = theme::duotone(c.blue);
   QPainter p(this);
   p.setRenderHint(QPainter::Antialiasing);
   const QFont base = font();
@@ -111,21 +157,37 @@ void CoreGrid::paintEvent(QPaintEvent*) {
 
   for (int i = 0; i < static_cast<int>(cores_.size()); i++) {
     const lhw::PhysicalCore& pc = cores_[static_cast<size_t>(i)];
-    const QRectF r = tileRect(i, width()).adjusted(0.5, 0.5, -0.5, -0.5);
+    const QRectF tile = tileRect(i, width());
+    if (!dirty.intersects(tile.toAlignedRect())) continue;
+    const QRectF r = tile.adjusted(0.5, 0.5, -0.5, -0.5);
     QColor border = c.border;
     if (pc.preferred) border = QColor(c.warn.red(), c.warn.green(), c.warn.blue(), 110);
     p.setPen(QPen(border, 1));
     p.setBrush(c.surface);
     p.drawRoundedRect(r, 10, 10);
 
-    const QRectF inner = r.adjusted(kPad, kPad, -kPad, -kPad);
-    // Header: "Core N", star, core type, clock on the right.
-    double coreMhz = qQNaN();
-    for (size_t t : pc.threads) {
-      const double m = finiteOr(mhz_, static_cast<int>(t));
-      if (std::isfinite(m)) coreMhz = std::isfinite(coreMhz) ? std::max(coreMhz, m) : m;
+    const QRectF inner = tile.adjusted(kPad, kPad, -kPad, -kPad);
+    int row = 0;
+    for (const size_t t : pc.threads) {
+      const double load = shown(loadBefore_, load_, static_cast<int>(t));
+      paintBar(p, loadBar(tile, row++), std::isfinite(load) ? std::clamp(load / 100, 0.0, 1.0) : 0, stops,
+               theme::loadColor(load));
     }
+    // Clock relative to the highest clock any core can reach.
+    const double before = coreMhz(mhzBefore_, static_cast<size_t>(i)), now = coreMhz(mhz_, static_cast<size_t>(i));
+    const double clock = std::isfinite(before) && std::isfinite(now) ? before + (now - before) * slide_.at() : now;
+    paintBar(p, clockBar(tile), std::isfinite(clock) && maxMhz_ > 0 ? std::clamp(clock / maxMhz_, 0.0, 1.0) : 0, clocks,
+             c.blue);
+
+    // Header: "Core N", star, core type, clock on the right.
     const QRectF head(inner.left(), inner.top(), inner.width(), kHeadH);
+    const qreal top = head.bottom() + 8, height = static_cast<qreal>(pc.threads.size()) * kRowH;
+    // Between two readings only the bars move: no need of the texts then.
+    const QRectF names(inner.left(), top, 56, height), numbers(inner.right() - 44, top, 44, height);
+    const QRectF texts[] = {head, names, numbers};
+    if (std::none_of(std::begin(texts), std::end(texts),
+                     [&dirty](const QRectF& t) { return dirty.intersects(t.toAlignedRect()); }))
+      continue;
     p.setFont(bold);
     p.setPen(c.text);
     const QString label = coreLabel(i);
@@ -148,47 +210,22 @@ void CoreGrid::paintEvent(QPaintEvent*) {
       p.drawText(badge, Qt::AlignCenter, q(pc.coreType));
     }
     p.setFont(bold);
-    p.setPen(c.blue);
-    p.drawText(head, Qt::AlignRight | Qt::AlignVCenter, fmt::mhz(coreMhz));
+    p.setPen(c.text);
+    p.drawText(head, Qt::AlignRight | Qt::AlignVCenter, fmt::mhz(now));
 
     // One row per thread: "CPU n", load bar, percentage.
     p.setFont(small);
-    qreal y = head.bottom() + 8;
+    qreal y = top;
     for (size_t t : pc.threads) {
       const double load = finiteOr(load_, static_cast<int>(t));
-      const QRectF row(inner.left(), y, inner.width(), kRowH);
+      const QRectF line(inner.left(), y, inner.width(), kRowH);
       p.setPen(c.muted);
-      p.drawText(QRectF(row.left(), row.top(), 56, kRowH), Qt::AlignLeft | Qt::AlignVCenter,
+      p.drawText(QRectF(line.left(), line.top(), 56, kRowH), Qt::AlignLeft | Qt::AlignVCenter,
                  tr("CPU %1").arg(cpus_[t].index));
-      const QRectF bar(row.left() + 58, row.center().y() - 3, std::max<qreal>(10, row.width() - 58 - 46), 6);
-      p.setPen(Qt::NoPen);
-      p.setBrush(c.grid);
-      p.drawRoundedRect(bar, 3, 3);
-      if (std::isfinite(load) && load > 0) {
-        QRectF fill = bar;
-        fill.setWidth(std::max<qreal>(bar.height(), bar.width() * std::clamp(load / 100.0, 0.0, 1.0)));
-        p.setBrush(theme::loadColor(load));
-        p.drawRoundedRect(fill, 3, 3);
-      }
-      p.setPen(std::isfinite(load) ? theme::loadColor(load) : c.faint);
-      p.drawText(QRectF(row.right() - 44, row.top(), 44, kRowH), Qt::AlignRight | Qt::AlignVCenter,
+      p.setPen(std::isfinite(load) ? c.text : c.faint);
+      p.drawText(QRectF(line.right() - 44, line.top(), 44, kRowH), Qt::AlignRight | Qt::AlignVCenter,
                  std::isfinite(load) ? QStringLiteral("%1%").arg(fmt::number(load, 0)) : QStringLiteral("—"));
       y += kRowH;
-    }
-
-    // Clock relative to the highest clock any core can reach.
-    const QRectF clockBar(inner.left(), inner.bottom() - kClockBarH, inner.width(), kClockBarH);
-    p.setPen(Qt::NoPen);
-    p.setBrush(c.grid);
-    p.drawRoundedRect(clockBar, 2, 2);
-    if (std::isfinite(coreMhz) && maxMhz_ > 0) {
-      QRectF fill = clockBar;
-      fill.setWidth(clockBar.width() * std::clamp(coreMhz / maxMhz_, 0.0, 1.0));
-      QLinearGradient g(fill.topLeft(), fill.topRight());
-      g.setColorAt(0, c.blue.darker(140));
-      g.setColorAt(1, c.blue);
-      p.setBrush(g);
-      p.drawRoundedRect(fill, 2, 2);
     }
   }
   p.setFont(base);
@@ -360,33 +397,31 @@ ProcessorPage::ProcessorPage(const SystemProfile& profile, const std::vector<lhw
 
   // Live tiles.
   auto* tiles = new ResponsiveGrid(170, 5);
-  const auto chart = [](lhw::Series* s, const QColor& col) {
-    auto* ch = new LiveChart;
-    ch->setShowScale(false);
-    ch->setFixedHeight(56);
-    ch->addSeries(s, col);
-    return ch;
-  };
+  constexpr int kChart = 64;
   loadCard_ = new StatCard(QStringLiteral("pulse"), c.accent, tr("Utilisation"));
-  loadChart_ = chart(&load_, c.accent);
+  loadChart_ = new LiveChart;
+  loadChart_->addLoad(&load_);
   loadChart_->setRange(0, 100);
-  loadCard_->body()->addWidget(loadChart_);
+  loadCard_->setChart(loadChart_, kChart);
 
   clockCard_ = new StatCard(QStringLiteral("gauge"), c.blue, tr("Average clock"));
-  clockChart_ = chart(&clock_, c.blue);
+  clockChart_ = new LiveChart;
+  clockChart_->addSeries(&clock_, c.blue);
   clockChart_->setAutoRange(200);
-  clockCard_->body()->addWidget(clockChart_);
+  clockCard_->setChart(clockChart_, kChart);
 
-  tempCard_ = new StatCard(QStringLiteral("thermometer"), c.warn, tr("Temperature"));
-  tempChart_ = chart(&temp_, c.warn);
+  tempCard_ = new StatCard(QStringLiteral("thermometer"), c.heat, tr("Temperature"));
+  tempChart_ = new LiveChart;
+  tempChart_->addTemperature(&temp_);
   tempChart_->setAutoRange(4);
-  tempCard_->body()->addWidget(tempChart_);
+  tempCard_->setChart(tempChart_, kChart);
   if (!cpuTempIndex_) tempCard_->setDetail(tr("No CPU temperature sensor found"));
 
   powerCard_ = new StatCard(QStringLiteral("bolt"), c.pink, tr("Package power"));
-  powerChart_ = chart(&power_, c.pink);
+  powerChart_ = new LiveChart;
+  powerChart_->addSeries(&power_, c.pink);
   powerChart_->setAutoRange(5);
-  powerCard_->body()->addWidget(powerChart_);
+  powerCard_->setChart(powerChart_, kChart);
   powerCard_->setDetail(tr("Not reported by this processor"));
 
   auto* topoCard = new StatCard(QStringLiteral("chip"), c.violet, tr("Topology"));
@@ -594,7 +629,6 @@ void ProcessorPage::onSnapshot(const Snapshot& s) {
   load_.push(s.cpuTotal);
   if (std::isfinite(s.cpuTotal)) {
     loadCard_->setValue(fmt::number(s.cpuTotal, 0), QStringLiteral("%"));
-    loadCard_->setValueColor(theme::loadColor(s.cpuTotal));
   }
   int busiest = -1;
   for (int i = 0; i < s.cpuCores.size(); i++) {
@@ -630,7 +664,7 @@ void ProcessorPage::onSnapshot(const Snapshot& s) {
     temp_.push(t);
     if (std::isfinite(t)) {
       tempCard_->setValue(fmt::temperatureNumber(t, 1), fmt::temperatureSymbol());
-      tempCard_->setValueColor(theme::temperatureColor(t));
+      tempCard_->setValueColor(theme::temperatureInk(t));
       tempCard_->setDetail(
           tr("Min %1 · Max %2").arg(fmt::temperatureNumber(temp_.min(), 1), fmt::temperature(temp_.max(), 1)));
     } else {

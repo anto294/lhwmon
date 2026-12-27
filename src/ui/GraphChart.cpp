@@ -6,8 +6,10 @@
 #include <QMimeData>
 #include <QPainter>
 #include <QPainterPath>
+#include <QRadialGradient>
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <limits>
 
 #include "Format.h"
@@ -21,17 +23,6 @@ constexpr int kPlotHeight = 230;
 // Up to here every sample is drawn; past it they would be a blur.
 constexpr double kFineSpan = 3600;
 constexpr double kDay = 24 * 3600;
-
-QList<QColor> palette() {
-  const auto& c = theme::colors();
-  return {
-      c.accent, c.blue, c.pink, c.warn, c.violet, c.ok, c.danger, QColor(0x38, 0xbd, 0xf8), QColor(0xfb, 0x92, 0x3c)};
-}
-
-QColor colorAt(size_t i) {
-  const auto p = palette();
-  return p[static_cast<int>(i % static_cast<size_t>(p.size()))];
-}
 
 QDateTime dateTime(double t) { return QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(std::llround(t * 1000))); }
 // With the names of the days and months in the interface's language.
@@ -120,8 +111,24 @@ GraphChart::GraphChart(const GraphData* data, const std::vector<Channel>* channe
 
 void GraphChart::setChannels(const std::vector<size_t>& channels) {
   channels_ = channels;
+  for (auto it = colors_.begin(); it != colors_.end();)
+    it = std::find(channels.begin(), channels.end(), it->first) == channels.end() ? colors_.erase(it) : std::next(it);
+  for (const size_t ch : channels) {
+    if (colors_.count(ch) > 0) continue;
+    // The first that nobody has.
+    size_t free = 0;
+    while (std::any_of(colors_.begin(), colors_.end(), [free](const auto& c) { return c.second == free; })) free++;
+    colors_[ch] = free;
+  }
   layoutLegend();
   update();
+}
+
+QColor GraphChart::colorOf(size_t channel) const {
+  const auto& roles = lhw::seriesRoles();
+  const auto it = colors_.find(channel);
+  const lhw::Rgb c = lhw::paletteFor(theme::scheme())[roles[(it == colors_.end() ? 0 : it->second) % roles.size()]];
+  return {c.r, c.g, c.b};
 }
 
 QString GraphChart::unit() const { return channels_.empty() ? QString() : (*all_)[channels_.front()].unit; }
@@ -220,17 +227,16 @@ void GraphChart::paintLegend(QPainter& p, const Row& row) const {
     p.setPen(Qt::NoPen);
     p.setBrush(i == hoverLegend_ ? c.cardHover : c.surface);
     p.drawRoundedRect(item.rect, 8, 8);
-    const QColor color = colorAt(static_cast<size_t>(i));
-    p.setBrush(color);
+    p.setBrush(colorOf(ch));
     p.drawEllipse(QPointF(item.rect.left() + 10, item.rect.center().y()), 4, 4);
     const QString value = legendText(g, valueAt(row, ch));
     const double valueW = fm.horizontalAdvance(value);
     const QRectF textRect = item.rect.adjusted(20, 0, -(valueW + 30), 0);
-    p.setPen(c.text);
+    p.setPen(c.muted);
     p.drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft,
                fm.elidedText(QStringLiteral("%1 · %2").arg(g.group, g.name), Qt::ElideMiddle,
                              static_cast<int>(textRect.width())));
-    p.setPen(color);
+    p.setPen(c.text);
     p.drawText(QRectF(item.rect.right() - valueW - 26, item.rect.top(), valueW, item.rect.height()),
                Qt::AlignVCenter | Qt::AlignRight, value);
     if (i == hoverLegend_) {
@@ -310,10 +316,27 @@ void GraphChart::paintLine(QPainter& p, const QRectF& plot, size_t i, double lo,
   }
 
   const auto yOf = [&](double v) { return plot.bottom() - (toDisplay(v) - lo) / (hi - lo) * plot.height(); };
-  const QColor color = colorAt(i);
+  const QColor color = colorOf(channels_[i]);
   QColor faint = color;
   faint.setAlpha(55);
   QPainterPath line;
+  // Alone on its chart, a line has its light below it.
+  QPolygonF under;
+  const auto fillUnder = [&] {
+    if (under.size() > 1) {
+      under << QPointF(under.last().x(), plot.bottom()) << QPointF(under.first().x(), plot.bottom());
+      QColor top = color, bottom = color;
+      top.setAlphaF(0.26f);
+      bottom.setAlphaF(0);
+      QLinearGradient light(plot.topLeft(), plot.bottomLeft());
+      light.setColorAt(0, top);
+      light.setColorAt(1, bottom);
+      p.setPen(Qt::NoPen);
+      p.setBrush(light);
+      p.drawPolygon(under);
+    }
+    under.clear();
+  };
   QPolygonF high, low;  // the edges of the band under way
   const auto fillBand = [&] {
     if (high.size() > 1) {
@@ -335,11 +358,13 @@ void GraphChart::paintLine(QPainter& p, const QRectF& plot, size_t i, double lo,
     const double x = plot.left() + (static_cast<double>(col) + 0.5) * plot.width() / static_cast<double>(n);
     const bool joined = open && col - last <= (sample && lastSample ? sampleGap : digestGap);
     if (!joined || !band) fillBand();
+    if (!joined) fillUnder();
     const double first = yOf(band ? b.mean : b.min);
     if (joined)
       line.lineTo(x, first);
     else
       line.moveTo(x, first);
+    if (channels_.size() == 1) under << QPointF(x, first);
     if (band) {
       high << QPointF(x, yOf(b.max));
       low << QPointF(x, yOf(b.min));
@@ -351,9 +376,34 @@ void GraphChart::paintLine(QPainter& p, const QRectF& plot, size_t i, double lo,
     open = true;
   }
   fillBand();
-  p.setPen(QPen(color, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  fillUnder();
+  p.setPen(QPen(color, 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
   p.setBrush(Qt::NoBrush);
   p.drawPath(line);
+}
+
+// Where each line is now, while the chart follows the readings.
+void GraphChart::paintPens(QPainter& p, const QRectF& plot, double lo, double hi) const {
+  if (!view_->live || !data_->samples || data_->samples->empty()) return;
+  const size_t newest = data_->samples->size() - 1;
+  for (const size_t ch : channels_) {
+    const double v = data_->samples->value(ch, newest);
+    if (!std::isfinite(v)) continue;
+    const QPointF at(plot.right(), plot.bottom() - (toDisplay(v) - lo) / (hi - lo) * plot.height());
+    const QColor color = colorOf(ch);
+    QColor glow = color;
+    glow.setAlphaF(0.5f);
+    QRadialGradient light(at, 9);
+    light.setColorAt(0, glow);
+    glow.setAlphaF(0);
+    light.setColorAt(1, glow);
+    p.setPen(Qt::NoPen);
+    p.setBrush(light);
+    p.drawEllipse(at, 9, 9);
+    p.setPen(QPen(theme::colors().card, 1.5));
+    p.setBrush(color);
+    p.drawEllipse(at, 3.75, 3.75);
+  }
 }
 
 void GraphChart::paintEvent(QPaintEvent*) {
@@ -449,6 +499,7 @@ void GraphChart::paintEvent(QPaintEvent*) {
   p.setClipRect(plot.adjusted(-2, -2, 2, 2));
   for (size_t i = 0; i < channels_.size(); i++) paintLine(p, plot, i, lo, hi);
   p.restore();
+  paintPens(p, plot, lo, hi);
   paintMarks(p, plot);
 
   // Cursor: a line and the value of each channel at that time.
@@ -460,7 +511,7 @@ void GraphChart::paintEvent(QPaintEvent*) {
     const double v = valueAt(row, channels_[i]).mean;
     if (!std::isfinite(v)) continue;
     p.setPen(QPen(c.window, 1.5));
-    p.setBrush(colorAt(i));
+    p.setBrush(colorOf(channels_[i]));
     p.drawEllipse(QPointF(x, yOf(v)), 3.5, 3.5);
   }
   p.setFont(small);

@@ -404,6 +404,7 @@ void BenchmarkPage::start(bool all) {
     return;
   }
   running_ = true;
+  still_.emplace();
   warning_.clear();
   const auto stat = lhw::readProcStat(fs_);
   cpuBefore_ = stat ? std::optional(stat->all) : std::nullopt;
@@ -425,6 +426,7 @@ void BenchmarkPage::stop() {
   runner_.cancel();
   timer_->stop();
   running_ = false;
+  still_.reset();
   results_ = runner_.results();
   status_->setText(tr("Stopped: the results of a partial run are not saved."));
   showResults();
@@ -450,6 +452,7 @@ void BenchmarkPage::tick() {
 void BenchmarkPage::finish() {
   timer_->stop();
   running_ = false;
+  still_.reset();
   results_ = runner_.results();
   bool allOk = true;
   lhw::BenchRun run;
@@ -556,6 +559,7 @@ void BenchmarkPage::showResults() {
     }
     if (parent) parent->setExpanded(true);
   }
+  if (!running_) sayWhyEmpty(resultsTree_, tr("No results yet: press Run."));
 }
 
 QString BenchmarkPage::runTitle(const lhw::BenchRun& run) const {

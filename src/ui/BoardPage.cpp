@@ -224,12 +224,11 @@ QWidget* BoardPage::buildOverview() {
 
   // Banner: the board's name, large.
   auto* banner = new Card;
+  banner->setHue(c.accent);
   auto* bh = new QHBoxLayout(banner);
   bh->setContentsMargins(20, 16, 20, 16);
   bh->setSpacing(16);
-  auto* icon = new QLabel;
-  icons::setLabelIcon(icon, QStringLiteral("board"), c.accent, 40);
-  bh->addWidget(icon, 0, Qt::AlignVCenter);
+  bh->addWidget(iconBadge(QStringLiteral("board"), c.accent, 48), 0, Qt::AlignVCenter);
   auto* names = new QVBoxLayout;
   names->setSpacing(2);
   QString model = real(d.boardName);
@@ -303,7 +302,7 @@ QWidget* BoardPage::buildOverview() {
   tiles->addWidget(tpmCard);
 
   if (fw.firmwareTime > 0) {
-    auto* boot = new StatCard(QStringLiteral("clock"), c.warn, tr("Firmware startup"));
+    auto* boot = new StatCard(QStringLiteral("clock"), c.sky, tr("Firmware startup"));
     boot->setValue(fmt::number(fw.firmwareTime, 1), QStringLiteral("s"));
     QString detail = tr("From power-on to the boot loader.");
     if (fw.loaderTime > 0) detail += QLatin1Char(' ') + tr("Then %1 in the boot loader.").arg(seconds(fw.loaderTime));

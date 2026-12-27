@@ -6,6 +6,7 @@
 #include "Format.h"
 #include "Sampler.h"
 #include "SensorPrefs.h"
+#include "Theme.h"
 
 namespace {
 
@@ -48,6 +49,17 @@ QString channelValueText(const Channel& ch, double v) {
 
 QString channelUnitText(const Channel& ch) {
   return ch.unit == QLatin1String("temp") ? fmt::temperatureSymbol() : ch.unit;
+}
+
+QColor channelColor(const Channel& ch) {
+  const auto& c = theme::colors();
+  if (ch.unit == QLatin1String("temp")) return c.heat;
+  if (ch.unit == QLatin1String("W")) return c.pink;
+  if (ch.unit == QLatin1String("RPM") || ch.id.endsWith(QLatin1String(":fanpct"))) return c.sky;
+  if (ch.unit == QLatin1String("MHz")) return c.blue;
+  if (ch.unit == QLatin1String("V") || ch.unit == QLatin1String("A") || ch.id == QLatin1String("mem:used"))
+    return c.violet;
+  return c.accent;
 }
 
 ChannelCatalog::ChannelCatalog(const SystemProfile& profile, const std::vector<lhw::Chip>& chips, SensorPrefs* prefs,

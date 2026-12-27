@@ -3,6 +3,7 @@
 #include <QHash>
 #include <QIconEngine>
 #include <QLabel>
+#include <QLinearGradient>
 #include <QPainter>
 #include <QPixmapCache>
 #include <QSvgRenderer>
@@ -115,6 +116,16 @@ QPixmap pixmap(const QString& name, const QColor& color, int size, qreal dpr) {
   QPainter p(&pm);
   p.setRenderHint(QPainter::Antialiasing);
   renderer.render(&p);
+  // The hues of quantities fade into their next; what says how things stand,
+  // and the greys, stay plain.
+  if (const auto role = lhw::roleOf(
+          {static_cast<uint8_t>(color.red()), static_cast<uint8_t>(color.green()), static_cast<uint8_t>(color.blue())});
+      role && *role >= lhw::ColorRole::Accent && *role < lhw::ColorRole::Ok) {
+    QLinearGradient hue(0, 0, px, px);
+    hue.setStops(theme::duotone(color));
+    p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    p.fillRect(pm.rect(), hue);
+  }
   p.end();
   pm.setDevicePixelRatio(dpr);
   return pm;

@@ -160,34 +160,29 @@ SummaryPage::SummaryPage(const SystemProfile& profile, const std::vector<lhw::Ch
   v->setContentsMargins(0, 0, 0, 0);
   v->setSpacing(16);
 
+  constexpr int kChart = 72;
   auto* tiles = new ResponsiveGrid(165, 4);
 
   cpuCard_ = new StatCard(QStringLiteral("cpu"), c.accent, tr("CPU load"));
   cpuChart_ = new LiveChart;
   cpuChart_->setRange(0, 100);
-  cpuChart_->setShowScale(false);
-  cpuChart_->setFixedHeight(64);
-  cpuChart_->addSeries(&cpuLoad_, c.accent);
-  cpuCard_->body()->addWidget(cpuChart_);
+  cpuChart_->addLoad(&cpuLoad_);
+  cpuCard_->setChart(cpuChart_, kChart);
 
-  tempCard_ = new StatCard(QStringLiteral("thermometer"), c.warn, tr("CPU temperature"));
+  tempCard_ = new StatCard(QStringLiteral("thermometer"), c.heat, tr("CPU temperature"));
   tempChart_ = new LiveChart;
   tempChart_->setAutoRange(4);
-  tempChart_->setShowScale(false);
-  tempChart_->setFixedHeight(64);
-  tempChart_->addSeries(&cpuTemp_, c.warn);
-  tempCard_->body()->addWidget(tempChart_);
+  tempChart_->addTemperature(&cpuTemp_);
+  tempCard_->setChart(tempChart_, kChart);
   if (!cpuTempIndex_) tempCard_->setDetail(tr("No CPU temperature sensor found"));
 
   memCard_ = new StatCard(QStringLiteral("memory"), c.violet, tr("Memory"));
   memChart_ = new LiveChart;
   memChart_->setRange(0, 100);
-  memChart_->setShowScale(false);
-  memChart_->setFixedHeight(46);
   memChart_->addSeries(&memUsed_, c.violet);
   memMeter_ = new Meter;
-  memCard_->body()->addWidget(memChart_);
   memCard_->body()->addWidget(memMeter_);
+  memCard_->setChart(memChart_, kChart - 14);  // the meter's height
 
   sysCard_ = new StatCard(QStringLiteral("clock"), c.blue, tr("Uptime"));
   loadLabel_ = new QLabel;
@@ -256,7 +251,6 @@ void SummaryPage::onSnapshot(const Snapshot& s) {
   cpuLoad_.push(s.cpuTotal);
   if (std::isfinite(s.cpuTotal)) {
     cpuCard_->setValue(fmt::number(s.cpuTotal, 0), QStringLiteral("%"));
-    cpuCard_->setValueColor(theme::loadColor(s.cpuTotal));
   }
   double maxMhz = 0;
   for (double m : s.cpuMhz) maxMhz = std::max(maxMhz, m);
@@ -272,7 +266,7 @@ void SummaryPage::onSnapshot(const Snapshot& s) {
     cpuTemp_.push(t);
     if (std::isfinite(t)) {
       tempCard_->setValue(fmt::temperatureNumber(t, 1), fmt::temperatureSymbol());
-      tempCard_->setValueColor(theme::temperatureColor(t));
+      tempCard_->setValueColor(theme::temperatureInk(t));
       tempCard_->setDetail(
           tr("Min %1 · Max %2").arg(fmt::temperatureNumber(cpuTemp_.min(), 1), fmt::temperature(cpuTemp_.max(), 1)));
     } else {
@@ -302,7 +296,7 @@ void SummaryPage::onSnapshot(const Snapshot& s) {
         tr("Load %1 / %2 / %3")
             .arg(fmt::number(s.load->one, 2), fmt::number(s.load->five, 2), fmt::number(s.load->fifteen, 2)));
     const double frac = s.load->one / threads;
-    loadMeter_->setValue(frac, theme::loadColor(frac * 100));
+    loadMeter_->setLoad(frac);
   }
   // Started at login, lhwmon is there before the network is.
   if (const InfoSection network = networkSection(profile_, &s.nets); textOf(network) != networkShown_)

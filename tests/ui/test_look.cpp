@@ -1,0 +1,345 @@
+#include <QApplication>
+#include <QEventLoop>
+#include <QLabel>
+#include <QTimer>
+#include <QToolButton>
+#include <QVBoxLayout>
+#include <cmath>
+#include <memory>
+
+#include "Channels.h"
+#include "GraphChart.h"
+#include "Motion.h"
+#include "Palette.h"
+#include "SensorPrefs.h"
+#include "SystemProfile.h"
+#include "Theme.h"
+#include "UiTestSupport.h"
+#include "Widgets.h"
+
+namespace {
+
+// What a test changes for the whole app is put back.
+struct Quiet {
+  ~Quiet() {
+    motion::setStill(false);
+    motion::setChoice(motion::Choice::System);
+    for (const auto& [ns, key, value] : calm()) motion::desktopSays(ns, key, value);
+  }
+  struct Says {
+    QString ns, key;
+    QVariant value;
+  };
+  static std::vector<Says> calm() {
+    return {{"org.freedesktop.appearance", "reduced-motion", 0U},
+            {"org.gnome.desktop.interface", "enable-animations", true},
+            {"org.kde.kdeglobals.KDE", "AnimationDurationFactor", "1"}};
+  }
+  static std::vector<Says> reduced() {
+    return {{"org.freedesktop.appearance", "reduced-motion", 1U},
+            {"org.gnome.desktop.interface", "enable-animations", false},
+            {"org.kde.kdeglobals.KDE", "AnimationDurationFactor", "0"}};
+  }
+};
+
+bool shown(QWidget& w) {
+  w.show();
+  w.activateWindow();
+  return test::waitFor([&w] { return w.isActiveWindow(); });
+}
+
+int reveals(const QWidget& in) {
+  int n = 0;
+  for (const QWidget* w : in.findChildren<QWidget*>(QStringLiteral("Reveal"))) n += w->isHidden() ? 0 : 1;
+  return n;
+}
+
+}  // namespace
+
+TEST(motion_is_for_who_is_looking) {
+  test::clearSettings();
+  const Quiet quiet;
+  motion::setChoice(motion::Choice::System);
+  QWidget w;
+  CHECK(!motion::allowed(nullptr));
+  CHECK(!motion::allowed(&w));  // not shown yet
+  CHECK(shown(w));
+  CHECK(motion::allowed(&w));
+
+  // Not while something is measured, whoever else does.
+  auto one = std::make_unique<motion::Hold>();
+  {
+    const motion::Hold two;
+    one.reset();
+    CHECK(!motion::allowed(&w));
+  }
+  CHECK(motion::allowed(&w));
+
+  // Not in a picture, not when it is not wanted.
+  motion::setStill(true);
+  CHECK(!motion::allowed(&w));
+  motion::setStill(false);
+  motion::setChoice(motion::Choice::Off);
+  CHECK(!motion::allowed(&w));
+  CHECK(QSettings().value(QStringLiteral("ui/animations")).toString() == QLatin1String("off"));
+  motion::setChoice(motion::Choice::System);
+  CHECK(!QSettings().contains(QStringLiteral("ui/animations")));
+
+  // As the desktop says, whichever way it says it.
+  for (size_t i = 0; i < Quiet::reduced().size(); i++) {
+    const auto less = Quiet::reduced()[i], usual = Quiet::calm()[i];
+    motion::desktopSays(less.ns, less.key, less.value);
+    CHECK(motion::desktopReduces());
+    CHECK(!motion::allowed(&w));
+    motion::setChoice(motion::Choice::On);  // the user has the last word
+    CHECK(motion::allowed(&w));
+    motion::setChoice(motion::Choice::System);
+    motion::desktopSays(usual.ns, usual.key, usual.value);
+    CHECK(motion::allowed(&w));
+  }
+  motion::desktopSays(QStringLiteral("org.freedesktop.appearance"), QStringLiteral("contrast"), 1U);
+  CHECK(motion::allowed(&w));
+
+  w.hide();
+  CHECK(!motion::allowed(&w));
+}
+
+TEST(motion_gets_where_it_goes) {
+  test::clearSettings();
+  const Quiet quiet;
+  QWidget w;
+  motion::Glide glide(&w, 120);
+  glide.to(5);
+  CHECK_NEAR(glide.now(), 5, 0);  // nobody sees it: at once
+  CHECK(shown(w));
+  glide.to(10);
+  CHECK(glide.now() < 10);
+  CHECK_NEAR(glide.target(), 10, 0);
+  // Told to go back halfway, it does from where it is.
+  CHECK(test::waitFor([&] { return glide.now() > 6; }));
+  const double at = glide.now();
+  glide.to(0);
+  CHECK(glide.now() <= 10 && glide.now() > at - 2);
+  CHECK(test::waitFor([&] { return glide.now() == 0; }));
+  // What it was in is left while it moves: there at once.
+  glide.to(7);
+  w.hide();
+  CHECK(test::waitFor([&] { return glide.now() == 7; }));
+
+  // One that starts another at its end, and one that goes away halfway.
+  QWidget other;
+  CHECK(shown(other));
+  int steps = 0, rounds = 0;
+  std::unique_ptr<motion::Run> again;
+  again = std::make_unique<motion::Run>(&other, 60, motion::kClick, [&] {
+    steps++;
+    if (again && !again->on() && rounds++ < 1) again->start();
+  });
+  auto gone = std::make_unique<motion::Run>(&other, 1000, motion::kClick);
+  again->start();
+  gone->start();
+  gone.reset();
+  CHECK(test::waitFor([&] { return rounds == 2; }));
+  CHECK(!again->on());
+  CHECK_NEAR(again->at(), 1, 0);
+  CHECK(steps > 4);
+}
+
+TEST(chart_scale_is_round_and_calm) {
+  test::clearSettings();
+  const Quiet quiet;
+  QWidget w;
+  auto* v = new QVBoxLayout(&w);
+  auto* chart = new LiveChart;
+  v->addWidget(chart);
+  w.resize(400, 160);
+  lhw::Series series(50);
+  chart->addTemperature(&series);
+  chart->setAutoRange(4);
+  CHECK(shown(w));
+  const auto reading = [&](double value) {
+    series.push(value);
+    chart->grab();
+    return chart->scale();
+  };
+  CHECK(reading(61) == (lhw::Scale{61, 65}));
+  CHECK(reading(64) == (lhw::Scale{61, 65}));
+  const lhw::Scale wide = reading(75);
+  CHECK(wide.lo <= 61 && wide.hi >= 75);
+  // Up and down within it, it stays.
+  for (const double value : {62.0, 74.0, 66.5, 61.5}) CHECK(reading(value) == wide);
+  // A gap, and nothing at all.
+  CHECK(reading(std::nan("")) == wide);
+  // Long after the peak it is close to the readings again.
+  for (int i = 0; i < 60; i++) reading(62 + i % 2);
+  CHECK(chart->scale().hi - chart->scale().lo <= 1.7 * 4);
+  series.reset();
+  CHECK(reading(std::nan("")) == (lhw::Scale{0, 4}));
+
+  // Every kind of line, every size, at rest and on its way.
+  lhw::Series load(3);
+  LiveChart small;
+  small.addLoad(&load);
+  small.addSeries(&series, theme::colors().violet);
+  small.setBleed(13);
+  for (const QSize size : {QSize(1, 1), QSize(20, 60), QSize(300, 60)}) {
+    small.resize(size);
+    for (const double value : {0.0, 100.0, std::nan(""), 50.0}) {
+      load.push(value);
+      small.grab();
+    }
+  }
+}
+
+TEST(meter_goes_with_its_value) {
+  test::clearSettings();
+  const Quiet quiet;
+  Meter meter;
+  meter.resize(200, 8);
+  meter.setValue(0.4, theme::colors().violet);
+  CHECK_NEAR(meter.value(), 0.4, 0);
+  meter.setLoad(3);  // more running than there are processors
+  CHECK_NEAR(meter.value(), 1, 0);
+  meter.setValue(std::nan(""), theme::colors().violet);
+  CHECK_NEAR(meter.value(), 0, 0);
+  // Full, a load has the whole of its scale; what is left empty has none.
+  motion::setStill(true);
+  meter.setLoad(1);
+  const QImage full = meter.grab().toImage();
+  CHECK(full.pixelColor(20, 4) != full.pixelColor(180, 4));
+  meter.setLoad(0.5);
+  const QImage half = meter.grab().toImage();
+  CHECK(half.pixelColor(20, 4) == full.pixelColor(20, 4));  // a colour is a place on it
+  CHECK(half.pixelColor(180, 4) != full.pixelColor(180, 4));
+}
+
+TEST(pages_come_in_and_leave_nothing_behind) {
+  test::clearSettings();
+  theme::apply(*qApp, lhw::ThemeChoice::Dark);
+  const Quiet quiet;
+  Backdrop ground;
+  auto* v = new QVBoxLayout(&ground);
+  auto* page = new TabbedPage;
+  v->addWidget(page);
+  for (const char* id : {"one", "two", "three"}) {
+    auto* card = new SectionCard(QStringLiteral("cpu"), QString::fromLatin1(id));
+    page->addTab(QString::fromLatin1(id), QString::fromLatin1(id), card);
+  }
+  ground.resize(500, 300);
+  CHECK(shown(ground));
+  page->setCurrent(1);
+  CHECK_EQ(reveals(ground), 1);
+  page->setCurrent(2);  // before the other is done
+  CHECK_EQ(reveals(ground), 1);
+  CHECK(test::waitFor([&] { return ground.findChildren<QWidget*>(QStringLiteral("Reveal")).isEmpty(); }));
+  CHECK_EQ(page->current(), 2);
+
+  // The highlight is under the chosen one, and under no other.
+  const auto tabs = page->findChildren<QToolButton*>(QStringLiteral("PageTab"));
+  CHECK_EQ(tabs.size(), qsizetype{3});
+  const auto lit = [&](int i) {
+    QWidget* bar = tabs[i]->parentWidget();
+    const QImage image = bar->grab().toImage();
+    const QRect r = tabs[i]->geometry();
+    return image.pixelColor(r.left() + 8, r.center().y()) != image.pixelColor(bar->width() - 3, r.center().y());
+  };
+  CHECK(test::waitFor([&] { return !lit(0) && !lit(1) && lit(2); }));
+  page->setCurrent(0);
+  CHECK(test::waitFor([&] { return lit(0) && !lit(1) && !lit(2); }));
+
+  // Without animations the page is simply there.
+  motion::setChoice(motion::Choice::Off);
+  page->setCurrent(1);
+  CHECK(ground.findChildren<QWidget*>(QStringLiteral("Reveal")).isEmpty() || reveals(ground) == 0);
+  CHECK(!lit(0) && lit(1));
+
+  // A page that goes away with its curtain still up.
+  motion::setChoice(motion::Choice::On);
+  page->setCurrent(2);
+  delete page;
+  QEventLoop loop;
+  QTimer::singleShot(60, &loop, &QEventLoop::quit);
+  loop.exec();
+}
+
+TEST(fan_icon_turns_only_where_it_is_seen) {
+  test::clearSettings();
+  const Quiet quiet;
+  QWidget w;
+  auto* v = new QVBoxLayout(&w);
+  auto* icon = new SpinningIcon(QStringLiteral("fan"), theme::colors().sky);
+  v->addWidget(icon);
+  icon->setRpm(900);
+  CHECK(!icon->spinning());
+  CHECK(shown(w));
+  icon->setRpm(900);
+  CHECK(icon->spinning());
+  icon->setRpm(0);
+  CHECK(!icon->spinning());
+  icon->setRpm(std::nan(""));
+  CHECK(!icon->spinning());
+  icon->setRpm(1200);
+  CHECK(icon->spinning());
+  w.hide();
+  CHECK(test::waitFor([&] { return !icon->spinning(); }));
+}
+
+TEST(graph_lines_keep_their_colour) {
+  test::clearSettings();
+  const test::Machine machine;
+  const SystemProfile profile;
+  SensorPrefs prefs(QStringLiteral("test"));
+  const ChannelCatalog catalog(profile, machine.chips, &prefs);
+  const GraphData data;
+  const TimeView view;
+  GraphChart chart(&data, &catalog.channels(), &view);
+  chart.setChannels({0, 1, 2});
+  const QColor first = chart.colorOf(0), second = chart.colorOf(1), third = chart.colorOf(2);
+  CHECK(first != second && second != third && first != third);
+  chart.setChannels({1, 2});
+  CHECK(chart.colorOf(1) == second);
+  CHECK(chart.colorOf(2) == third);
+  // The next one gets the colour that is free, not one in use.
+  chart.setChannels({1, 2, 3});
+  CHECK(chart.colorOf(3) == first);
+}
+
+TEST(quantities_have_one_colour) {
+  test::clearSettings();
+  const test::Machine machine;
+  const SystemProfile profile;
+  SensorPrefs prefs(QStringLiteral("test"));
+  const ChannelCatalog catalog(profile, machine.chips, &prefs);
+  const auto& c = theme::colors();
+  int known = 0;
+  for (const Channel& ch : catalog.channels()) {
+    const QColor color = channelColor(ch);
+    CHECK(lhw::roleOf({static_cast<uint8_t>(color.red()), static_cast<uint8_t>(color.green()),
+                       static_cast<uint8_t>(color.blue())}) < lhw::ColorRole::Ok);  // none that looks like an alarm
+    if (ch.unit == QLatin1String("temp")) CHECK(++known && color == c.heat);
+    if (ch.unit == QLatin1String("RPM")) CHECK(++known && color == c.sky);
+    if (ch.id == QLatin1String("cpu:load")) CHECK(++known && color == c.accent);
+    if (ch.id == QLatin1String("mem:used")) CHECK(++known && color == c.violet);
+  }
+  CHECK(known > 3);
+}
+
+TEST(legends_follow_the_theme) {
+  test::clearSettings();
+  theme::apply(*qApp, lhw::ThemeChoice::Dark);
+  SectionCard card(QStringLiteral("disk"), QStringLiteral("Disk"));
+  card.setNote(legendText({{QStringLiteral("a < b"), theme::colors().accent}, {QStringLiteral("c"), Qt::red}}));
+  const auto note = [&card] {
+    for (const auto* l : card.findChildren<QLabel*>())
+      if (l->text().contains(QStringLiteral("●"))) return l->text();
+    return QString();
+  };
+  const QString dark = theme::colors().accent.name();
+  CHECK(note().contains(dark));
+  CHECK(note().contains(QStringLiteral("a &lt; b")));
+  theme::setChoice(lhw::ThemeChoice::Light);
+  CHECK(note().contains(theme::colors().accent.name()));
+  CHECK(!note().contains(dark));
+  CHECK(note().contains(QStringLiteral("#ff0000")));  // no colour of ours
+  theme::setChoice(lhw::ThemeChoice::System);
+}

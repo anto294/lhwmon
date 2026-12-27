@@ -43,6 +43,7 @@ class SettingsPage : public QWidget {
   bool expert_ = false;
 
   QComboBox* theme_;
+  QComboBox* motion_;
   QComboBox* mode_;
   QComboBox* language_;
   QWidget* languageNote_;

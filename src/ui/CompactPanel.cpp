@@ -176,7 +176,7 @@ void CompactPanel::paintEvent(QPaintEvent*) {
       const int si = smallIcon();
       const auto& ch = channels[static_cast<size_t>(it.index)];
       p.drawPixmap(x, kPad + (nm.height() - si) / 2,
-                   icons::pixmap(ch.icon, it.raised ? c.danger : c.faint, si, devicePixelRatioF()));
+                   icons::pixmap(ch.icon, it.raised ? c.danger : channelColor(ch), si, devicePixelRatioF()));
       p.setFont(nf);
       p.setPen(c.muted);
       p.drawText(QRect(x + si + 4, kPad, w - si - 4, nm.height()), Qt::AlignLeft | Qt::AlignVCenter, it.name);
@@ -192,7 +192,7 @@ void CompactPanel::paintEvent(QPaintEvent*) {
   int y = kPad;
   for (const Item& it : items_) {
     const auto& ch = channels[static_cast<size_t>(it.index)];
-    const QColor tint = it.raised ? c.danger : c.muted;
+    const QColor tint = it.raised ? c.danger : channelColor(ch);
     p.drawPixmap(kPad, y + (line - icon) / 2, icons::pixmap(ch.icon, tint, icon, devicePixelRatioF()));
     const int nx = kPad + icon + 6;
     p.setFont(nf);

@@ -20,6 +20,7 @@
 #include "AppControl.h"
 #include "Format.h"
 #include "HistoryKeeper.h"
+#include "Motion.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "Theme.h"
@@ -87,6 +88,16 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeep
   theme_->setToolTip(tr("Following the desktop, lhwmon turns light or dark when the desktop does"));
   lg->addWidget(fieldLabel(tr("Theme")), row, 0);
   lg->addWidget(theme_, row++, 1);
+  motion_ = new QComboBox;
+  motion_->addItem(tr("Follow the desktop"), static_cast<int>(motion::Choice::System));
+  motion_->addItem(tr("On"), static_cast<int>(motion::Choice::On));
+  motion_->addItem(tr("Off"), static_cast<int>(motion::Choice::Off));
+  motion_->setCurrentIndex(motion_->findData(static_cast<int>(motion::choice())));
+  motion_->setToolTip(tr("Things move only in the window in use, and never during a test or a benchmark"));
+  connect(motion_, &QComboBox::activated, this,
+          [this] { motion::setChoice(static_cast<motion::Choice>(motion_->currentData().toInt())); });
+  lg->addWidget(fieldLabel(tr("Animations")), row, 0);
+  lg->addWidget(motion_, row++, 1);
   mode_ = new QComboBox;
   mode_->addItem(tr("Basic: the essentials"));
   mode_->addItem(tr("Expert: everything"));
@@ -176,9 +187,9 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeep
     auto* open = new QPushButton(tr("Open"));
     open->setCursor(Qt::PointingHandCursor);
     connect(open, &QPushButton::clicked, this, [path] { openFolder(path()); });
-    dg->addWidget(fieldLabel(name), row, 0, Qt::AlignTop);
+    dg->addWidget(fieldLabel(name), row, 0);
     dg->addWidget(value, row, 1);
-    dg->addWidget(open, row++, 2, Qt::AlignTop);
+    dg->addWidget(open, row++, 2);
   };
   pathRow(tr("Settings"), settingsPath_, [] { return app::settingsFile(); });
   pathRow(tr("Saved results"), resultsPath_, [] { return app::resultsFolder(); });

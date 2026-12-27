@@ -4,6 +4,7 @@
 #include <QAccessible>
 #include <QApplication>
 #include <QComboBox>
+#include <QFontMetrics>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
@@ -12,6 +13,7 @@
 
 #include "MainWindow.h"
 #include "Sampler.h"
+#include "Theme.h"
 #include "UiTestSupport.h"
 #include "Widgets.h"
 
@@ -50,6 +52,25 @@ TEST(window_pages_without_a_mouse) {
   nav->topLevelItem(1)->setExpanded(false);
   press(nav, Qt::Key_Down);
   CHECK_EQ(page().toStdString(), std::string("os"));
+}
+
+// A page asked for on the command line is chosen before the window is there:
+// the sidebar must not take its rows' height from a style it has not got yet.
+TEST(window_sidebar_is_the_same_whatever_the_first_page) {
+  theme::apply(*qApp, lhw::ThemeChoice::Dark);
+  Machine m;
+  const SystemProfile profile = SystemProfile::read(m.fs, lhw::IdDatabase(), lhw::IdDatabase());
+  QList<int> heights;
+  for (const bool before : {false, true}) {
+    MainWindow w(profile, std::make_unique<Sampler>(m.fs, m.chips));
+    if (before) CHECK(w.showPage(QStringLiteral("memory")));
+    w.show();
+    CHECK(test::waitFor([&] { return w.isActiveWindow(); }));
+    auto* nav = w.findChild<QTreeWidget*>(QStringLiteral("NavTree"));
+    heights << nav->visualItemRect(nav->topLevelItem(0)->child(1)).height();
+  }
+  CHECK_EQ(heights[0], heights[1]);
+  CHECK(heights[0] > QFontMetrics(QApplication::font()).height() + 8);
 }
 
 // Whoever moves with the keyboard sees where it is; a click shows nothing.
