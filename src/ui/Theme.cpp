@@ -18,6 +18,7 @@
 #include <QPixmap>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QStyleFactory>
 #include <QStyleHints>
 #include <QTreeWidget>
@@ -337,8 +338,11 @@ void switchTo(lhw::ColorScheme scheme) {
       // The dots of a legend, words in colour.
       if (label->text().contains(QLatin1String("color:"))) label->setText(recolour(label->text()));
     }
-    if (auto* tree = qobject_cast<QTreeWidget*>(w))
+    if (auto* tree = qobject_cast<QTreeWidget*>(w)) {
+      // Another colour is no choice of the user's: a page would save it as one.
+      const QSignalBlocker quiet(tree);
       for (int i = 0; i < tree->topLevelItemCount(); i++) recolour(tree->topLevelItem(i));
+    }
     w->update();
   }
   emit notifier() -> changed();
