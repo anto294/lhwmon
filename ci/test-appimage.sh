@@ -7,10 +7,8 @@ set -euo pipefail
 
 appimage="$(realpath "$1")"
 if command -v apt-get >/dev/null; then
-  export DEBIAN_FRONTEND=noninteractive
   ci/apt-mirror.sh
-  apt-get update
-  apt-get install -y --no-install-recommends ca-certificates fontconfig libcom-err2 libegl1 libfontconfig1 \
+  ci/apt-install.sh --no-install-recommends ca-certificates fontconfig libcom-err2 libegl1 libfontconfig1 \
     libfreetype6 libgl1 libgpg-error0 libharfbuzz0b libopengl0 libx11-6 libx11-xcb1
 elif command -v dnf >/dev/null; then
   dnf -y install ca-certificates fontconfig freetype harfbuzz libcom_err libglvnd-egl libglvnd-glx \

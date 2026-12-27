@@ -8,10 +8,8 @@ set -euo pipefail
 pkg="$1"
 case "$pkg" in
   *.deb)
-    export DEBIAN_FRONTEND=noninteractive
     ci/apt-mirror.sh
-    apt-get update
-    apt-get install -y "./$pkg" ;;
+    ci/apt-install.sh "./$pkg" ;;
   *.rpm)
     if command -v zypper >/dev/null; then
       ci/zypper-refresh.sh

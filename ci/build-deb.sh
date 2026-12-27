@@ -13,8 +13,7 @@ snapshot="${2:-}"
 export DEBIAN_FRONTEND=noninteractive
 
 ci/apt-mirror.sh
-apt-get update
-apt-get install -y --no-install-recommends \
+ci/apt-install.sh --no-install-recommends \
   build-essential devscripts equivs lintian git ca-certificates
 # The checkout belongs to the runner's user, not root.
 git config --global --add safe.directory "$PWD"
