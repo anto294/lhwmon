@@ -31,6 +31,8 @@ const QHash<QString, QString>& shapes() {
       {"link",
        R"(<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>)"},
       {"tray", R"(<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16h18M14.5 18h3"/>)"},
+      {"save",
+       R"(<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 15v3.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V15"/>)"},
       {"panel",
        R"(<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="6" width="6" height="7" rx="1.5"/>)"},
       {"check", R"(<path d="m5 12.5 4.5 4.5L19 7.5"/>)"},

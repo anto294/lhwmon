@@ -2,8 +2,11 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -11,11 +14,15 @@
 #include <QLocale>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSaveFile>
+#include <QSettings>
 #include <QShowEvent>
 #include <QSignalBlocker>
+#include <QStandardPaths>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <functional>
+#include <utility>
 
 #include "AppControl.h"
 #include "Format.h"
@@ -23,6 +30,7 @@
 #include "Motion.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
+#include "SettingsCopy.h"
 #include "Theme.h"
 #include "UpdateChecker.h"
 #include "Widgets.h"
@@ -64,11 +72,31 @@ void openFolder(const QString& path) {
   QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
 }
 
+// A command to be judged by reading it: what would not show, or would change the
+// order of the rest, is written out. A long word can be broken.
+QString plain(const QString& command) {
+  QString out;
+  int word = 0;
+  for (const char32_t c : command.toStdU32String()) {
+    const QChar::Category kind = QChar::category(c);
+    word = QChar::isSpace(c) ? 0 : word + 1;
+    if (c == U'\n')
+      out += QStringLiteral(" ⏎ ");
+    else if (kind == QChar::Other_Control || kind == QChar::Other_Format || kind == QChar::Separator_Line ||
+             kind == QChar::Separator_Paragraph)
+      out += QStringLiteral("\\u%1").arg(static_cast<uint>(c), 4, 16, QLatin1Char('0'));
+    else
+      out += QChar::fromUcs4(c);
+    if (word > 0 && word % 30 == 0) out += QChar(0x200b);
+  }
+  return out;
+}
+
 }  // namespace
 
 SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeeper* history, UpdateChecker* updates,
-                           QWidget* parent)
-    : QWidget(parent), prefs_(prefs), logger_(logger), history_(history) {
+                           QString machineKey, QWidget* parent)
+    : QWidget(parent), prefs_(prefs), logger_(logger), history_(history), machineKey_(std::move(machineKey)) {
   const auto& c = theme::colors();
   auto* all = new QVBoxLayout(this);
   all->setContentsMargins(0, 0, 0, 0);
@@ -201,6 +229,42 @@ SettingsPage::SettingsPage(SensorPrefs* prefs, SensorLogger* logger, HistoryKeep
          "graphs, alerts, recording, tray and panel, fan profiles. Saved results are the benchmark and disk "
          "benchmark runs.")));
   right->addWidget(dataCard);
+
+  // A copy of the settings.
+  auto* copyCard = new SectionCard(QStringLiteral("save"), tr("Copy of the settings"));
+  copyCard->body()->addWidget(faintLabel(
+      tr("Everything chosen in lhwmon in one file, sensor names, graphs, alerts and fan profiles included: to take "
+         "it up again after a reinstallation, or to go back to it. The saved results, the history of the graphs and "
+         "the remote monitoring token stay out of it.")));
+  auto* saveButton = new QPushButton(tr("Save a copy…"));
+  saveButton->setCursor(Qt::PointingHandCursor);
+  auto* restoreButton = new QPushButton(tr("Restore a copy…"));
+  restoreButton->setCursor(Qt::PointingHandCursor);
+  auto* copyRow = new QHBoxLayout;
+  copyRow->addWidget(saveButton);
+  copyRow->addWidget(restoreButton);
+  copyRow->addStretch(1);
+  copyCard->body()->addLayout(copyRow);
+  copyNote_ = faintLabel();
+  copyNote_->setTextFormat(Qt::PlainText);
+  copyNote_->hide();
+  copyCard->body()->addWidget(copyNote_);
+  right->addWidget(copyCard);
+  const auto documents = [] { return QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation); };
+  connect(saveButton, &QPushButton::clicked, this, [this, documents] {
+    const QString name = QStringLiteral("lhwmon-settings-%1.json")
+                             .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmm")));
+    QString file = QFileDialog::getSaveFileName(this, tr("Save a copy of the settings"),
+                                                QDir(documents()).filePath(name), tr("JSON files (*.json)"));
+    if (file.isEmpty()) return;
+    if (QFileInfo(file).suffix().isEmpty()) file += QStringLiteral(".json");
+    saveCopy(file);
+  });
+  connect(restoreButton, &QPushButton::clicked, this, [this, documents] {
+    const QString file = QFileDialog::getOpenFileName(this, tr("Restore a copy of the settings"), documents(),
+                                                      tr("JSON files (*.json)"));
+    if (!file.isEmpty()) restoreCopy(file);
+  });
 
   // Reset.
   auto* resetCard = new SectionCard(QStringLiteral("reset"), tr("Reset app"));
@@ -351,16 +415,102 @@ void SettingsPage::keepHistory(bool on) {
   updateData();
 }
 
+void SettingsPage::saveCopy(const QString& file) {
+  const QByteArray copy = SettingsCopy::now(machineKey_).toFile();
+  QSaveFile out(file);
+  bool ok = out.open(QIODevice::WriteOnly);
+  // For the user's eyes, like the settings: a command of an alert can hold a password.
+  if (ok) out.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
+  ok = ok && out.write(copy) == copy.size() && out.commit();
+  if (!ok) {
+    QMessageBox::warning(this, tr("Save a copy of the settings"),
+                         tr("Could not save %1: %2").arg(file, out.errorString()));
+    return;
+  }
+  copyNote_->setText(tr("Saved as %1.").arg(home(file)));
+  copyNote_->show();
+}
+
+void SettingsPage::restoreCopy(const QString& file) {
+  constexpr qint64 kLargest = qint64{16} * 1024 * 1024;  // hundreds of times what they take
+  QString error;
+  std::optional<SettingsCopy> copy;
+  QFile in(file);
+  if (!in.open(QIODevice::ReadOnly))
+    error = tr("Could not read %1: %2").arg(file, in.errorString());
+  else
+    copy = SettingsCopy::fromFile(in.read(kLargest), &error);
+  if (copy && !QSettings().isWritable()) {
+    error = tr("The current settings cannot be changed: %1 is not writable.").arg(app::settingsFile());
+    copy.reset();
+  }
+  if (!copy) {
+    QMessageBox::warning(this, tr("Restore a copy of the settings"), error);
+    return;
+  }
+
+  QMessageBox box(QMessageBox::Question, tr("Restore these settings?"),
+                  tr("lhwmon closes, replaces the current settings with those of the copy and starts again."),
+                  QMessageBox::Cancel, this);
+  box.setTextFormat(Qt::RichText);
+  const QString when = QLocale().toString(copy->saved.toLocalTime(), QLocale::ShortFormat).toHtmlEscaped(),
+                version = copy->version.toHtmlEscaped();
+  QStringList about;
+  about << (copy->machine == machineKey_ ? tr("Saved on this computer on %1, by lhwmon %2.").arg(when, version)
+                                         : tr("Saved on another computer, %3, on %1 by lhwmon %2.")
+                                               .arg(when, version, copy->machine.toHtmlEscaped()));
+  if (!copy->knows(machineKey_))
+    about << tr(
+        "Sensor names, graphs, alerts, recording, tray, panel and fan profiles are kept for each computer: "
+        "those of the copy wait for theirs, and this one keeps its own.");
+  about << tr("To be able to go back, save a copy of the current settings first.");
+  const QStringList commands = copy->commands();
+  if (!commands.isEmpty()) {
+    constexpr int kShown = 5, kLong = 200;
+    QStringList lines, whole;
+    bool all = commands.size() <= kShown;
+    for (const QString& command : commands) {
+      const QString text = plain(command);
+      whole << text;
+      if (whole.size() > kShown) continue;
+      all = all && text.size() <= kLong;
+      lines << QStringLiteral("• <code>%1</code>")
+                   .arg((text.size() > kLong ? text.left(kLong) + QChar(0x2026) : text).toHtmlEscaped());
+    }
+    about << QStringLiteral("<b>%1</b>")
+                     .arg(tr("Its alerts run these commands, with your rights. Keep them only if you know them:")) +
+                 QStringLiteral("<br>") + lines.join(QStringLiteral("<br>"));
+    if (!all) {
+      about << tr("The details have them in full.");
+      box.setDetailedText(whole.join(QStringLiteral("\n\n")));
+    }
+  }
+  box.setInformativeText(QStringLiteral("<p>") + about.join(QStringLiteral("</p><p>")) + QStringLiteral("</p>"));
+  auto* without =
+      commands.isEmpty() ? nullptr : box.addButton(tr("Restore without the commands"), QMessageBox::AcceptRole);
+  auto* ok = box.addButton(commands.isEmpty() ? tr("Restore and restart") : tr("Restore with the commands"),
+                           QMessageBox::AcceptRole);
+  box.setDefaultButton(QMessageBox::Cancel);
+  box.exec();
+  if (without && box.clickedButton() == without)
+    copy->dropCommands();
+  else if (box.clickedButton() != ok)
+    return;
+  app::requestRestore(*copy);
+  emit restartRequested();
+}
+
 void SettingsPage::confirmReset() {
   app::ResetOptions options;
   options.results = resetResults_->isChecked();
   options.token = resetToken_->isChecked();
   QStringList removed;
-  for (const QString& p : app::resetPaths(options)) removed << QStringLiteral("• ") + home(p).toHtmlEscaped();
+  for (const QString& p : app::resetPaths(options)) removed << QStringLiteral("• ") + home(p);
   QMessageBox box(QMessageBox::Warning, tr("Reset lhwmon?"),
                   tr("lhwmon closes, removes what it stored and starts again as on its first start."),
                   QMessageBox::Cancel, this);
-  box.setInformativeText(tr("Removed:") + QStringLiteral("<br>") + removed.join(QStringLiteral("<br>")));
+  box.setInformativeText(tr("Removed:") + QLatin1Char('\n') + removed.join(QLatin1Char('\n')) + QStringLiteral("\n\n") +
+                         tr("To be able to go back, save a copy of the current settings first."));
   box.setTextFormat(Qt::PlainText);
   auto* ok = box.addButton(tr("Reset and restart"), QMessageBox::DestructiveRole);
   box.setDefaultButton(QMessageBox::Cancel);
