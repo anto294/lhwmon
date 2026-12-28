@@ -65,7 +65,7 @@ Open a page:
 .BR summary ", " sensors ", " graphs ", " logging ", " alerts ", "
 .BR processor ", " memory ", " graphics ", " storage ", " network ", " board ", "
 .BR devices ", " power ", " os ", " fans ", " diagnostics ", " stability ", "
-.BR benchmark ", " disk\-benchmark ", " monitor\-test ", " report " or " settings ;
+.BR benchmark ", " disk\-benchmark ", " score ", " monitor\-test ", " report " or " settings ;
 or a tab of one, such as
 .BR processor/details " or " storage/health .
 .TP
@@ -118,6 +118,17 @@ saved.
 .B \-\-benchmark
 Run every benchmark, print the results and save them with the earlier
 ones, then quit.
+.TP
+.B \-\-score
+Take the score of this computer, which lasts a little more than a minute,
+print it and keep it with the earlier ones, then quit. The score is
+experimental: its rules may still change.
+.TP
+.BI \-\-score\-file " file"
+With
+.BR \-\-score :
+also write the file of the score, to compare it elsewhere. It holds no name,
+serial number or address.
 .TP
 .BI \-\-monitor\-test " pattern"
 Open a monitor test pattern full screen:
@@ -181,6 +192,8 @@ With
 errors were found; with
 .BR \-\-benchmark ,
 a test computed wrong results; with
+.BR \-\-score ,
+an answer came out wrong; with
 .BR \-\-check\-update ,
 a newer version is out; without a display, the window cannot open;
 lhwmon is already running but does not answer.
@@ -214,7 +227,8 @@ Every setting, per machine where it matters.
 The remote monitoring token (owner only).
 .TP
 .I ~/.local/share/lhwmon/lhwmon/
-Saved benchmark and disk benchmark results.
+Saved benchmark and disk benchmark results, and the scores: a file each, in
+.IR scores .
 .TP
 .I ~/.local/state/lhwmon/lhwmon/history/
 The readings of the last seven days for the graphs, a minute at a time: a

@@ -6,6 +6,9 @@ name: Flatpak
 
 on:
   workflow_call:
+    secrets:
+      SCORE_AUTHORITY_KEY:
+        required: false
   push:
     branches: [master]
     paths:
@@ -53,6 +56,17 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           ci/apt-install.sh flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      # See build.yml. The sandbox it is built in has no environment of ours: in
+      # a file, which CMake reads as well.
+      - name: Seal of the scores
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          SCORE_AUTHORITY_KEY: ${{ secrets.SCORE_AUTHORITY_KEY }}
+        run: ci/score-seal.sh env flatpak-${{ matrix.arch }}
+      - name: Seal for the sandbox
+        if: env.LHWMON_SCORE_SEAL != ''
+        run: printf '%s\n' "$LHWMON_SCORE_SEAL" > score-seal.txt
 
       - name: Build
         run: >-

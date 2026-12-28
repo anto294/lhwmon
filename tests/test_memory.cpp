@@ -292,3 +292,35 @@ TEST(spd_identity_of_unknown_types_is_empty) {
   CHECK(spdIdentity(fs, "/eeprom").empty());
   CHECK(spdIdentity(fs, "/missing").empty());
 }
+
+// What udev keeps of the firmware's list of the modules.
+TEST(memory_installed) {
+  const test::FakeRoot none;
+  CHECK_EQ(readInstalledMemory(SysFs(none.root())).bytes, uint64_t{0});
+  const auto read = [](const std::string& text) {
+    const test::FakeRoot root;
+    root.put("/run/udev/data/+dmi:id", text);
+    return readInstalledMemory(SysFs(root.root()));
+  };
+  const std::string first =
+      "E:MEMORY_DEVICE_0_SIZE=8589934592\nE:MEMORY_DEVICE_0_TYPE=DDR5\nE:MEMORY_DEVICE_0_SPEED_MTS=5600\n";
+  const InstalledMemory one = read(first);
+  CHECK_EQ(one.bytes, uint64_t{8} << 30);
+  CHECK_EQ(one.modules, 1);
+  CHECK_EQ(one.type, "DDR5");
+  CHECK_EQ(one.speed, 5600);
+  // The speed they run at, not the one they could; the empty slots do not count.
+  const InstalledMemory two = read(first +
+                                   "E:MEMORY_DEVICE_0_CONFIGURED_SPEED_MTS=4800\nE:MEMORY_DEVICE_1_TYPE=Unknown\n"
+                                   "E:MEMORY_DEVICE_3_SIZE=8589934592\nE:MEMORY_DEVICE_3_TYPE=DDR5\n"
+                                   "E:MEMORY_DEVICE_3_CONFIGURED_SPEED_MTS=4800");
+  CHECK_EQ(two.modules, 2);
+  CHECK_EQ(two.speed, 4800);
+  // Different ones have no speed in common, and a virtual machine says nothing.
+  const InstalledMemory mixed = read(first +
+                                     "E:MEMORY_DEVICE_1_SIZE=8589934592\nE:MEMORY_DEVICE_1_TYPE=DDR5\n"
+                                     "E:MEMORY_DEVICE_1_SPEED_MTS=4800");
+  CHECK_EQ(mixed.bytes, uint64_t{16} << 30);
+  CHECK(mixed.type.empty() && mixed.speed == 0);
+  CHECK_EQ(read("E:MEMORY_DEVICE_0_SIZE=17179869184\nE:MEMORY_DEVICE_0_TYPE=RAM").type, "");
+}

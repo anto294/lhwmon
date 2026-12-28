@@ -111,7 +111,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="921"/>
+        <location filename="../src/ui/MainWindow.cpp" line="932"/>
         <source>%n sensor(s)</source>
         <translation>
             <numerusform>%n sensor</numerusform>
@@ -119,7 +119,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ui/MainWindow.cpp" line="921"/>
+        <location filename="../src/ui/MainWindow.cpp" line="932"/>
         <source>%n chip(s)</source>
         <translation>
             <numerusform>%n chip</numerusform>
@@ -216,6 +216,25 @@
         <translation>
             <numerusform>%n process</numerusform>
             <numerusform>%n processes</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ScorePage</name>
+    <message numerus="yes">
+        <location filename="../src/ui/ScorePage.cpp" line="601"/>
+        <source>Each is taken %n time(s), and the best one counts: whatever disturbs a run can only slow it down. How steady it was: the middle one next to the best.</source>
+        <translation>
+            <numerusform>Each is taken %n time, and the best one counts: whatever disturbs a run can only slow it down. How steady it was: the middle one next to the best.</numerusform>
+            <numerusform>Each is taken %n times, and the best one counts: whatever disturbs a run can only slow it down. How steady it was: the middle one next to the best.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/ui/ScorePage.cpp" line="775"/>
+        <source>%n round(s) were clearly slower, because of heat, a power limit or something else at work. They cost no points.</source>
+        <translation>
+            <numerusform>%n round was clearly slower, because of heat, a power limit or something else at work. It costs no points.</numerusform>
+            <numerusform>%n rounds were clearly slower, because of heat, a power limit or something else at work. They cost no points.</numerusform>
         </translation>
     </message>
 </context>

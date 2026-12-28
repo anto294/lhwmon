@@ -212,6 +212,17 @@ lhwmon exits, crashes, stops answering or can no longer read the sensors.
   deletes, imports and exports runs (to compare machines), picks the tests,
   the threads and the time per test. `lhwmon --benchmark` runs them all
   from the command line.
+- **Score** (experimental): one number for how fast the computer is, to
+  compare it with others or with itself after a change, from one core, all
+  cores and the memory. Nine jobs that work as real programs do (compiling,
+  compression, scripts, a database, encryption, text, images, paths,
+  calculation), the same machine code and the same answers on every
+  computer, in a little more than a minute. The report says where the
+  points come from and whether something disturbed it; the file, shown
+  before it is saved, holds no name, serial number or address, and the one
+  taken with a release is sealed against changes. lhwmon sends nothing: the
+  files of others are added by hand. `lhwmon --score` runs it from the
+  command line. The rules are public: [docs/SCORE.md](docs/SCORE.md).
 - **Disk benchmark**: sequential reads in 1 MiB blocks (8 at a time and
   one at a time), random reads in 4 KiB blocks (32 at a time and one at a
   time) and access time, straight from the drive past every cache, with
@@ -460,13 +471,15 @@ Releases carry the Flatpak for x86_64 and aarch64, and
 
 | Option | |
 |---|---|
-| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `stability`, `benchmark`, `disk-benchmark`, `monitor-test`, `report`, `settings`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, `settings/tray`, ...) |
+| `--page <id>` | Open a page (`summary`, `sensors`, `graphs`, `logging`, `alerts`, `processor`, `memory`, `graphics`, `storage`, `network`, `board`, `devices`, `power`, `os`, `fans`, `diagnostics`, `stability`, `benchmark`, `disk-benchmark`, `score`, `monitor-test`, `report`, `settings`), or a tab of it (`processor/details`, `memory/modules`, `graphics/monitors`, `storage/health`, `network/adapters`, `board/boot`, `fans/tuning`, `settings/tray`, ...) |
 | `--mode <basic\|expert>` | Interface mode (saved for the next start) |
 | `--theme <system\|light\|dark>` | Theme: follow the desktop, light or dark (saved for the next start) |
 | `--interval <ms>` | Refresh interval for this run (otherwise the one chosen in Settings, 1000 at first): 250 to 5000, or to 60000 with `--serve` |
 | `--report <file>` | Write a report (`.html`, `.txt` or `.json`) without opening the window, then quit; identifiers are left out |
 | `--report-identifiers` | Keep serial numbers, MAC addresses and other identifiers in the `--report` file |
 | `--benchmark` | Run every benchmark, print the results and save them with the others, then quit: exit code 0 done, 1 a test computed wrong results, 2 it could not run |
+| `--score` | Take the score of this computer (a little more than a minute), print it and keep it with the others, then quit: exit code 0 done, 1 an answer came out wrong, 2 it could not be taken |
+| `--score-file <file>` | With `--score`: also write its file, to compare it elsewhere |
 | `--monitor-test <pattern>` | Open a monitor test pattern full screen (black-level, gamma, grid, red, motion, ...); with `--screenshot`, the picture is of the pattern |
 | `--stability-preset <test>` | The test `--stability-test` runs: `custom`, `heat`, `large`, `blend`, `power`, `cores`, `variable`, `memory`, `gpu`, `gpu-memory` or `system` (saved for the next time) |
 | `--stability-test <seconds>` | Run the stability test with the loads last chosen on its page, then quit: exit code 0 no errors, 1 errors, 2 it could not run, or not all of it, 3 stopped for safety (too hot, or the temperatures could no longer be read) |

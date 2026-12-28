@@ -18,6 +18,7 @@ add_executable(lhwui_tests
     test_mainwindow.cpp
     test_layout.cpp
     test_diskbenchmarkpage.cpp
+    test_scorepage.cpp
     test_powerpage.cpp
     test_graphs.cpp
     test_look.cpp

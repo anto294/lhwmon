@@ -91,6 +91,10 @@ jobs:
         if: always()
         run: ci/test-sign-release.sh
 
+      - name: Seal of the scores
+        if: always()
+        run: ci/test-score-seal.sh
+
       # Also runs shellcheck on every run: block in the workflows.
       - name: actionlint
         if: always()

@@ -36,6 +36,7 @@ class SettingsPage;
 class StabilityPage;
 class BenchmarkPage;
 class DiskBenchmarkPage;
+class ScorePage;
 class MonitorTestPage;
 class FanManager;
 class SensorLogger;
@@ -79,6 +80,7 @@ class MainWindow : public QMainWindow {
   bool writeReport(const QString& file, bool privacy, QString* error) const;
   StabilityPage* stabilityPage() const { return stability_; }
   BenchmarkPage* benchmarkPage() const { return benchmark_; }
+  ScorePage* scorePage() const { return score_; }
   MonitorTestPage* monitorTestPage() const { return monitorTest_; }
 
  protected:
@@ -113,6 +115,8 @@ class MainWindow : public QMainWindow {
   void finishUpdate();
   // What a restart would interrupt, for the user to read; empty: nothing.
   QString busyWith() const;
+  // Of that, what uses the whole computer.
+  QString testRunning() const;
 
   SystemProfile profile_;
   std::unique_ptr<Sampler> sampler_;
@@ -147,6 +151,7 @@ class MainWindow : public QMainWindow {
   StabilityPage* stability_ = nullptr;
   BenchmarkPage* benchmark_ = nullptr;
   DiskBenchmarkPage* diskBenchmark_ = nullptr;
+  ScorePage* score_ = nullptr;
   MonitorTestPage* monitorTest_ = nullptr;
   ReportPage* report_ = nullptr;
   SettingsPage* settings_ = nullptr;
