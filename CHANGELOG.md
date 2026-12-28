@@ -5,6 +5,11 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Benchmarks: on ARM processors the floating point speed came out about five times
+  too low. Earlier runs there cannot be compared with new ones.
+
 ## [v0.11.1] - 2026-12-28
 
 ### Fixed

@@ -96,15 +96,42 @@ LHW_CLONES void fillKernel(uint64_t* words, size_t count, uint64_t value) {
 // fused multiply-add units busy. Converges to 0.1, so it never overflows
 // or falls into denormals.
 constexpr int kFmaChains = 12;
-LHW_CLONES uint64_t fmaKernel(uint64_t seed, int rounds) {
-  using V4d = double __attribute__((vector_size(32)));
-  V4d start[kFmaChains];
-  for (int j = 0; j < kFmaChains; j++) {
-    for (int l = 0; l < 4; l++)
-      start[j][l] = static_cast<double>(mix64(seed + static_cast<uint64_t>(j * 4 + l)) >> 11) * 0x1p-53;
+constexpr size_t kFmaNumbers = size_t{kFmaChains} * 4;
+constexpr double kFmaTimes[4] = {0.9999999, 0.9999998, 0.9999997, 0.9999996};
+constexpr double kFmaPlus[4] = {1e-8, 2e-8, 3e-8, 4e-8};
+
+#if defined(__aarch64__) && defined(__GNUC__)
+// With vectors as large as its registers. GCC keeps larger ones in memory, and
+// each step then waits for a store and a load instead of the arithmetic: the
+// speed came out five times too low.
+void fmaRounds(double* s, int rounds) {
+  const float64x2_t m0 = vld1q_f64(kFmaTimes), m1 = vld1q_f64(kFmaTimes + 2);
+  const float64x2_t a0 = vld1q_f64(kFmaPlus), a1 = vld1q_f64(kFmaPlus + 2);
+#define LHW_EACH(F) F(0) F(1) F(2) F(3) F(4) F(5) F(6) F(7) F(8) F(9) F(10) F(11)
+#define LHW_FETCH(i) float64x2_t x##i = vld1q_f64(s + 4 * (i)), y##i = vld1q_f64(s + 4 * (i) + 2);
+#define LHW_STEP(i)               \
+  x##i = vfmaq_f64(a0, x##i, m0); \
+  y##i = vfmaq_f64(a1, y##i, m1);
+#define LHW_PUT(i)              \
+  vst1q_f64(s + 4 * (i), x##i); \
+  vst1q_f64(s + 4 * (i) + 2, y##i);
+  LHW_EACH(LHW_FETCH)
+  for (int r = 0; r < rounds; r++) {
+    LHW_EACH(LHW_STEP)
   }
-  const V4d m = {0.9999999, 0.9999998, 0.9999997, 0.9999996};
-  const V4d a = {1e-8, 2e-8, 3e-8, 4e-8};
+  LHW_EACH(LHW_PUT)
+#undef LHW_EACH
+#undef LHW_FETCH
+#undef LHW_STEP
+#undef LHW_PUT
+}
+#else
+LHW_CLONES void fmaRounds(double* s, int rounds) {
+  using V4d = double __attribute__((vector_size(32)));
+  const V4d m = {kFmaTimes[0], kFmaTimes[1], kFmaTimes[2], kFmaTimes[3]};
+  const V4d a = {kFmaPlus[0], kFmaPlus[1], kFmaPlus[2], kFmaPlus[3]};
+  V4d start[kFmaChains];
+  std::memcpy(start, s, sizeof start);
   // Twelve variables, not an array: an array stays in memory, and every
   // step then waits for a store and a load instead of the arithmetic.
   V4d x0 = start[0], x1 = start[1], x2 = start[2], x3 = start[3], x4 = start[4], x5 = start[5];
@@ -123,14 +150,20 @@ LHW_CLONES uint64_t fmaKernel(uint64_t seed, int rounds) {
     x10 = x10 * m + a;
     x11 = x11 * m + a;
   }
+  const V4d end[kFmaChains] = {x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11};
+  std::memcpy(s, end, sizeof end);
+}
+#endif
+
+uint64_t fmaKernel(uint64_t seed, int rounds) {
+  double s[kFmaNumbers];
+  for (size_t i = 0; i < kFmaNumbers; i++) s[i] = static_cast<double>(mix64(seed + i) >> 11) * 0x1p-53;
+  fmaRounds(s, rounds);
   uint64_t h = seed;
-  for (const V4d& x : {x0, x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11}) {
-    for (int l = 0; l < 4; l++) {
-      uint64_t bits = 0;
-      const double v = x[l];
-      std::memcpy(&bits, &v, sizeof bits);
-      h = mix64(h ^ bits);
-    }
+  for (const double v : s) {
+    uint64_t bits = 0;
+    std::memcpy(&bits, &v, sizeof bits);
+    h = mix64(h ^ bits);
   }
   return h;
 }
