@@ -254,6 +254,11 @@ Guiding rules for every step:
     alerts on the drives at a click; a copy of the settings to restore; high
     contrast.
 
+43. **A score.** One number to compare computers with, and what is behind it:
+    nine jobs as frozen machine code, the same answers everywhere, public
+    rules ([SCORE.md](SCORE.md)); a file sealed by the official builds, that
+    others can add; `--score`. Experimental until many people use it.
+
 ## Next
 
 Every planned step is done. New ideas and requests go to the

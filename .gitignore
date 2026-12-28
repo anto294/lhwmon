@@ -6,3 +6,5 @@ dist/
 # Feature research notes (competitor products named): kept local only.
 .research/
 .flatpak-builder/
+# What a release seals the scores with (ci/score-seal.sh).
+score-seal.txt

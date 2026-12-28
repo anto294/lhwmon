@@ -44,6 +44,7 @@
 #include "ui/MonitorTestPage.h"
 #include "ui/Motion.h"
 #include "ui/RemoteService.h"
+#include "ui/ScorePage.h"
 #include "ui/StabilityPage.h"
 #include "ui/UpdateChecker.h"
 
@@ -236,6 +237,16 @@ int main(int argc, char* argv[]) {
                               "Run every benchmark, print the results, save them with the others, then quit: exit "
                               "code 0 done, 1 a test computed wrong results, 2 it could not run. With --screenshot, "
                               "the picture is taken at the end."));
+  QCommandLineOption scoreOpt(
+      QStringLiteral("score"),
+      QApplication::translate("main",
+                              "Take the score of this computer, which lasts a little more than a minute, print it and "
+                              "keep it with the others, then quit: exit code 0 done, 1 an answer came out wrong, 2 it "
+                              "could not be taken. With --screenshot, the picture is taken at the end."));
+  QCommandLineOption scoreFileOpt(
+      QStringLiteral("score-file"),
+      QApplication::translate("main", "With --score: also write the file of the score, to compare it elsewhere."),
+      QStringLiteral("file"));
   QCommandLineOption monitorOpt(
       QStringLiteral("monitor-test"),
       QApplication::translate("main",
@@ -264,7 +275,8 @@ int main(int argc, char* argv[]) {
   QCommandLineOption newTokenOpt(QStringLiteral("serve-new-token"),
                                  QApplication::translate("main", "With --serve: make a new token, replacing the old."));
   cli.addOptions({pageOpt, shotOpt, rootOpt, intervalOpt, sizeOpt, modeOpt, reportOpt, identifiersOpt, stabilityOpt,
-                  presetOpt, benchmarkOpt, monitorOpt, serveOpt, newTokenOpt, updateOpt, themeOpt, debugOpt});
+                  presetOpt, benchmarkOpt, scoreOpt, scoreFileOpt, monitorOpt, serveOpt, newTokenOpt, updateOpt,
+                  themeOpt, debugOpt});
   cli.process(app);
   if (cli.isSet(versionOpt)) cli.showVersion();
   if (cli.isSet(helpOpt)) cli.showHelp(0);
@@ -340,7 +352,7 @@ int main(int argc, char* argv[]) {
   if (!headless && !cli.isSet(reportOpt) && !cli.isSet(shotOpt) && !cli.isSet(rootOpt)) {
     instance = std::make_unique<lhw::SingleInstance>(app::instanceDir().toStdString(), "io.github.anto294.lhwmon");
     if (instance->start() == lhw::SingleInstance::Role::Other) {
-      if (cli.isSet(stabilityOpt) || cli.isSet(benchmarkOpt) || cli.isSet(monitorOpt)) {
+      if (cli.isSet(stabilityOpt) || cli.isSet(benchmarkOpt) || cli.isSet(scoreOpt) || cli.isSet(monitorOpt)) {
         std::fprintf(stderr, "%s\n",
                      qPrintable(QApplication::translate("main", "lhwmon is already running: close it first.")));
         return 2;
@@ -534,6 +546,35 @@ int main(int argc, char* argv[]) {
       });
     });
     QTimer::singleShot(1500, &w, [&w] { w.benchmarkPage()->runAll(); });
+    return QApplication::exec();
+  }
+  if (cli.isSet(scoreOpt)) {
+    if (!cli.isSet(pageOpt)) w.showPage(QStringLiteral("score"));
+    const QString picture = cli.isSet(shotOpt) ? cli.value(shotOpt) : QString();
+    const QString file = cli.isSet(scoreFileOpt) ? cli.value(scoreFileOpt) : QString();
+    QObject::connect(w.scorePage(), &ScorePage::finished, &w, [&w, picture, file](int result) {
+      const ScorePage* page = w.scorePage();
+      if (result == 0) std::printf("%s\n", qPrintable(page->resultsText()));
+      std::fflush(stdout);
+      if (const QString problem = page->problem(); !problem.isEmpty())
+        std::fprintf(stderr, "%s\n", qPrintable(problem));
+      if (result == 0 && !file.isEmpty()) {
+        QSaveFile out(file);
+        const QByteArray text = page->file();
+        if (!out.open(QIODevice::WriteOnly) || out.write(text) != text.size() || !out.commit()) {
+          std::fprintf(stderr, "%s: %s\n", qPrintable(file), qPrintable(out.errorString()));
+          result = 2;
+        }
+      }
+      QTimer::singleShot(600, &w, [&w, picture, result] {
+        if (!picture.isEmpty() && !w.grab().save(picture)) {
+          QApplication::exit(2);
+          return;
+        }
+        QApplication::exit(result);
+      });
+    });
+    QTimer::singleShot(1500, &w, [&w] { w.scorePage()->measure(); });
     return QApplication::exec();
   }
   if (cli.isSet(monitorOpt)) {

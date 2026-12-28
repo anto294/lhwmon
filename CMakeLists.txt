@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(lhwmon VERSION 0.11.1 LANGUAGES CXX)
+project(lhwmon VERSION 0.11.1 LANGUAGES CXX ASM)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -59,6 +59,11 @@ add_library(lhwcore STATIC
     src/core/Stress.cpp
     src/core/Bench.cpp
     src/core/DiskBench.cpp
+    src/core/Json.cpp
+    src/core/Score.cpp
+    src/core/ScoreFile.cpp
+    src/core/ScoreRunner.cpp
+    src/core/ScoreWork.cpp
     src/core/MonitorTest.cpp
     src/core/Remote.cpp
     src/core/Palette.cpp
@@ -69,6 +74,27 @@ add_library(lhwcore STATIC
     src/core/HardwareErrors.cpp
 )
 target_include_directories(lhwcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
+# The timed work of the score, as machine code made once for everybody: see
+# src/core/score/jobs.cpp and docs/SCORE.md. Without it (another processor)
+# lhwmon has no score.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$" AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    target_sources(lhwcore PRIVATE src/core/score/x86-64-v3.s src/core/score/x86-64-v1.s)
+    target_compile_definitions(lhwcore PUBLIC LHWMON_SCORE_X86)
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$" AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    target_sources(lhwcore PRIVATE src/core/score/aarch64.s)
+    target_compile_definitions(lhwcore PUBLIC LHWMON_SCORE_ARM)
+endif()
+# What an official build seals the scores with, from ci/score-seal.sh: in the
+# environment, or in a file for builds that see nothing of it (the Flatpak).
+set(LHWMON_SCORE_SEAL "$ENV{LHWMON_SCORE_SEAL}")
+if(NOT LHWMON_SCORE_SEAL AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/score-seal.txt")
+    file(STRINGS score-seal.txt LHWMON_SCORE_SEAL LIMIT_COUNT 1)
+endif()
+if(LHWMON_SCORE_SEAL AND NOT LHWMON_SCORE_SEAL MATCHES "^${PROJECT_VERSION}:[A-Za-z0-9._-]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$")
+    message(FATAL_ERROR "LHWMON_SCORE_SEAL is not a seal for lhwmon ${PROJECT_VERSION}")
+endif()
+configure_file(src/core/ScoreSeal.h.in generated/ScoreSeal.h @ONLY)
+target_include_directories(lhwcore PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 # NVML is opened with dlopen (libc on glibc 2.34+, libdl before).
 find_package(Threads REQUIRED)
 target_link_libraries(lhwcore PUBLIC ${CMAKE_DL_LIBS} Threads::Threads)
@@ -145,6 +171,9 @@ add_library(lhwui STATIC
     src/ui/StabilityPage.cpp
     src/ui/BenchmarkPage.cpp
     src/ui/DiskBenchmarkPage.cpp
+    src/ui/ScoreChart.cpp
+    src/ui/ScorePage.cpp
+    src/ui/ScoreStore.cpp
     src/ui/MonitorTestPage.cpp
     src/ui/RemoteService.cpp
     src/ui/AppControl.cpp

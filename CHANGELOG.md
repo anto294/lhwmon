@@ -5,6 +5,22 @@ Notable changes to lhwmon, release by release. Format loosely follows
 
 ## [Unreleased]
 
+### Added
+
+- **Score** (experimental), a page in Tools: one number for how fast the computer
+  is, to compare it with others or with itself after a change; 1000 points are
+  about a Ryzen 5 5600X. Behind it one core, all cores and memory, from nine jobs
+  that work as real programs do: compiling, compression, scripts, a database,
+  encryption, text, images, paths and calculation. It takes a little more than a
+  minute, and says when something disturbed it. The rules are in
+  [docs/SCORE.md](docs/SCORE.md), and will get better until many people use it.
+- A score can be saved as a file, shown first, without a name, serial number or
+  address in it: to compare it elsewhere, or in the lhwmon of somebody else.
+  lhwmon sends nothing. The files taken with a release are sealed: one that was
+  changed is recognised.
+- `lhwmon --score` takes it from the command line, and `--score-file <file>` also
+  writes its file.
+
 ### Fixed
 
 - Benchmarks: on ARM processors the floating point speed came out about five times

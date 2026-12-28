@@ -36,6 +36,8 @@ add_executable(lhwcore_tests
     test_stress.cpp
     test_bench.cpp
     test_diskbench.cpp
+    test_json.cpp
+    test_score.cpp
     test_monitortest.cpp
     test_remote.cpp
     test_palette.cpp
@@ -46,9 +48,18 @@ add_executable(lhwcore_tests
     test_hardwareerrors.cpp
 )
 target_link_libraries(lhwcore_tests PRIVATE lhwcore)
+# Where the score comes from, compiled here to be compared with the frozen code
+# lhwmon carries (src/core/score/jobs.cpp).
+target_sources(lhwcore_tests PRIVATE ../src/core/score/jobs.cpp ../src/core/score/compiler.cpp)
+set_source_files_properties(../src/core/score/jobs.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 # End-to-end test spawns the real helper against a synthetic tree.
 add_dependencies(lhwcore_tests lhwmon-helper)
-target_compile_definitions(lhwcore_tests PRIVATE LHWMON_HELPER_PATH="$<TARGET_FILE:lhwmon-helper>")
+target_compile_definitions(lhwcore_tests PRIVATE LHWMON_HELPER_PATH="$<TARGET_FILE:lhwmon-helper>"
+                           LHWMON_SCORE_RULES="${PROJECT_SOURCE_DIR}/docs/SCORE.md")
 add_test(NAME lhwcore_tests COMMAND lhwcore_tests)
 set_tests_properties(lhwcore_tests PROPERTIES ENVIRONMENT
     "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp:print_suppressions=0")
+# The frozen code of the score: another byte is another scale.
+add_test(NAME score_frozen
+         COMMAND ${CMAKE_COMMAND} -DDIR=${PROJECT_SOURCE_DIR}/src/core/score
+                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check-frozen.cmake)

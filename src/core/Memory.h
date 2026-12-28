@@ -49,6 +49,17 @@ struct ZswapInfo {
 // nullopt when the kernel has no zswap.
 std::optional<ZswapInfo> readZswap(const SysFs& fs);
 
+// The memory as the firmware describes it (SMBIOS). Only root may read that,
+// but udev does at start, and leaves it where everybody can: what the modules
+// add up to, what they are, and the speed they run at now.
+struct InstalledMemory {
+  uint64_t bytes = 0;  // 0 unknown
+  int modules = 0;
+  std::string type;  // "DDR4", "LPDDR5"; "" when it is not said, or they differ
+  int speed = 0;     // MT/s; 0 unknown
+};
+InstalledMemory readInstalledMemory(const SysFs& fs);
+
 // ---- Modules (SPD) -----------------------------------------------------------
 
 struct MemoryTimings {

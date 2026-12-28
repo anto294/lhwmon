@@ -224,7 +224,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [fuzz_http, fuzz_helper, fuzz_binary, fuzz_text, fuzz_debugfile]
+        target: [fuzz_http, fuzz_helper, fuzz_binary, fuzz_text, fuzz_debugfile, fuzz_score]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

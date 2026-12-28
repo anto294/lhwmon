@@ -7,6 +7,8 @@
 #include <fstream>
 #include <sstream>
 
+#include "Storage.h"
+
 namespace lhw {
 
 namespace {
@@ -110,6 +112,33 @@ std::optional<ZswapInfo> readZswap(const SysFs& fs) {
   z.zpool = fs.readText(dir + "/zpool").value_or("");
   z.maxPoolPercent = static_cast<int>(fs.readInt(dir + "/max_pool_percent").value_or(0));
   return z;
+}
+
+InstalledMemory readInstalledMemory(const SysFs& fs) {
+  InstalledMemory m;
+  const auto properties = parseUdevProperties(fs.readText("/run/udev/data/+dmi:id").value_or(""));
+  const auto text = [&properties](const std::string& key) {
+    const auto it = properties.find(key);
+    return it == properties.end() ? std::string() : it->second;
+  };
+  bool same = true;
+  for (int i = 0; i < 256; i++) {
+    const std::string device = "MEMORY_DEVICE_" + std::to_string(i) + "_";
+    const uint64_t size = std::strtoull(text(device + "SIZE").c_str(), nullptr, 10);
+    if (size == 0) continue;  // an empty slot, or none
+    const std::string type = text(device + "TYPE");
+    const std::string set = text(device + "CONFIGURED_SPEED_MTS");
+    const int speed = std::atoi((set.empty() ? text(device + "SPEED_MTS") : set).c_str());
+    if (m.modules > 0 && (type != m.type || speed != m.speed)) same = false;
+    m.bytes += size;
+    m.modules++;
+    m.type = type;
+    m.speed = speed;
+  }
+  // "RAM", "Other", "Unknown": what virtual machines and poor firmware say.
+  if (!same || m.type.find("DDR") == std::string::npos) m.type.clear();
+  if (!same || m.speed < 100) m.speed = 0;
+  return m;
 }
 
 // ---- SPD -----------------------------------------------------------------------

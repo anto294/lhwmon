@@ -64,6 +64,7 @@
 #include "ReportBuilder.h"
 #include "ReportPage.h"
 #include "Sampler.h"
+#include "ScorePage.h"
 #include "SensorLogger.h"
 #include "SensorPrefs.h"
 #include "SensorsPage.h"
@@ -302,6 +303,9 @@ MainWindow::MainWindow(SystemProfile profile, std::unique_ptr<Sampler> sampler, 
   addPage({QStringLiteral("disk-benchmark"), tr("Disk benchmark"),
            tr("How fast a drive reads and writes, compared with earlier runs"), QStringLiteral("disk"), tr("Tools"),
            diskBenchmark_});
+  score_ = new ScorePage(profile_, sampler_->fs(), [this] { return testRunning(); });
+  addPage({QStringLiteral("score"), tr("Score"), tr("Points, to compare this computer with others"),
+           QStringLiteral("podium"), tr("Tools"), score_});
   monitorTest_ = new MonitorTestPage(profile_);
   addPage({QStringLiteral("monitor-test"), tr("Monitor test"),
            tr("Patterns for brightness, contrast, gamma, geometry, dead pixels and motion"), QStringLiteral("display"),
@@ -684,9 +688,15 @@ void MainWindow::showUpdateMenu() {
   menu.exec(bell_->mapToGlobal(QPoint(0, -menu.sizeHint().height() - 4)));
 }
 
-QString MainWindow::busyWith() const {
+QString MainWindow::testRunning() const {
   if (stability_->running()) return tr("A stability test is running.");
   if (benchmark_->running() || diskBenchmark_->running()) return tr("A benchmark is running.");
+  return {};
+}
+
+QString MainWindow::busyWith() const {
+  if (const QString test = testRunning(); !test.isEmpty()) return test;
+  if (score_->running()) return tr("A score is being taken.");
   if (fanManager_->calibratingChannel() >= 0) return tr("A fan is being calibrated.");
   if (logger_->running()) return tr("Sensors are being recorded.");
   if (QApplication::activeModalWidget()) return tr("A dialog is open.");
@@ -800,14 +810,14 @@ bool MainWindow::writeReport(const QString& file, bool privacy, QString* error) 
 }
 
 QStringList MainWindow::pageIds() {
-  return {QStringLiteral("summary"),        QStringLiteral("sensors"),      QStringLiteral("graphs"),
-          QStringLiteral("logging"),        QStringLiteral("alerts"),       QStringLiteral("processor"),
-          QStringLiteral("memory"),         QStringLiteral("graphics"),     QStringLiteral("storage"),
-          QStringLiteral("network"),        QStringLiteral("board"),        QStringLiteral("devices"),
-          QStringLiteral("power"),          QStringLiteral("os"),           QStringLiteral("fans"),
-          QStringLiteral("diagnostics"),    QStringLiteral("stability"),    QStringLiteral("benchmark"),
-          QStringLiteral("disk-benchmark"), QStringLiteral("monitor-test"), QStringLiteral("report"),
-          QStringLiteral("settings")};
+  return {QStringLiteral("summary"),        QStringLiteral("sensors"),   QStringLiteral("graphs"),
+          QStringLiteral("logging"),        QStringLiteral("alerts"),    QStringLiteral("processor"),
+          QStringLiteral("memory"),         QStringLiteral("graphics"),  QStringLiteral("storage"),
+          QStringLiteral("network"),        QStringLiteral("board"),     QStringLiteral("devices"),
+          QStringLiteral("power"),          QStringLiteral("os"),        QStringLiteral("fans"),
+          QStringLiteral("diagnostics"),    QStringLiteral("stability"), QStringLiteral("benchmark"),
+          QStringLiteral("disk-benchmark"), QStringLiteral("score"),     QStringLiteral("monitor-test"),
+          QStringLiteral("report"),         QStringLiteral("settings")};
 }
 
 bool MainWindow::showPage(const QString& id) {
@@ -852,6 +862,7 @@ void MainWindow::setExpert(bool expert) {
   stability_->setExpert(expert);
   benchmark_->setExpert(expert);
   diskBenchmark_->setExpert(expert);
+  score_->setExpert(expert);
   monitorTest_->setExpert(expert);
   report_->setExpert(expert);
   settings_->setExpert(expert);

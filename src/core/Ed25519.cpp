@@ -1,10 +1,11 @@
-// The checking half of TweetNaCl, version 20140427, by Daniel J. Bernstein,
+// The signatures of TweetNaCl, version 20140427, by Daniel J. Bernstein,
 // Bernard van Gastel, Wesley Janssen, Tanja Lange, Peter Schwabe and Sjaak
 // Smetsers (https://tweetnacl.cr.yp.to), which is in the public domain. The
 // arithmetic is theirs, function by function; what changed is the notation:
 // C++ types and names, and multiplications where C++17 leaves the shift of a
-// negative number undefined. Nothing here is secret, so nothing has to take
-// the same time whatever the data.
+// negative number undefined. What is signed here is signed with a key that is
+// inside the program (see ScoreFile.h), so nothing has to take the same time
+// whatever the data.
 #include "Ed25519.h"
 
 #include <algorithm>
@@ -255,9 +256,17 @@ constexpr int64_t kOrder[32] = {0xed, 0xd3, 0xf5, 0x5c, 0x1a, 0x63, 0x12, 0x58, 
                                 0xa2, 0xde, 0xf9, 0xde, 0x14, 0,    0,    0,    0,    0,    0,
                                 0,    0,    0,    0,    0,    0,    0,    0,    0,    0x10};
 
-std::array<uint8_t, 32> reduceModOrder(const std::array<uint8_t, 64>& hash) {
-  std::array<int64_t, 64> x{};
-  std::copy(hash.begin(), hash.end(), x.begin());
+// Whether the second half of a signature is the one number it should be: the
+// same with the order added to it would do as well, and one signature would
+// make others (RFC 8032, 5.1.7).
+bool belowOrder(const uint8_t* s) {
+  for (size_t i = 32; i-- > 0;)
+    if (s[i] != kOrder[i]) return s[i] < kOrder[i];
+  return false;
+}
+
+// A number of 64 digits in base 256, which may each be more than that, modulo the order.
+std::array<uint8_t, 32> reduceModOrder(std::array<int64_t, 64> x) {
   for (size_t i = 63; i >= 32; i--) {
     int64_t c = 0;
     size_t j = i - 32;
@@ -285,22 +294,66 @@ std::array<uint8_t, 32> reduceModOrder(const std::array<uint8_t, 64>& hash) {
   return r;
 }
 
+std::array<uint8_t, 32> reduceModOrder(const std::array<uint8_t, 64>& hash) {
+  std::array<int64_t, 64> x{};
+  std::copy(hash.begin(), hash.end(), x.begin());
+  return reduceModOrder(x);
+}
+
+Point basePoint() { return {kBaseX, kBaseY, kOne, mul(kBaseX, kBaseY)}; }
+
+// What a seed becomes: the number that is multiplied by the base point, and
+// after it the bytes that make each signature different.
+std::array<uint8_t, 64> expandSeed(const Ed25519Seed& seed) {
+  auto d = sha512({seed.begin(), seed.end()});
+  d[0] &= 248;
+  d[31] = static_cast<uint8_t>((d[31] & 127) | 64);
+  return d;
+}
+
 }  // namespace
 
 bool ed25519Verify(std::string_view message, std::string_view signature, const Ed25519Key& key) {
   if (signature.size() != 64) return false;
   const auto* sig = reinterpret_cast<const uint8_t*>(signature.data());
   Point a{};
-  if (!unpackNegative(a, key)) return false;
+  if (!belowOrder(sig + 32) || !unpackNegative(a, key)) return false;
   std::vector<uint8_t> data;
   data.reserve(64 + message.size() + 256);
   data.insert(data.end(), sig, sig + 32);
   data.insert(data.end(), key.begin(), key.end());
   data.insert(data.end(), message.begin(), message.end());
   const auto h = reduceModOrder(sha512(std::move(data)));
-  const Point base{kBaseX, kBaseY, kOne, mul(kBaseX, kBaseY)};
-  const auto r = packPoint(add(multiply(a, h.data()), multiply(base, sig + 32)));
+  const auto r = packPoint(add(multiply(a, h.data()), multiply(basePoint(), sig + 32)));
   return std::equal(r.begin(), r.end(), sig);
+}
+
+Ed25519Key ed25519PublicKey(const Ed25519Seed& seed) {
+  return packPoint(multiply(basePoint(), expandSeed(seed).data()));
+}
+
+std::string ed25519Sign(std::string_view message, const Ed25519Seed& seed) {
+  const auto d = expandSeed(seed);
+  const Ed25519Key key = packPoint(multiply(basePoint(), d.data()));
+  std::vector<uint8_t> data(d.begin() + 32, d.end());
+  data.insert(data.end(), message.begin(), message.end());
+  const auto r = reduceModOrder(sha512(std::move(data)));
+  const auto first = packPoint(multiply(basePoint(), r.data()));
+
+  data.assign(first.begin(), first.end());
+  data.insert(data.end(), key.begin(), key.end());
+  data.insert(data.end(), message.begin(), message.end());
+  const auto h = reduceModOrder(sha512(std::move(data)));
+  // r + h * d, modulo the order.
+  std::array<int64_t, 64> x{};
+  std::copy(r.begin(), r.end(), x.begin());
+  for (size_t i = 0; i < 32; i++)
+    for (size_t j = 0; j < 32; j++) x[i + j] += int64_t{h[i]} * int64_t{d[j]};
+  const auto second = reduceModOrder(x);
+
+  std::string signature(first.begin(), first.end());
+  signature.append(second.begin(), second.end());
+  return signature;
 }
 
 }  // namespace lhw

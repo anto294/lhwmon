@@ -35,7 +35,8 @@ chown -R builder "$work"
 # makepkg installs what the PKGBUILD needs through sudo.
 echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
 cd "$work"
-sudo -u builder makepkg --syncdeps --noconfirm "${skip[@]}"
+# With what the scores are sealed with, if this is a release.
+sudo -u builder --preserve-env=LHWMON_SCORE_SEAL makepkg --syncdeps --noconfirm "${skip[@]}"
 # The script runs as root: the file is meant to be written by it.
 # shellcheck disable=SC2024
 sudo -u builder makepkg --printsrcinfo > .SRCINFO

@@ -41,6 +41,10 @@ jobs:
       - name: Run tests
         run: ctest --test-dir build --output-on-failure
 
+      # What the script makes for a release, taken by the program.
+      - name: Seal of the scores
+        run: ci/test-score-seal.sh build/tests/lhwcore_tests
+
   ui:
     # What drives the fans, raises the alerts and reads the sensors, without
     # a window: needs Qt, so it is a job of its own. Same sanitizers.

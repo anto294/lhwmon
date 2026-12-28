@@ -1,0 +1,5 @@
+#pragma once
+
+// What this build seals the scores with (see ScoreFile.h): written by CMake,
+// empty but in the official builds.
+#define LHWMON_SCORE_SEAL "@LHWMON_SCORE_SEAL@"
